@@ -1736,5 +1736,132 @@
       "primary": "Request a demo",
       "secondary": "Early access"
     }
+  },
+  "forms": {
+    "fields": {
+      "name": "Full name",
+      "email": "Business e-mail",
+      "clinicName": "Clinic name",
+      "clinicType": "Type of practice",
+      "country": "Country",
+      "message": "Message (optional)",
+      "messageRequired": "Message",
+      "consent": "I agree that MEDORA processes the data I entered to respond to this request, in accordance with the <policy>privacy policy</policy>.",
+      "website": "Leave this field empty"
+    },
+    "placeholders": {
+      "name": "e.g. Jovana Jovanović",
+      "email": "name@clinic.com",
+      "clinicName": "e.g. Smile Dental Clinic",
+      "message": "E.g. how many dentists and chairs you have, what matters most to you…"
+    },
+    "hints": {
+      "noPatientData": "Do not enter patient or health information.",
+      "required": "Required fields are marked with an asterisk."
+    },
+    "clinicTypes": {
+      "dental": "Dental clinic",
+      "general": "General / family practice",
+      "specialist": "Specialist clinic",
+      "physio": "Physiotherapy",
+      "lab": "Laboratory",
+      "other": "Other"
+    },
+    "countries": {
+      "RS": "Serbia",
+      "BA": "Bosnia and Herzegovina",
+      "ME": "Montenegro",
+      "HR": "Croatia",
+      "MK": "North Macedonia",
+      "SI": "Slovenia",
+      "other": "Other country"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "email": "Enter a valid e-mail address.",
+      "tooLong": "The text is too long.",
+      "consent": "Your consent is required.",
+      "form": "Please check the highlighted fields.",
+      "tooFast": "The form was submitted too quickly. Please wait a moment and try again.",
+      "rateLimited": "Too many requests from this network. Please try again later.",
+      "server": "Sending failed. Please try again in a few minutes."
+    },
+    "submit": {
+      "demo": "Send demo request",
+      "contact": "Send message",
+      "early": "Join early access",
+      "sending": "Sending…"
+    },
+    "success": {
+      "title": "Thank you! Your request was received.",
+      "demo": "We will e-mail you to arrange the presentation.",
+      "contact": "We will reply by e-mail as soon as possible.",
+      "early": "We will e-mail you with the next steps."
+    },
+    "devMode": {
+      "title": "Development mode — request NOT sent",
+      "body": "Form delivery is not yet connected to the request system. Your input was validated but not sent or stored."
+    },
+    "required": "required"
+  },
+  "contact": {
+    "meta": {
+      "title": "Contact and demo request",
+      "description": "Book a presentation of the MEDORA platform for your clinic or send us a question."
+    },
+    "hero": {
+      "eyebrow": "Contact",
+      "title": "Let's talk about your clinic",
+      "lead": "Request a short presentation tailored to your clinic, or send us a question."
+    },
+    "tabs": {
+      "demo": "Demo request",
+      "contact": "General question",
+      "label": "Request type"
+    },
+    "aside": {
+      "title": "What to expect",
+      "items": [
+        "A reply by e-mail, usually within a few working days.",
+        "The presentation takes about 30 minutes, online or in person.",
+        "No obligation and no sales pressure."
+      ],
+      "demoTitle": "Don't want to wait?",
+      "demoBody": "The interactive demo is available right away, without registration.",
+      "email": "E-mail"
+    }
+  },
+  "register": {
+    "meta": {
+      "title": "Early access for clinics",
+      "description": "Sign your clinic up for the MEDORA early access program: personal onboarding, support and a say in how the platform develops."
+    },
+    "hero": {
+      "eyebrow": "Early access",
+      "title": "Start with MEDORA through early access",
+      "lead": "Self-service registration is not open yet. We onboard clinics one by one with personal setup — sign up and we will get in touch."
+    },
+    "steps": {
+      "title": "How it works",
+      "items": [
+        {
+          "title": "Sign up",
+          "body": "Fill in a short form about your clinic."
+        },
+        {
+          "title": "Conversation",
+          "body": "We reply by e-mail and arrange a short call."
+        },
+        {
+          "title": "Onboarding",
+          "body": "We set up the clinic together and get started."
+        }
+      ]
+    },
+    "existing": {
+      "title": "Already using MEDORA?",
+      "body": "Log in to the application.",
+      "cta": "Log in"
+    }
   }
 }

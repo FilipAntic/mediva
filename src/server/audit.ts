@@ -80,7 +80,9 @@ export type AuditAction =
   | "payment.fiscal_recorded"
   | "expense.recorded"
   | "expense.voided"
-  | "report.exported";
+  | "report.exported"
+  | "platform.lead_received"
+  | "platform.lead_updated";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

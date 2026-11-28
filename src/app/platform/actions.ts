@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/server/auth/supabase-server";
 import { supabaseIdentityAdmin } from "@/server/auth/supabase-admin";
 import { toActionError, formToObject } from "@/server/action";
 import { onboardTenant, setTenantPlan, setTenantStatus } from "@/server/services/platform";
+import { setLeadStatus } from "@/server/services/leads";
 import { auditSystem } from "@/server/audit";
 import { env } from "@/server/env";
 import type { ActionState } from "@/lib/action-state";
@@ -91,4 +92,15 @@ export async function verifyMfaAction(_prev: ActionState, fd: FormData): Promise
     return toActionError(e);
   }
   redirect("/platform");
+}
+
+export async function setLeadStatusAction(leadId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const p = await getPlatformActionContext();
+    await setLeadStatus(p, leadId, formToObject(fd));
+    revalidatePath("/platform/leads");
+    return { status: "success", message: "Sačuvano." };
+  } catch (e) {
+    return toActionError(e);
+  }
 }

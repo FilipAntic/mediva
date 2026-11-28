@@ -3,9 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { formatDate } from "@/lib/format";
 import { CONTACT_EMAIL, OPERATOR } from "@/lib/site";
 import { PageHero } from "./blocks";
+import { LEGAL_UPDATED } from "@/content/legal";
 
-/** Date of the last substantive change of the legal texts (update when the texts change). */
-export const LEGAL_UPDATED = new Date("2026-11-29T12:00:00Z");
 
 export async function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   const t = await getTranslations("legal");

@@ -13,7 +13,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check": "pnpm typecheck && pnpm lint --max-warnings=0 && pnpm test"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

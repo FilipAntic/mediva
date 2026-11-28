@@ -18,7 +18,8 @@
     "supabase": "supabase",
     "tenant:create": "dotenv -e .env -- tsx scripts/create-tenant.ts",
     "platform:admin": "dotenv -e .env -- tsx scripts/platform-admin.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "check": "pnpm typecheck && pnpm lint --max-warnings=0 && pnpm test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

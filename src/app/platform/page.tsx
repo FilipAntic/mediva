@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Building2, Plus } from "lucide-react";
 import { requirePlatformAdmin } from "@/server/auth/session";
 import { listTenantsForPlatform } from "@/server/services/platform";
+import { prisma } from "@/server/db/client";
 import { MODULES } from "@/server/modules";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,14 +17,17 @@ const TZ = "Europe/Belgrade";
 
 export default async function PlatformHome() {
   const p = await requirePlatformAdmin();
-  const tenants = await listTenantsForPlatform(p);
+  const [tenants, newLeads] = await Promise.all([listTenantsForPlatform(p), prisma.lead.count({ where: { status: "new" } })]);
   const active = tenants.filter((t) => t.status === "active").length;
   return (
     <div>
       <PageHeader
         title="Ordinacije"
         description={`${tenants.length} ukupno · ${active} aktivnih`}
-        actions={<LinkButton href="/platform/tenants/new"><Plus className="size-4" aria-hidden /> Nova ordinacija</LinkButton>}
+        actions={<>
+          <LinkButton href="/platform/leads" variant="secondary">Zahtevi sa sajta{newLeads ? ` (${newLeads})` : ""}</LinkButton>
+          <LinkButton href="/platform/tenants/new"><Plus className="size-4" aria-hidden /> Nova ordinacija</LinkButton>
+        </>}
       />
       <Card className="overflow-x-auto">
         {tenants.length === 0 ? (

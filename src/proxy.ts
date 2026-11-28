@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase-cookie";
 
 // /api/cron/ authenticates itself with CRON_SECRET (no user session).
-const PUBLIC_PATHS = ["/login", "/auth/", "/api/cron/"];
+const PUBLIC_PATHS = ["/login", "/auth/", "/api/cron/", "/api/public/"];
 
 /**
  * Refreshes the Supabase session cookie on every request and redirects anonymous users to /login.

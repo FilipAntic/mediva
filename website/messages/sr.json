@@ -1736,5 +1736,132 @@
       "primary": "Zatraži demo",
       "secondary": "Rani pristup"
     }
+  },
+  "forms": {
+    "fields": {
+      "name": "Ime i prezime",
+      "email": "Poslovna e-mail adresa",
+      "clinicName": "Naziv ordinacije",
+      "clinicType": "Vrsta ustanove",
+      "country": "Država",
+      "message": "Poruka (opciono)",
+      "messageRequired": "Poruka",
+      "consent": "Saglasan/na sam da MEDORA obrađuje unete podatke radi odgovora na ovaj zahtev, u skladu sa <policy>politikom privatnosti</policy>.",
+      "website": "Ne popunjavajte ovo polje"
+    },
+    "placeholders": {
+      "name": "npr. Jovana Jovanović",
+      "email": "ime@ordinacija.rs",
+      "clinicName": "npr. Stomatološka ordinacija Osmeh",
+      "message": "Npr. koliko doktora i stolica imate, šta vam je najvažnije…"
+    },
+    "hints": {
+      "noPatientData": "Ne unosite podatke o pacijentima ili zdravlju.",
+      "required": "Obavezna polja su označena zvezdicom."
+    },
+    "clinicTypes": {
+      "dental": "Stomatološka ordinacija",
+      "general": "Opšta / porodična ordinacija",
+      "specialist": "Specijalistička ordinacija",
+      "physio": "Fizikalna terapija",
+      "lab": "Laboratorija",
+      "other": "Drugo"
+    },
+    "countries": {
+      "RS": "Srbija",
+      "BA": "Bosna i Hercegovina",
+      "ME": "Crna Gora",
+      "HR": "Hrvatska",
+      "MK": "Severna Makedonija",
+      "SI": "Slovenija",
+      "other": "Druga država"
+    },
+    "errors": {
+      "required": "Ovo polje je obavezno.",
+      "email": "Unesite ispravnu e-mail adresu.",
+      "tooLong": "Tekst je predugačak.",
+      "consent": "Potrebna je vaša saglasnost.",
+      "form": "Proverite označena polja.",
+      "tooFast": "Formular je poslat prebrzo. Sačekajte trenutak i pokušajte ponovo.",
+      "rateLimited": "Previše zahteva sa ove mreže. Pokušajte ponovo kasnije.",
+      "server": "Slanje trenutno nije uspelo. Pokušajte ponovo za nekoliko minuta."
+    },
+    "submit": {
+      "demo": "Pošalji zahtev za demo",
+      "contact": "Pošalji poruku",
+      "early": "Prijavi se za rani pristup",
+      "sending": "Slanje…"
+    },
+    "success": {
+      "title": "Hvala! Zahtev je primljen.",
+      "demo": "Javićemo vam se e-mailom da dogovorimo termin prezentacije.",
+      "contact": "Odgovorićemo vam e-mailom što pre.",
+      "early": "Javićemo vam se e-mailom sa sledećim koracima."
+    },
+    "devMode": {
+      "title": "Razvojni režim — zahtev NIJE poslat",
+      "body": "Slanje formulara još nije povezano sa sistemom za prijem zahteva. Podaci su provereni, ali nisu poslati niti sačuvani."
+    },
+    "required": "obavezno"
+  },
+  "contact": {
+    "meta": {
+      "title": "Kontakt i zahtev za demo",
+      "description": "Zakažite prezentaciju MEDORA platforme za vašu ordinaciju ili nam pošaljite pitanje."
+    },
+    "hero": {
+      "eyebrow": "Kontakt",
+      "title": "Razgovarajmo o vašoj ordinaciji",
+      "lead": "Zatražite kratku prezentaciju prilagođenu vašoj ordinaciji ili nam pošaljite pitanje."
+    },
+    "tabs": {
+      "demo": "Zahtev za demo",
+      "contact": "Opšte pitanje",
+      "label": "Vrsta zahteva"
+    },
+    "aside": {
+      "title": "Šta možete da očekujete",
+      "items": [
+        "Odgovor e-mailom, obično u roku od nekoliko radnih dana.",
+        "Prezentacija traje oko 30 minuta, online ili uživo.",
+        "Bez obaveze i bez prodajnog pritiska."
+      ],
+      "demoTitle": "Ne želite da čekate?",
+      "demoBody": "Interaktivni demo je dostupan odmah, bez registracije.",
+      "email": "E-mail"
+    }
+  },
+  "register": {
+    "meta": {
+      "title": "Rani pristup za ordinacije",
+      "description": "Prijavite ordinaciju u MEDORA program ranog pristupa: lično uvođenje, podrška i uticaj na razvoj platforme."
+    },
+    "hero": {
+      "eyebrow": "Rani pristup",
+      "title": "Počnite sa MEDORA‑om kroz rani pristup",
+      "lead": "Samostalna registracija još nije otvorena. Ordinacije uključujemo jednu po jednu, uz lično uvođenje — prijavite se i javićemo vam se."
+    },
+    "steps": {
+      "title": "Kako izgleda prijava",
+      "items": [
+        {
+          "title": "Prijava",
+          "body": "Popunite kratak formular o ordinaciji."
+        },
+        {
+          "title": "Razgovor",
+          "body": "Javljamo se e-mailom i dogovaramo kratak razgovor."
+        },
+        {
+          "title": "Uvođenje",
+          "body": "Zajedno podešavamo ordinaciju i počinjemo sa radom."
+        }
+      ]
+    },
+    "existing": {
+      "title": "Već koristite MEDORA‑u?",
+      "body": "Prijavite se u aplikaciju.",
+      "cta": "Prijava"
+    }
   }
 }

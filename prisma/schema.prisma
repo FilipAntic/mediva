@@ -1076,3 +1076,41 @@ model Expense {
   @@unique([tenantId, id])
   @@index([tenantId, paidOn])
 }
+
+enum LeadKind {
+  demo_request
+  early_access
+  contact
+}
+
+enum LeadStatus {
+  new
+  contacted
+  closed
+}
+
+/// Requests from the public website (demo request, early access, contact). Platform-level: no clinic, no patient
+/// data. Written only by POST /api/public/leads (server-to-server, shared secret), read in /platform.
+model Lead {
+  id             String     @id @default(uuid()) @db.Uuid
+  kind           LeadKind
+  status         LeadStatus @default(new)
+  name           String
+  email          String
+  clinicName     String?
+  clinicType     String?
+  country        String?
+  message        String?
+  locale         String
+  /// Version of the consent text the visitor agreed to (privacy policy date).
+  consentVersion String
+  sourcePath     String?
+  /// SHA-256 of the visitor IP with a server-side salt (rate limiting only; the IP itself is not stored).
+  ipHash         String?
+  note           String?
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([ipHash, createdAt])
+}
