@@ -142,3 +142,12 @@ export function ageInYears(dateOfBirth: Date, onIsoDate: string): number {
   if (m < bm || (m === bm && d < bd)) age -= 1;
   return age;
 }
+
+/** Calendar-aware month addition that keeps the day (clamped to month end): 2026-01-31 + 1 → 2026-02-28. */
+export function addMonthsKeepDay(isoDate: string, months: number): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const target = new Date(Date.UTC(y, m - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d, lastDay));
+  return target.toISOString().slice(0, 10);
+}

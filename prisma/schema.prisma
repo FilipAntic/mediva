@@ -66,6 +66,8 @@ model Tenant {
   treatments       Treatment[]
   documents        MedicalDocument[]
   payments         Payment[]
+  aiTranscriptions AITranscription[]
+  aiExtractions    AIExtraction[]
 }
 
 model TenantSettings {
@@ -77,6 +79,10 @@ model TenantSettings {
   workingHours       Json
   slotIntervalMin    Int      @default(15)
   allowDoubleBooking Boolean  @default(false)
+  /// AI dictation (Phase 3). Off by default; enabling requires confirming data-processing agreements.
+  aiDictationEnabled     Boolean   @default(false)
+  aiDictationEnabledAt   DateTime? @db.Timestamptz(3)
+  aiDictationEnabledById String?   @db.Uuid
   /// Optional clinic contact data shown on documents.
   address            String?
   phone              String?
@@ -232,6 +238,7 @@ model Patient {
   treatments     Treatment[]
   documents      MedicalDocument[]
   payments       Payment[]
+  aiTranscriptions AITranscription[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, patientNumber])
@@ -568,6 +575,7 @@ model Visit {
   notes       ClinicalNote[]
   treatments  Treatment[]
   odontogram  OdontogramEntry[]
+  aiTranscriptions AITranscription[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, appointmentId])
@@ -625,13 +633,16 @@ model ClinicalNoteVersion {
   /// Follow-up date requested by the dentist (priority over generic recall rules in Phase 4).
   followUpDate     DateTime?       @db.Date
   amendmentReason  String?
-  /// Phase 3: set when content originated from an AI draft (always reviewed by a dentist before signing).
+  /// Set when content originated from an AI draft (always reviewed by a dentist before signing).
   aiAssisted       Boolean         @default(false)
+  /// The AI extraction the content came from (if any) — links the note to its transcript.
+  aiExtractionId   String?         @db.Uuid
   authorId         String          @db.Uuid
   createdAt        DateTime        @default(now()) @db.Timestamptz(3)
 
-  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  note   ClinicalNote @relation(fields: [tenantId, noteId], references: [tenantId, id], onDelete: Restrict)
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  note         ClinicalNote  @relation(fields: [tenantId, noteId], references: [tenantId, id], onDelete: Restrict)
+  aiExtraction AIExtraction? @relation(fields: [tenantId, aiExtractionId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, id])
   @@unique([noteId, version])
@@ -741,6 +752,67 @@ model Payment {
 
   @@unique([tenantId, id])
   @@index([tenantId, patientId, paidAt])
+}
+
+// ─────────────────────────────────────────────────────────────── AI dictation (Phase 3)
+//
+// Retention: MEDORA never stores dictation audio (processed in memory, sent to the speech-to-text
+// provider, discarded). The raw transcript is kept as part of the clinical record's provenance.
+
+enum AIJobStatus {
+  completed
+  failed
+}
+
+model AITranscription {
+  id                   String      @id @default(uuid()) @db.Uuid
+  tenantId             String      @db.Uuid
+  patientId            String      @db.Uuid
+  visitId              String      @db.Uuid
+  provider             String
+  model                String
+  status               AIJobStatus
+  /// Raw provider output (never edited).
+  transcript           String
+  /// Deterministic normalization (number words → digits, Cyrillic → Latin) used for extraction.
+  normalizedTranscript String
+  languageCode         String?
+  durationSec          Float?
+  errorCode            String?
+  createdById          String      @db.Uuid
+  createdAt            DateTime    @default(now()) @db.Timestamptz(3)
+
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient     Patient        @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  visit       Visit          @relation(fields: [tenantId, visitId], references: [tenantId, id], onDelete: Restrict)
+  extractions AIExtraction[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, visitId])
+}
+
+model AIExtraction {
+  id              String      @id @default(uuid()) @db.Uuid
+  tenantId        String      @db.Uuid
+  transcriptionId String      @db.Uuid
+  provider        String
+  model           String
+  status          AIJobStatus
+  /// Validated draft fields with evidence quotes and uncertainty flags.
+  output          Json?
+  warnings        Json?
+  inputTokens     Int?
+  outputTokens    Int?
+  errorCode       String?
+  createdById     String      @db.Uuid
+  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
+
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  transcription AITranscription       @relation(fields: [tenantId, transcriptionId], references: [tenantId, id], onDelete: Restrict)
+  noteVersions  ClinicalNoteVersion[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, transcriptionId])
 }
 
 // ─────────────────────────────────────────────────────────────── Audit

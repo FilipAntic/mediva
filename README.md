@@ -5,7 +5,8 @@ Modularni monolit, multi-tenant od prvog dana: svaka ordinacija je zaseban tenan
 
 > Status: **Faza 2 (stomatološki MVP)** — uz temelj iz Faze 1 (prijava, uloge, pacijenti, kalendar, dnevnik): zubni status (odontogram),
 > planovi terapije sa verzijom za pacijenta, posete sa kliničkim beleškama (potpisivanje i dopune), dokumenti i snimci, finansije pacijenta i cenovnik.
-> Sledi Faza 3 (glasovni AI za kliničke beleške).
+> **Faza 3a (AI diktiranje)**: stomatolog diktira na srpskom → ElevenLabs Scribe (transkripcija) → Claude (strukturisanje) →
+> nacrt beleške sa citatom izvora za svako polje → stomatolog pregleda i potpisuje.
 
 ## Stack
 
@@ -130,7 +131,14 @@ DATABASE_URL="<session pooler / direct>?schema=app" DIRECT_URL="<isto>" pnpm db:
 ```
 Migracije se namerno **ne** pokreću u Vercel build-u.
 
-### 3. Vercel
+### 3. AI diktiranje (opciono, po ordinaciji)
+- `ELEVENLABS_API_KEY`, `ANTHROPIC_API_KEY` u Vercel env (samo server). Opcije: `ELEVENLABS_BASE_URL` (EU), `ELEVENLABS_ZERO_RETENTION`, `CLAUDE_EXTRACTION_MODEL`.
+- Pre uključivanja za stvarne pacijente: ugovori o obradi podataka (DPA) sa ElevenLabs i Anthropic; preporuka: zero-retention / EU obrada gde je dostupno.
+- Vlasnik ordinacije uključuje funkciju u **Podešavanja → Ordinacija → AI diktiranje** (uz potvrdu ugovora). Podrazumevano je isključeno.
+- Pravila: audio se ne čuva; transkript se čuva; svako AI polje mora imati doslovan citat iz diktata (server proverava i odbacuje ostalo);
+  dijagnoza i šifra samo ako su izgovorene; datum kontrole računa server; ništa se ne upisuje bez potpisa stomatologa.
+
+### 4. Vercel
 1. Import repozitorijuma (framework: Next.js; Node 22 se čita iz `engines`).
 2. Environment Variables (Production):
 
@@ -144,7 +152,7 @@ Migracije se namerno **ne** pokreću u Vercel build-u.
 | `APP_URL` | `https://VAŠ-DOMEN` |
 | `DEFAULT_TIMEZONE` | `Europe/Belgrade` |
 
-### 4. Prva ordinacija
+### 5. Prva ordinacija
 ```bash
 pnpm exec dotenv -e .env.production -- tsx scripts/create-tenant.ts \
   --name "Stomatološka ordinacija …" --slug naziv --owner-email vlasnik@… --owner-name "Ime Prezime" --title "dr stom." --provider
@@ -162,7 +170,7 @@ Pogledajte [`docs/SECURITY-PRIVACY-CHECKLIST.md`](docs/SECURITY-PRIVACY-CHECKLIS
 
 - **Faza 1 — temelj** ✅ prijava, multi-tenant, uloge, pacijenti, kalendar, kontrolna tabla, dnevnik
 - **Faza 2 — stomatološki MVP** ✅ odontogram, planovi terapije, posete, klinički zapisi (sa istorijom izmena), dokumenti (Supabase Storage, privatno), finansijski pregled pacijenta, cenovnik
-- **Faza 3 — glasovni AI**: diktiranje na srpskom → strukturisana beleška → odobrenje stomatologa
+- **Faza 3 — glasovni AI**: ✅ 3a diktiranje → nacrt beleške → potpis; ⬜ 3b predlozi za zubni status i usluge (jednim klikom), evaluacija na ~30 test diktata
 - **Faza 4 — praćenje pacijenata**: propušteni termini, nedovršene terapije, zadaci, inbox, nacrti poruka
 - **Faza 5 — poslovanje**: uplate, troškovi, izveštaji, poslovni AI nad proverenim upitima
 - **Faza 6 — proširenje**: zalihe, AI za knjigovodstvo, praćenje propisa, portal za pacijente, AI recepcionar, druge delatnosti

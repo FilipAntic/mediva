@@ -18,24 +18,39 @@ export interface NoteValues {
   followUpDate: string | null;
 }
 
-function NoteFields({ v }: { v?: Partial<NoteValues> }) {
+/** Per-field AI provenance shown under the field (quote from the dictation) and highlight color. */
+export type AiFieldMeta = Partial<Record<keyof NoteValues, { evidence: string | null; uncertain: boolean }>>;
+
+function aiProps(meta: AiFieldMeta | undefined, key: keyof NoteValues, base: string, fallbackHint?: string) {
+  const m = meta?.[key];
+  if (!m) return { className: base, hint: fallbackHint };
+  return {
+    className: `${base} rounded-lg p-2 -m-2 ring-2 ${m.uncertain ? "ring-amber-300 bg-amber-50/60" : "ring-teal-200 bg-teal-50/40"}`,
+    hint: `${m.uncertain ? "⚠ Proverite — nesiguran AI predlog. " : "AI predlog. "}${m.evidence ? `Iz diktata: „${m.evidence}”` : ""}`,
+  };
+}
+
+function NoteFields({ v, ai }: { v?: Partial<NoteValues>; ai?: AiFieldMeta }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <TextAreaField name="chiefComplaint" label="Razlog dolaska / tegobe" rows={2} defaultValue={v?.chiefComplaint ?? ""} className="sm:col-span-2" />
-      <TextAreaField name="findings" label="Klinički nalaz" rows={3} defaultValue={v?.findings ?? ""} className="sm:col-span-2" />
-      <TextField name="diagnosisCode" label="Šifra dijagnoze (MKB-10)" placeholder="npr. K02.1" defaultValue={v?.diagnosisCode ?? ""} />
-      <TextField name="diagnosisText" label="Dijagnoza" defaultValue={v?.diagnosisText ?? ""} />
-      <TextAreaField name="treatmentText" label="Urađeno" rows={3} defaultValue={v?.treatmentText ?? ""} className="sm:col-span-2" />
-      <TextAreaField name="recommendations" label="Preporuke i uputstva" rows={2} defaultValue={v?.recommendations ?? ""} className="sm:col-span-2" />
-      <TextField name="followUpDate" label="Kontrola zakazati do" type="date" defaultValue={v?.followUpDate ?? ""} hint="Datum koji odredi doktor ima prednost nad opštim podsetnicima." />
+      <TextAreaField name="chiefComplaint" label="Razlog dolaska / tegobe" rows={2} defaultValue={v?.chiefComplaint ?? ""} {...aiProps(ai, "chiefComplaint", "sm:col-span-2")} />
+      <TextAreaField name="findings" label="Klinički nalaz" rows={3} defaultValue={v?.findings ?? ""} {...aiProps(ai, "findings", "sm:col-span-2")} />
+      <TextField name="diagnosisCode" label="Šifra dijagnoze (MKB-10)" placeholder="npr. K02.1" defaultValue={v?.diagnosisCode ?? ""} {...aiProps(ai, "diagnosisCode", "")} />
+      <TextField name="diagnosisText" label="Dijagnoza" defaultValue={v?.diagnosisText ?? ""} {...aiProps(ai, "diagnosisText", "")} />
+      <TextAreaField name="treatmentText" label="Urađeno" rows={3} defaultValue={v?.treatmentText ?? ""} {...aiProps(ai, "treatmentText", "sm:col-span-2")} />
+      <TextAreaField name="recommendations" label="Preporuke i uputstva" rows={2} defaultValue={v?.recommendations ?? ""} {...aiProps(ai, "recommendations", "sm:col-span-2")} />
+      <TextField name="followUpDate" label="Kontrola zakazati do" type="date" defaultValue={v?.followUpDate ?? ""} {...aiProps(ai, "followUpDate", "", "Datum koji odredi doktor ima prednost nad opštim podsetnicima.")} />
     </div>
   );
 }
 
-export function NoteEditor({ action, initial, canSign }: { action: Action; initial?: NoteValues; canSign: boolean }) {
+export function NoteEditor({
+  action, initial, canSign, ai, aiExtractionId,
+}: { action: Action; initial?: NoteValues; canSign: boolean; ai?: AiFieldMeta; aiExtractionId?: string | null }) {
   return (
     <ActionForm action={action} className="space-y-4">
-      <NoteFields v={initial} />
+      {aiExtractionId && <input type="hidden" name="aiExtractionId" value={aiExtractionId} />}
+      <NoteFields v={initial} ai={ai} />
       <FormMessage />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <SubmitButton variant="secondary" name="intent" value="draft">Sačuvaj nacrt</SubmitButton>

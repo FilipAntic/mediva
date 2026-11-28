@@ -56,7 +56,12 @@ export type AuditAction =
   | "document.archived"
   | "payment.recorded"
   | "payment.voided"
-  | "catalog.procedure_saved";
+  | "catalog.procedure_saved"
+  | "tenant.ai_dictation_changed"
+  | "ai.transcribed"
+  | "ai.transcription_failed"
+  | "ai.extracted"
+  | "ai.extraction_failed";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

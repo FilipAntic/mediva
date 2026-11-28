@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Allow opening the dev server via 127.0.0.1 as well as localhost (dev only).
   allowedDevOrigins: ["127.0.0.1"],
+  experimental: {
+    // Dictation audio is posted to a Server Action (max ~4 MB, below Vercel's 4.5 MB request limit).
+    serverActions: { bodySizeLimit: "4.4mb" },
+  },
   serverExternalPackages: ["@prisma/client", ".prisma/client"],
   turbopack: {
     rules: {

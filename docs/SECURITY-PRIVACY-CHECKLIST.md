@@ -14,7 +14,11 @@ Legend: ✅ implemented in code · 🔶 partially / needs configuration · ⬜ o
 - ⬜ Procedure for data-subject requests (access, rectification, restriction) consistent with medical-record retention duties
 - ⬜ Records of processing activities; DPIA for health-data processing
 - ⬜ Privacy notice for patients and staff; consent wording for reminders (consents are recorded with history ✅)
-- ⬜ Before Phase 3 (voice AI): no identifiable patient data to external AI providers until contracts, DPA and data-flow review are done
+- ⬜ AI dictation (Phase 3): DPAs with ElevenLabs (speech-to-text) and Anthropic (extraction); transfer basis; zero-retention / EU residency where available
+- ✅ AI dictation is off by default per clinic; enabling requires an owner/admin confirmation (audited)
+- ✅ Dictation audio is never stored by MEDORA; no patient identifiers are sent to AI providers (staff instructed not to say names)
+- ✅ AI output validated server-side: verbatim evidence required per field, FDI tooth checks, no model-computed dates; dentist signs every note
+- ✅ AI provenance kept: transcript, extraction, model, and `aiAssisted` flag on note versions; audit logs contain metadata only
 
 ## 2. Tenant isolation & authorization
 - ✅ Server-side permission checks in every service function (`assertPermission`)

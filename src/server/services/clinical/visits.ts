@@ -7,6 +7,7 @@ import { parseInput } from "../../validate";
 import { amendmentSchema, noteContentSchema, treatmentSchema, voidSchema, type NoteContent } from "@/lib/validation";
 import { todayIn, utcToZoned } from "@/lib/dates";
 import { requirePatient } from "./common";
+import { assertExtractionForVisit } from "./dictation";
 import { z } from "zod";
 
 // ── Visits ───────────────────────────────────────────────────────────────────
@@ -142,15 +143,20 @@ export function currentVersion(versions: ClinicalNoteVersion[]): ClinicalNoteVer
 }
 
 /** Create or update the DRAFT note of a visit. Signed notes cannot be edited (use amendNote). */
+const aiRefSchema = z.object({ aiExtractionId: z.uuid().optional().nullable().or(z.literal("")) });
+
 export async function saveNoteDraft(ctx: TenantContext, visitId: string, noteId: string | null, raw: unknown) {
   assertPermission(ctx, "clinical.write");
   const content = parseInput(noteContentSchema, raw);
+  const aiExtractionId = parseInput(aiRefSchema, raw).aiExtractionId || null;
+  if (aiExtractionId) await assertExtractionForVisit(ctx, aiExtractionId, visitId);
+  const ai = aiExtractionId ? { aiAssisted: true, aiExtractionId } : {};
   const db = tenantDb(ctx.tenantId);
   return db.$transaction(async (tx) => {
     const visit = await requireOpenVisit(tx, visitId);
     if (!noteId) {
       const note = await tx.clinicalNote.create({ data: { tenantId: ctx.tenantId, patientId: visit.patientId, visitId, createdById: ctx.userId } });
-      await tx.clinicalNoteVersion.create({ data: { ...toVersionData(content), tenantId: ctx.tenantId, noteId: note.id, version: 1, kind: "draft", authorId: ctx.userId } });
+      await tx.clinicalNoteVersion.create({ data: { ...toVersionData(content), ...ai, tenantId: ctx.tenantId, noteId: note.id, version: 1, kind: "draft", authorId: ctx.userId } });
       await audit(ctx, { action: "note.draft_saved", entityType: "ClinicalNote", entityId: note.id, metadata: { visitId } }, tx);
       return note;
     }
@@ -159,7 +165,8 @@ export async function saveNoteDraft(ctx: TenantContext, visitId: string, noteId:
     if (note.status !== "draft") throw conflict("Beleška je potpisana. Izmene se unose kao dopuna sa razlogom.");
     const draft = note.versions.find((v) => v.kind === "draft");
     if (!draft) throw new Error("Draft version missing");
-    await tx.clinicalNoteVersion.update({ where: { id: draft.id }, data: { ...toVersionData(content), authorId: ctx.userId } });
+    // AI assistance is sticky: once a draft contained AI content, later manual edits keep the flag.
+    await tx.clinicalNoteVersion.update({ where: { id: draft.id }, data: { ...toVersionData(content), ...ai, authorId: ctx.userId } });
     await audit(ctx, { action: "note.draft_saved", entityType: "ClinicalNote", entityId: note.id, metadata: { visitId } }, tx);
     return note;
   });

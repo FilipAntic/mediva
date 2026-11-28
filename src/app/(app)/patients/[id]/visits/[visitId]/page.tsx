@@ -16,7 +16,9 @@ import { formatDate, formatDateTime } from "@/lib/dates";
 import { findingLabel, formatSurfaces } from "@/lib/dental";
 import { formatMoney, fromPara, sumPara } from "@/lib/money";
 import type { ClinicalNoteVersion } from "@prisma/client";
-import { AmendForm, CloseVisitButton, NoteEditor, TreatmentForm, VoidButton, type NoteValues } from "./visit-forms";
+import { AmendForm, CloseVisitButton, TreatmentForm, VoidButton, type NoteValues } from "./visit-forms";
+import { NoteComposer } from "./note-composer";
+import { tenantDb } from "@/server/db/tenant-db";
 import { amendNoteAction, closeVisitAction, recordTreatmentAction, saveNoteAction, voidTreatmentAction } from "../actions";
 
 export const metadata: Metadata = { title: "Poseta" };
@@ -76,6 +78,9 @@ export default async function VisitPage({ params }: PageProps<"/patients/[id]/vi
     ? await Promise.all([listProcedures(ctx, { activeOnly: true }), openPlanItems(ctx, id)])
     : [[], []];
   const hasDraft = visit.notes.some((n) => n.status === "draft");
+  const dictationEnabled = open && canWrite
+    ? !!(await tenantDb(ctx.tenantId).tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { aiDictationEnabled: true } }))?.aiDictationEnabled
+    : false;
   const activeTreatments = visit.treatments.filter((tr) => !tr.voidedAt);
   const total = fromPara(sumPara(activeTreatments.map((tr) => tr.price)));
 
@@ -110,7 +115,7 @@ export default async function VisitPage({ params }: PageProps<"/patients/[id]/vi
                 <div key={n.id} className="space-y-2">
                   <Badge tone="amber">Nacrt sačuvan {formatDateTime(n.updatedAt, tz)} · {name(cur?.authorId ?? null)}</Badge>
                   {open && canWrite ? (
-                    <NoteEditor key={`${n.id}-${n.updatedAt.toISOString()}`} action={saveNoteAction.bind(null, id, visitId, n.id)} initial={values(cur)} canSign={canSign} />
+                    <NoteComposer key={`${n.id}-${n.updatedAt.toISOString()}`} visitId={visitId} dictationEnabled={dictationEnabled} action={saveNoteAction.bind(null, id, visitId, n.id)} initial={values(cur)} canSign={canSign} />
                   ) : (
                     cur && <NoteContent v={cur} />
                   )}
@@ -124,6 +129,7 @@ export default async function VisitPage({ params }: PageProps<"/patients/[id]/vi
                   <Badge tone="green">Potpisano</Badge>
                   {n.signedAt && <span>{name(n.signedById)} · {formatDateTime(n.signedAt, tz)}</span>}
                   {amendments.length > 0 && <Badge tone="violet">{amendments.length} dopuna</Badge>}
+                  {n.versions.some((v) => v.aiAssisted) && <Badge tone="teal">AI diktat · pregledao i potpisao doktor</Badge>}
                 </div>
                 {cur && <NoteContent v={cur} />}
                 {n.versions.length > 1 && (
@@ -152,12 +158,12 @@ export default async function VisitPage({ params }: PageProps<"/patients/[id]/vi
             );
           })}
           {open && canWrite && !hasDraft && visit.notes.length === 0 && (
-            <NoteEditor key="new-0" action={saveNoteAction.bind(null, id, visitId, null)} canSign={canSign} />
+            <NoteComposer key="new-0" visitId={visitId} dictationEnabled={dictationEnabled} action={saveNoteAction.bind(null, id, visitId, null)} canSign={canSign} />
           )}
           {open && canWrite && !hasDraft && visit.notes.length > 0 && (
             <details>
               <summary className="cursor-pointer text-sm font-medium text-teal-700">+ Dodaj još jednu belešku u ovu posetu</summary>
-              <div className="mt-3"><NoteEditor key={`new-${visit.notes.length}`} action={saveNoteAction.bind(null, id, visitId, null)} canSign={canSign} /></div>
+              <div className="mt-3"><NoteComposer key={`new-${visit.notes.length}`} visitId={visitId} dictationEnabled={dictationEnabled} action={saveNoteAction.bind(null, id, visitId, null)} canSign={canSign} /></div>
             </details>
           )}
           {visit.notes.length === 0 && !(open && canWrite) && <p className="text-sm text-slate-500">Nema beleške za ovu posetu.</p>}

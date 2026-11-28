@@ -27,6 +27,8 @@ export const TENANT_MODELS = new Set<string>([
   "Treatment",
   "MedicalDocument",
   "Payment",
+  "AITranscription",
+  "AIExtraction",
 ]);
 
 const WHERE_OPS = new Set([
