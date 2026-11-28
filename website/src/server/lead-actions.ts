@@ -25,10 +25,11 @@ function ipHash(ip: string | null) {
 export async function submitLead(kind: LeadFormKind, _prev: LeadFormState, fd: FormData): Promise<LeadFormState> {
   // Honeypot: humans never see or fill this field. Pretend success to bots without storing anything.
   if (String(fd.get("website") ?? "").trim() !== "") return { status: "success" };
-  const startedAt = Number(fd.get("t") ?? 0);
-  if (!startedAt || Date.now() - startedAt < MIN_FILL_MS) return { status: "error", reason: "tooFast" };
+  // Duration measured in the browser (start: first focus, end: submit) — independent of clock differences.
+  const elapsed = Number(fd.get("elapsed") ?? 0);
+  if (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) return { status: "error", reason: "tooFast" };
 
-  const raw = Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith("$ACTION") && k !== "website" && k !== "t"));
+  const raw = Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith("$ACTION") && k !== "website" && k !== "elapsed"));
   const parsed = leadSchemas[kind].safeParse(raw);
   if (!parsed.success) return { status: "invalid", errors: fieldErrors(parsed.error) };
 

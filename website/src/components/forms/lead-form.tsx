@@ -53,11 +53,12 @@ export function LeadForm({ kind, idPrefix = kind }: { kind: LeadFormKind; idPref
           return;
         }
         setClientErrors(null);
+        // Fill time measured entirely on the visitor's clock (server and browser clocks often differ by seconds).
+        fd.set("elapsed", String(startedAt ? Date.now() - startedAt : 0));
         startTransition(() => action(fd));
       }}
       className="space-y-5"
     >
-      <input type="hidden" name="t" value={startedAt || ""} />
       {/* Honeypot (hidden from people and assistive tech) */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor={id("website")}>{t("fields.website")}</label>

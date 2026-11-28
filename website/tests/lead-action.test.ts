@@ -5,9 +5,9 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "sr" }));
 
 const { submitLead } = await import("@/server/lead-actions");
 
-function form(fields: Record<string, string>, startedMsAgo = 10_000) {
+function form(fields: Record<string, string>, elapsedMs = 10_000) {
   const fd = new FormData();
-  fd.set("t", String(Date.now() - startedMsAgo));
+  fd.set("elapsed", String(elapsedMs));
   fd.set("website", "");
   for (const [k, v] of Object.entries(fields)) fd.set(k, v);
   return fd;
@@ -32,8 +32,11 @@ describe("submitLead (website server action)", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("rejects forms submitted faster than a person can fill them", async () => {
+  it("rejects forms submitted faster than a person can fill them (duration from the browser, not clock comparison)", async () => {
     expect(await submitLead("demo", { status: "idle" }, form(valid, 500))).toEqual({ status: "error", reason: "tooFast" });
+    const noTiming = form(valid);
+    noTiming.delete("elapsed");
+    expect(await submitLead("demo", { status: "idle" }, noTiming)).toEqual({ status: "error", reason: "tooFast" });
   });
 
   it("returns field error keys (translated in the UI) for invalid input", async () => {
