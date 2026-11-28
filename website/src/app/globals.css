@@ -99,9 +99,10 @@
 }
 
 /* Hero entrance (CSS only — visible without JavaScript, no layout shift). */
+/* Transform only — the text is visible from the first frame, so the largest paint is never delayed. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(10px); }
+  to { transform: none; }
 }
 @keyframes float-slow {
   0%, 100% { transform: translateY(0); }
