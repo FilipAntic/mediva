@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatMoney } from "@/lib/format";
 import { Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 /** Data-driven plans. The monthly/annual toggle only appears once real prices exist (see content/pricing.ts). */
 export function PricingPlans() {
   const t = useTranslations("pricing");
-  const format = useFormatter();
+  const locale = useLocale();
   const [period, setPeriod] = useState<"monthly" | "annual">("monthly");
   return (
     <div>
@@ -34,7 +35,7 @@ export function PricingPlans() {
               <h3 className={cn("mt-5 text-2xl font-bold", plan.highlighted && "text-white")}>{t(`plans.${plan.key}.name`)}</h3>
               <p className={cn("mt-1 text-sm", plan.highlighted ? "text-on-navy-muted" : "text-muted")}>{t(`plans.${plan.key}.tagline`)}</p>
               <p className={cn("mt-6 font-display text-2xl font-bold", plan.highlighted ? "text-white" : "text-ink")}>
-                {plan.price ? format.number(plan.price[period], { style: "currency", currency: "RSD", maximumFractionDigits: 0 }) : t(`plans.${plan.key}.price`)}
+                {plan.price ? formatMoney(locale, plan.price[period]) : t(`plans.${plan.key}.price`)}
               </p>
               <ul className="mt-6 flex-1 space-y-3">
                 {features.map((f) => (

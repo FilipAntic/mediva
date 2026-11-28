@@ -17,6 +17,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The repository also contains the clinic app (its own lockfile at the root); this app's root is this folder.
+  turbopack: { root: __dirname },
   allowedDevOrigins: ["127.0.0.1"],
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { formatDate } from "@/lib/format";
 import { ArrowLeft, ArrowRight, Info } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
@@ -61,8 +62,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/resou
   const t = await getTranslations("resources");
   const nav = await getTranslations("nav");
   const tf = await getTranslations("features");
-  const format = await getFormatter();
-  const date = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00Z`), { dateStyle: "long" });
+  const date = (iso: string) => formatDate(locale, new Date(`${iso}T12:00:00Z`));
   const feature = a.feature ? FEATURES.find((f) => f.key === a.feature) : null;
   const related = a.related.map((k) => ARTICLES.find((x) => x.translationKey === k && x.locale === locale && x.status === "published")).filter(Boolean);
   const url = absoluteUrl({ pathname: "/resources/[slug]", params: { slug } }, locale);

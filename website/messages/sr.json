@@ -131,7 +131,7 @@
     },
     "websiteBuilder": {
       "name": "Sajt za ordinaciju",
-      "description": "Jednostavan sajt ordinacije sa uslugama, timom i online zahtevom za termin, iz podataka u MEDORA-i.",
+      "description": "Jednostavan sajt ordinacije sa uslugama, timom i online zahtevom za termin, iz podataka u MEDORA‑i.",
       "benefit": "Prisustvo na internetu bez posebnog projekta."
     }
   },
@@ -396,7 +396,7 @@
         "a": "Da. Stomatolog diktira na srpskom, a MEDORA pravi nacrt beleške sa strukturisanim poljima. Funkciju uključuje vlasnik ordinacije, a svaki nacrt mora pregledati i potpisati stomatolog. Audio snimak se ne čuva."
       },
       {
-        "q": "Mogu li da isprobam MEDORA-u pre prijave?",
+        "q": "Mogu li da isprobam MEDORA‑u pre prijave?",
         "a": "Da. Interaktivni demo na ovom sajtu prikazuje glavne delove aplikacije sa izmišljenim podacima, bez registracije."
       },
       {
@@ -609,7 +609,7 @@
           },
           {
             "q": "Da li se čuva snimak glasa?",
-            "a": "Ne. Snimak se koristi samo za prepoznavanje govora i ne čuva se u MEDORA-i."
+            "a": "Ne. Snimak se koristi samo za prepoznavanje govora i ne čuva se u MEDORA‑i."
           }
         ]
       },
@@ -1094,7 +1094,7 @@
       ]
     },
     "day": {
-      "title": "Jedan dan u ordinaciji sa MEDORA-om",
+      "title": "Jedan dan u ordinaciji sa MEDORA‑om",
       "steps": [
         {
           "time": "08:00",
@@ -1177,7 +1177,7 @@
     },
     "faq": [
       {
-        "q": "Koliko traje uvođenje MEDORA-e u ordinaciju?",
+        "q": "Koliko traje uvođenje MEDORA‑e u ordinaciju?",
         "a": "Zavisi od veličine ordinacije i podataka koje prenosite. Osnovno podešavanje (tim, radno vreme, cenovnik) obično je pitanje jednog sastanka."
       },
       {
@@ -1189,7 +1189,7 @@
         "a": "Da. MEDORA je veb aplikacija i radi u pregledaču na računaru, tabletu i telefonu."
       },
       {
-        "q": "Šta je sa podacima ako prestanemo da koristimo MEDORA-u?",
+        "q": "Šta je sa podacima ako prestanemo da koristimo MEDORA‑u?",
         "a": "Podaci pripadaju ordinaciji. Uslove izvoza i predaje podataka definišemo ugovorom pre početka rada."
       }
     ]
@@ -1422,5 +1422,319 @@
     "relatedFeature": "Povezana funkcija",
     "backToList": "Svi resursi",
     "empty": "Uskoro novi tekstovi."
+  },
+  "demo": {
+    "meta": {
+      "title": "Interaktivni demo",
+      "description": "Isprobajte MEDORA bez registracije: kontrolna tabla, kalendar, karton pacijenta, odontogram, simulacija AI diktiranja i poslovni uvidi — sa izmišljenim podacima."
+    },
+    "hero": {
+      "eyebrow": "Interaktivni demo",
+      "title": "Isprobajte MEDORA‑u, bez registracije",
+      "lead": "Prođite kroz glavne delove aplikacije na primeru izmišljene ordinacije. Sve radi u vašem pregledaču — ništa se ne šalje i ne čuva.",
+      "badge": "Interaktivna demonstracija — izmišljeni podaci",
+      "notes": [
+        "Svi pacijenti, brojevi i beleške su izmišljeni.",
+        "AI diktiranje je simulacija sa unapred pripremljenim primerom; mikrofon se ne koristi.",
+        "Ovo nije medicinski alat i ne daje medicinske savete."
+      ]
+    },
+    "loading": "Učitavanje demoa…",
+    "clinic": "Ordinacija Osmeh (demo)",
+    "nav": {
+      "label": "Delovi demoa",
+      "dashboard": "Kontrolna tabla",
+      "calendar": "Kalendar",
+      "patient": "Karton pacijenta",
+      "odontogram": "Odontogram",
+      "voice": "AI diktiranje",
+      "insights": "Poslovni uvidi"
+    },
+    "procedures": {
+      "exam": "Pregled",
+      "scaling": "Uklanjanje kamenca",
+      "filling": "Plomba (kompozit)",
+      "rootCanal": "Lečenje kanala",
+      "extraction": "Vađenje zuba",
+      "crown": "Krunica",
+      "xray": "RTG snimak",
+      "whitening": "Izbeljivanje",
+      "control": "Kontrola"
+    },
+    "status": {
+      "completed": "Završen",
+      "noShow": "Nije došao",
+      "cancelled": "Otkazan",
+      "arrived": "Stigao",
+      "inProgress": "U toku",
+      "scheduled": "Zakazan",
+      "confirmed": "Potvrđen"
+    },
+    "medical": {
+      "penicillin": "penicilin",
+      "latex": "lateks",
+      "ibuprofen": "ibuprofen",
+      "hypertension": "povišen pritisak",
+      "diabetes": "dijabetes",
+      "anticoagulant": "antikoagulantna terapija",
+      "antihypertensive": "lek za pritisak",
+      "metformin": "metformin"
+    },
+    "dashboard": {
+      "title": "Dobro jutro, dr Kovačević",
+      "subtitle": "Pregled dana — {date}",
+      "todayAppointments": "Današnji termini",
+      "totalPatients": "Pacijenata",
+      "pendingFollowups": "Za kontaktirati",
+      "collectedWeek": "Naplaćeno u poslednjih 7 dana",
+      "dailyOverview": "Raspored za danas",
+      "recentActivity": "Nedavna aktivnost",
+      "businessSummary": "Naplata po danima (poslednjih 7 dana)",
+      "minutesAgo": "pre {minutes} min",
+      "activity": {
+        "signed": "Potpisana beleška — {patient}",
+        "payment": "Evidentirana uplata — {patient}",
+        "booked": "Zakazan termin — {patient}",
+        "dictated": "AI nacrt beleške — {patient}",
+        "arrived": "Pacijent stigao — {patient}"
+      },
+      "followupKinds": {
+        "missed": "Propušten termin",
+        "recall": "Redovna kontrola",
+        "plan": "Nezavršen plan terapije",
+        "balance": "Dugovanje",
+        "dentistDate": "Kontrola po preporuci doktora"
+      },
+      "followupsTitle": "Zadaci praćenja",
+      "due": "rok {date}"
+    },
+    "calendar": {
+      "day": "Dan",
+      "week": "Nedelja",
+      "today": "Danas",
+      "prev": "Prethodni",
+      "next": "Sledeći",
+      "date": "Datum",
+      "view": "Prikaz",
+      "allDoctors": "Svi doktori",
+      "empty": "Nema termina za ovaj dan.",
+      "count": "Termina: {count}",
+      "closed": "Ne radi",
+      "detail": {
+        "title": "Detalji termina",
+        "patient": "Pacijent",
+        "time": "Vreme",
+        "provider": "Doktor",
+        "chair": "Stolica",
+        "procedure": "Vrsta",
+        "status": "Status",
+        "duration": "Trajanje",
+        "minutes": "{minutes} min",
+        "close": "Zatvori",
+        "openPatient": "Otvori karton"
+      }
+    },
+    "patient": {
+      "select": "Pacijent",
+      "record": "Karton br. {number}",
+      "age": "{age} god.",
+      "phone": "Telefon",
+      "city": "Mesto",
+      "tabs": {
+        "overview": "Pregled",
+        "appointments": "Termini",
+        "notes": "Posete i beleške",
+        "plan": "Plan terapije",
+        "documents": "Dokumenti",
+        "finance": "Finansije"
+      },
+      "allergies": "Alergije",
+      "conditions": "Hronične bolesti",
+      "medications": "Terapija",
+      "none": "Nema podataka",
+      "consents": "Saglasnosti",
+      "sms": "SMS podsetnici",
+      "email": "E-mail podsetnici",
+      "yes": "Da",
+      "no": "Ne",
+      "noAppointments": "Nema termina.",
+      "signed": "Potpisano",
+      "notes": [
+        {
+          "daysAgo": 2,
+          "title": "Lečenje kanala, zub 36",
+          "body": "Trepanacija, čišćenje i ispiranje kanala, postavljen privremeni lek. Kontrola za 7 dana."
+        },
+        {
+          "daysAgo": 34,
+          "title": "Plomba, zub 24 — planirano",
+          "body": "Karijes na mezijalnoj površini zuba 24. Planirana kompozitna plomba."
+        },
+        {
+          "daysAgo": 180,
+          "title": "Sistematski pregled",
+          "body": "Uklonjen kamenac. Preporučena kontrola za šest meseci."
+        }
+      ],
+      "plan": {
+        "title": "Plan: sanacija gornje i donje vilice",
+        "items": [
+          {
+            "tooth": 36,
+            "procedure": "rootCanal",
+            "status": "inProgress"
+          },
+          {
+            "tooth": 37,
+            "procedure": "crown",
+            "status": "planned"
+          },
+          {
+            "tooth": 24,
+            "procedure": "filling",
+            "status": "planned"
+          },
+          {
+            "tooth": 16,
+            "procedure": "filling",
+            "status": "done"
+          }
+        ],
+        "statuses": {
+          "planned": "Planirano",
+          "inProgress": "U toku",
+          "done": "Završeno"
+        },
+        "total": "Procena otvorenih stavki"
+      },
+      "documents": [
+        {
+          "name": "RTG zub 36 — pre lečenja",
+          "kind": "RTG snimak"
+        },
+        {
+          "name": "Saglasnost za lečenje kanala",
+          "kind": "Saglasnost"
+        },
+        {
+          "name": "Ortopan — pregled",
+          "kind": "RTG snimak"
+        }
+      ],
+      "docNote": "U aplikaciji se snimci čuvaju u privatnom skladištu i otvaraju preko kratkotrajnog linka.",
+      "finance": {
+        "charged": "Zaduženo",
+        "paid": "Plaćeno",
+        "balance": "Saldo",
+        "item": "Stavka",
+        "date": "Datum",
+        "amount": "Iznos",
+        "payment": "Uplata — {method}",
+        "methods": {
+          "cash": "gotovina",
+          "card": "kartica",
+          "transfer": "na račun"
+        }
+      },
+      "noPlan": "Nema aktivnog plana terapije.",
+      "noDocuments": "Nema dokumenata.",
+      "noNotes": "Nema poseta."
+    },
+    "odontogram": {
+      "title": "Odontogram — {patient}",
+      "upper": "Gornja vilica",
+      "lower": "Donja vilica",
+      "prompt": "Izaberite zub da vidite nalaz i planirani rad.",
+      "tooth": "Zub {number}",
+      "states": {
+        "healthy": "Zdrav",
+        "filling": "Plomba",
+        "caries": "Karijes",
+        "rootCanal": "Lečenje kanala u toku",
+        "crown": "Krunica",
+        "missing": "Nedostaje",
+        "plannedFilling": "Planirana plomba",
+        "plannedCrown": "Planirana krunica"
+      },
+      "details": {
+        "healthy": "Bez evidentiranih nalaza.",
+        "filling": "Kompozitna plomba, evidentirana u prethodnoj poseti.",
+        "caries": "Karijes na mezijalnoj površini. Planirana plomba.",
+        "rootCanal": "Lečenje kanala započeto; privremeni lek postavljen. Sledeća faza za 7 dana.",
+        "crown": "Metalokeramička krunica.",
+        "missing": "Zub nedostaje.",
+        "plannedFilling": "U planu terapije: kompozitna plomba.",
+        "plannedCrown": "U planu terapije: krunica posle završenog lečenja."
+      },
+      "legend": "Legenda",
+      "disclaimer": "Simulirani prikaz sa izmišljenim nalazima. Nije dijagnostički alat."
+    },
+    "voice": {
+      "intro": "Simulacija diktiranja: kliknite na mikrofon i pogledajte kako diktat postaje strukturisan nacrt. Koristi se unapred pripremljen primer — vaš mikrofon se ne uključuje.",
+      "start": "Pokreni simulaciju diktiranja",
+      "recording": "Simulacija snimanja…",
+      "transcriptTitle": "Transkript",
+      "transcript": "Pacijent, zub trideset šest. Urađeno čišćenje kanala, ispiranje i postavljen privremeni lek. Kontrola za sedam dana.",
+      "normalized": "Normalizovano: „trideset šest“ → 36, „sedam dana“ → 7 dana",
+      "generate": "Generiši nacrt",
+      "generating": "Pravi se nacrt…",
+      "draftTitle": "Nacrt beleške",
+      "fields": {
+        "tooth": "Zub",
+        "procedure": "Postupak",
+        "medication": "Terapija",
+        "followUp": "Kontrola"
+      },
+      "values": {
+        "tooth": "36",
+        "procedure": "Čišćenje i ispiranje kanala",
+        "medication": "Privremeni lek postavljen",
+        "followUp": "Za 7 dana"
+      },
+      "sources": {
+        "tooth": "zub trideset šest",
+        "procedure": "čišćenje kanala, ispiranje",
+        "medication": "postavljen privremeni lek",
+        "followUp": "kontrola za sedam dana"
+      },
+      "source": "Izvor iz diktata",
+      "editHint": "Sva polja se mogu izmeniti pre potpisa.",
+      "approve": "Odobri i potpiši",
+      "approvedTitle": "Beleška bi sada bila potpisana",
+      "approvedBody": "U aplikaciji bi potpisana beleška postala deo kartona, sa oznakom da je nastala uz pomoć AI. U demou se ništa ne čuva.",
+      "reset": "Pokreni ponovo",
+      "disclaimer": "AI ne postavlja dijagnozu. Nacrt uvek proverava i potpisuje stomatolog.",
+      "steps": [
+        "Snimanje",
+        "Transkript",
+        "Nacrt",
+        "Potvrda"
+      ]
+    },
+    "insights": {
+      "intro": "Izaberite pitanje. Odgovori se računaju iz izmišljenih podataka demoa — nijedan broj nije izmišljen u hodu.",
+      "label": "Ilustrativni podaci",
+      "questions": {
+        "revenue": "Koliko je naplaćeno ovog meseca?",
+        "treatments": "Koje usluge su najčešće?",
+        "week": "Koliko termina je zakazano ove nedelje?",
+        "followups": "Koji zadaci praćenja čekaju?"
+      },
+      "answers": {
+        "revenue": "Ovog meseca naplaćeno je {amount} kroz {count} uplata.",
+        "treatments": "Najčešće usluge u poslednjih 30 dana:",
+        "week": "Ove nedelje je zakazano {count} termina, od toga {remaining} preostalih.",
+        "followups": "Na čekanju je {count} zadataka praćenja:"
+      },
+      "computed": "Izračunato iz demo podataka",
+      "times": "{count}×",
+      "planned": "AI poslovni asistent u aplikaciji je planiran; ovde su odgovori unapred definisani proračuni."
+    },
+    "cta": {
+      "title": "Želite da vidite MEDORA‑u sa podacima vaše ordinacije?",
+      "body": "Zakažite kratku prezentaciju ili se prijavite za rani pristup.",
+      "primary": "Zatraži demo",
+      "secondary": "Rani pristup"
+    }
   }
 }

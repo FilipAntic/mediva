@@ -138,7 +138,7 @@ export const ARTICLES: Article[] = [
       { type: "p", text: "Ako doktor odredi kontrolu za šest meseci, taj datum treba da postane zadatak, a ne napomena u svesci. Kada pacijent zakaže, zadatak se zatvara." },
       { type: "h2", text: "5. Pratite brojeve" },
       { type: "p", text: "Koliko je termina propušteno ovog meseca i koliko je tih pacijenata ponovo zakazalo? Kada to vidite, lakše je proceniti šta pomaže." },
-      { type: "note", text: "U MEDORA-i se propušteni i otkazani termini, kontrole i nezavršene terapije automatski pretvaraju u zadatke za recepciju. Automatsko slanje poruka je u razvoju — danas MEDORA priprema nacrt poruke koji šalje zaposleni." },
+      { type: "note", text: "U MEDORA‑i se propušteni i otkazani termini, kontrole i nezavršene terapije automatski pretvaraju u zadatke za recepciju. Automatsko slanje poruka je u razvoju — danas MEDORA priprema nacrt poruke koji šalje zaposleni." },
     ],
   },
   {

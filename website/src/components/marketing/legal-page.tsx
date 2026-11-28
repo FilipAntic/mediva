@@ -1,5 +1,6 @@
 import { Fragment } from "react";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate } from "@/lib/format";
 import { CONTACT_EMAIL, OPERATOR } from "@/lib/site";
 import { PageHero } from "./blocks";
 
@@ -9,7 +10,7 @@ export const LEGAL_UPDATED = new Date("2026-11-29T12:00:00Z");
 export async function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   const t = await getTranslations("legal");
   const footer = await getTranslations("footer");
-  const format = await getFormatter();
+  const locale = await getLocale();
   const sections = t.raw(`${kind}.sections`) as { title: string; body: string }[];
   const fields = (["name", "address", "registrationNo", "taxId"] as const).filter((k) => OPERATOR[k]);
   return (
@@ -17,7 +18,7 @@ export async function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
       <PageHero title={t(`${kind}.title`)} lead={t(`${kind}.lead`)} crumbs={[{ name: footer(kind), href: kind === "privacy" ? "/privacy" : "/terms" }]} />
       <div className="container-page pb-24">
         <div className="max-w-3xl">
-          <p className="text-sm text-muted">{t("updated", { date: format.dateTime(LEGAL_UPDATED, { dateStyle: "long" }) })}</p>
+          <p className="text-sm text-muted">{t("updated", { date: formatDate(locale, LEGAL_UPDATED) })}</p>
           <div className="mt-10 space-y-10">
             {sections.map((s, i) => (
               <section key={s.title} aria-labelledby={`s${i}`}>

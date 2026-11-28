@@ -1422,5 +1422,319 @@
     "relatedFeature": "Related feature",
     "backToList": "All resources",
     "empty": "New articles coming soon."
+  },
+  "demo": {
+    "meta": {
+      "title": "Interactive demo",
+      "description": "Try MEDORA without registering: dashboard, calendar, patient record, odontogram, AI dictation simulation and business insights — with fictional data."
+    },
+    "hero": {
+      "eyebrow": "Interactive demo",
+      "title": "Try MEDORA, no registration needed",
+      "lead": "Walk through the main parts of the application using a fictional clinic. Everything runs in your browser — nothing is sent or stored.",
+      "badge": "Interactive demonstration — fictional data",
+      "notes": [
+        "All patients, numbers and notes are fictional.",
+        "AI dictation is a simulation with a prepared example; your microphone is not used.",
+        "This is not a medical tool and does not give medical advice."
+      ]
+    },
+    "loading": "Loading the demo…",
+    "clinic": "Smile Clinic (demo)",
+    "nav": {
+      "label": "Demo sections",
+      "dashboard": "Dashboard",
+      "calendar": "Calendar",
+      "patient": "Patient record",
+      "odontogram": "Odontogram",
+      "voice": "AI dictation",
+      "insights": "Business insights"
+    },
+    "procedures": {
+      "exam": "Examination",
+      "scaling": "Scaling",
+      "filling": "Filling (composite)",
+      "rootCanal": "Root canal treatment",
+      "extraction": "Extraction",
+      "crown": "Crown",
+      "xray": "X-ray",
+      "whitening": "Whitening",
+      "control": "Check-up"
+    },
+    "status": {
+      "completed": "Completed",
+      "noShow": "No-show",
+      "cancelled": "Cancelled",
+      "arrived": "Arrived",
+      "inProgress": "In progress",
+      "scheduled": "Scheduled",
+      "confirmed": "Confirmed"
+    },
+    "medical": {
+      "penicillin": "penicillin",
+      "latex": "latex",
+      "ibuprofen": "ibuprofen",
+      "hypertension": "high blood pressure",
+      "diabetes": "diabetes",
+      "anticoagulant": "anticoagulant therapy",
+      "antihypertensive": "blood pressure medication",
+      "metformin": "metformin"
+    },
+    "dashboard": {
+      "title": "Good morning, Dr Kovačević",
+      "subtitle": "Today's overview — {date}",
+      "todayAppointments": "Today's appointments",
+      "totalPatients": "Patients",
+      "pendingFollowups": "To contact",
+      "collectedWeek": "Collected in the last 7 days",
+      "dailyOverview": "Today's schedule",
+      "recentActivity": "Recent activity",
+      "businessSummary": "Collections by day (last 7 days)",
+      "minutesAgo": "{minutes} min ago",
+      "activity": {
+        "signed": "Note signed — {patient}",
+        "payment": "Payment recorded — {patient}",
+        "booked": "Appointment booked — {patient}",
+        "dictated": "AI draft note — {patient}",
+        "arrived": "Patient arrived — {patient}"
+      },
+      "followupKinds": {
+        "missed": "Missed appointment",
+        "recall": "Regular check-up",
+        "plan": "Unfinished treatment plan",
+        "balance": "Outstanding balance",
+        "dentistDate": "Check-up set by the dentist"
+      },
+      "followupsTitle": "Follow-up tasks",
+      "due": "due {date}"
+    },
+    "calendar": {
+      "day": "Day",
+      "week": "Week",
+      "today": "Today",
+      "prev": "Previous",
+      "next": "Next",
+      "date": "Date",
+      "view": "View",
+      "allDoctors": "All doctors",
+      "empty": "No appointments on this day.",
+      "count": "Appointments: {count}",
+      "closed": "Closed",
+      "detail": {
+        "title": "Appointment details",
+        "patient": "Patient",
+        "time": "Time",
+        "provider": "Doctor",
+        "chair": "Chair",
+        "procedure": "Type",
+        "status": "Status",
+        "duration": "Duration",
+        "minutes": "{minutes} min",
+        "close": "Close",
+        "openPatient": "Open record"
+      }
+    },
+    "patient": {
+      "select": "Patient",
+      "record": "Record no. {number}",
+      "age": "age {age}",
+      "phone": "Phone",
+      "city": "City",
+      "tabs": {
+        "overview": "Overview",
+        "appointments": "Appointments",
+        "notes": "Visits and notes",
+        "plan": "Treatment plan",
+        "documents": "Documents",
+        "finance": "Finance"
+      },
+      "allergies": "Allergies",
+      "conditions": "Chronic conditions",
+      "medications": "Medication",
+      "none": "None recorded",
+      "consents": "Consents",
+      "sms": "SMS reminders",
+      "email": "E-mail reminders",
+      "yes": "Yes",
+      "no": "No",
+      "noAppointments": "No appointments.",
+      "signed": "Signed",
+      "notes": [
+        {
+          "daysAgo": 2,
+          "title": "Root canal treatment, tooth 36",
+          "body": "Access opening, canal cleaning and irrigation, temporary medication placed. Check-up in 7 days."
+        },
+        {
+          "daysAgo": 34,
+          "title": "Filling, tooth 24 — planned",
+          "body": "Caries on the mesial surface of tooth 24. Composite filling planned."
+        },
+        {
+          "daysAgo": 180,
+          "title": "Routine examination",
+          "body": "Scaling performed. Check-up recommended in six months."
+        }
+      ],
+      "plan": {
+        "title": "Plan: upper and lower jaw restoration",
+        "items": [
+          {
+            "tooth": 36,
+            "procedure": "rootCanal",
+            "status": "inProgress"
+          },
+          {
+            "tooth": 37,
+            "procedure": "crown",
+            "status": "planned"
+          },
+          {
+            "tooth": 24,
+            "procedure": "filling",
+            "status": "planned"
+          },
+          {
+            "tooth": 16,
+            "procedure": "filling",
+            "status": "done"
+          }
+        ],
+        "statuses": {
+          "planned": "Planned",
+          "inProgress": "In progress",
+          "done": "Done"
+        },
+        "total": "Estimated value of open items"
+      },
+      "documents": [
+        {
+          "name": "X-ray tooth 36 — before treatment",
+          "kind": "X-ray"
+        },
+        {
+          "name": "Consent for root canal treatment",
+          "kind": "Consent"
+        },
+        {
+          "name": "Panoramic X-ray — examination",
+          "kind": "X-ray"
+        }
+      ],
+      "docNote": "In the application, images are kept in private storage and opened through short-lived links.",
+      "finance": {
+        "charged": "Charged",
+        "paid": "Paid",
+        "balance": "Balance",
+        "item": "Item",
+        "date": "Date",
+        "amount": "Amount",
+        "payment": "Payment — {method}",
+        "methods": {
+          "cash": "cash",
+          "card": "card",
+          "transfer": "bank transfer"
+        }
+      },
+      "noPlan": "No active treatment plan.",
+      "noDocuments": "No documents.",
+      "noNotes": "No visits."
+    },
+    "odontogram": {
+      "title": "Odontogram — {patient}",
+      "upper": "Upper jaw",
+      "lower": "Lower jaw",
+      "prompt": "Select a tooth to see its findings and planned work.",
+      "tooth": "Tooth {number}",
+      "states": {
+        "healthy": "Healthy",
+        "filling": "Filling",
+        "caries": "Caries",
+        "rootCanal": "Root canal in progress",
+        "crown": "Crown",
+        "missing": "Missing",
+        "plannedFilling": "Planned filling",
+        "plannedCrown": "Planned crown"
+      },
+      "details": {
+        "healthy": "No findings recorded.",
+        "filling": "Composite filling, recorded at a previous visit.",
+        "caries": "Caries on the mesial surface. Filling planned.",
+        "rootCanal": "Root canal treatment started; temporary medication placed. Next stage in 7 days.",
+        "crown": "Porcelain-fused-to-metal crown.",
+        "missing": "Tooth is missing.",
+        "plannedFilling": "In the treatment plan: composite filling.",
+        "plannedCrown": "In the treatment plan: crown after the treatment is completed."
+      },
+      "legend": "Legend",
+      "disclaimer": "Simulated view with fictional findings. Not a diagnostic tool."
+    },
+    "voice": {
+      "intro": "Dictation simulation: click the microphone and watch a dictation become a structured draft. A prepared example is used — your microphone is not turned on.",
+      "start": "Start the dictation simulation",
+      "recording": "Simulated recording…",
+      "transcriptTitle": "Transcript (Serbian)",
+      "transcript": "Pacijent, zub trideset šest. Urađeno čišćenje kanala, ispiranje i postavljen privremeni lek. Kontrola za sedam dana.",
+      "normalized": "Normalized: \"trideset šest\" → 36, \"sedam dana\" → 7 days",
+      "generate": "Generate draft",
+      "generating": "Creating the draft…",
+      "draftTitle": "Draft note",
+      "fields": {
+        "tooth": "Tooth",
+        "procedure": "Procedure",
+        "medication": "Medication",
+        "followUp": "Check-up"
+      },
+      "values": {
+        "tooth": "36",
+        "procedure": "Root canal cleaning and irrigation",
+        "medication": "Temporary medication placed",
+        "followUp": "In 7 days"
+      },
+      "sources": {
+        "tooth": "zub trideset šest",
+        "procedure": "čišćenje kanala, ispiranje",
+        "medication": "postavljen privremeni lek",
+        "followUp": "kontrola za sedam dana"
+      },
+      "source": "Source in the dictation",
+      "editHint": "All fields can be edited before signing.",
+      "approve": "Approve and sign",
+      "approvedTitle": "The note would now be signed",
+      "approvedBody": "In the application, the signed note would become part of the record, marked as AI-assisted. Nothing is stored in the demo.",
+      "reset": "Start again",
+      "disclaimer": "AI does not diagnose. The draft is always reviewed and signed by the dentist.",
+      "steps": [
+        "Recording",
+        "Transcript",
+        "Draft",
+        "Approval"
+      ]
+    },
+    "insights": {
+      "intro": "Pick a question. Answers are calculated from the demo's fictional data — no number is made up on the fly.",
+      "label": "Illustrative data",
+      "questions": {
+        "revenue": "What was collected this month?",
+        "treatments": "Which treatments were most frequent?",
+        "week": "How many appointments are scheduled this week?",
+        "followups": "Which follow-ups are pending?"
+      },
+      "answers": {
+        "revenue": "This month, {amount} was collected across {count} payments.",
+        "treatments": "Most frequent services in the last 30 days:",
+        "week": "{count} appointments are scheduled this week, {remaining} of them still ahead.",
+        "followups": "{count} follow-up tasks are pending:"
+      },
+      "computed": "Calculated from demo data",
+      "times": "{count}×",
+      "planned": "The AI business assistant in the application is planned; here the answers are predefined calculations."
+    },
+    "cta": {
+      "title": "Want to see MEDORA with your clinic's data?",
+      "body": "Book a short presentation or join early access.",
+      "primary": "Request a demo",
+      "secondary": "Early access"
+    }
   }
 }
