@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { LogOut, Menu, Search } from "lucide-react";
+import { requireTenantContext } from "@/server/auth/session";
+import { can } from "@/server/auth/context";
+import { prisma } from "@/server/db/client";
+import { t } from "@/i18n";
+import { NavLinks, type NavItem } from "@/components/shell/nav-links";
+import { logoutAction } from "../(auth)/actions";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const ctx = await requireTenantContext();
+  const clinicCount = await prisma.membership.count({ where: { userId: ctx.userId, status: "active", tenant: { status: "active" } } });
+
+  const items: NavItem[] = [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
+  if (can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });
+  if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });
+  if (["clinic.settings.manage", "staff.manage", "schedule.configure", "audit.read"].some((p) => can(ctx, p as never))) {
+    items.push({ href: "/settings", label: t.nav.settings, icon: "settings" });
+  }
+
+  const sidebar = (
+    <div className="flex h-full flex-col gap-6 p-4">
+      <Link href="/" className="flex items-center gap-2.5 px-2">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">M</span>
+        <span className="leading-tight">
+          <span className="block text-sm font-semibold text-slate-900">{t.app.name}</span>
+          <span className="block max-w-[10rem] truncate text-xs text-slate-500">{ctx.tenantName}</span>
+        </span>
+      </Link>
+      <NavLinks items={items} />
+      <div className="mt-auto space-y-1 border-t border-slate-200 pt-4">
+        <div className="px-3 pb-2">
+          <p className="truncate text-sm font-medium text-slate-900">{ctx.userName}</p>
+        </div>
+        {clinicCount > 1 && (
+          <Link href="/select-clinic" className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">
+            {t.nav.switchClinic}
+          </Link>
+        )}
+        <form action={logoutAction}>
+          <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">
+            <LogOut className="size-4" aria-hidden />
+            {t.nav.logout}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen lg:flex">
+      <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen">{sidebar}</aside>
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8">
+          <details className="relative lg:hidden">
+            <summary className="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Meni">
+              <Menu className="size-5" aria-hidden />
+            </summary>
+            <div className="absolute left-0 top-11 w-64 rounded-xl border border-slate-200 bg-white shadow-lg">{sidebar}</div>
+          </details>
+          {can(ctx, "patients.read") && (
+            <form action="/patients" role="search" className="relative w-full max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+              <input
+                type="search"
+                name="q"
+                aria-label="Pretraga pacijenata"
+                placeholder={t.nav.search}
+                className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              />
+            </form>
+          )}
+        </header>
+        <main className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}

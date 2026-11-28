@@ -1,0 +1,36 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { CalendarDays, LayoutDashboard, Settings, Users } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, settings: Settings };
+
+export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
+
+export function NavLinks({ items }: { items: NavItem[] }) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Glavna navigacija" className="space-y-1">
+      {items.map((item) => {
+        const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href) || (item.href === "/calendar" && pathname.startsWith("/appointments"));
+        const Icon = ICONS[item.icon];
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              active ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+            )}
+          >
+            <Icon className="size-4" aria-hidden />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

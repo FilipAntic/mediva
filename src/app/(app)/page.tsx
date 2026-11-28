@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CalendarPlus, Clock, Info, UserPlus } from "lucide-react";
+import { requireTenantContext } from "@/server/auth/session";
+import { can } from "@/server/auth/context";
+import { getDashboard } from "@/server/services/dashboard";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { EmptyState, PageHeader } from "@/components/ui/page";
+import { LinkButton } from "@/components/ui/button";
+import { StatusBadge } from "@/components/scheduling/status-badge";
+import { formatIsoDate, formatTime } from "@/lib/dates";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Početna" };
+
+export default async function DashboardPage() {
+  const ctx = await requireTenantContext();
+  const { today, metrics, todayAppointments } = await getDashboard(ctx);
+  const firstName = ctx.userName.split(" ")[0];
+
+  return (
+    <>
+      <PageHeader
+        title={`Dobro došli, ${firstName}`}
+        description={formatIsoDate(today, "long")}
+        actions={
+          <>
+            {can(ctx, "patients.write") && (
+              <LinkButton href="/patients/new" variant="secondary"><UserPlus aria-hidden />Novi pacijent</LinkButton>
+            )}
+            {can(ctx, "appointments.write") && (
+              <LinkButton href="/appointments/new"><CalendarPlus aria-hidden />Novi termin</LinkButton>
+            )}
+          </>
+        }
+      />
+
+      {metrics.length > 0 && (
+        <section aria-label="Pokazatelji" className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {metrics.map((m) => (
+            <Card key={m.key} className="p-4">
+              <p className="flex items-center gap-1 text-xs font-medium text-slate-500">
+                {m.label}
+                <span title={`${m.definition} Period: ${m.period}.`} className="cursor-help text-slate-400">
+                  <Info className="size-3.5" aria-hidden />
+                  <span className="sr-only">{m.definition}</span>
+                </span>
+              </p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{m.value}</p>
+              <p className="mt-0.5 text-xs text-slate-400">{m.period}</p>
+            </Card>
+          ))}
+        </section>
+      )}
+
+      {can(ctx, "appointments.read") && (
+        <Card>
+          <CardHeader
+            title="Današnji termini"
+            description={`${todayAppointments.length} ${todayAppointments.length === 1 ? "termin" : "termina"} u kalendaru`}
+            actions={<LinkButton href={`/calendar?view=day&date=${today}`} variant="secondary" size="sm">Otvori kalendar</LinkButton>}
+          />
+          {todayAppointments.length === 0 ? (
+            <EmptyState
+              icon={<Clock />}
+              title="Nema termina za danas"
+              description="Kada zakažete termin za danas, pojaviće se ovde."
+              action={can(ctx, "appointments.write") ? <LinkButton href={`/appointments/new?date=${today}`} size="sm">Zakaži termin</LinkButton> : undefined}
+            />
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {todayAppointments.map((a) => {
+                const inactive = a.status === "cancelled" || a.status === "no_show";
+                return (
+                  <li key={a.id}>
+                    <Link href={`/appointments/${a.id}`} className={cn("flex items-center gap-4 px-5 py-3 hover:bg-slate-50", inactive && "opacity-60")}>
+                      <span className="w-24 shrink-0 text-sm font-medium tabular-nums text-slate-900">
+                        {formatTime(a.startsAt, ctx.timezone)}–{formatTime(a.endsAt, ctx.timezone)}
+                      </span>
+                      <span className="size-2.5 shrink-0 rounded-full" style={{ background: a.provider.color }} aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className={cn("block truncate text-sm font-medium text-slate-900", inactive && "line-through")}>
+                          {a.patient.firstName} {a.patient.lastName}
+                        </span>
+                        <span className="block truncate text-xs text-slate-500">
+                          {[a.appointmentType?.name, a.provider.displayName, a.resource?.name].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      <StatusBadge status={a.status} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+      )}
+
+      {!can(ctx, "appointments.read") && !can(ctx, "patients.read") && (
+        <Card><CardBody><p className="text-sm text-slate-600">Vaša uloga trenutno nema pristup kalendaru ni pacijentima.</p></CardBody></Card>
+      )}
+    </>
+  );
+}

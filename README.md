@@ -1,0 +1,149 @@
+# MEDORA
+
+Softver za privatne zdravstvene ordinacije — prva verzija za **stomatološke ordinacije u Srbiji**.
+Modularni monolit, multi-tenant od prvog dana: svaka ordinacija je zaseban tenant sa strogom izolacijom podataka.
+
+> Status: **Faza 1 (temelj)** — prijava, ordinacije i uloge, pacijenti, kalendar i zakazivanje, kontrolna tabla, dnevnik aktivnosti.
+> Sledi Faza 2 (stomatološki modul: odontogram, planovi terapije, posete, dokumenti).
+
+## Stack
+
+| Sloj | Izbor |
+|---|---|
+| App | Next.js 16 (App Router, Server Actions), React 19, TypeScript |
+| UI | Tailwind CSS 4, sopstvene komponente u stilu shadcn/ui, lucide ikone |
+| Baza | PostgreSQL (Supabase), Prisma 6 ORM, migracije u `prisma/migrations` |
+| Auth | Supabase Auth (e-mail + lozinka, pozivnice, reset lozinke) |
+| Validacija | Zod 4 (na serveru za svaki upis) |
+| Testovi | Vitest — unit + integracioni testovi nad pravom Postgres bazom |
+| Hosting | Vercel (app) + Supabase (baza, auth; kasnije Storage) |
+
+## Arhitektura ukratko
+
+```
+src/
+  app/                     Next.js rute (srpski UI)
+    (auth)/                prijava, reset lozinke, izbor ordinacije
+    (app)/                 aplikacija iza prijave: početna, kalendar, pacijenti, termini, podešavanja
+    auth/confirm/          prihvat linkova iz e-maila (pozivnica, nova lozinka)
+  server/                  SAMO server
+    auth/                  Supabase klijenti, sesija → TenantContext, katalog dozvola
+    db/                    Prisma klijent + tenantDb() (automatski filtrira po ordinaciji)
+    services/              poslovna logika (pacijenti, zakazivanje, zaposleni, podešavanja, metrike)
+    audit.ts               dnevnik aktivnosti (bez medicinskih podataka)
+  lib/                     deljeni kod: validacija, datumi/vremenske zone, pretraga, JMBG
+  i18n/                    srpski (latinica) rečnik; ćirilica se izvodi automatski
+  proxy.ts                 osvežavanje sesije i preusmeravanje na prijavu
+prisma/                    šema, migracije, seed (sintetički podaci)
+tests/                     unit + integracioni testovi
+supabase/                  lokalni Supabase (config, e-mail šabloni)
+```
+
+**Bezbednost podataka (višeslojno):**
+
+1. Svaka radnja prolazi kroz servis koji prvo proverava dozvolu (`assertPermission`) na serveru.
+2. `tenantDb(tenantId)` ubacuje `tenantId` u svaki upit — kod ne može slučajno čitati tuđu ordinaciju.
+3. Kompozitni strani ključevi `(tenantId, id)` — **baza sama odbija** povezivanje zapisa različitih ordinacija.
+4. Tabele su u šemi `app` koju Supabase Data API ne izlaže; uz to je uključen RLS bez polisa (deny-all) i oduzeta prava rolama `anon`/`authenticated`.
+5. Dvostruko zakazivanje sprečava i aplikacija (advisory lock) i baza (exclusion constraint).
+6. Dnevnik aktivnosti je append-only (trigger blokira izmenu i brisanje) i ne sadrži zdravstvene podatke — samo ko, kada, šta i nazive izmenjenih polja.
+
+**Uloge** (podrazumevane, izmenjive po ordinaciji): Vlasnik, Administrator, Stomatolog, Sestra/asistent, Recepcija, Knjigovođa.
+Recepcija i knjigovođa nemaju pristup anamnezi. Administrator platforme nema automatski pristup podacima ordinacija.
+
+## Lokalno pokretanje
+
+Potrebno: **Node.js 22** (`.nvmrc`), pnpm, Docker.
+
+```bash
+nvm use                       # Node 22
+pnpm install
+pnpm supabase start           # lokalni Supabase (Docker), portovi 553xx
+cp .env.example .env          # pa upišite ključeve iz `pnpm supabase status`
+pnpm db:deploy                # migracije
+pnpm db:seed                  # demo ordinacija — SINTETIČKI podaci
+pnpm dev                      # http://127.0.0.1:3100
+```
+
+Demo nalozi (lozinka za sve: `Medora2026!`): `vlasnik@`, `doktor@`, `sestra@`, `recepcija@`, `knjigovodja@` + `demo.medora.local`.
+
+Lokalni servisi: Supabase Studio http://127.0.0.1:55323 · Mailpit (lokalni e-mail, pozivnice) http://127.0.0.1:55324
+
+> Ako Chrome ne otvara `localhost:3100`, koristite `127.0.0.1:3100` ili obrišite HSTS za `localhost` na `chrome://net-internals/#hsts`.
+
+### Skripte
+
+| Komanda | Opis |
+|---|---|
+| `pnpm dev` | razvojni server (port 3100) |
+| `pnpm test` | svi testovi (baza `medora_test`) |
+| `pnpm typecheck` / `pnpm lint` | provera tipova / linter |
+| `pnpm db:migrate` | nova migracija (razvoj) |
+| `pnpm db:deploy` | primena migracija |
+| `pnpm db:seed` | demo podaci (odbija cloud bazu bez `ALLOW_DEMO_SEED=1`) |
+| `pnpm tenant:create --name … --slug … --owner-email … --owner-name … [--title …] [--provider]` | nova ordinacija + pozivnica vlasniku |
+| `pnpm test:db:reset` | brisanje i ponovno kreiranje test baze (ručno) |
+
+### Testovi
+
+Pre prvog pokretanja napravite test bazu: `docker exec supabase_db_medora psql -U postgres -c "CREATE DATABASE medora_test;"`.
+Testovi primenjuju migracije na `medora_test` i nikada ne diraju razvojnu bazu (zaštita u `tests/global-setup.ts`).
+
+Pokriveno: izolacija ordinacija (servisi, tenantDb, strani ključevi u bazi), uloge i dozvole, zaštita od gubitka pristupa,
+pacijenti (CRUD, pretraga, JMBG, arhiviranje, saglasnosti), zakazivanje (konflikti, paralelna zakazivanja, statusi, slobodni termini, DST),
+dnevnik aktivnosti (bez zdravstvenih podataka, nepromenljiv), metrike kontrolne table.
+
+## Produkcija: Supabase + Vercel
+
+### 1. Supabase projekat
+1. Napravite projekat u **EU regionu** (npr. Frankfurt).
+2. **Authentication → Providers → Email**: isključite *Allow new users to sign up* (zaposleni se pozivaju).
+3. **Authentication → URL Configuration**: *Site URL* = `https://VAŠ-DOMEN`; *Redirect URLs*: `https://VAŠ-DOMEN/auth/confirm`.
+4. **Authentication → Email Templates**: prekopirajte `supabase/templates/invite.html` (Invite user) i `recovery.html` (Reset password).
+5. **Authentication → SMTP**: podesite sopstveni SMTP (ugrađeni ima vrlo nizak limit slanja).
+6. **API → Data API**: ostavite izložene samo `public` šeme — šema `app` ne sme biti izložena.
+7. Lozinke: minimalna dužina 10, mala/velika slova i cifre (kao lokalno). Preporuka: uključiti zaštitu od procurelih lozinki (Pro).
+
+### 2. Migracije
+Iz terminala, sa produkcionim konekcijama:
+```bash
+DATABASE_URL="<session pooler / direct>?schema=app" DIRECT_URL="<isto>" pnpm db:deploy
+```
+Migracije se namerno **ne** pokreću u Vercel build-u.
+
+### 3. Vercel
+1. Import repozitorijuma (framework: Next.js; Node 22 se čita iz `engines`).
+2. Environment Variables (Production):
+
+| Promenljiva | Vrednost |
+|---|---|
+| `DATABASE_URL` | Supavisor **transaction** pooler (6543) + `?pgbouncer=true&connection_limit=1&schema=app` |
+| `DIRECT_URL` | session pooler (5432) ili direktna konekcija + `?schema=app` |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable ključ |
+| `SUPABASE_SECRET_KEY` | secret ključ — **samo server** |
+| `APP_URL` | `https://VAŠ-DOMEN` |
+| `DEFAULT_TIMEZONE` | `Europe/Belgrade` |
+
+### 4. Prva ordinacija
+```bash
+pnpm exec dotenv -e .env.production -- tsx scripts/create-tenant.ts \
+  --name "Stomatološka ordinacija …" --slug naziv --owner-email vlasnik@… --owner-name "Ime Prezime" --title "dr stom." --provider
+```
+
+### Troškovi (proverite aktuelne cene)
+- **Vercel Hobby** je samo za nekomercijalnu upotrebu → za klinike koje plaćaju potreban je **Pro**.
+- **Supabase Free** pauzira neaktivne projekte i nema dnevne backup-e → za stvarne podatke pacijenata **Pro** + DPA.
+
+## Pre produkcije sa stvarnim pacijentima
+
+Pogledajte [`docs/SECURITY-PRIVACY-CHECKLIST.md`](docs/SECURITY-PRIVACY-CHECKLIST.md) — pravni i bezbednosni pregled (ZZPL, čuvanje medicinske dokumentacije, ugovori o obradi) je obavezan.
+
+## Roadmap
+
+- **Faza 1 — temelj** ✅ prijava, multi-tenant, uloge, pacijenti, kalendar, kontrolna tabla, dnevnik
+- **Faza 2 — stomatološki MVP**: odontogram, planovi terapije, posete, klinički zapisi (sa istorijom izmena), dokumenti (Supabase Storage, privatno), finansijski pregled pacijenta
+- **Faza 3 — glasovni AI**: diktiranje na srpskom → strukturisana beleška → odobrenje stomatologa
+- **Faza 4 — praćenje pacijenata**: propušteni termini, nedovršene terapije, zadaci, inbox, nacrti poruka
+- **Faza 5 — poslovanje**: uplate, troškovi, izveštaji, poslovni AI nad proverenim upitima
+- **Faza 6 — proširenje**: zalihe, AI za knjigovodstvo, praćenje propisa, portal za pacijente, AI recepcionar, druge delatnosti

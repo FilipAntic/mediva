@@ -1,0 +1,105 @@
+import { tenantDb } from "../db/tenant-db";
+import { assertPermission, can, type TenantContext } from "../auth/context";
+import { addDays, dayRangeUtc, startOfIsoWeek, startOfMonth, todayIn, addMonths } from "@/lib/dates";
+import { APPOINTMENT_INCLUDE } from "./scheduling/appointments";
+
+/**
+ * Dashboard metrics. Every metric is computed by a fixed, tested query and carries its
+ * definition and period so numbers are never ambiguous.
+ */
+export interface Metric {
+  key: string;
+  label: string;
+  value: number;
+  definition: string;
+  period: string;
+}
+
+export async function getDashboard(ctx: TenantContext, now = new Date()) {
+  const tz = ctx.timezone;
+  const today = todayIn(tz, now);
+  const db = tenantDb(ctx.tenantId);
+  const metrics: Metric[] = [];
+  let todayAppointments: Awaited<ReturnType<typeof db.appointment.findMany<{ include: typeof APPOINTMENT_INCLUDE }>>> = [];
+
+  if (can(ctx, "appointments.read")) {
+    const day = dayRangeUtc(today, tz);
+    const weekStart = startOfIsoWeek(today);
+    const week = { start: dayRangeUtc(weekStart, tz).start, end: dayRangeUtc(addDays(weekStart, 6), tz).end };
+    const last30 = { start: dayRangeUtc(addDays(today, -29), tz).start, end: day.end };
+
+    const [todays, weekCount, noShows, cancellations] = await Promise.all([
+      db.appointment.findMany({
+        where: { startsAt: { gte: day.start, lt: day.end } },
+        include: APPOINTMENT_INCLUDE,
+        orderBy: { startsAt: "asc" },
+      }),
+      db.appointment.count({ where: { startsAt: { gte: week.start, lt: week.end }, status: { notIn: ["cancelled", "no_show"] } } }),
+      db.appointment.count({ where: { startsAt: { gte: last30.start, lt: last30.end }, status: "no_show" } }),
+      db.appointment.count({ where: { startsAt: { gte: last30.start, lt: last30.end }, status: "cancelled" } }),
+    ]);
+    todayAppointments = todays;
+    const activeToday = todays.filter((a) => a.status !== "cancelled" && a.status !== "no_show");
+    metrics.push(
+      {
+        key: "today",
+        label: "Termini danas",
+        value: activeToday.length,
+        definition: "Zakazani, potvrđeni, u toku i završeni termini (bez otkazanih i nedolazaka).",
+        period: "Danas",
+      },
+      {
+        key: "week",
+        label: "Termini ove nedelje",
+        value: weekCount,
+        definition: "Termini od ponedeljka do nedelje tekuće nedelje, bez otkazanih i nedolazaka.",
+        period: "Tekuća nedelja",
+      },
+      {
+        key: "noShow30",
+        label: "Nedolasci (30 dana)",
+        value: noShows,
+        definition: "Termini označeni kao „nije došao” čiji je početak u poslednjih 30 dana.",
+        period: "Poslednjih 30 dana",
+      },
+      {
+        key: "cancel30",
+        label: "Otkazani (30 dana)",
+        value: cancellations,
+        definition: "Otkazani termini čiji je početak bio u poslednjih 30 dana.",
+        period: "Poslednjih 30 dana",
+      },
+    );
+  }
+
+  if (can(ctx, "patients.read")) {
+    const monthStart = dayRangeUtc(startOfMonth(today), tz).start;
+    const monthEnd = dayRangeUtc(addMonths(today, 1), tz).start;
+    const [newPatients, totalPatients] = await Promise.all([
+      db.patient.count({ where: { createdAt: { gte: monthStart, lt: monthEnd } } }),
+      db.patient.count({ where: { archivedAt: null } }),
+    ]);
+    metrics.push(
+      {
+        key: "newPatients",
+        label: "Novi pacijenti (mesec)",
+        value: newPatients,
+        definition: "Pacijenti uneti u sistem tokom tekućeg kalendarskog meseca.",
+        period: "Tekući mesec",
+      },
+      {
+        key: "activePatients",
+        label: "Aktivni pacijenti",
+        value: totalPatients,
+        definition: "Svi pacijenti koji nisu arhivirani.",
+        period: "Ukupno",
+      },
+    );
+  }
+
+  return { today, metrics, todayAppointments };
+}
+
+export function assertDashboardAccess(ctx: TenantContext) {
+  if (!can(ctx, "appointments.read") && !can(ctx, "patients.read")) assertPermission(ctx, "appointments.read");
+}

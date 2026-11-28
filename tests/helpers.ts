@@ -1,0 +1,96 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@/server/db/client";
+import { createTenant } from "@/server/services/tenants";
+import { resolveTenantContext } from "@/server/auth/tenant-context";
+import { tenantDb } from "@/server/db/tenant-db";
+import type { TenantContext } from "@/server/auth/context";
+import type { SystemRoleKey } from "@/server/auth/permissions";
+
+/** Synthetic users only — ids are random, no Supabase Auth involved. */
+export async function createUser(name = "Test Korisnik") {
+  const id = randomUUID();
+  return prisma.user.create({ data: { id, email: `${id.slice(0, 8)}@test.medora.local`, fullName: name } });
+}
+
+export async function ctxFor(userId: string, tenantId: string): Promise<TenantContext> {
+  const r = await resolveTenantContext(userId, tenantId);
+  if (r.kind !== "ok") throw new Error(`no context: ${r.kind}`);
+  return r.ctx;
+}
+
+export interface TestClinic {
+  tenantId: string;
+  owner: TenantContext;
+  dentist: TenantContext;
+  assistant: TenantContext;
+  receptionist: TenantContext;
+  accountant: TenantContext;
+  providerId: string;
+  provider2Id: string;
+  chairId: string;
+  chair2Id: string;
+  typeId: string;
+}
+
+/** A complete clinic with one user per role, two doctors and two chairs. */
+export async function createTestClinic(name = "Test ordinacija"): Promise<TestClinic> {
+  const owner = await createUser("Vlasnik Test");
+  const tenant = await createTenant({
+    name,
+    slug: `t-${randomUUID().slice(0, 12)}`,
+    timezone: "Europe/Belgrade",
+    owner: { userId: owner.id, email: owner.email, fullName: owner.fullName, title: "dr", isProvider: true },
+  });
+  const db = tenantDb(tenant.id);
+  const roles = await db.role.findMany();
+  const roleId = (k: SystemRoleKey) => roles.find((r) => r.key === k)!.id;
+
+  const members: Partial<Record<SystemRoleKey, string>> = {};
+  for (const key of ["dentist", "assistant", "receptionist", "accountant"] as const) {
+    const u = await createUser(`${key} test`);
+    const m = await db.membership.create({ data: { tenantId: tenant.id, userId: u.id, status: "active" } });
+    await db.membershipRole.create({ data: { tenantId: tenant.id, membershipId: m.id, roleId: roleId(key) } });
+    if (key === "dentist") await db.provider.create({ data: { tenantId: tenant.id, membershipId: m.id, displayName: "dr Dentist" } });
+    members[key] = u.id;
+  }
+  await db.resource.create({ data: { tenantId: tenant.id, name: "Stolica 2", kind: "chair" } });
+
+  const providers = await db.provider.findMany({ orderBy: { createdAt: "asc" } });
+  const chairs = await db.resource.findMany({ orderBy: { name: "asc" } });
+  const type = await db.appointmentType.findFirstOrThrow({ where: { name: "Pregled" } });
+
+  return {
+    tenantId: tenant.id,
+    owner: await ctxFor(owner.id, tenant.id),
+    dentist: await ctxFor(members.dentist!, tenant.id),
+    assistant: await ctxFor(members.assistant!, tenant.id),
+    receptionist: await ctxFor(members.receptionist!, tenant.id),
+    accountant: await ctxFor(members.accountant!, tenant.id),
+    providerId: providers[0].id,
+    provider2Id: providers[1].id,
+    chairId: chairs[0].id,
+    chair2Id: chairs[1].id,
+    typeId: type.id,
+  };
+}
+
+/** Expect an AppError with a given code. */
+export async function expectAppError(p: Promise<unknown>, code: string) {
+  try {
+    await p;
+  } catch (e) {
+    const err = e as { code?: string; name?: string };
+    if (err.code !== code) throw new Error(`Expected AppError ${code}, got ${err.name}:${err.code} ${(e as Error).message}`);
+    return e as { code: string; message: string; fieldErrors?: Record<string, string>; details?: Record<string, unknown> };
+  }
+  throw new Error(`Expected AppError ${code}, but promise resolved`);
+}
+
+export const patientInput = (over: Record<string, unknown> = {}) => ({
+  firstName: "Petar",
+  lastName: "Petrović",
+  dateOfBirth: "1980-05-10",
+  sex: "male",
+  phone: "064 123 4567",
+  ...over,
+});

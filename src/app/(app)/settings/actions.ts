@@ -1,0 +1,128 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { getActionContext } from "@/server/auth/session";
+import { formToObject, toActionError } from "@/server/action";
+import { updateClinicSettings, saveAppointmentType, saveProvider, saveResource } from "@/server/services/settings";
+import { createRole, deleteRole, inviteStaff, setStaffStatus, updateRole, updateStaff } from "@/server/services/staff";
+import { supabaseIdentityAdmin } from "@/server/auth/supabase-admin";
+import { env } from "@/server/env";
+import type { ActionState } from "@/lib/action-state";
+
+const DAYS = ["1", "2", "3", "4", "5", "6", "7"] as const;
+
+/** Working-hours fields (wh_<day>_open/start/end/start2/end2) → { "1": [{start,end}], ... } */
+function parseWorkingHours(raw: Record<string, unknown>) {
+  const out: Record<string, { start: string; end: string }[]> = {};
+  for (const d of DAYS) {
+    const open = raw[`wh_${d}_open`] === "on";
+    const intervals: { start: string; end: string }[] = [];
+    if (open) {
+      intervals.push({ start: String(raw[`wh_${d}_start`] ?? ""), end: String(raw[`wh_${d}_end`] ?? "") });
+      const s2 = String(raw[`wh_${d}_start2`] ?? "");
+      const e2 = String(raw[`wh_${d}_end2`] ?? "");
+      if (s2 || e2) intervals.push({ start: s2, end: e2 });
+    }
+    out[d] = intervals;
+  }
+  return out;
+}
+
+export async function updateClinicAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    const raw = formToObject(fd);
+    await updateClinicSettings(ctx, { ...raw, workingHours: parseWorkingHours(raw) });
+    revalidatePath("/", "layout");
+    return { status: "success", message: "Podešavanja su sačuvana." };
+  } catch (e) {
+    const state = toActionError(e);
+    // Working-hours errors are nested; surface them as one message.
+    if (state.status === "error" && state.fieldErrors?.workingHours) {
+      return { ...state, message: "Radno vreme: kraj mora biti posle početka i vremena moraju biti ispravna." };
+    }
+    return state;
+  }
+}
+
+export async function inviteStaffAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    const { invitationSent } = await inviteStaff(ctx, formToObject(fd), supabaseIdentityAdmin, env.appUrl);
+    revalidatePath("/settings/staff");
+    return {
+      status: "success",
+      message: invitationSent
+        ? "Pozivnica je poslata e-mailom. Zaposleni postaje aktivan kada postavi lozinku."
+        : "Korisnik već ima MEDORA nalog i sada ima pristup ovoj ordinaciji.",
+    };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function updateStaffAction(membershipId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    await updateStaff(ctx, membershipId, formToObject(fd));
+    revalidatePath("/settings/staff");
+  } catch (e) {
+    return toActionError(e);
+  }
+  redirect("/settings/staff?saved=1");
+}
+
+export async function setStaffStatusAction(membershipId: string, status: "active" | "disabled", _prev: ActionState): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    await setStaffStatus(ctx, membershipId, status);
+    revalidatePath("/settings/staff");
+    return { status: "success", message: status === "active" ? "Nalog je aktiviran." : "Nalog je deaktiviran. Korisnik više nema pristup ordinaciji." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function saveRoleAction(roleId: string | null, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    const raw = formToObject(fd);
+    const input = { ...raw, permissions: (raw.permissions as string[] | undefined) ?? [] };
+    if (roleId) await updateRole(ctx, roleId, input);
+    else await createRole(ctx, input);
+    revalidatePath("/settings/roles");
+  } catch (e) {
+    return toActionError(e);
+  }
+  redirect("/settings/roles?saved=1");
+}
+
+export async function deleteRoleAction(roleId: string, _prev: ActionState): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    await deleteRole(ctx, roleId);
+  } catch (e) {
+    return toActionError(e);
+  }
+  redirect("/settings/roles?deleted=1");
+}
+
+export async function saveScheduleItemAction(
+  kind: "provider" | "resource" | "type",
+  id: string | null,
+  _prev: ActionState,
+  fd: FormData,
+): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    const raw = formToObject(fd);
+    if (kind === "provider") await saveProvider(ctx, id, raw);
+    else if (kind === "resource") await saveResource(ctx, id, raw);
+    else await saveAppointmentType(ctx, id, raw);
+    revalidatePath("/settings/schedule");
+    return { status: "success", message: "Sačuvano." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}

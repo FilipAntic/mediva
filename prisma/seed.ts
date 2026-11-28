@@ -1,0 +1,156 @@
+/**
+ * Development seed — SYNTHETIC DATA ONLY. Never run against production.
+ * Creates a demo clinic, staff logins (Supabase Auth), patients and appointments.
+ *
+ *   pnpm db:seed
+ */
+import { createClient } from "@supabase/supabase-js";
+import { prisma } from "../src/server/db/client";
+import { createTenant } from "../src/server/services/tenants";
+import { resolveTenantContext } from "../src/server/auth/tenant-context";
+import { createPatient } from "../src/server/services/patients";
+import { createAppointment } from "../src/server/services/scheduling/appointments";
+import { tenantDb } from "../src/server/db/tenant-db";
+import { addDays, todayIn, isoWeekday } from "../src/lib/dates";
+import { foldForSearch } from "../src/lib/text";
+
+const PASSWORD = process.env.SEED_DEFAULT_PASSWORD ?? "Medora2026!";
+const SLUG = "demo-osmeh";
+
+if (process.env.NODE_ENV === "production" || /supabase\.co/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")) {
+  if (process.env.ALLOW_DEMO_SEED !== "1") {
+    console.error("Refusing to seed a cloud/production project. Set ALLOW_DEMO_SEED=1 to seed a cloud *test* project.");
+    process.exit(1);
+  }
+}
+
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+async function ensureAuthUser(email: string, fullName: string) {
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) return existing.id;
+  const { data, error } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true, user_metadata: { fullName } });
+  if (error) {
+    // Auth user may exist from a previous partial seed.
+    const { data: list } = await admin.auth.admin.listUsers({ perPage: 1000 });
+    const found = list?.users.find((u) => u.email === email);
+    if (!found) throw error;
+    return found.id;
+  }
+  return data.user.id;
+}
+
+const STAFF = [
+  { email: "vlasnik@demo.medora.local", fullName: "Jelena Marković", title: "dr stom.", role: "owner", provider: true },
+  { email: "doktor@demo.medora.local", fullName: "Nikola Petrović", title: "dr stom.", role: "dentist", provider: true },
+  { email: "sestra@demo.medora.local", fullName: "Milica Jovanović", title: null, role: "assistant", provider: false },
+  { email: "recepcija@demo.medora.local", fullName: "Ana Ilić", title: null, role: "receptionist", provider: false },
+  { email: "knjigovodja@demo.medora.local", fullName: "Dragan Stojanović", title: null, role: "accountant", provider: false },
+] as const;
+
+const PATIENTS = [
+  ["Marko", "Nikolić", "1985-03-12", "male", "064 111 2233"],
+  ["Ivana", "Đorđević", "1992-07-25", "female", "065 222 3344"],
+  ["Stefan", "Pavlović", "1978-11-02", "male", "063 333 4455"],
+  ["Teodora", "Šćepanović", "2001-01-19", "female", "062 444 5566"],
+  ["Luka", "Milošević", "2015-05-30", "male", "064 555 6677"],
+  ["Jovana", "Čolić", "1969-09-14", "female", "066 666 7788"],
+  ["Miloš", "Živković", "1990-12-08", "male", "060 777 8899"],
+  ["Katarina", "Lazić", "1983-04-21", "female", "061 888 9900"],
+  ["Petar", "Ristić", "1957-06-03", "male", "064 999 0011"],
+  ["Sara", "Kovačević", "1998-02-27", "female", "065 101 2020"],
+  ["Uroš", "Popović", "2009-10-10", "male", "063 202 3030"],
+  ["Mila", "Tomić", "1975-08-16", "female", "062 303 4040"],
+] as const;
+
+async function main() {
+  if (await prisma.tenant.findUnique({ where: { slug: SLUG } })) {
+    console.log("Demo clinic already exists — nothing to do. (Reset: pnpm supabase db reset && pnpm db:deploy && pnpm db:seed)");
+    return;
+  }
+  const ownerSpec = STAFF[0];
+  const ownerId = await ensureAuthUser(ownerSpec.email, ownerSpec.fullName);
+  const tenant = await createTenant({
+    name: "Stomatološka ordinacija Osmeh (DEMO)",
+    slug: SLUG,
+    owner: { userId: ownerId, email: ownerSpec.email, fullName: ownerSpec.fullName, title: ownerSpec.title, isProvider: true },
+  });
+  const db = tenantDb(tenant.id);
+  await db.tenantSettings.update({
+    where: { tenantId: tenant.id },
+    data: { address: "Bulevar oslobođenja 1, Novi Sad", phone: "021 000 000", email: "kontakt@demo.medora.local" },
+  });
+  await db.resource.create({ data: { tenantId: tenant.id, name: "Stolica 2", kind: "chair" } });
+  const roles = await db.role.findMany();
+
+  for (const s of STAFF.slice(1)) {
+    const userId = await ensureAuthUser(s.email, s.fullName);
+    await prisma.user.upsert({ where: { id: userId }, create: { id: userId, email: s.email, fullName: s.fullName }, update: {} });
+    const m = await db.membership.create({ data: { tenantId: tenant.id, userId, status: "active", title: s.title } });
+    await db.membershipRole.create({ data: { tenantId: tenant.id, membershipId: m.id, roleId: roles.find((r) => r.key === s.role)!.id } });
+    if (s.provider) {
+      await db.provider.create({ data: { tenantId: tenant.id, membershipId: m.id, displayName: `${s.title} ${s.fullName}`, color: "#7c3aed" } });
+    }
+  }
+
+  const r = await resolveTenantContext(ownerId, tenant.id);
+  if (r.kind !== "ok") throw new Error("owner context failed");
+  const ctx = r.ctx;
+
+  const patients = [];
+  for (const [i, [firstName, lastName, dob, sex, phone]] of PATIENTS.entries()) {
+    const p = await createPatient(ctx, {
+      firstName, lastName, dateOfBirth: dob, sex, phone,
+      email: `${foldForSearch(firstName)}.${i}@primer.test`,
+      city: i % 3 === 0 ? "Beograd" : "Novi Sad",
+      consentRemindersSms: i % 2 === 0 ? "on" : undefined,
+    });
+    patients.push(p);
+  }
+  // Synthetic medical history examples
+  const { updateMedicalProfile } = await import("../src/server/services/patients");
+  await updateMedicalProfile(ctx, patients[0].id, { allergies: "Penicilin", medications: null, chronicConditions: null, medicalNotes: null });
+  await updateMedicalProfile(ctx, patients[8].id, { allergies: null, medications: "Antikoagulantna terapija (primer)", chronicConditions: "Hipertenzija (primer)", medicalNotes: null });
+
+  const providers = await db.provider.findMany({ orderBy: { createdAt: "asc" } });
+  const types = await db.appointmentType.findMany();
+  const chairs = await db.resource.findMany({ orderBy: { name: "asc" } });
+  const type = (name: string) => types.find((t) => t.name === name)!;
+
+  // Appointments: today + next working days, two doctors on two chairs.
+  const tz = ctx.timezone;
+  let day = todayIn(tz);
+  const plan = [
+    ["09:00", "Pregled", 0], ["09:30", "Popravka zuba", 0], ["10:30", "Lečenje kanala", 1],
+    ["11:00", "Kontrola", 0], ["12:00", "Uklanjanje kamenca", 1], ["13:30", "Vađenje zuba", 0],
+  ] as const;
+  let pi = 0;
+  for (let d = 0; d < 6; d++) {
+    while (isoWeekday(day) === 7) day = addDays(day, 1);
+    for (const [time, typeName, docIdx] of plan.slice(0, d === 0 ? 6 : 4)) {
+      const t = type(typeName);
+      await createAppointment(ctx, {
+        patientId: patients[pi++ % patients.length].id,
+        providerId: providers[docIdx].id,
+        resourceId: chairs[docIdx].id,
+        appointmentTypeId: t.id,
+        date: day,
+        startTime: time,
+        durationMin: t.defaultDurationMin,
+      });
+    }
+    day = addDays(day, 1);
+  }
+
+  console.log("\nDemo clinic seeded (synthetic data). Logins — password for all:", PASSWORD);
+  for (const s of STAFF) console.log(`  ${s.role.padEnd(13)} ${s.email}`);
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

@@ -1,0 +1,395 @@
+// MEDORA data model — Phase 1 (foundation).
+//
+// Conventions
+// - All tables live in the `app` Postgres schema (set via `?schema=app` in the URL). Supabase's
+//   Data API only exposes `public`, so these tables are unreachable with browser keys.
+// - Every tenant-owned model has `tenantId` and `@@unique([tenantId, id])`. Relations between
+//   tenant-owned models use COMPOSITE foreign keys (tenantId, xId) so the database itself rejects
+//   cross-tenant links, even if application code has a bug.
+// - Application code must access tenant data through `tenantDb()` (src/server/db/tenant-db.ts),
+//   which injects tenantId into every query.
+// - Timestamps are stored as timestamptz (UTC). Display uses the clinic's IANA timezone.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────────────────────────── Tenancy
+
+enum TenantStatus {
+  active
+  suspended
+}
+
+/// Vertical the tenant operates in. Only `dental` is implemented in the MVP.
+enum TenantVertical {
+  dental
+  medical
+  laboratory
+  physiotherapy
+}
+
+model Tenant {
+  id        String         @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String         @unique
+  vertical  TenantVertical @default(dental)
+  status    TenantStatus   @default(active)
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @db.Timestamptz(3)
+
+  settings         TenantSettings?
+  memberships      Membership[]
+  roles            Role[]
+  patients         Patient[]
+  providers        Provider[]
+  resources        Resource[]
+  appointmentTypes AppointmentType[]
+  appointments     Appointment[]
+  auditLogs        AuditLog[]
+  medicalProfiles  PatientMedicalProfile[]
+  consents         PatientConsent[]
+  counters         TenantCounter[]
+}
+
+model TenantSettings {
+  tenantId           String   @id @db.Uuid
+  timezone           String   @default("Europe/Belgrade")
+  locale             String   @default("sr-Latn")
+  currency           String   @default("RSD")
+  /// Weekly working hours: { "1": [{ "start": "08:00", "end": "16:00" }], ... } keyed by ISO weekday (1 = Monday).
+  workingHours       Json
+  slotIntervalMin    Int      @default(15)
+  allowDoubleBooking Boolean  @default(false)
+  /// Optional clinic contact data shown on documents.
+  address            String?
+  phone              String?
+  email              String?
+  taxId              String? /// PIB
+  registrationNo     String? /// Matični broj
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// Per-tenant monotonic counters (e.g. patient chart numbers).
+model TenantCounter {
+  tenantId String @db.Uuid
+  key      String
+  value    Int    @default(0)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, key])
+}
+
+// ─────────────────────────────────────────────────────────────── Identity & access
+
+/// Application user. `id` equals the Supabase Auth user id (auth.users.id).
+/// No DB-level FK to auth.users: that schema is owned by Supabase.
+model User {
+  id              String    @id @db.Uuid
+  email           String    @unique
+  fullName        String
+  phone           String?
+  /// Platform operator. Grants platform configuration only — NOT access to clinic data.
+  isPlatformAdmin Boolean   @default(false)
+  lastLoginAt     DateTime? @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  memberships Membership[]
+}
+
+enum MembershipStatus {
+  invited
+  active
+  disabled
+}
+
+/// A user's employment in a tenant (clinic). Roles are assigned per membership.
+model Membership {
+  id        String           @id @default(uuid()) @db.Uuid
+  tenantId  String           @db.Uuid
+  userId    String           @db.Uuid
+  status    MembershipStatus @default(invited)
+  title     String? /// e.g. "dr stom."
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles    MembershipRole[]
+  provider Provider?
+
+  @@unique([tenantId, userId])
+  @@unique([tenantId, id])
+  @@index([userId])
+}
+
+/// Tenant-scoped role. System roles are created from templates for each tenant and can be edited.
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  key         String /// stable key, e.g. "dentist" or "custom-xyz"
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  permissions RolePermission[]
+  members     MembershipRole[]
+
+  @@unique([tenantId, key])
+  @@unique([tenantId, id])
+}
+
+/// Permission codes are defined in code (src/server/auth/permissions.ts) and validated on write.
+model RolePermission {
+  tenantId   String @db.Uuid
+  roleId     String @db.Uuid
+  permission String
+
+  role Role @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([roleId, permission])
+  @@index([tenantId])
+}
+
+model MembershipRole {
+  tenantId     String @db.Uuid
+  membershipId String @db.Uuid
+  roleId       String @db.Uuid
+
+  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade)
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([membershipId, roleId])
+  @@index([tenantId])
+}
+
+// ─────────────────────────────────────────────────────────────── Patients
+
+enum Sex {
+  female
+  male
+  unknown
+}
+
+model Patient {
+  id            String    @id @default(uuid()) @db.Uuid
+  tenantId      String    @db.Uuid
+  /// Human-friendly chart number, unique per clinic.
+  patientNumber Int
+  firstName     String
+  lastName      String
+  /// Lowercased, diacritics-folded "first last" for search (e.g. "đorđe" -> "djordje").
+  searchName    String
+  dateOfBirth   DateTime? @db.Date
+  sex           Sex       @default(unknown)
+  /// JMBG (Serbian personal ID). Optional; validated by checksum when present.
+  nationalId    String?
+  phone         String?
+  /// Digits-only phone in national format ("+381 64 123" -> "064123") for search.
+  phoneDigits   String?
+  email         String?
+  address       String?
+  city          String?
+  /// Non-clinical administrative note (e.g. "prefers morning appointments").
+  adminNote     String?
+  archivedAt    DateTime? @db.Timestamptz(3)
+  createdById   String?   @db.Uuid
+  updatedById   String?   @db.Uuid
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  tenant         Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  medicalProfile PatientMedicalProfile?
+  consents       PatientConsent[]
+  appointments   Appointment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, patientNumber])
+  @@unique([tenantId, nationalId])
+  @@index([tenantId, searchName])
+  @@index([tenantId, lastName, firstName])
+  @@index([tenantId, phoneDigits])
+}
+
+/// Medical history kept separate from demographics so it can be permission-gated
+/// (receptionists and accountants do not get `patients.medical.read` by default).
+model PatientMedicalProfile {
+  tenantId          String   @db.Uuid
+  patientId         String   @db.Uuid
+  allergies         String?
+  chronicConditions String?
+  medications       String?
+  /// Clinically relevant history (e.g. anticoagulant therapy, pregnancy, cardiac conditions).
+  medicalNotes      String?
+  updatedById       String?  @db.Uuid
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient Patient @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([tenantId, patientId])
+}
+
+enum ConsentType {
+  /// Appointment reminders via SMS / Viber / WhatsApp
+  reminders_sms
+  /// Appointment reminders via e-mail
+  reminders_email
+  /// Marketing / recall campaigns
+  marketing
+}
+
+/// Append-only consent history: a new row per grant/withdrawal. The latest row per type wins.
+model PatientConsent {
+  id           String      @id @default(uuid()) @db.Uuid
+  tenantId     String      @db.Uuid
+  patientId    String      @db.Uuid
+  type         ConsentType
+  granted      Boolean
+  recordedById String?     @db.Uuid
+  recordedAt   DateTime    @default(now()) @db.Timestamptz(3)
+  note         String?
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient Patient @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, patientId, type, recordedAt])
+}
+
+// ─────────────────────────────────────────────────────────────── Scheduling
+
+/// Someone who can be booked (dentist, hygienist...). Usually linked to a membership.
+model Provider {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  membershipId String?  @db.Uuid
+  displayName  String
+  color        String   @default("#2563eb")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  membership   Membership?   @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Restrict)
+  appointments Appointment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, membershipId])
+}
+
+enum ResourceKind {
+  chair
+  room
+}
+
+/// Bookable physical resource (dental chair / room). Optional per clinic.
+model Resource {
+  id        String       @id @default(uuid()) @db.Uuid
+  tenantId  String       @db.Uuid
+  name      String
+  kind      ResourceKind @default(chair)
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
+}
+
+model AppointmentType {
+  id                 String   @id @default(uuid()) @db.Uuid
+  tenantId           String   @db.Uuid
+  name               String
+  defaultDurationMin Int      @default(30)
+  color              String   @default("#0ea5e9")
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
+}
+
+enum AppointmentStatus {
+  scheduled
+  confirmed
+  arrived
+  in_progress
+  completed
+  cancelled
+  no_show
+}
+
+model Appointment {
+  id                String            @id @default(uuid()) @db.Uuid
+  tenantId          String            @db.Uuid
+  patientId         String            @db.Uuid
+  providerId        String            @db.Uuid
+  resourceId        String?           @db.Uuid
+  appointmentTypeId String?           @db.Uuid
+  startsAt          DateTime          @db.Timestamptz(3)
+  endsAt            DateTime          @db.Timestamptz(3)
+  status            AppointmentStatus @default(scheduled)
+  /// Set at write time from clinic settings + explicit user override. When false, a DB exclusion
+  /// constraint forbids overlaps with other non-overlapping active appointments (see migration).
+  allowOverlap      Boolean           @default(false)
+  /// Scheduling note (not a clinical record).
+  notes             String?
+  cancelReason      String?
+  statusChangedAt   DateTime?         @db.Timestamptz(3)
+  createdById       String?           @db.Uuid
+  updatedById       String?           @db.Uuid
+  createdAt         DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime          @updatedAt @db.Timestamptz(3)
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient         Patient          @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  provider        Provider         @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
+  resource        Resource?        @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
+  appointmentType AppointmentType? @relation(fields: [tenantId, appointmentTypeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, startsAt])
+  @@index([tenantId, providerId, startsAt])
+  @@index([tenantId, patientId, startsAt])
+}
+
+// ─────────────────────────────────────────────────────────────── Audit
+
+/// Append-only audit trail (UPDATE/DELETE blocked by trigger). Never store health data in `metadata`;
+/// store identifiers and changed field NAMES only.
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String?  @db.Uuid
+  actorUserId String?  @db.Uuid
+  action      String
+  entityType  String?
+  entityId    String?
+  metadata    Json?
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, entityType, entityId])
+  @@index([actorUserId, createdAt])
+}

@@ -1,0 +1,91 @@
+import { prisma } from "./db/client";
+import type { TenantContext } from "./auth/context";
+import type { Prisma } from "@prisma/client";
+
+/**
+ * Audit actions. Keep metadata free of health data: identifiers and changed field NAMES only.
+ */
+export type AuditAction =
+  | "auth.login"
+  | "auth.login_failed"
+  | "auth.logout"
+  | "auth.password_set"
+  | "auth.password_reset_requested"
+  | "tenant.created"
+  | "tenant.settings_updated"
+  | "staff.invited"
+  | "staff.updated"
+  | "staff.status_changed"
+  | "role.created"
+  | "role.updated"
+  | "role.deleted"
+  | "patient.created"
+  | "patient.updated"
+  | "patient.viewed"
+  | "patient.archived"
+  | "patient.restored"
+  | "patient.medical_viewed"
+  | "patient.medical_updated"
+  | "patient.consent_recorded"
+  | "appointment.created"
+  | "appointment.updated"
+  | "appointment.status_changed"
+  | "schedule.provider_saved"
+  | "schedule.resource_saved"
+  | "schedule.type_saved";
+
+/** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
+type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };
+
+export interface AuditEntry {
+  action: AuditAction;
+  entityType?: string;
+  entityId?: string;
+  metadata?: Prisma.InputJsonValue;
+}
+
+/** Write an audit entry in the context of a tenant user. Pass `db` to join a transaction. */
+export async function audit(ctx: TenantContext, entry: AuditEntry, db: Db = prisma): Promise<void> {
+  await db.auditLog.create({
+    data: {
+      tenantId: ctx.tenantId,
+      actorUserId: ctx.userId,
+      action: entry.action,
+      entityType: entry.entityType,
+      entityId: entry.entityId,
+      metadata: entry.metadata,
+      ip: ctx.ip ?? null,
+      userAgent: ctx.userAgent?.slice(0, 300) ?? null,
+    },
+  });
+}
+
+/** Audit entry outside a tenant context (login attempts, platform operations). */
+export async function auditSystem(
+  entry: AuditEntry & { tenantId?: string | null; actorUserId?: string | null; ip?: string | null; userAgent?: string | null },
+): Promise<void> {
+  await prisma.auditLog.create({
+    data: {
+      tenantId: entry.tenantId ?? null,
+      actorUserId: entry.actorUserId ?? null,
+      action: entry.action,
+      entityType: entry.entityType,
+      entityId: entry.entityId,
+      metadata: entry.metadata,
+      ip: entry.ip ?? null,
+      userAgent: entry.userAgent?.slice(0, 300) ?? null,
+    },
+  });
+}
+
+/** Names of fields whose values differ (for audit metadata — never the values themselves). */
+export function changedFields<T extends Record<string, unknown>>(before: T, after: Partial<T>): string[] {
+  return Object.keys(after).filter((k) => {
+    const a = before[k];
+    const b = after[k as keyof T];
+    if (a instanceof Date || b instanceof Date) {
+      return (a instanceof Date ? a.getTime() : a) !== (b instanceof Date ? b.getTime() : b);
+    }
+    return (a ?? null) !== (b ?? null);
+  });
+}
