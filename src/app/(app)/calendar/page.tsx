@@ -56,7 +56,9 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
     title = formatMonth(date);
   }
 
-  const appointments = await listAppointments(ctx, { from, to, providerId });
+  // With several offices the calendar shows the user's current location (switch in the sidebar).
+  const multiLocation = ctx.locationCount > 1;
+  const appointments = await listAppointments(ctx, { from, to, providerId, locationId: multiLocation ? ctx.locationId : undefined });
   const saved = sp(params.saved);
   const outside = sp(params.outside);
 
@@ -64,11 +66,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
     <>
       <PageHeader
         title="Kalendar"
-        description={<span className="capitalize">{title}</span>}
+        description={<><span className="capitalize">{title}</span>{multiLocation && <span> · {opts.location.name}</span>}</>}
         actions={canWrite && <LinkButton href={`/appointments/new?date=${date}${providerId ? `&providerId=${providerId}` : ""}`}><CalendarPlus aria-hidden />Novi termin</LinkButton>}
       />
       {saved && <Alert tone="success" className="mb-4">Termin je sačuvan.</Alert>}
-      {outside && <Alert tone="warning" className="mb-4">Termin je zakazan van radnog vremena ordinacije.</Alert>}
+      {outside && <Alert tone="warning" className="mb-4">Termin je zakazan van radnog vremena lokacije.</Alert>}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex items-center rounded-lg border border-slate-200 bg-white shadow-sm">
@@ -129,7 +131,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
           tz={tz}
           appointments={appointments}
           providers={opts.providers.filter((p) => (providerId ? p.id === providerId : p.active || appointments.some((a) => a.providerId === p.id)))}
-          workingHours={opts.settings.workingHours}
+          workingHours={opts.location.workingHours}
           canWrite={canWrite}
           providerId={providerId}
         />

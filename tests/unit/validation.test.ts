@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { appointmentInputSchema, clinicSettingsSchema, patientCreateSchema, toFieldErrors } from "@/lib/validation";
+import { appointmentInputSchema, clinicSettingsSchema,
+  locationSchema, patientCreateSchema, toFieldErrors } from "@/lib/validation";
 
 describe("patient validation", () => {
   it("trims, nulls empty optionals and parses checkboxes", () => {
@@ -41,7 +42,8 @@ describe("clinic settings validation", () => {
   });
   it("rejects unknown timezones, reversed hours and bad PIB", () => {
     expect(clinicSettingsSchema.safeParse({ ...base, timezone: "Mars/Olympus" }).success).toBe(false);
-    expect(clinicSettingsSchema.safeParse({ ...base, workingHours: { "1": [{ start: "16:00", end: "08:00" }] } }).success).toBe(false);
+    expect(locationSchema.safeParse({ name: "Centar", workingHours: { "1": [{ start: "16:00", end: "08:00" }] } }).success).toBe(false);
+    expect(locationSchema.safeParse({ name: "Centar", workingHours: { "1": [{ start: "08:00", end: "16:00" }] } }).success).toBe(true);
     expect(clinicSettingsSchema.safeParse({ ...base, taxId: "123" }).success).toBe(false);
   });
 });

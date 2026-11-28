@@ -22,7 +22,6 @@ export default async function ClinicSettingsPage() {
         initial={{
           name: tenant.name, timezone: settings.timezone, slotIntervalMin: settings.slotIntervalMin, allowDoubleBooking: settings.allowDoubleBooking,
           address: settings.address, phone: settings.phone, email: settings.email, taxId: settings.taxId, registrationNo: settings.registrationNo,
-          workingHours: settings.workingHours,
         }}
       />
       {ctx.modules.has("followup") && <FollowUpSettingsCard action={updateFollowUpSettingsAction} recallIntervalMonths={settings.recallIntervalMonths} followUpLeadDays={settings.followUpLeadDays} />}

@@ -35,7 +35,8 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/a
 
   const activeProviders = opts.providers.filter((p) => p.active);
   const providerId = activeProviders.some((p) => p.id === providerParam) ? providerParam! : activeProviders.length === 1 ? activeProviders[0].id : "";
-  const linkedResource = opts.resources.filter((r) => r.active);
+  // Preselect the chair when the current location has exactly one.
+  const linkedResource = opts.resources.filter((r) => r.active && r.locationId === ctx.locationId);
   const defaultType = opts.types.find((t) => t.active && t.name === "Pregled") ?? null;
 
   return (
@@ -54,13 +55,15 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/a
           mode="create"
           cancelHref={patient ? `/patients/${patient.id}` : "/calendar"}
           providers={opts.providers.map((p) => ({ id: p.id, name: p.displayName, active: p.active }))}
-          resources={opts.resources.map((r) => ({ id: r.id, name: r.name, active: r.active }))}
+          resources={opts.resources.map((r) => ({ id: r.id, name: r.name, active: r.active, locationId: r.locationId }))}
+          locations={opts.locations.map((l) => ({ id: l.id, name: l.name, active: l.active }))}
           types={opts.types.map((t) => ({ id: t.id, name: t.name, active: t.active, defaultDurationMin: t.defaultDurationMin }))}
           allowDoubleBooking={opts.settings.allowDoubleBooking}
           initial={{
             patient,
             providerId,
             resourceId: linkedResource.length === 1 ? linkedResource[0].id : "",
+            locationId: ctx.locationId,
             appointmentTypeId: defaultType?.id ?? "",
             date: dateParam && isIsoDate(dateParam) ? dateParam : todayIn(ctx.timezone),
             startTime: timeParam && isTime(timeParam) ? timeParam : "",

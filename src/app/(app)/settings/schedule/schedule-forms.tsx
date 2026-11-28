@@ -31,10 +31,23 @@ export function ProviderRow({ action, initial, linked }: { action: Action; initi
   );
 }
 
-export function ResourceRow({ action, initial }: { action: Action; initial?: { name: string; kind: string; active: boolean } }) {
+export function ResourceRow({ action, initial, locations, defaultLocationId }: {
+  action: Action;
+  initial?: { name: string; kind: string; active: boolean; locationId: string };
+  locations: { id: string; name: string; active: boolean }[];
+  defaultLocationId: string;
+}) {
+  const choices = locations.filter((l) => l.active || l.id === initial?.locationId);
   return (
     <ActionForm action={action} resetOnSuccess={!initial} className="flex flex-wrap items-center gap-2 py-2">
       <input name="name" aria-label="Naziv" defaultValue={initial?.name} placeholder="npr. Stolica 3" className={`${input} w-56`} required />
+      {choices.length > 1 ? (
+        <select name="locationId" aria-label="Lokacija" defaultValue={initial?.locationId ?? defaultLocationId} className={input}>
+          {choices.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </select>
+      ) : (
+        <input type="hidden" name="locationId" value={initial?.locationId ?? defaultLocationId} />
+      )}
       <select name="kind" aria-label="Vrsta" defaultValue={initial?.kind ?? "chair"} className={input}>
         <option value="chair">Stolica</option>
         <option value="room">Prostorija</option>

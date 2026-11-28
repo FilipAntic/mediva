@@ -41,11 +41,10 @@ export async function createTenant(input: CreateTenantInput) {
   const tenant = await prisma.$transaction(async (tx) => {
     const tenant = await tx.tenant.create({ data: { name: input.name, slug: input.slug } });
     await tx.tenantSettings.create({
-      data: {
-        tenantId: tenant.id,
-        timezone: input.timezone ?? process.env.DEFAULT_TIMEZONE ?? "Europe/Belgrade",
-        workingHours: DEFAULT_WORKING_HOURS,
-      },
+      data: { tenantId: tenant.id, timezone: input.timezone ?? process.env.DEFAULT_TIMEZONE ?? "Europe/Belgrade" },
+    });
+    const location = await tx.location.create({
+      data: { tenantId: tenant.id, name: "Glavna lokacija", workingHours: DEFAULT_WORKING_HOURS, isPrimary: true },
     });
 
     const roleIds = {} as Record<SystemRoleKey, string>;
@@ -83,7 +82,7 @@ export async function createTenant(input: CreateTenantInput) {
     }
 
     await tx.appointmentType.createMany({ data: DEFAULT_APPOINTMENT_TYPES.map((t) => ({ ...t, tenantId: tenant.id })) });
-    await tx.resource.create({ data: { tenantId: tenant.id, name: "Stolica 1", kind: "chair" } });
+    await tx.resource.create({ data: { tenantId: tenant.id, locationId: location.id, name: "Stolica 1", kind: "chair" } });
     await tx.procedure.createMany({ data: DEFAULT_PROCEDURES.map((p) => ({ ...p, tenantId: tenant.id })) });
     // Explicit module rows with catalog defaults (the platform can change availability afterwards).
     await tx.tenantModule.createMany({

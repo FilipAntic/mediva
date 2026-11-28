@@ -8,7 +8,6 @@ import {
   appointmentInputSchema,
   appointmentStatusChangeSchema,
   isoDate as isoDateSchema,
-  workingHoursSchema,
   type AppointmentStatusValue,
 } from "@/lib/validation";
 import { addDays, dayRangeUtc, todayIn, utcToZoned, zonedToUtc } from "@/lib/dates";
@@ -21,6 +20,7 @@ import {
   type Conflict,
 } from "./rules";
 import { z } from "zod";
+import { getLocation, resolveLocationId } from "../locations";
 
 const NON_BLOCKING: AppointmentStatusValue[] = ["cancelled", "no_show"];
 
@@ -28,6 +28,7 @@ export const APPOINTMENT_INCLUDE = {
   patient: { select: { id: true, firstName: true, lastName: true, patientNumber: true, phone: true } },
   provider: { select: { id: true, displayName: true, color: true } },
   resource: { select: { id: true, name: true } },
+  location: { select: { id: true, name: true } },
   appointmentType: { select: { id: true, name: true, color: true } },
 } satisfies Prisma.AppointmentInclude;
 
@@ -36,7 +37,19 @@ export type AppointmentWithRelations = Prisma.AppointmentGetPayload<{ include: t
 async function getSettings(ctx: TenantContext) {
   const s = await tenantDb(ctx.tenantId).tenantSettings.findUnique({ where: { tenantId: ctx.tenantId } });
   if (!s) throw new Error("Tenant settings missing");
-  return { ...s, workingHours: workingHoursSchema.parse(s.workingHours) };
+  return s;
+}
+
+/**
+ * Where an appointment takes place: the chair's location if a chair is chosen (an explicit, different
+ * location is rejected), otherwise the chosen location or the user's current one.
+ */
+async function pickLocation(ctx: TenantContext, requested: string | null, resourceLocationId: string | null, keepInactiveId?: string) {
+  if (resourceLocationId) {
+    if (requested && requested !== resourceLocationId) throw validationError({ resourceId: "Izabrana stolica/prostorija je na drugoj lokaciji." });
+    return resolveLocationId(ctx, resourceLocationId, keepInactiveId);
+  }
+  return resolveLocationId(ctx, requested, keepInactiveId);
 }
 
 /** Serialize concurrent bookings for the same provider/resource inside a transaction. */
@@ -91,7 +104,7 @@ async function validateReferences(
   const [patient, provider, resource, type] = await Promise.all([
     db.patient.findUnique({ where: { id: input.patientId }, select: { id: true, archivedAt: true } }),
     db.provider.findUnique({ where: { id: input.providerId }, select: { id: true, active: true } }),
-    input.resourceId ? db.resource.findUnique({ where: { id: input.resourceId }, select: { id: true, active: true } }) : null,
+    input.resourceId ? db.resource.findUnique({ where: { id: input.resourceId }, select: { id: true, active: true, locationId: true } }) : null,
     input.appointmentTypeId
       ? db.appointmentType.findUnique({ where: { id: input.appointmentTypeId }, select: { id: true, active: true } })
       : null,
@@ -106,6 +119,7 @@ async function validateReferences(
   if (input.appointmentTypeId && !type) errors.appointmentTypeId = "Vrsta termina nije pronađena.";
   else if (type && !type.active && opts.allowInactive?.appointmentTypeId !== type.id) errors.appointmentTypeId = "Vrsta termina nije aktivna.";
   if (Object.keys(errors).length) throw validationError(errors);
+  return { resourceLocationId: resource?.locationId ?? null };
 }
 
 export interface SaveResult {
@@ -116,8 +130,9 @@ export interface SaveResult {
 export async function createAppointment(ctx: TenantContext, raw: unknown): Promise<SaveResult> {
   assertPermission(ctx, "appointments.write");
   const input = parseInput(appointmentInputSchema, raw);
-  await validateReferences(ctx, input);
-  const settings = await getSettings(ctx);
+  const { resourceLocationId } = await validateReferences(ctx, input);
+  const locationId = await pickLocation(ctx, input.locationId, resourceLocationId);
+  const [settings, location] = await Promise.all([getSettings(ctx), getLocation(ctx, locationId)]);
   const tz = settings.timezone;
   const start = zonedToUtc(input.date, input.startTime, tz);
   const end = new Date(start.getTime() + input.durationMin * 60_000);
@@ -136,6 +151,7 @@ export async function createAppointment(ctx: TenantContext, raw: unknown): Promi
           patientId: input.patientId,
           providerId: input.providerId,
           resourceId: input.resourceId,
+          locationId,
           appointmentTypeId: input.appointmentTypeId,
           startsAt: start,
           endsAt: end,
@@ -153,7 +169,7 @@ export async function createAppointment(ctx: TenantContext, raw: unknown): Promi
       }, tx);
       return created;
     });
-    return { appointment, outsideWorkingHours: !isWithinWorkingHours({ start, end }, input.date, settings.workingHours, tz) };
+    return { appointment, outsideWorkingHours: !isWithinWorkingHours({ start, end }, input.date, location.workingHours, tz) };
   } catch (e) {
     if (isExclusionViolation(e)) throw conflict("Termin se preklapa sa drugim terminom.", { conflicts: [], canOverride: settings.allowDoubleBooking });
     throw e;
@@ -169,10 +185,12 @@ export async function updateAppointment(ctx: TenantContext, appointmentId: strin
   if (!EDITABLE_STATUSES.includes(existing.status)) {
     throw new AppError("CONFLICT", "Termin u ovom statusu se ne može menjati.");
   }
-  await validateReferences(ctx, input, {
+  const { resourceLocationId } = await validateReferences(ctx, input, {
     allowInactive: { providerId: existing.providerId, resourceId: existing.resourceId, appointmentTypeId: existing.appointmentTypeId },
   });
-  const settings = await getSettings(ctx);
+  // Without a chair and without an explicit choice, an edited appointment stays where it was.
+  const locationId = await pickLocation(ctx, input.locationId ?? (resourceLocationId ? null : existing.locationId), resourceLocationId, existing.locationId);
+  const [settings, location] = await Promise.all([getSettings(ctx), getLocation(ctx, locationId)]);
   const tz = settings.timezone;
   const start = zonedToUtc(input.date, input.startTime, tz);
   const end = new Date(start.getTime() + input.durationMin * 60_000);
@@ -182,6 +200,7 @@ export async function updateAppointment(ctx: TenantContext, appointmentId: strin
     patientId: input.patientId,
     providerId: input.providerId,
     resourceId: input.resourceId,
+    locationId,
     appointmentTypeId: input.appointmentTypeId,
     startsAt: start,
     endsAt: end,
@@ -203,7 +222,7 @@ export async function updateAppointment(ctx: TenantContext, appointmentId: strin
       }
       return updated;
     });
-    return { appointment, outsideWorkingHours: !isWithinWorkingHours({ start, end }, input.date, settings.workingHours, tz) };
+    return { appointment, outsideWorkingHours: !isWithinWorkingHours({ start, end }, input.date, location.workingHours, tz) };
   } catch (e) {
     if (isExclusionViolation(e)) throw conflict("Termin se preklapa sa drugim terminom.", { conflicts: [], canOverride: settings.allowDoubleBooking });
     throw e;
@@ -276,6 +295,7 @@ const rangeSchema = z.object({
   from: isoDateSchema,
   to: isoDateSchema,
   providerId: z.uuid().optional(),
+  locationId: z.uuid().optional(),
   includeCancelled: z.boolean().optional().default(true),
 });
 
@@ -289,6 +309,7 @@ export async function listAppointments(ctx: TenantContext, raw: z.input<typeof r
     where: {
       startsAt: { gte: dayRangeUtc(q.from, tz).start, lt: dayRangeUtc(q.to, tz).end },
       providerId: q.providerId,
+      locationId: q.locationId,
       status: q.includeCancelled ? undefined : { notIn: NON_BLOCKING },
     },
     include: APPOINTMENT_INCLUDE,
@@ -300,6 +321,7 @@ const slotsSchema = z.object({
   date: isoDateSchema,
   providerId: z.uuid(),
   resourceId: z.uuid().nullable().optional(),
+  locationId: z.uuid().nullable().optional(),
   durationMin: z.coerce.number().int().min(5).max(720),
   excludeAppointmentId: z.uuid().optional(),
 });
@@ -307,7 +329,9 @@ const slotsSchema = z.object({
 export async function findAvailableSlots(ctx: TenantContext, raw: z.input<typeof slotsSchema>, now = new Date()) {
   assertPermission(ctx, "appointments.read");
   const q = parseInput(slotsSchema, raw);
-  const settings = await getSettings(ctx);
+  const resource = q.resourceId ? await tenantDb(ctx.tenantId).resource.findUnique({ where: { id: q.resourceId }, select: { locationId: true } }) : null;
+  const locationId = resource?.locationId ?? (await resolveLocationId(ctx, q.locationId));
+  const [settings, location] = await Promise.all([getSettings(ctx), getLocation(ctx, locationId)]);
   const { start, end } = dayRangeUtc(q.date, settings.timezone);
   const busy = await tenantDb(ctx.tenantId).appointment.findMany({
     where: {
@@ -322,7 +346,7 @@ export async function findAvailableSlots(ctx: TenantContext, raw: z.input<typeof
   return availableSlots({
     date: q.date,
     tz: settings.timezone,
-    workingHours: settings.workingHours,
+    workingHours: location.workingHours,
     slotIntervalMin: settings.slotIntervalMin,
     durationMin: q.durationMin,
     busy: busy.map((b) => ({ start: b.startsAt, end: b.endsAt })),
@@ -331,14 +355,16 @@ export async function findAvailableSlots(ctx: TenantContext, raw: z.input<typeof
 }
 
 /** Options for the appointment form (active only, plus any currently-selected inactive ones). */
-export async function getSchedulingOptions(ctx: TenantContext) {
+export async function getSchedulingOptions(ctx: TenantContext, locationId: string = ctx.locationId) {
   assertPermission(ctx, "appointments.read");
   const db = tenantDb(ctx.tenantId);
-  const [providers, resources, types, settings] = await Promise.all([
+  const [providers, resources, types, settings, locations, location] = await Promise.all([
     db.provider.findMany({ orderBy: { displayName: "asc" } }),
     db.resource.findMany({ orderBy: { name: "asc" } }),
     db.appointmentType.findMany({ orderBy: { name: "asc" } }),
     getSettings(ctx),
+    db.location.findMany({ orderBy: [{ isPrimary: "desc" }, { name: "asc" }], select: { id: true, name: true, active: true, isPrimary: true } }),
+    getLocation(ctx, locationId),
   ]);
-  return { providers, resources, types, settings };
+  return { providers, resources, types, settings, locations, location };
 }

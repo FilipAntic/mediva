@@ -56,9 +56,9 @@ describe("conflict detection", () => {
   it("the database exclusion constraint blocks overlaps even if application checks are bypassed", async () => {
     const db = tenantDb(C.tenantId);
     const start = zonedToUtc("2031-03-04", "09:00", "Europe/Belgrade");
-    await db.appointment.create({ data: { tenantId: C.tenantId, patientId: p1, providerId: C.providerId, startsAt: start, endsAt: new Date(+start + 1_800_000) } });
+    await db.appointment.create({ data: { tenantId: C.tenantId, patientId: p1, providerId: C.providerId, locationId: C.locationId, startsAt: start, endsAt: new Date(+start + 1_800_000) } });
     await expect(
-      db.appointment.create({ data: { tenantId: C.tenantId, patientId: p2, providerId: C.providerId, startsAt: new Date(+start + 600_000), endsAt: new Date(+start + 2_400_000) } }),
+      db.appointment.create({ data: { tenantId: C.tenantId, patientId: p2, providerId: C.providerId, locationId: C.locationId, startsAt: new Date(+start + 600_000), endsAt: new Date(+start + 2_400_000) } }),
     ).rejects.toThrow(/Appointment_no_provider_overlap|23P01|exclusion/);
   });
 

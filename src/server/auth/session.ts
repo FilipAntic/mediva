@@ -10,6 +10,8 @@ import { prisma } from "../db/client";
 import { platformContextFor, type PlatformContext } from "../services/platform";
 
 export const ACTIVE_TENANT_COOKIE = "mf_tenant";
+/** The location (office) this browser works at. Validated against the clinic's active locations. */
+export const ACTIVE_LOCATION_COOKIE = "mf_location";
 
 /** Verified auth claims (JWT signature/expiry checked by Supabase `getClaims`). `aal2` = second factor verified. */
 export const getAuthClaims = cache(async (): Promise<{ sub: string; aal: string } | null> => {
@@ -39,8 +41,9 @@ export async function requestMeta() {
 const resolve = cache(async () => {
   const userId = await getAuthUserId();
   if (!userId) return { kind: "unauthenticated" as const };
-  const preferred = (await cookies()).get(ACTIVE_TENANT_COOKIE)?.value ?? null;
-  return resolveTenantContext(userId, preferred, await requestMeta());
+  const jar = await cookies();
+  const preferred = jar.get(ACTIVE_TENANT_COOKIE)?.value ?? null;
+  return resolveTenantContext(userId, preferred, await requestMeta(), jar.get(ACTIVE_LOCATION_COOKIE)?.value ?? null);
 });
 
 /** For pages: returns the context or redirects to login / clinic chooser / no-access. */

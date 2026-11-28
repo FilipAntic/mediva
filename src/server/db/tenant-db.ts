@@ -14,6 +14,7 @@ export const TENANT_MODELS = new Set<string>([
   "PatientConsent",
   "Provider",
   "Resource",
+  "Location",
   "AppointmentType",
   "Appointment",
   "AuditLog",

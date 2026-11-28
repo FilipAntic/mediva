@@ -36,17 +36,17 @@ enum TenantVertical {
 }
 
 model Tenant {
-  id        String         @id @default(uuid()) @db.Uuid
-  name      String
-  slug      String         @unique
-  vertical  TenantVertical @default(dental)
-  status    TenantStatus   @default(active)
+  id           String         @id @default(uuid()) @db.Uuid
+  name         String
+  slug         String         @unique
+  vertical     TenantVertical @default(dental)
+  status       TenantStatus   @default(active)
   /// Why the clinic was suspended (platform note, shown to platform admins only).
   statusReason String?
   /// Free-form commercial plan label set by the platform (e.g. "Pilot", "Osnovni"). Modules are the real switch.
-  plan      String?
-  createdAt DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime       @updatedAt @db.Timestamptz(3)
+  plan         String?
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
 
   settings         TenantSettings?
   memberships      Membership[]
@@ -76,17 +76,16 @@ model Tenant {
   followUpContacts FollowUpContact[]
   notifications    Notification[]
   modules          TenantModule[]
+  locations        Location[]
 }
 
 model TenantSettings {
-  tenantId           String   @id @db.Uuid
-  timezone           String   @default("Europe/Belgrade")
-  locale             String   @default("sr-Latn")
-  currency           String   @default("RSD")
-  /// Weekly working hours: { "1": [{ "start": "08:00", "end": "16:00" }], ... } keyed by ISO weekday (1 = Monday).
-  workingHours       Json
-  slotIntervalMin    Int      @default(15)
-  allowDoubleBooking Boolean  @default(false)
+  tenantId               String    @id @db.Uuid
+  timezone               String    @default("Europe/Belgrade")
+  locale                 String    @default("sr-Latn")
+  currency               String    @default("RSD")
+  slotIntervalMin        Int       @default(15)
+  allowDoubleBooking     Boolean   @default(false)
   /// AI dictation (Phase 3). Off by default; enabling requires confirming data-processing agreements.
   aiDictationEnabled     Boolean   @default(false)
   aiDictationEnabledAt   DateTime? @db.Timestamptz(3)
@@ -97,12 +96,12 @@ model TenantSettings {
   followUpLeadDays       Int       @default(7)
   followUpLastRunAt      DateTime? @db.Timestamptz(3)
   /// Optional clinic contact data shown on documents.
-  address            String?
-  phone              String?
-  email              String?
-  taxId              String? /// PIB
-  registrationNo     String? /// Matični broj
-  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+  address                String?
+  phone                  String?
+  email                  String?
+  taxId                  String? /// PIB
+  registrationNo         String? /// Matični broj
+  updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
@@ -152,10 +151,10 @@ model Membership {
   createdAt DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt DateTime         @updatedAt @db.Timestamptz(3)
 
-  tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  roles    MembershipRole[]
-  provider Provider?
+  tenant            Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles             MembershipRole[]
+  provider          Provider?
   assignedFollowUps FollowUpTask[]
   notifications     Notification[]
 
@@ -242,19 +241,19 @@ model Patient {
   createdAt     DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
 
-  tenant         Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  medicalProfile PatientMedicalProfile?
-  consents       PatientConsent[]
-  appointments   Appointment[]
-  odontogram     OdontogramEntry[]
-  plans          TreatmentPlan[]
-  visits         Visit[]
-  notes          ClinicalNote[]
-  treatments     Treatment[]
-  documents      MedicalDocument[]
-  payments       Payment[]
+  tenant           Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  medicalProfile   PatientMedicalProfile?
+  consents         PatientConsent[]
+  appointments     Appointment[]
+  odontogram       OdontogramEntry[]
+  plans            TreatmentPlan[]
+  visits           Visit[]
+  notes            ClinicalNote[]
+  treatments       Treatment[]
+  documents        MedicalDocument[]
+  payments         Payment[]
   aiTranscriptions AITranscription[]
-  followUpTasks  FollowUpTask[]
+  followUpTasks    FollowUpTask[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, patientNumber])
@@ -322,8 +321,8 @@ model Provider {
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
-  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  membership   Membership?   @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Restrict)
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  membership   Membership?         @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Restrict)
   appointments Appointment[]
   planItems    TreatmentPlanItem[]
   plans        TreatmentPlan[]
@@ -341,18 +340,23 @@ enum ResourceKind {
 
 /// Bookable physical resource (dental chair / room). Optional per clinic.
 model Resource {
-  id        String       @id @default(uuid()) @db.Uuid
-  tenantId  String       @db.Uuid
-  name      String
-  kind      ResourceKind @default(chair)
-  active    Boolean      @default(true)
-  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  id         String       @id @default(uuid()) @db.Uuid
+  tenantId   String       @db.Uuid
+  locationId String       @db.Uuid
+  name       String
+  kind       ResourceKind @default(chair)
+  active     Boolean      @default(true)
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
 
-  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  appointments Appointment[]
+  tenant                 Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  location               Location      @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  appointments           Appointment[]
+  appointmentsAtLocation Appointment[] @relation("AppointmentResourceLocation")
 
   @@unique([tenantId, id])
-  @@unique([tenantId, name])
+  /// Target of the appointment (resource, location) consistency FK (see migration).
+  @@unique([tenantId, id, locationId])
+  @@unique([tenantId, locationId, name])
 }
 
 model AppointmentType {
@@ -387,6 +391,8 @@ model Appointment {
   patientId         String            @db.Uuid
   providerId        String            @db.Uuid
   resourceId        String?           @db.Uuid
+  /// Where the appointment takes place. If a chair/room is set, it must be at this location (DB-enforced).
+  locationId        String            @db.Uuid
   appointmentTypeId String?           @db.Uuid
   startsAt          DateTime          @db.Timestamptz(3)
   endsAt            DateTime          @db.Timestamptz(3)
@@ -403,15 +409,19 @@ model Appointment {
   createdAt         DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime          @updatedAt @db.Timestamptz(3)
 
-  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  patient         Patient          @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
-  provider        Provider         @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
-  resource        Resource?        @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
-  appointmentType AppointmentType? @relation(fields: [tenantId, appointmentTypeId], references: [tenantId, id], onDelete: Restrict)
-  visit           Visit?
+  tenant             Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient            Patient          @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  provider           Provider         @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
+  resource           Resource?        @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
+  location           Location         @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  /// Consistency only: the chair/room must be at the appointment's location (MATCH SIMPLE — skipped without a chair).
+  resourceAtLocation Resource?        @relation("AppointmentResourceLocation", fields: [tenantId, resourceId, locationId], references: [tenantId, id, locationId], onDelete: Restrict, onUpdate: Restrict, map: "Appointment_resource_location_fkey")
+  appointmentType    AppointmentType? @relation(fields: [tenantId, appointmentTypeId], references: [tenantId, id], onDelete: Restrict)
+  visit              Visit?
 
   @@unique([tenantId, id])
   @@index([tenantId, startsAt])
+  @@index([tenantId, locationId, startsAt])
   @@index([tenantId, providerId, startsAt])
   @@index([tenantId, patientId, startsAt])
 }
@@ -426,17 +436,17 @@ model Appointment {
 
 /// Clinic-configurable procedure catalog (names, optional codes, default prices).
 model Procedure {
-  id           String       @id @default(uuid()) @db.Uuid
-  tenantId     String       @db.Uuid
+  id           String         @id @default(uuid()) @db.Uuid
+  tenantId     String         @db.Uuid
   code         String?
   name         String
   category     String?
   /// What the procedure applies to: a tooth (optionally surfaces), the whole mouth, or nothing specific.
   scope        ProcedureScope @default(tooth)
-  defaultPrice Decimal?     @db.Decimal(12, 2)
-  active       Boolean      @default(true)
-  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+  defaultPrice Decimal?       @db.Decimal(12, 2)
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
 
   tenant     Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   planItems  TreatmentPlanItem[]
@@ -468,23 +478,23 @@ enum OdontogramEntryStatus {
 }
 
 model OdontogramEntry {
-  id            String                @id @default(uuid()) @db.Uuid
-  tenantId      String                @db.Uuid
-  patientId     String                @db.Uuid
-  toothNumber   Int
+  id                String                @id @default(uuid()) @db.Uuid
+  tenantId          String                @db.Uuid
+  patientId         String                @db.Uuid
+  toothNumber       Int
   /// Canonical surfaces: M, D, O (occlusal/incisal), B (buccal/labial/vestibular), L (lingual/palatal)
-  surfaces      String[]
-  category      OdontogramCategory
+  surfaces          String[]
+  category          OdontogramCategory
   /// Finding code from the finding catalog (src/lib/dental.ts), e.g. "caries", "filling", "missing".
-  finding       String
-  note          String?
-  status        OdontogramEntryStatus @default(active)
-  statusReason  String?
-  statusChangedAt DateTime?           @db.Timestamptz(3)
-  statusChangedById String?           @db.Uuid
-  visitId       String?               @db.Uuid
-  recordedById  String                @db.Uuid
-  recordedAt    DateTime              @default(now()) @db.Timestamptz(3)
+  finding           String
+  note              String?
+  status            OdontogramEntryStatus @default(active)
+  statusReason      String?
+  statusChangedAt   DateTime?             @db.Timestamptz(3)
+  statusChangedById String?               @db.Uuid
+  visitId           String?               @db.Uuid
+  recordedById      String                @db.Uuid
+  recordedAt        DateTime              @default(now()) @db.Timestamptz(3)
 
   tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   patient Patient @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
@@ -579,18 +589,20 @@ model Visit {
   patientId     String      @db.Uuid
   providerId    String      @db.Uuid
   appointmentId String?     @db.Uuid
+  locationId    String      @db.Uuid
   startedAt     DateTime    @default(now()) @db.Timestamptz(3)
   status        VisitStatus @default(open)
   closedAt      DateTime?   @db.Timestamptz(3)
   createdById   String      @db.Uuid
 
-  tenant      Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  patient     Patient           @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
-  provider    Provider          @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
-  appointment Appointment?      @relation(fields: [tenantId, appointmentId], references: [tenantId, id], onDelete: Restrict)
-  notes       ClinicalNote[]
-  treatments  Treatment[]
-  odontogram  OdontogramEntry[]
+  tenant           Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient          Patient           @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  provider         Provider          @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
+  appointment      Appointment?      @relation(fields: [tenantId, appointmentId], references: [tenantId, id], onDelete: Restrict)
+  location         Location          @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  notes            ClinicalNote[]
+  treatments       Treatment[]
+  odontogram       OdontogramEntry[]
   aiTranscriptions AITranscription[]
 
   @@unique([tenantId, id])
@@ -635,26 +647,26 @@ enum NoteVersionKind {
 }
 
 model ClinicalNoteVersion {
-  id               String          @id @default(uuid()) @db.Uuid
-  tenantId         String          @db.Uuid
-  noteId           String          @db.Uuid
-  version          Int
-  kind             NoteVersionKind
-  chiefComplaint   String?
-  findings         String?
-  diagnosisCode    String? /// e.g. ICD-10 (K02.1) — optional, clinic decides
-  diagnosisText    String?
-  treatmentText    String?
-  recommendations  String?
+  id              String          @id @default(uuid()) @db.Uuid
+  tenantId        String          @db.Uuid
+  noteId          String          @db.Uuid
+  version         Int
+  kind            NoteVersionKind
+  chiefComplaint  String?
+  findings        String?
+  diagnosisCode   String? /// e.g. ICD-10 (K02.1) — optional, clinic decides
+  diagnosisText   String?
+  treatmentText   String?
+  recommendations String?
   /// Follow-up date requested by the dentist (priority over generic recall rules in Phase 4).
-  followUpDate     DateTime?       @db.Date
-  amendmentReason  String?
+  followUpDate    DateTime?       @db.Date
+  amendmentReason String?
   /// Set when content originated from an AI draft (always reviewed by a dentist before signing).
-  aiAssisted       Boolean         @default(false)
+  aiAssisted      Boolean         @default(false)
   /// The AI extraction the content came from (if any) — links the note to its transcript.
-  aiExtractionId   String?         @db.Uuid
-  authorId         String          @db.Uuid
-  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+  aiExtractionId  String?         @db.Uuid
+  authorId        String          @db.Uuid
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
 
   tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   note         ClinicalNote  @relation(fields: [tenantId, noteId], references: [tenantId, id], onDelete: Restrict)
@@ -755,6 +767,8 @@ model Payment {
   amount       Decimal       @db.Decimal(12, 2)
   currency     String        @default("RSD")
   method       PaymentMethod
+  /// Premises where the payment was received (fiscal receipts are issued per business premises).
+  locationId   String        @db.Uuid
   paidAt       DateTime      @db.Timestamptz(3)
   note         String?
   receivedById String        @db.Uuid
@@ -763,11 +777,13 @@ model Payment {
   voidedById   String?       @db.Uuid
   createdAt    DateTime      @default(now()) @db.Timestamptz(3)
 
-  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  patient Patient @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient  Patient  @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  location Location @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, id])
   @@index([tenantId, patientId, paidAt])
+  @@index([tenantId, locationId, paidAt])
 }
 
 // ─────────────────────────────────────────────────────────────── AI dictation (Phase 3)
@@ -987,4 +1003,30 @@ model TenantModule {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@id([tenantId, module])
+}
+
+/// A clinic's office (business premises). Every clinic has exactly one primary location; most have only that one.
+/// Patients, records and balances are shared across locations; chairs, working hours, appointments, visits and
+/// payments belong to a location.
+model Location {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  name         String
+  address      String?
+  phone        String?
+  /// Weekly working hours: { "1": [{ "start": "08:00", "end": "16:00" }], ... } keyed by ISO weekday (1 = Monday).
+  workingHours Json
+  isPrimary    Boolean  @default(false)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  resources    Resource[]
+  appointments Appointment[]
+  visits       Visit[]
+  payments     Payment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
 }

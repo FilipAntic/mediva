@@ -1,4 +1,5 @@
 import { tenantDb } from "../db/tenant-db";
+import { resolveLocationId } from "./locations";
 import { assertPermission, type TenantContext } from "../auth/context";
 import { audit } from "../audit";
 import { conflict, notFound } from "../errors";
@@ -52,12 +53,13 @@ export async function recordPayment(ctx: TenantContext, patientId: string, raw: 
   await requirePatient(db, patientId);
   if (input.paidAt > todayIn(ctx.timezone, now)) throw conflict("Datum uplate ne može biti u budućnosti.");
   const settings = await db.tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { currency: true } });
+  const locationId = await resolveLocationId(ctx, input.locationId);
   const paidAt = input.paidAt === todayIn(ctx.timezone, now) ? now : zonedToUtc(input.paidAt, "12:00", ctx.timezone);
   return db.$transaction(async (tx) => {
     const p = await tx.payment.create({
       data: {
         tenantId: ctx.tenantId, patientId, amount: input.amount, currency: settings?.currency ?? "RSD",
-        method: input.method, paidAt, note: input.note, receivedById: ctx.userId,
+        method: input.method, locationId, paidAt, note: input.note, receivedById: ctx.userId,
       },
     });
     await audit(ctx, { action: "payment.recorded", entityType: "Patient", entityId: patientId, metadata: { paymentId: p.id, method: input.method } }, tx);

@@ -7,10 +7,14 @@ import { t } from "@/i18n";
 import { NavLinks, type NavItem } from "@/components/shell/nav-links";
 import { logoutAction } from "../(auth)/actions";
 import { countOpenTasks, unreadNotificationCount } from "@/server/services/followup/tasks";
+import { listActiveLocations } from "@/server/services/locations";
+import { AutoSubmitSelect } from "@/components/auto-submit-select";
+import { switchLocationAction } from "./location-actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireTenantContext();
   const isPlatformAdmin = !!(await getCurrentUser())?.isPlatformAdmin;
+  const locations = ctx.locationCount > 1 ? await listActiveLocations(ctx) : [];
   const clinicCount = await prisma.membership.count({ where: { userId: ctx.userId, status: "active", tenant: { status: "active" } } });
 
   const items: NavItem[] = [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
@@ -33,6 +37,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <span className="block max-w-[10rem] truncate text-xs text-slate-500">{ctx.tenantName}</span>
         </span>
       </Link>
+      {locations.length > 1 && (
+        <form action={switchLocationAction} className="px-2">
+          <label className="mb-1 block text-xs font-medium text-slate-500">
+            Lokacija
+          <AutoSubmitSelect name="locationId" defaultValue={ctx.locationId} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm font-normal text-slate-900">
+            {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </AutoSubmitSelect>
+          </label>
+          <noscript><button type="submit" className="mt-1 text-xs">Promeni</button></noscript>
+        </form>
+      )}
       <NavLinks items={items} />
       <div className="mt-auto space-y-1 border-t border-slate-200 pt-4">
         <div className="px-3 pb-2">

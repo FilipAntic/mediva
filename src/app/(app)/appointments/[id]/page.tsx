@@ -73,6 +73,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
                 { label: "Telefon", value: a.patient.phone },
                 { label: "Doktor", value: a.provider.displayName },
                 { label: "Vrsta", value: a.appointmentType?.name },
+                ...(ctx.locationCount > 1 ? [{ label: "Lokacija", value: a.location.name }] : []),
                 { label: "Stolica / prostorija", value: a.resource?.name },
                 { label: "Trajanje", value: `${durationMinutes({ start: a.startsAt, end: a.endsAt })} min` },
                 { label: "Napomena", value: a.notes },
@@ -104,13 +105,15 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
               appointmentId={id}
               cancelHref={`/calendar?view=day&date=${start.date}`}
               providers={opts.providers.map((p) => ({ id: p.id, name: p.displayName, active: p.active }))}
-              resources={opts.resources.map((r) => ({ id: r.id, name: r.name, active: r.active }))}
+              resources={opts.resources.map((r) => ({ id: r.id, name: r.name, active: r.active, locationId: r.locationId }))}
+          locations={opts.locations.map((l) => ({ id: l.id, name: l.name, active: l.active }))}
               types={opts.types.map((t) => ({ id: t.id, name: t.name, active: t.active, defaultDurationMin: t.defaultDurationMin }))}
               allowDoubleBooking={opts.settings.allowDoubleBooking}
               initial={{
                 patient: { id: a.patient.id, label: `${a.patient.firstName} ${a.patient.lastName}`, sub: `br. ${a.patient.patientNumber}` },
                 providerId: a.providerId,
                 resourceId: a.resourceId ?? "",
+                locationId: a.locationId,
                 appointmentTypeId: a.appointmentTypeId ?? "",
                 date: start.date,
                 startTime: start.time,

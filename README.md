@@ -170,6 +170,11 @@ pnpm exec dotenv -e .env.production -o -- tsx scripts/platform-admin.ts --email 
 ```
 Ako osoba nema nalog, dobija pozivnicu e-mailom. Opoziv: `--revoke`. (Rezervni put bez panela: `scripts/create-tenant.ts`.)
 
+### Lokacije
+Ordinacija može imati više lokacija (Podešavanja → Lokacije). Pacijenti, kartoni i dugovanja su zajednički; radno vreme,
+stolice, termini, posete i uplate pripadaju lokaciji. Zaposleni biraju lokaciju u levom meniju (pamti se po pregledaču),
+kalendar prikazuje izabranu lokaciju. Sa jednom lokacijom ništa od ovoga nije vidljivo.
+
 ### Moduli po ordinaciji
 Osnovno je uvek uključeno (pacijenti, anamneza, kalendar, zaposleni, cenovnik, dnevnik). Opcioni moduli: karton i terapije,
 dokumenti, finansije, praćenje, AI diktiranje. Platforma određuje šta je **dostupno** (paket), vlasnik u
@@ -190,6 +195,7 @@ Pogledajte [`docs/SECURITY-PRIVACY-CHECKLIST.md`](docs/SECURITY-PRIVACY-CHECKLIS
 - **Faza 2 — stomatološki MVP** ✅ odontogram, planovi terapije, posete, klinički zapisi (sa istorijom izmena), dokumenti (Supabase Storage, privatno), finansijski pregled pacijenta, cenovnik
 - **Faza 3 — glasovni AI**: ✅ 3a diktiranje → nacrt beleške → potpis; ⬜ 3b predlozi za zubni status i usluge (jednim klikom), evaluacija na ~30 test diktata
 - **Faza 4 — praćenje pacijenata** ✅ pravila, zadaci, inbox, kontakti, nacrti poruka, obaveštenja; ⬜ slanje SMS/Viber/e-mail preko provajdera (uz saglasnost)
+- **Lokacije** ✅ više ordinacija pod jednom firmom (zajednički pacijenti, kalendar i naplata po lokaciji)
 - **Platforma** ✅ panel administratora (2FA), nove ordinacije, paketi i moduli po ordinaciji, suspenzija
 - **Faza 5 — poslovanje**: uplate, troškovi, izveštaji, poslovni AI nad proverenim upitima
 - **Faza 6 — proširenje**: zalihe, AI za knjigovodstvo, praćenje propisa, portal za pacijente, AI recepcionar, druge delatnosti

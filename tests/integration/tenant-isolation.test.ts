@@ -88,7 +88,7 @@ describe("tenant-scoped client (defense in depth)", () => {
     await expect(
       prisma.appointment.create({
         data: {
-          tenantId: B.tenantId, patientId: patientA.id, providerId: B.providerId,
+          tenantId: B.tenantId, patientId: patientA.id, providerId: B.providerId, locationId: B.locationId,
           startsAt: new Date("2030-04-01T08:00:00Z"), endsAt: new Date("2030-04-01T08:30:00Z"),
         },
       }),

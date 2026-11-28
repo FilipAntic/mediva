@@ -22,7 +22,8 @@ export interface AppointmentFormProps {
   mode: "create" | "edit";
   appointmentId?: string;
   providers: Option[];
-  resources: Option[];
+  resources: (Option & { locationId: string })[];
+  locations: Option[];
   types: (Option & { defaultDurationMin: number })[];
   allowDoubleBooking: boolean;
   cancelHref: string;
@@ -30,6 +31,7 @@ export interface AppointmentFormProps {
     patient: PatientOption | null;
     providerId: string;
     resourceId: string;
+    locationId: string;
     appointmentTypeId: string;
     date: string;
     startTime: string;
@@ -150,6 +152,7 @@ export function AppointmentForm(props: AppointmentFormProps) {
   const { initial } = props;
   const [providerId, setProviderId] = useState(initial.providerId);
   const [resourceId, setResourceId] = useState(initial.resourceId);
+  const [locationId, setLocationId] = useState(initial.locationId);
   const [typeId, setTypeId] = useState(initial.appointmentTypeId);
   const [date, setDate] = useState(initial.date);
   const [time, setTime] = useState(initial.startTime);
@@ -157,7 +160,7 @@ export function AppointmentForm(props: AppointmentFormProps) {
   const durationTouched = useRef(props.mode === "edit");
   const [slotState, setSlots] = useState<{ key: string; loading: boolean; times: string[] | null; error?: string }>({ key: "", loading: false, times: null });
   // Suggestions are only valid for the inputs they were computed for.
-  const slotKey = `${providerId}|${resourceId}|${date}|${duration}`;
+  const slotKey = `${providerId}|${resourceId}|${locationId}|${date}|${duration}`;
   const slots = slotState.key === slotKey ? slotState : { key: slotKey, loading: false, times: null as string[] | null, error: undefined as string | undefined };
 
   const activeOrSelected = <T extends Option>(list: T[], selectedId: string) => list.filter((o) => o.active || o.id === selectedId);
@@ -169,7 +172,7 @@ export function AppointmentForm(props: AppointmentFormProps) {
     }
     setSlots({ key: slotKey, loading: true, times: null });
     const r = await findSlotsAction({
-      date, providerId, resourceId: resourceId || null, durationMin: Number(duration), excludeAppointmentId: props.appointmentId,
+      date, providerId, resourceId: resourceId || null, locationId, durationMin: Number(duration), excludeAppointmentId: props.appointmentId,
     });
     setSlots(r.ok ? { key: slotKey, loading: false, times: r.times } : { key: slotKey, loading: false, times: null, error: r.message });
   }
@@ -203,14 +206,30 @@ export function AppointmentForm(props: AppointmentFormProps) {
             placeholder="—"
             options={activeOrSelected(props.types, initial.appointmentTypeId).map((t) => ({ value: t.id, label: `${t.name} (${t.defaultDurationMin} min)` }))}
           />
-          {props.resources.length > 0 && (
+          {activeOrSelected(props.locations, initial.locationId).length > 1 ? (
+            <SelectField
+              name="locationId"
+              label="Lokacija"
+              required
+              value={locationId}
+              onChange={(e) => {
+                setLocationId(e.target.value);
+                // A chair belongs to one location.
+                if (props.resources.find((r) => r.id === resourceId)?.locationId !== e.target.value) setResourceId("");
+              }}
+              options={activeOrSelected(props.locations, initial.locationId).map((l) => ({ value: l.id, label: l.active ? l.name : `${l.name} (neaktivna)` }))}
+            />
+          ) : (
+            <input type="hidden" name="locationId" value={locationId} />
+          )}
+          {props.resources.some((r) => r.locationId === locationId) && (
             <SelectField
               name="resourceId"
               label="Stolica / prostorija"
               value={resourceId}
               onChange={(e) => setResourceId(e.target.value)}
               placeholder="Bez stolice"
-              options={activeOrSelected(props.resources, initial.resourceId).map((r) => ({ value: r.id, label: r.name }))}
+              options={activeOrSelected(props.resources, initial.resourceId).filter((r) => r.locationId === locationId).map((r) => ({ value: r.id, label: r.name }))}
             />
           )}
         </CardBody>

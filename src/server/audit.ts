@@ -72,7 +72,11 @@ export type AuditAction =
   | "platform.tenant_status_changed"
   | "platform.tenant_plan_changed"
   | "platform.mfa_enrolled"
-  | "platform.admin_changed";
+  | "platform.admin_changed"
+  | "location.created"
+  | "location.updated"
+  | "location.status_changed"
+  | "location.primary_changed";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

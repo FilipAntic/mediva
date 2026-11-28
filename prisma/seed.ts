@@ -143,6 +143,7 @@ async function seedFollowUpDemo(tenantId: string) {
   const ctx = r.ctx;
   const tz = ctx.timezone;
   const provider = await db.provider.findFirstOrThrow({ orderBy: { createdAt: "asc" } });
+  const location = await db.location.findFirstOrThrow({ where: { isPrimary: true } });
   const { zonedToUtc } = await import("../src/lib/dates");
   const { startVisit, recordTreatment, closeVisit } = await import("../src/server/services/clinical/visits");
   const { generateFollowUps } = await import("../src/server/services/followup/engine");
@@ -150,7 +151,7 @@ async function seedFollowUpDemo(tenantId: string) {
     createPatient(ctx, { firstName, lastName, phone, city: "Novi Sad", consentRemindersSms: sms ? "on" : undefined });
   const past = async (patientId: string, daysAgo: number, status: "no_show" | "cancelled" | "completed") => {
     const startsAt = zonedToUtc(addDays(todayIn(tz), -daysAgo), "10:00", tz);
-    await db.appointment.create({ data: { tenantId, patientId, providerId: provider.id, startsAt, endsAt: new Date(+startsAt + 30 * 60_000), status, statusChangedAt: startsAt } });
+    await db.appointment.create({ data: { tenantId, patientId, providerId: provider.id, locationId: location.id, startsAt, endsAt: new Date(+startsAt + 30 * 60_000), status, statusChangedAt: startsAt } });
   };
   const DAY = 86_400_000;
 
@@ -189,7 +190,9 @@ async function main() {
     where: { tenantId: tenant.id },
     data: { address: "Bulevar oslobođenja 1, Novi Sad", phone: "021 000 000", email: "kontakt@demo.medora.local" },
   });
-  await db.resource.create({ data: { tenantId: tenant.id, name: "Stolica 2", kind: "chair" } });
+  const primary = await db.location.findFirstOrThrow({ where: { isPrimary: true } });
+  await db.location.update({ where: { id: primary.id }, data: { address: "Bulevar oslobođenja 1, Novi Sad", phone: "021 000 000" } });
+  await db.resource.create({ data: { tenantId: tenant.id, locationId: primary.id, name: "Stolica 2", kind: "chair" } });
   const roles = await db.role.findMany();
 
   for (const s of STAFF.slice(1)) {

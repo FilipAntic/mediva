@@ -1,49 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { ActionForm, CheckboxField, FormMessage, SelectField, SubmitButton, TextField, inputBase } from "@/components/form";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { t } from "@/i18n";
 import type { ActionState } from "@/lib/action-state";
-import type { WorkingHours } from "@/lib/validation";
-
-const DAYS = ["1", "2", "3", "4", "5", "6", "7"] as const;
-
-function DayRow({ day, intervals }: { day: (typeof DAYS)[number]; intervals: { start: string; end: string }[] }) {
-  const [open, setOpen] = useState(intervals.length > 0);
-  const [split, setSplit] = useState(intervals.length > 1);
-  const first = intervals[0] ?? { start: "08:00", end: "16:00" };
-  const second = intervals[1] ?? { start: "", end: "" };
-  const time = "h-9 w-28 rounded-lg border border-slate-300 px-2 text-sm disabled:bg-slate-50 disabled:text-slate-400";
-  return (
-    <div className="flex flex-wrap items-center gap-3 py-2">
-      <label className="flex w-36 items-center gap-2 text-sm font-medium text-slate-800">
-        <input type="checkbox" name={`wh_${day}_open`} checked={open} onChange={(e) => setOpen(e.target.checked)} className="size-4 rounded border-slate-300" />
-        {t.weekdays[day]}
-      </label>
-      {open ? (
-        <>
-          <input type="time" step={300} name={`wh_${day}_start`} defaultValue={first.start} className={time} aria-label={`${t.weekdays[day]} od`} />
-          <span className="text-slate-400">–</span>
-          <input type="time" step={300} name={`wh_${day}_end`} defaultValue={first.end} className={time} aria-label={`${t.weekdays[day]} do`} />
-          {split ? (
-            <>
-              <span className="text-sm text-slate-500">i</span>
-              <input type="time" step={300} name={`wh_${day}_start2`} defaultValue={second.start} className={time} aria-label={`${t.weekdays[day]} druga smena od`} />
-              <span className="text-slate-400">–</span>
-              <input type="time" step={300} name={`wh_${day}_end2`} defaultValue={second.end} className={time} aria-label={`${t.weekdays[day]} druga smena do`} />
-              <button type="button" className="text-xs text-slate-500 hover:underline" onClick={() => setSplit(false)}>ukloni pauzu</button>
-            </>
-          ) : (
-            <button type="button" className="text-xs text-teal-700 hover:underline" onClick={() => setSplit(true)}>+ podeljeno radno vreme</button>
-          )}
-        </>
-      ) : (
-        <span className="text-sm text-slate-400">Ne radi</span>
-      )}
-    </div>
-  );
-}
 
 export function ClinicForm({
   action,
@@ -53,13 +12,12 @@ export function ClinicForm({
   initial: {
     name: string; timezone: string; slotIntervalMin: number; allowDoubleBooking: boolean;
     address: string | null; phone: string | null; email: string | null; taxId: string | null; registrationNo: string | null;
-    workingHours: WorkingHours;
   };
 }) {
   return (
     <ActionForm action={action} className="max-w-3xl space-y-6">
       <Card>
-        <CardHeader title="Podaci o ordinaciji" />
+        <CardHeader title="Podaci o ordinaciji" description="Pravni podaci (sedište, PIB, matični broj) — koriste se na dokumentima." />
         <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField name="name" label="Naziv" required defaultValue={initial.name} className="sm:col-span-2" />
           <TextField name="address" label="Adresa" defaultValue={initial.address ?? ""} className="sm:col-span-2" />
@@ -70,12 +28,9 @@ export function ClinicForm({
         </CardBody>
       </Card>
 
-      <Card>
-        <CardHeader title="Radno vreme" description="Koristi se za prikaz kalendara i predlog slobodnih termina." />
-        <CardBody className="divide-y divide-slate-100">
-          {DAYS.map((d) => <DayRow key={d} day={d} intervals={initial.workingHours[d] ?? []} />)}
-        </CardBody>
-      </Card>
+      <p className="text-sm text-slate-500">
+        Radno vreme, adresa i stolice po lokaciji: <a href="/settings/locations" className="text-teal-700 underline">Podešavanja → Lokacije</a>.
+      </p>
 
       <Card>
         <CardHeader title="Zakazivanje" />

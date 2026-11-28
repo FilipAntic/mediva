@@ -22,6 +22,7 @@ export async function resolveTenantContext(
   userId: string,
   preferredTenantId: string | null,
   request: { ip?: string | null; userAgent?: string | null } = {},
+  preferredLocationId: string | null = null,
 ): Promise<ContextResolution> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -29,7 +30,13 @@ export async function resolveTenantContext(
       memberships: {
         where: { status: "active", tenant: { status: "active" } },
         include: {
-          tenant: { include: { settings: { select: { timezone: true } }, modules: true } },
+          tenant: {
+            include: {
+              settings: { select: { timezone: true } },
+              modules: true,
+              locations: { where: { active: true }, select: { id: true, isPrimary: true }, orderBy: [{ isPrimary: "desc" }, { name: "asc" }] },
+            },
+          },
           roles: { include: { role: { include: { permissions: true } } } },
         },
         orderBy: { createdAt: "asc" },
@@ -64,6 +71,11 @@ export async function resolveTenantContext(
       modules,
       roleKeys: membership.roles.map((r) => r.role.key),
       timezone: membership.tenant.settings?.timezone ?? "Europe/Belgrade",
+      locationId:
+        membership.tenant.locations.find((l) => l.id === preferredLocationId)?.id ??
+        membership.tenant.locations[0]?.id ??
+        "",
+      locationCount: membership.tenant.locations.length,
       ip: request.ip ?? null,
       userAgent: request.userAgent ?? null,
     },

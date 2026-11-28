@@ -27,7 +27,7 @@ async function pastAppointment(clinic: TestClinic, patientId: string, daysAgo: n
   const date = addDays(todayIn(TZ), -daysAgo);
   const startsAt = zonedToUtc(date, hour, TZ);
   return tenantDb(clinic.tenantId).appointment.create({
-    data: { tenantId: clinic.tenantId, patientId, providerId: clinic.providerId, startsAt, endsAt: new Date(+startsAt + 30 * 60_000), status, statusChangedAt: startsAt },
+    data: { tenantId: clinic.tenantId, patientId, providerId: clinic.providerId, locationId: clinic.locationId, startsAt, endsAt: new Date(+startsAt + 30 * 60_000), status, statusChangedAt: startsAt },
   });
 }
 const tasksFor = (clinic: TestClinic, patientId: string) => tenantDb(clinic.tenantId).followUpTask.findMany({ where: { patientId } });

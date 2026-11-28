@@ -13,6 +13,7 @@ import { saveProcedure } from "@/server/services/catalog";
 import { setAiDictation } from "@/server/services/clinical/dictation";
 import { updateFollowUpSettings } from "@/server/services/followup/tasks";
 import { setClinicModules } from "@/server/services/platform";
+import { saveLocation, setLocationActive, setPrimaryLocation } from "@/server/services/locations";
 
 const DAYS = ["1", "2", "3", "4", "5", "6", "7"] as const;
 
@@ -36,10 +37,23 @@ function parseWorkingHours(raw: Record<string, unknown>) {
 export async function updateClinicAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await getActionContext();
-    const raw = formToObject(fd);
-    await updateClinicSettings(ctx, { ...raw, workingHours: parseWorkingHours(raw) });
+    await updateClinicSettings(ctx, formToObject(fd));
     revalidatePath("/", "layout");
     return { status: "success", message: "Podešavanja su sačuvana." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+// ── Locations ────────────────────────────────────────────────────────────────
+
+export async function saveLocationAction(id: string | null, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    const raw = formToObject(fd);
+    await saveLocation(ctx, id, { ...raw, workingHours: parseWorkingHours(raw) });
+    revalidatePath("/", "layout");
+    return { status: "success", message: id ? "Lokacija je sačuvana." : "Lokacija je dodata." };
   } catch (e) {
     const state = toActionError(e);
     // Working-hours errors are nested; surface them as one message.
@@ -47,6 +61,28 @@ export async function updateClinicAction(_prev: ActionState, fd: FormData): Prom
       return { ...state, message: "Radno vreme: kraj mora biti posle početka i vremena moraju biti ispravna." };
     }
     return state;
+  }
+}
+
+export async function setLocationActiveAction(id: string, active: boolean, _prev: ActionState): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    await setLocationActive(ctx, id, active);
+    revalidatePath("/", "layout");
+    return { status: "success", message: active ? "Lokacija je ponovo aktivna." : "Lokacija je deaktivirana." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function setPrimaryLocationAction(id: string, _prev: ActionState): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    await setPrimaryLocation(ctx, id);
+    revalidatePath("/", "layout");
+    return { status: "success", message: "Glavna lokacija je promenjena." };
+  } catch (e) {
+    return toActionError(e);
   }
 }
 

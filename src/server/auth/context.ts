@@ -18,6 +18,10 @@ export interface TenantContext {
   modules: ReadonlySet<ModuleKey>;
   roleKeys: readonly string[];
   timezone: string;
+  /** The location this user is working at (per-browser choice, defaults to the primary location). */
+  locationId: string;
+  /** Number of active locations — UI shows location choices only when > 1. */
+  locationCount: number;
   /** Request metadata for audit logs. */
   ip?: string | null;
   userAgent?: string | null;

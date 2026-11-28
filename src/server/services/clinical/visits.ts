@@ -9,6 +9,7 @@ import { todayIn, utcToZoned } from "@/lib/dates";
 import { requirePatient } from "./common";
 import { assertExtractionForVisit } from "./dictation";
 import { z } from "zod";
+import { resolveLocationId } from "../locations";
 
 // ── Visits ───────────────────────────────────────────────────────────────────
 
@@ -51,6 +52,7 @@ export async function getVisit(ctx: TenantContext, visitId: string): Promise<Vis
 const startVisitSchema = z.object({
   appointmentId: z.uuid().optional().nullable(),
   providerId: z.uuid().optional().nullable(),
+  locationId: z.uuid().optional().nullable(),
 });
 
 /**
@@ -65,7 +67,7 @@ export async function startVisit(ctx: TenantContext, patientId: string, raw: unk
   if (patient.archivedAt) throw conflict("Pacijent je arhiviran.");
 
   let providerId = input.providerId ?? null;
-  let appointment: { id: string; providerId: string; status: string; startsAt: Date; patientId: string } | null = null;
+  let appointment: { id: string; providerId: string; locationId: string; status: string; startsAt: Date; patientId: string } | null = null;
   if (input.appointmentId) {
     appointment = await db.appointment.findUnique({ where: { id: input.appointmentId } });
     if (!appointment || appointment.patientId !== patientId) throw validationError({ appointmentId: "Termin ne pripada pacijentu." });
@@ -82,9 +84,12 @@ export async function startVisit(ctx: TenantContext, patientId: string, raw: unk
   const provider = await db.provider.findUnique({ where: { id: providerId } });
   if (!provider) throw validationError({ providerId: "Doktor nije pronađen." });
 
+  // A visit from an appointment happens where the appointment is; otherwise at the user's current location.
+  const locationId = appointment ? appointment.locationId : await resolveLocationId(ctx, input.locationId);
+
   return db.$transaction(async (tx) => {
     const visit = await tx.visit.create({
-      data: { tenantId: ctx.tenantId, patientId, providerId: provider.id, appointmentId: appointment?.id ?? null, createdById: ctx.userId, startedAt: now },
+      data: { tenantId: ctx.tenantId, patientId, providerId: provider.id, appointmentId: appointment?.id ?? null, locationId, createdById: ctx.userId, startedAt: now },
     });
     if (
       appointment &&

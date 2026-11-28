@@ -113,6 +113,8 @@ export const appointmentInputSchema = z.object({
   patientId: uuid,
   providerId: uuid,
   resourceId: optUuid,
+  /** Optional: defaults to the chair's location, else the user's current location. */
+  locationId: optUuid,
   appointmentTypeId: optUuid,
   date: isoDate,
   startTime: timeHHmm,
@@ -159,7 +161,6 @@ export const clinicSettingsSchema = z.object({
   email: optEmail,
   taxId: optPattern(/^\d{9}$/, "PIB ima 9 cifara.", 9),
   registrationNo: optPattern(/^\d{8}$/, "Matični broj ima 8 cifara.", 8),
-  workingHours: workingHoursSchema,
 });
 export type ClinicSettingsInput = z.infer<typeof clinicSettingsSchema>;
 
@@ -195,6 +196,7 @@ export const providerSchema = z.object({
 });
 export const resourceSchema = z.object({
   name: reqText(60),
+  locationId: uuid,
   kind: z.enum(["chair", "room"]),
   active: checkbox,
 });
@@ -344,6 +346,8 @@ export const PAYMENT_METHODS = ["cash", "card", "transfer", "other"] as const;
 export const paymentSchema = z.object({
   amount: amount.refine((v) => v !== "0.00", "Iznos mora biti veći od nule."),
   method: z.enum(PAYMENT_METHODS),
+  /** Optional: defaults to the user's current location. */
+  locationId: optUuid,
   paidAt: isoDate,
   note: optText(300),
 });
@@ -415,4 +419,13 @@ export const tenantStatusSchema = z.discriminatedUnion("status", [
 export const tenantPlanSchema = z.object({
   plan: optText(40),
   modules: z.array(z.string()).default([]),
+});
+
+// ── Locations ────────────────────────────────────────────────────────────────
+
+export const locationSchema = z.object({
+  name: reqText(80),
+  address: optText(200),
+  phone: optPhone,
+  workingHours: workingHoursSchema,
 });

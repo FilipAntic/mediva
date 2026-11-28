@@ -9,7 +9,6 @@ import {
   clinicSettingsSchema,
   providerSchema,
   resourceSchema,
-  workingHoursSchema,
 } from "@/lib/validation";
 
 export async function getClinicSettings(ctx: TenantContext) {
@@ -19,7 +18,7 @@ export async function getClinicSettings(ctx: TenantContext) {
     tenantDb(ctx.tenantId).tenantSettings.findUnique({ where: { tenantId: ctx.tenantId } }),
   ]);
   if (!tenant || !settings) throw notFound();
-  return { tenant, settings: { ...settings, workingHours: workingHoursSchema.parse(settings.workingHours) } };
+  return { tenant, settings };
 }
 
 export async function updateClinicSettings(ctx: TenantContext, raw: unknown) {
@@ -28,8 +27,7 @@ export async function updateClinicSettings(ctx: TenantContext, raw: unknown) {
   const db = tenantDb(ctx.tenantId);
   const before = await db.tenantSettings.findUnique({ where: { tenantId: ctx.tenantId } });
   if (!before) throw notFound();
-  const fields = changedFields(before, { ...input, workingHours: undefined }).filter((f) => f !== "workingHours");
-  if (JSON.stringify(before.workingHours) !== JSON.stringify(input.workingHours)) fields.push("workingHours");
+  const fields = changedFields(before, input);
 
   await prisma.$transaction(async (tx) => {
     const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: ctx.tenantId } });
@@ -49,7 +47,7 @@ export async function listScheduleConfig(ctx: TenantContext) {
   const db = tenantDb(ctx.tenantId);
   const [providers, resources, types] = await Promise.all([
     db.provider.findMany({ orderBy: { displayName: "asc" }, include: { membership: { select: { id: true, status: true } } } }),
-    db.resource.findMany({ orderBy: { name: "asc" } }),
+    db.resource.findMany({ orderBy: [{ location: { name: "asc" } }, { name: "asc" }] }),
     db.appointmentType.findMany({ orderBy: { name: "asc" } }),
   ]);
   return { providers, resources, types };
@@ -77,6 +75,8 @@ export async function saveResource(ctx: TenantContext, id: string | null, raw: u
   assertPermission(ctx, "schedule.configure");
   const input = parseInput(resourceSchema, raw);
   const db = tenantDb(ctx.tenantId);
+  const location = await db.location.findUnique({ where: { id: input.locationId }, select: { active: true } });
+  if (!location) throw parseInputError("locationId", "Lokacija nije pronađena.");
   try {
     const r = id
       ? await db.resource.update({ where: { id }, data: input })
@@ -84,8 +84,12 @@ export async function saveResource(ctx: TenantContext, id: string | null, raw: u
     await audit(ctx, { action: "schedule.resource_saved", entityType: "Resource", entityId: r.id });
     return r;
   } catch (e) {
-    if (isUnique(e)) throw parseInputError("name", "Naziv već postoji.");
+    if (isUnique(e)) throw parseInputError("name", "Naziv već postoji na ovoj lokaciji.");
     if ((e as { code?: string }).code === "P2025") throw notFound();
+    // Appointment (chair, location) FK: a chair with appointments stays at its location.
+    if ((e as { code?: string }).code === "P2003" || String((e as Error).message).includes("Appointment_resource_location_fkey")) {
+      throw parseInputError("locationId", "Stolica ima termine na trenutnoj lokaciji i ne može se premestiti. Deaktivirajte je i dodajte novu na drugoj lokaciji.");
+    }
     throw e;
   }
 }

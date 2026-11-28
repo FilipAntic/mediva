@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { listScheduleConfig } from "@/server/services/settings";
+import { tenantDb } from "@/server/db/tenant-db";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { NoPermission } from "@/components/ui/page";
 import { ProviderRow, ResourceRow, TypeRow } from "./schedule-forms";
@@ -13,6 +14,9 @@ export default async function ScheduleSettingsPage() {
   const ctx = await requireTenantContext();
   if (!can(ctx, "schedule.configure")) return <NoPermission />;
   const { providers, resources, types } = await listScheduleConfig(ctx);
+  const locations = await tenantDb(ctx.tenantId).location.findMany({
+    select: { id: true, name: true, active: true }, orderBy: [{ isPrimary: "desc" }, { name: "asc" }],
+  });
   return (
     <div className="space-y-6">
       <Card>
@@ -28,10 +32,12 @@ export default async function ScheduleSettingsPage() {
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="Stolice i prostorije" description="Ako je dodeljena, stolica se ne može dvostruko zauzeti." />
+        <CardHeader title="Stolice i prostorije" description={`Ako je dodeljena, stolica se ne može dvostruko zauzeti.${locations.filter((l) => l.active).length > 1 ? " Svaka stolica pripada jednoj lokaciji." : ""}`} />
         <CardBody className="divide-y divide-slate-100">
-          {resources.map((r) => <ResourceRow key={r.id} action={saveScheduleItemAction.bind(null, "resource", r.id)} initial={r} />)}
-          <div className="pt-3"><ResourceRow action={saveScheduleItemAction.bind(null, "resource", null)} /></div>
+          {resources.map((r) => (
+            <ResourceRow key={r.id} action={saveScheduleItemAction.bind(null, "resource", r.id)} initial={r} locations={locations} defaultLocationId={ctx.locationId} />
+          ))}
+          <div className="pt-3"><ResourceRow action={saveScheduleItemAction.bind(null, "resource", null)} locations={locations} defaultLocationId={ctx.locationId} /></div>
         </CardBody>
       </Card>
       <Card>

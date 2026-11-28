@@ -56,6 +56,7 @@ export async function findSlotsAction(input: {
   date: string;
   providerId: string;
   resourceId?: string | null;
+  locationId?: string | null;
   durationMin: number;
   excludeAppointmentId?: string;
 }): Promise<{ ok: true; times: string[] } | { ok: false; message: string }> {
@@ -64,6 +65,7 @@ export async function findSlotsAction(input: {
     const slots = await findAvailableSlots(ctx, {
       ...input,
       resourceId: input.resourceId || null,
+      locationId: input.locationId || null,
       excludeAppointmentId: input.excludeAppointmentId || undefined,
     });
     return { ok: true, times: slots.map((s) => utcToZoned(s, ctx.timezone).time) };

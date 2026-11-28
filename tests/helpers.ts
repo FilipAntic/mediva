@@ -30,6 +30,8 @@ export interface TestClinic {
   chairId: string;
   chair2Id: string;
   typeId: string;
+  /** Primary location. */
+  locationId: string;
 }
 
 /** A complete clinic with one user per role, two doctors and two chairs. */
@@ -53,7 +55,8 @@ export async function createTestClinic(name = "Test ordinacija"): Promise<TestCl
     if (key === "dentist") await db.provider.create({ data: { tenantId: tenant.id, membershipId: m.id, displayName: "dr Dentist" } });
     members[key] = u.id;
   }
-  await db.resource.create({ data: { tenantId: tenant.id, name: "Stolica 2", kind: "chair" } });
+  const primary = await db.location.findFirstOrThrow({ where: { isPrimary: true } });
+  await db.resource.create({ data: { tenantId: tenant.id, locationId: primary.id, name: "Stolica 2", kind: "chair" } });
 
   const providers = await db.provider.findMany({ orderBy: { createdAt: "asc" } });
   const chairs = await db.resource.findMany({ orderBy: { name: "asc" } });
@@ -71,6 +74,7 @@ export async function createTestClinic(name = "Test ordinacija"): Promise<TestCl
     chairId: chairs[0].id,
     chair2Id: chairs[1].id,
     typeId: type.id,
+    locationId: primary.id,
   };
 }
 
