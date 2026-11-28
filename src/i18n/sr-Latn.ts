@@ -50,6 +50,11 @@ export const srLatn = {
   priority: { high: "Hitno", normal: "Uobičajeno", low: "Može da sačeka" },
   visitStatus: { open: "Otvorena", closed: "Zatvorena" },
   paymentMethod: { cash: "Gotovina", card: "Kartica", transfer: "Uplata na račun", other: "Drugo" },
+  expenseCategory: {
+    supplies: "Stomatološki materijal", lab: "Zubna laboratorija", rent: "Zakup", salaries: "Plate i honorari",
+    utilities: "Režije", equipment: "Oprema i servis", marketing: "Marketing", taxes: "Porezi i doprinosi",
+    services: "Usluge (knjigovodstvo, softver…)", other: "Ostalo",
+  },
   documentKind: { xray: "Rendgen snimak", photo: "Fotografija", pdf: "PDF dokument", consent: "Saglasnost", report: "Izveštaj", other: "Ostalo" },
   procedureScope: { tooth: "Zub", mouth: "Cela usta", general: "Opšte" },
   followUpKind: {

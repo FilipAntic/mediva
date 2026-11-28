@@ -24,6 +24,9 @@ export const PERMISSIONS = {
   "catalog.configure": { group: "clinic", label: "Cenovnik i katalog procedura" },
   "followup.read": { group: "followup", label: "Pregled zadataka praćenja pacijenata" },
   "followup.manage": { group: "followup", label: "Rad na zadacima praćenja (kontakt, dodela, zatvaranje)" },
+  "expenses.read": { group: "business", label: "Pregled troškova ordinacije" },
+  "expenses.write": { group: "business", label: "Unos i storniranje troškova" },
+  "reports.read": { group: "business", label: "Poslovni izveštaji i izvoz (prihodi, troškovi, potraživanja)" },
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -37,6 +40,7 @@ export const PERMISSION_GROUPS: Record<string, string> = {
   clinical: "Klinički podaci",
   finance: "Finansije",
   followup: "Praćenje pacijenata",
+  business: "Poslovanje",
 };
 
 export function isPermission(value: string): value is Permission {
@@ -89,7 +93,7 @@ export const SYSTEM_ROLE_TEMPLATES: Record<SystemRoleKey, { name: string; descri
   accountant: {
     name: "Knjigovođa",
     description: "Finansijski podaci. Bez pristupa medicinskim podacima.",
-    permissions: ["patients.read", "finance.read", "finance.write", "followup.read"],
+    permissions: ["patients.read", "finance.read", "finance.write", "followup.read", "expenses.read", "expenses.write", "reports.read"],
   },
 };
 

@@ -197,5 +197,5 @@ Pogledajte [`docs/SECURITY-PRIVACY-CHECKLIST.md`](docs/SECURITY-PRIVACY-CHECKLIS
 - **Faza 4 — praćenje pacijenata** ✅ pravila, zadaci, inbox, kontakti, nacrti poruka, obaveštenja; ⬜ slanje SMS/Viber/e-mail preko provajdera (uz saglasnost)
 - **Lokacije** ✅ više ordinacija pod jednom firmom (zajednički pacijenti, kalendar i naplata po lokaciji)
 - **Platforma** ✅ panel administratora (2FA), nove ordinacije, paketi i moduli po ordinaciji, suspenzija
-- **Faza 5 — poslovanje**: uplate, troškovi, izveštaji, poslovni AI nad proverenim upitima
+- **Faza 5 — poslovanje** ✅ troškovi, poslovni izveštaj (naplata, izvršene usluge, troškovi, rezultat, potraživanja po starosti), izvoz CSV za knjigovođu, broj fiskalnog računa uz uplatu i upozorenje za uplate bez njega; ⬜ direktna integracija sa ESIR-om (zahteva odobrenje Poreske uprave), poslovni AI nad proverenim upitima
 - **Faza 6 — proširenje**: zalihe, AI za knjigovodstvo, praćenje propisa, portal za pacijente, AI recepcionar, druge delatnosti

@@ -350,7 +350,11 @@ export const paymentSchema = z.object({
   locationId: optUuid,
   paidAt: isoDate,
   note: optText(300),
+  /** Fiscal receipt number from the clinic's fiscal device / ESIR (PFR broj), if already issued. */
+  fiscalReceiptNo: optText(80),
 });
+
+export const fiscalReceiptSchema = z.object({ fiscalReceiptNo: reqText(80) });
 
 export const DOCUMENT_KINDS = ["xray", "photo", "pdf", "consent", "report", "other"] as const;
 export const DOCUMENT_MAX_BYTES = 25 * 1024 * 1024;
@@ -429,3 +433,23 @@ export const locationSchema = z.object({
   phone: optPhone,
   workingHours: workingHoursSchema,
 });
+
+// ── Business (Phase 5) ───────────────────────────────────────────────────────
+
+export const EXPENSE_CATEGORIES = ["supplies", "lab", "rent", "salaries", "utilities", "equipment", "marketing", "taxes", "services", "other"] as const;
+
+export const expenseSchema = z.object({
+  category: z.enum(EXPENSE_CATEGORIES, { error: "Izaberite kategoriju." }),
+  description: reqText(200),
+  supplier: optText(120),
+  amount: amount.refine((v) => v !== "0.00", "Iznos mora biti veći od nule."),
+  method: z.enum(PAYMENT_METHODS),
+  paidOn: isoDate,
+  documentNo: optText(60),
+  /** Empty = whole clinic. */
+  locationId: optUuid,
+});
+
+export const reportRangeSchema = z
+  .object({ from: isoDate, to: isoDate, locationId: optUuid })
+  .refine((r) => r.from <= r.to, { message: "Početak mora biti pre kraja.", path: ["to"] });

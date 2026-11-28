@@ -11,8 +11,8 @@ import { formatDate, todayIn } from "@/lib/dates";
 import { formatMoney, toPara } from "@/lib/money";
 import { formatSurfaces } from "@/lib/dental";
 import { VoidButton } from "../visits/[visitId]/visit-forms";
-import { PaymentForm } from "./payment-form";
-import { recordPaymentAction, voidPaymentAction } from "./actions";
+import { FiscalNumberButton, PaymentForm } from "./payment-form";
+import { recordPaymentAction, setFiscalReceiptAction, voidPaymentAction } from "./actions";
 
 export const metadata: Metadata = { title: "Finansije pacijenta" };
 
@@ -38,7 +38,7 @@ export default async function FinancePage({ params }: PageProps<"/patients/[id]/
     { label: "Planirano (procena)", value: f.totals.planned, def: `Vrednost otvorenih stavki aktivnih planova terapije. Nije dug.${f.totals.unpricedPlanned ? ` ${f.totals.unpricedPlanned} stavki bez cene.` : ""}` },
   ];
 
-  type Row = { date: Date; kind: "charge" | "payment"; id: string; text: string; amount: string; voided: boolean; voidReason: string | null };
+  type Row = { date: Date; kind: "charge" | "payment"; id: string; text: string; amount: string; voided: boolean; voidReason: string | null; fiscal?: string | null; needsFiscal?: boolean };
   const rows: Row[] = [
     ...f.treatments.map((tr) => ({
       date: tr.performedAt, kind: "charge" as const, id: tr.id,
@@ -49,6 +49,7 @@ export default async function FinancePage({ params }: PageProps<"/patients/[id]/
       date: p.paidAt, kind: "payment" as const, id: p.id,
       text: `Uplata – ${t.paymentMethod[p.method]}${p.note ? ` (${p.note})` : ""}`,
       amount: p.amount.toFixed(2), voided: !!p.voidedAt, voidReason: p.voidReason,
+      fiscal: p.fiscalReceiptNo, needsFiscal: p.method === "cash" || p.method === "card",
     })),
   ].sort((a, b) => b.date.getTime() - a.date.getTime());
 
@@ -83,6 +84,9 @@ export default async function FinancePage({ params }: PageProps<"/patients/[id]/
                     <td className="px-4 py-2">
                       <span className={r.voided ? "line-through" : ""}>{r.text}</span>
                       {r.voided && <span className="block text-xs text-red-700">stornirano: {r.voidReason}</span>}
+                      {r.kind === "payment" && !r.voided && (canWrite
+                        ? (r.fiscal || r.needsFiscal) && <span className="block"><FiscalNumberButton action={setFiscalReceiptAction.bind(null, id, r.id)} current={r.fiscal ?? null} /></span>
+                        : r.fiscal && <span className="block text-xs text-slate-500">Fisk. račun: {r.fiscal}</span>)}
                     </td>
                     <td className="px-4 py-2 text-right tabular-nums">{r.kind === "charge" ? formatMoney(r.amount, cur) : ""}</td>
                     <td className="px-4 py-2 text-right tabular-nums">{r.kind === "payment" ? formatMoney(r.amount, cur) : ""}</td>

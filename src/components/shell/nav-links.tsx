@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutDashboard, ListChecks, Settings, Users } from "lucide-react";
+import { BarChart3, CalendarDays, LayoutDashboard, ListChecks, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, followUp: ListChecks, settings: Settings };
+const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, followUp: ListChecks, business: BarChart3, settings: Settings };
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; badgeTone?: "red" | "slate" };
 

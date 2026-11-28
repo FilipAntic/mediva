@@ -77,6 +77,7 @@ model Tenant {
   notifications    Notification[]
   modules          TenantModule[]
   locations        Location[]
+  expenses         Expense[]
 }
 
 model TenantSettings {
@@ -761,21 +762,25 @@ enum PaymentMethod {
 /// Money received from a patient. Voided with a reason, never deleted.
 /// NOTE: not a fiscal receipt — fiscalization/invoicing is Phase 5.
 model Payment {
-  id           String        @id @default(uuid()) @db.Uuid
-  tenantId     String        @db.Uuid
-  patientId    String        @db.Uuid
-  amount       Decimal       @db.Decimal(12, 2)
-  currency     String        @default("RSD")
-  method       PaymentMethod
+  id                 String        @id @default(uuid()) @db.Uuid
+  tenantId           String        @db.Uuid
+  patientId          String        @db.Uuid
+  amount             Decimal       @db.Decimal(12, 2)
+  currency           String        @default("RSD")
+  method             PaymentMethod
   /// Premises where the payment was received (fiscal receipts are issued per business premises).
-  locationId   String        @db.Uuid
-  paidAt       DateTime      @db.Timestamptz(3)
-  note         String?
-  receivedById String        @db.Uuid
-  voidedAt     DateTime?     @db.Timestamptz(3)
-  voidReason   String?
-  voidedById   String?       @db.Uuid
-  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  locationId         String        @db.Uuid
+  paidAt             DateTime      @db.Timestamptz(3)
+  note               String?
+  receivedById       String        @db.Uuid
+  voidedAt           DateTime?     @db.Timestamptz(3)
+  voidReason         String?
+  voidedById         String?       @db.Uuid
+  /// Number of the fiscal receipt issued for this payment by the clinic's fiscal device / ESIR (PFR broj).
+  fiscalReceiptNo    String?
+  fiscalRecordedAt   DateTime?     @db.Timestamptz(3)
+  fiscalRecordedById String?       @db.Uuid
+  createdAt          DateTime      @default(now()) @db.Timestamptz(3)
 
   tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   patient  Patient  @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
@@ -1026,7 +1031,48 @@ model Location {
   appointments Appointment[]
   visits       Visit[]
   payments     Payment[]
+  expenses     Expense[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, name])
+}
+
+enum ExpenseCategory {
+  supplies
+  lab
+  rent
+  salaries
+  utilities
+  equipment
+  marketing
+  taxes
+  services
+  other
+}
+
+/// Clinic expense (cash basis). Never deleted — voided with a reason, like payments.
+model Expense {
+  id          String          @id @default(uuid()) @db.Uuid
+  tenantId    String          @db.Uuid
+  /// null = whole clinic (not tied to one office)
+  locationId  String?         @db.Uuid
+  category    ExpenseCategory
+  description String
+  supplier    String?
+  amount      Decimal         @db.Decimal(12, 2)
+  currency    String          @default("RSD")
+  method      PaymentMethod
+  paidOn      DateTime        @db.Date
+  documentNo  String?
+  voidedAt    DateTime?       @db.Timestamptz(3)
+  voidReason  String?
+  voidedById  String?         @db.Uuid
+  createdById String          @db.Uuid
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  location Location? @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, paidOn])
 }

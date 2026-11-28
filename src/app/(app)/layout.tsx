@@ -24,6 +24,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (can(ctx, "followup.read")) {
     items.push({ href: "/follow-up", label: t.nav.followUp, icon: "followUp", badge: taskCounts.open, badgeTone: taskCounts.overdue > 0 ? "red" : "slate" });
   }
+  if (can(ctx, "reports.read") || can(ctx, "expenses.read")) {
+    items.push({ href: can(ctx, "reports.read") ? "/business" : "/business/expenses", label: "Poslovanje", icon: "business" });
+  }
   if (["clinic.settings.manage", "staff.manage", "schedule.configure", "catalog.configure", "audit.read"].some((p) => can(ctx, p as never))) {
     items.push({ href: "/settings", label: t.nav.settings, icon: "settings" });
   }

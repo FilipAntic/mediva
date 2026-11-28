@@ -4,7 +4,7 @@ import { assertPermission, type TenantContext } from "../auth/context";
 import { audit } from "../audit";
 import { conflict, notFound } from "../errors";
 import { parseInput } from "../validate";
-import { paymentSchema, voidSchema } from "@/lib/validation";
+import { fiscalReceiptSchema, paymentSchema, voidSchema } from "@/lib/validation";
 import { fromPara, sumPara } from "@/lib/money";
 import { todayIn, zonedToUtc } from "@/lib/dates";
 import { requirePatient } from "./clinical/common";
@@ -60,6 +60,7 @@ export async function recordPayment(ctx: TenantContext, patientId: string, raw: 
       data: {
         tenantId: ctx.tenantId, patientId, amount: input.amount, currency: settings?.currency ?? "RSD",
         method: input.method, locationId, paidAt, note: input.note, receivedById: ctx.userId,
+        ...(input.fiscalReceiptNo ? { fiscalReceiptNo: input.fiscalReceiptNo, fiscalRecordedAt: now, fiscalRecordedById: ctx.userId } : {}),
       },
     });
     await audit(ctx, { action: "payment.recorded", entityType: "Patient", entityId: patientId, metadata: { paymentId: p.id, method: input.method } }, tx);
@@ -77,5 +78,29 @@ export async function voidPayment(ctx: TenantContext, paymentId: string, raw: un
   await db.$transaction(async (tx) => {
     await tx.payment.update({ where: { id: paymentId }, data: { voidedAt: now, voidReason: reason, voidedById: ctx.userId } });
     await audit(ctx, { action: "payment.voided", entityType: "Patient", entityId: p.patientId, metadata: { paymentId } }, tx);
+  });
+}
+
+/**
+ * Record the fiscal receipt number issued for a payment by the clinic's fiscal device / ESIR.
+ * MEDORA does not issue fiscal receipts itself; this links the payment to the receipt for reconciliation.
+ */
+export async function setPaymentFiscalReceipt(ctx: TenantContext, paymentId: string, raw: unknown, now = new Date()) {
+  assertPermission(ctx, "finance.write");
+  const { fiscalReceiptNo } = parseInput(fiscalReceiptSchema, raw);
+  const db = tenantDb(ctx.tenantId);
+  const p = await db.payment.findUnique({ where: { id: paymentId } });
+  if (!p) throw notFound("Uplata nije pronađena.");
+  if (p.voidedAt) throw conflict("Uplata je stornirana.");
+  return db.$transaction(async (tx) => {
+    const updated = await tx.payment.update({
+      where: { id: paymentId },
+      data: { fiscalReceiptNo, fiscalRecordedAt: now, fiscalRecordedById: ctx.userId },
+    });
+    await audit(ctx, {
+      action: "payment.fiscal_recorded", entityType: "Patient", entityId: p.patientId,
+      metadata: { paymentId, replaced: p.fiscalReceiptNo !== null },
+    }, tx);
+    return updated;
   });
 }

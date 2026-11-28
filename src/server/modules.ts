@@ -41,6 +41,14 @@ export const MODULES = {
     defaultAvailable: true,
     defaultEnabled: true,
   },
+  business: {
+    label: "Poslovanje",
+    description: "Troškovi ordinacije, poslovni izveštaji (prihodi, potraživanja, rezultat) i izvoz za knjigovođu.",
+    permissions: ["expenses.read", "expenses.write", "reports.read"],
+    requires: ["finance"],
+    defaultAvailable: true,
+    defaultEnabled: true,
+  },
   ai_dictation: {
     label: "AI diktiranje",
     description: "Diktiranje kliničke beleške; AI predlaže strukturisan nacrt koji doktor proverava i potpisuje.",

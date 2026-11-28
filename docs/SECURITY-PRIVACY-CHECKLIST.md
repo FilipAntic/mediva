@@ -29,6 +29,8 @@ Legend: ✅ implemented in code · 🔶 partially / needs configuration · ⬜ o
 - ✅ Module switches enforced server-side (permissions of inactive modules removed when the context is built)
 - ✅ Lock-out protection (last owner, self-deactivation, owner role changes)
 - ✅ Automated tests for cross-tenant access and role boundaries (`tests/integration`)
+- ✅ Guard test: every model with `tenantId` must be scoped by `tenantDb()` or be a documented exception (`tests/unit/tenant-models.test.ts`)
+- ✅ CSV exports neutralize spreadsheet formulas (CSV injection) and are audited
 - ⬜ Controlled, justified, audited "break-glass" support access (not implemented — currently impossible by design)
 - ⬜ Periodic access review report per clinic
 
