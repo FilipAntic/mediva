@@ -74,7 +74,7 @@ export async function inviteStaff(ctx: TenantContext, raw: unknown, idp: Identit
   // Existing identity (works in another clinic) → simply gets access; logs in with their password.
   const isNewIdentity = !user;
   if (!user) {
-    const { userId } = await idp.inviteUser(input.email, `${appUrl}/auth/confirm?next=/auth/set-password`);
+    const { userId } = await idp.inviteUser(input.email, `${appUrl}/auth/callback?next=/auth/set-password`);
     user = await prisma.user.create({ data: { id: userId, email: input.email, fullName: input.fullName } });
   }
 

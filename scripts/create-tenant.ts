@@ -46,7 +46,7 @@ async function main() {
       auth: { autoRefreshToken: false, persistSession: false },
     });
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${appUrl}/auth/confirm?next=/auth/set-password`,
+      redirectTo: `${appUrl}/auth/callback?next=/auth/set-password`,
     });
     if (error || !data.user) fail(`invitation failed: ${error?.message ?? "unknown error"}`);
     user = await prisma.user.create({ data: { id: data.user.id, email, fullName } });

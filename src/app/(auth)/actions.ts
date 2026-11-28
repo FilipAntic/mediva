@@ -72,7 +72,7 @@ export async function forgotPasswordAction(_prev: ActionState, fd: FormData): Pr
   if (!parsed.success) return { status: "error", message: "Proverite unete podatke.", fieldErrors: toFieldErrors(parsed.error) };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${env.appUrl}/auth/confirm?next=/auth/set-password`,
+    redirectTo: `${env.appUrl}/auth/callback?next=/auth/set-password`,
   });
   if (error?.status === 429) return { status: "error", message: "Previše zahteva. Pokušajte ponovo za nekoliko minuta." };
   await auditSystem({ action: "auth.password_reset_requested", metadata: { emailHash: emailHash(parsed.data.email) }, ...(await requestMeta()) });
