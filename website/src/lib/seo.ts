@@ -28,7 +28,7 @@ export function pageMetadata(opts: {
   const languages: Record<string, string> = {};
   for (const l of routing.locales) {
     const h = opts.hrefFor ? opts.hrefFor[l] : opts.href;
-    if (h) languages[l === "sr" ? "sr-Latn-RS" : "en"] = absoluteUrl(h, l);
+    if (h) languages[l === "sr" ? "sr-Latn" : "en"] = absoluteUrl(h, l);
   }
   const defaultHref = opts.hrefFor ? opts.hrefFor[routing.defaultLocale] : opts.href;
   if (defaultHref) languages["x-default"] = absoluteUrl(defaultHref, routing.defaultLocale);

@@ -62,5 +62,1365 @@
     "body": "Stranica koju tražite ne postoji ili je premeštena.",
     "home": "Na početnu",
     "demo": "Otvori interaktivni demo"
+  },
+  "modules": {
+    "clinic": {
+      "name": "Upravljanje ordinacijom",
+      "description": "Zaposleni, uloge i dozvole, više lokacija, radno vreme, cenovnik i dnevnik aktivnosti.",
+      "benefit": "Svako vidi samo ono što mu je potrebno za posao."
+    },
+    "patients": {
+      "name": "Pacijenti",
+      "description": "Lični i kontakt podaci, anamneza, saglasnosti, brza pretraga po imenu, telefonu ili broju kartona.",
+      "benefit": "Sve o pacijentu na jednom mestu, za nekoliko sekundi."
+    },
+    "scheduling": {
+      "name": "Zakazivanje",
+      "description": "Kalendar po danu, nedelji i mesecu, po doktoru i stolici, sa predlogom slobodnih termina.",
+      "benefit": "Bez duplih rezervacija — sistem ih sprečava."
+    },
+    "dental": {
+      "name": "Stomatološki karton",
+      "description": "Digitalni odontogram (FDI), planovi terapije, posete, kliničke beleške i RTG snimci.",
+      "benefit": "Kompletna klinička istorija, uredno i pregledno."
+    },
+    "voice": {
+      "name": "AI glasovno diktiranje",
+      "description": "Izdiktirajte posetu na srpskom; MEDORA pravi strukturisan nacrt beleške koji doktor proverava i potpisuje.",
+      "benefit": "Manje kucanja posle svakog pacijenta."
+    },
+    "followup": {
+      "name": "Praćenje pacijenata",
+      "description": "Automatski zadaci za propuštene i otkazane termine, kontrole, nezavršene terapije i dugovanja.",
+      "benefit": "Nijedan pacijent ne ostaje zaboravljen."
+    },
+    "finance": {
+      "name": "Naplata i finansije",
+      "description": "Usluge, uplate, saldo pacijenta, troškovi ordinacije i broj fiskalnog računa uz svaku uplatu.",
+      "benefit": "Jasno ko je platio, a ko duguje."
+    },
+    "reports": {
+      "name": "Poslovni izveštaji",
+      "description": "Naplata, izvršene usluge, troškovi, rezultat i potraživanja po periodu, doktoru i lokaciji.",
+      "benefit": "Brojevi ordinacije bez ručnih tabela."
+    },
+    "communication": {
+      "name": "Automatske poruke pacijentima",
+      "description": "Slanje podsetnika i poruka putem SMS-a, Vibera i e-maila, uz saglasnost pacijenta.",
+      "benefit": "Danas MEDORA priprema nacrt poruke, a slanje je ručno."
+    },
+    "insightsAi": {
+      "name": "AI poslovni asistent",
+      "description": "Pitanja o poslovanju na prirodnom jeziku, sa odgovorima izračunatim iz stvarnih podataka.",
+      "benefit": "Odgovori bez izvoza u Excel."
+    },
+    "inventory": {
+      "name": "Zalihe i materijal",
+      "description": "Evidencija materijala, upozorenja za niske zalihe i potrošnja po usluzi.",
+      "benefit": "Materijal ne nestaje neprimetno."
+    },
+    "portal": {
+      "name": "Portal za pacijente",
+      "description": "Pacijent vidi svoje termine i dokumente i zakazuje online.",
+      "benefit": "Manje poziva na recepciji."
+    },
+    "receptionist": {
+      "name": "AI recepcioner",
+      "description": "Pomoćnik za pozive i poruke van radnog vremena.",
+      "benefit": "Ordinacija dostupna i kada recepcija ne radi."
+    },
+    "websiteBuilder": {
+      "name": "Sajt za ordinaciju",
+      "description": "Jednostavan sajt ordinacije sa uslugama, timom i online zahtevom za termin, iz podataka u MEDORA-i.",
+      "benefit": "Prisustvo na internetu bez posebnog projekta."
+    }
+  },
+  "home": {
+    "meta": {
+      "title": "MEDORA — softver za upravljanje ordinacijom",
+      "description": "Jedna platforma za privatnu stomatološku ordinaciju: pacijenti, zakazivanje, digitalni karton, AI glasovno diktiranje, praćenje pacijenata i izveštaji. Isprobajte demo."
+    },
+    "hero": {
+      "eyebrow": "Platforma za privatne ordinacije",
+      "title": "Zdravstvo, pametno povezano.",
+      "lead": "Vodite ordinaciju, pojednostavite svakodnevni rad i pružite pacijentima bolje iskustvo — u jednoj inteligentnoj platformi.",
+      "ctaPrimary": "Istraži platformu",
+      "ctaSecondary": "Isprobaj interaktivni demo",
+      "note": "Za stomatološke ordinacije u Srbiji · program ranog pristupa",
+      "visualLabel": "Prikaz MEDORA aplikacije: kalendar, pacijent, AI diktiranje i pregled poslovanja"
+    },
+    "positioning": {
+      "eyebrow": "Šta je MEDORA",
+      "title": "Jedno mesto za sve što se dešava u ordinaciji",
+      "lead": "MEDORA povezuje recepciju, stomatologa i vlasnika ordinacije. Termin, poseta, beleška, naplata i sledeća kontrola su delovi iste priče — ne pet odvojenih programa.",
+      "points": [
+        {
+          "title": "Na srpskom jeziku",
+          "body": "Aplikacija, diktiranje i dokumenti na srpskom, prilagođeni radu ordinacija u Srbiji."
+        },
+        {
+          "title": "Modularno",
+          "body": "Uključite samo module koje koristite. Ostali ne smetaju i mogu se dodati kasnije."
+        },
+        {
+          "title": "Bezbednost od prvog dana",
+          "body": "Uloge i dozvole, dnevnik aktivnosti i stroga odvojenost podataka svake ordinacije."
+        }
+      ]
+    },
+    "problem": {
+      "eyebrow": "Problem",
+      "title": "Ordinacija radi — ali administracija je razbacana",
+      "lead": "Većina ordinacija koristi kombinaciju sveske, Excela, telefona i jednog starog programa. Posao se završi, ali uz mnogo ručnog rada.",
+      "items": [
+        {
+          "title": "Nepovezani sistemi",
+          "body": "Termini su na jednom mestu, karton na drugom, naplata na trećem."
+        },
+        {
+          "title": "Ručna administracija",
+          "body": "Isti podaci se prepisuju više puta, a greške se primete tek kasnije."
+        },
+        {
+          "title": "Teško usklađivanje termina",
+          "body": "Dupla zauzeća stolice ili doktora i praznine u rasporedu."
+        },
+        {
+          "title": "Razbacane informacije o pacijentu",
+          "body": "Anamneza, snimci i istorija lečenja nisu na dohvat ruke kada su potrebni."
+        },
+        {
+          "title": "Ponavljajuća dokumentacija",
+          "body": "Posle svakog pacijenta ista beleška se kuca iznova."
+        },
+        {
+          "title": "Slab uvid u poslovanje",
+          "body": "Koliko je naplaćeno, ko duguje i šta donosi prihod — teško je reći bez tabela."
+        }
+      ]
+    },
+    "solution": {
+      "eyebrow": "Rešenje",
+      "title": "Jedan tok rada, od termina do izveštaja",
+      "lead": "Kada su podaci povezani, svaki korak priprema sledeći. Recepcija zakaže, doktor dokumentuje, sistem podseti na kontrolu, a vlasnik vidi rezultat.",
+      "steps": [
+        {
+          "title": "Termin",
+          "body": "Zakazan bez preklapanja, vezan za doktora, stolicu i lokaciju."
+        },
+        {
+          "title": "Poseta",
+          "body": "Nalazi na odontogramu, izvršene usluge i beleška — diktirana ili kucana."
+        },
+        {
+          "title": "Naplata",
+          "body": "Usluge se automatski zadužuju, uplata se evidentira uz broj fiskalnog računa."
+        },
+        {
+          "title": "Praćenje",
+          "body": "Kontrola, nezavršena terapija ili dug postaju zadatak za recepciju."
+        },
+        {
+          "title": "Uvid",
+          "body": "Izveštaj pokazuje naplatu, usluge, troškove i potraživanja."
+        }
+      ]
+    },
+    "modules": {
+      "eyebrow": "Moduli",
+      "title": "Moduli koji rade zajedno",
+      "lead": "Jasno označavamo šta je dostupno danas, a šta je u razvoju ili planirano.",
+      "viewAll": "Sve funkcije",
+      "details": "Detalji"
+    },
+    "voice": {
+      "eyebrow": "AI glasovno diktiranje",
+      "title": "Izgovorite posetu. Proverite nacrt. Potpišite.",
+      "lead": "Stomatolog diktira na srpskom, kao kolegi. MEDORA pretvara govor u tekst i predlaže strukturisan nacrt beleške — a doktor ga proverava, ispravlja i tek onda potpisuje.",
+      "quoteLabel": "Stomatolog diktira",
+      "quote": "Pacijent, zub 36. Urađeno čišćenje kanala, ispiranje i postavljen privremeni lek. Kontrola za sedam dana.",
+      "steps": [
+        {
+          "title": "Glas",
+          "body": "Snimak na računaru ili telefonu, bez posebne opreme."
+        },
+        {
+          "title": "Transkript",
+          "body": "Govor postaje tekst; brojevi zuba se prepoznaju i kad su izgovoreni rečima."
+        },
+        {
+          "title": "Strukturisani nacrt",
+          "body": "Zub, postupak, terapija i kontrola u odvojenim poljima, uz citat iz diktata."
+        },
+        {
+          "title": "Izmena",
+          "body": "Svako polje se može ispraviti pre čuvanja."
+        },
+        {
+          "title": "Potvrda doktora",
+          "body": "Tek potpis stomatologa pravi konačan klinički zapis."
+        }
+      ],
+      "draft": {
+        "title": "Nacrt beleške",
+        "tooth": "Zub",
+        "procedure": "Postupak",
+        "procedureValue": "Čišćenje i ispiranje kanala",
+        "medication": "Privremeni lek",
+        "medicationValue": "Postavljen",
+        "followUp": "Kontrola",
+        "followUpValue": "Za 7 dana",
+        "source": "Izvor",
+        "status": "Čeka potvrdu doktora",
+        "approve": "Pregledaj i potpiši"
+      },
+      "disclaimer": "AI ne postavlja dijagnozu i ne odlučuje o terapiji. Predlog je samo nacrt; konačan zapis odobrava stomatolog. Audio snimak MEDORA ne čuva.",
+      "cta": "Isprobaj simulaciju diktiranja"
+    },
+    "how": {
+      "eyebrow": "Kako funkcioniše",
+      "title": "Tri koraka do mirnije ordinacije",
+      "steps": [
+        {
+          "title": "Organizujte ordinaciju",
+          "body": "Unesite tim, radno vreme, stolice i cenovnik. Pacijente dodajete postepeno, kako dolaze."
+        },
+        {
+          "title": "Automatizujte ponavljajući rad",
+          "body": "Diktiranje beleški, zadaci za kontrole i propuštene termine, zaduženja iz izvršenih usluga."
+        },
+        {
+          "title": "Razumite i unapredite poslovanje",
+          "body": "Izveštaji o naplati, uslugama i potraživanjima — po periodu, doktoru i lokaciji."
+        }
+      ]
+    },
+    "dental": {
+      "eyebrow": "Za stomatološke ordinacije",
+      "title": "Napravljeno za stomatologiju, do nivoa svakog zuba",
+      "lead": "MEDORA počinje tamo gde su potrebe najkonkretnije: privatne stomatološke ordinacije u Srbiji.",
+      "items": [
+        {
+          "title": "Profil pacijenta",
+          "body": "Podaci, anamneza sa alergijama i terapijom, saglasnosti za komunikaciju."
+        },
+        {
+          "title": "Odontogram",
+          "body": "FDI numeracija, nalazi po zubu i površini, istorija promena."
+        },
+        {
+          "title": "Planovi terapije",
+          "body": "Faze, stavke, cene i status — šta je urađeno, a šta sledi."
+        },
+        {
+          "title": "Istorija poseta",
+          "body": "Svaka poseta sa nalazima, uslugama i beleškama."
+        },
+        {
+          "title": "Klinička dokumentacija",
+          "body": "Beleške sa potpisom i istorijom izmena; potpisane verzije se ne menjaju."
+        },
+        {
+          "title": "Snimci i dokumenti",
+          "body": "RTG, fotografije i PDF-ovi u privatnom skladištu, uz kontrolu pristupa."
+        },
+        {
+          "title": "Zadaci praćenja",
+          "body": "Kontrole, propušteni termini i nezavršene terapije kao zadaci za recepciju."
+        },
+        {
+          "title": "Zakazivanje",
+          "body": "Po doktoru, stolici i lokaciji, uz zaštitu od duplih termina."
+        }
+      ],
+      "cta": "Pogledaj rešenje za stomatologe"
+    },
+    "trust": {
+      "eyebrow": "Odgovorna tehnologija",
+      "title": "Podaci pacijenata zahtevaju ozbiljan pristup",
+      "lead": "Ne obećavamo „100% bezbednost“. Objašnjavamo kako je MEDORA napravljena.",
+      "items": [
+        {
+          "title": "Odvojeni podaci svake ordinacije",
+          "body": "Svaki upit je vezan za ordinaciju, a baza dodatno sprečava povezivanje podataka različitih ordinacija."
+        },
+        {
+          "title": "Uloge i dozvole",
+          "body": "Recepcija ne vidi anamnezu, knjigovođa ne vidi kliničke beleške. Provera je na serveru, ne samo u prikazu."
+        },
+        {
+          "title": "Dnevnik aktivnosti",
+          "body": "Pregledi i izmene važnih podataka se beleže, a dnevnik se ne može menjati."
+        },
+        {
+          "title": "Nepromenljivi potpisani zapisi",
+          "body": "Potpisana beleška se ne briše i ne menja; ispravka je nova verzija sa istorijom."
+        },
+        {
+          "title": "Odgovorna upotreba AI",
+          "body": "AI diktiranje je isključeno dok ga vlasnik ne uključi, a svaki nacrt proverava i potpisuje doktor."
+        },
+        {
+          "title": "Baza podataka u EU",
+          "body": "Podaci aplikacije se čuvaju u bazi u Frankfurtu, uz šifrovanu vezu."
+        }
+      ],
+      "note": "Pre rada sa stvarnim pacijentima sa svakom ordinacijom zaključujemo ugovor o obradi podataka."
+    },
+    "pricing": {
+      "eyebrow": "Cene",
+      "title": "Cene u pripremi — počnite kroz rani pristup",
+      "lead": "Paketi i cene još nisu konačni. Ordinacije u programu ranog pristupa dobijaju lično uvođenje i utiču na razvoj.",
+      "cta": "Pogledaj cene i rani pristup"
+    },
+    "faq": {
+      "title": "Česta pitanja"
+    }
+  },
+  "faq": {
+    "items": [
+      {
+        "q": "Šta je MEDORA?",
+        "a": "MEDORA je platforma za vođenje privatne zdravstvene ordinacije: pacijenti, zakazivanje, klinička dokumentacija, praćenje pacijenata, naplata i izveštaji u jednoj aplikaciji. Prva verzija je napravljena za stomatološke ordinacije."
+      },
+      {
+        "q": "Kome je MEDORA namenjena?",
+        "a": "Privatnim stomatološkim ordinacijama — od jednog stomatologa do ordinacija sa više doktora i lokacija. Uloge postoje za vlasnika, administratora, stomatologa, asistenta, recepciju i knjigovođu."
+      },
+      {
+        "q": "Da li je MEDORA dostupna za stomatološke ordinacije?",
+        "a": "Da, kroz program ranog pristupa. Ordinacije uključujemo pojedinačno, uz lično uvođenje. Prijavite se i javićemo vam se."
+      },
+      {
+        "q": "Da li MEDORA podržava AI glasovno diktiranje?",
+        "a": "Da. Stomatolog diktira na srpskom, a MEDORA pravi nacrt beleške sa strukturisanim poljima. Funkciju uključuje vlasnik ordinacije, a svaki nacrt mora pregledati i potpisati stomatolog. Audio snimak se ne čuva."
+      },
+      {
+        "q": "Mogu li da isprobam MEDORA-u pre prijave?",
+        "a": "Da. Interaktivni demo na ovom sajtu prikazuje glavne delove aplikacije sa izmišljenim podacima, bez registracije."
+      },
+      {
+        "q": "Da li je platforma na srpskom jeziku?",
+        "a": "Da. Aplikacija je trenutno na srpskom (latinica). Engleska verzija aplikacije još ne postoji; ovaj sajt je dostupan na srpskom i engleskom."
+      },
+      {
+        "q": "Kako MEDORA štiti podatke o pacijentima?",
+        "a": "Podaci svake ordinacije su strogo odvojeni, pristup zavisi od uloge i proverava se na serveru, važne radnje se beleže u dnevnik, a potpisani klinički zapisi se ne mogu menjati. Baza podataka je u EU. Sa ordinacijom zaključujemo ugovor o obradi podataka."
+      },
+      {
+        "q": "Može li MEDORA da se koristi i u drugim delatnostima?",
+        "a": "To je plan. Platforma je pravljena modularno, ali je danas dostupno samo rešenje za stomatološke ordinacije. Opšte i specijalističke ordinacije, fizikalna terapija i laboratorije su planirani."
+      },
+      {
+        "q": "Kako da zatražim demonstraciju?",
+        "a": "Popunite formular na stranici Kontakt. Dogovorićemo kratku prezentaciju prilagođenu vašoj ordinaciji."
+      },
+      {
+        "q": "Da li MEDORA izdaje fiskalne račune?",
+        "a": "Ne. Fiskalni račun izdaje fiskalna kasa ili ESIR ordinacije. MEDORA uz svaku uplatu čuva broj fiskalnog računa i upozorava na uplate gotovinom ili karticom bez njega."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Dajte svojoj ordinaciji pametniji način rada.",
+    "lead": "Pogledajte kako MEDORA radi u interaktivnom demou ili zakažite kratku prezentaciju.",
+    "primary": "Istraži MEDORA",
+    "secondary": "Zatraži demonstraciju"
+  },
+  "showcase": {
+    "clinic": "Ordinacija Osmeh · demo",
+    "today": "Danas",
+    "appointments": "4 termina",
+    "patient": "Pacijent",
+    "patientName": "Jelena Stanković",
+    "patientMeta": "br. kartona 1042 · 34 god.",
+    "allergy": "Alergija: penicilin",
+    "plan": "Plan terapije",
+    "planProgress": "2 od 3 stavke",
+    "voice": "AI diktiranje",
+    "listening": "Snima…",
+    "extracted": "Prepoznato",
+    "tooth": "Zub 36",
+    "endo": "Čišćenje kanala",
+    "control": "Kontrola za 7 dana",
+    "insights": "Naplata ove nedelje",
+    "insightsDelta": "+12% u odnosu na prošlu",
+    "days": [
+      "Pon",
+      "Uto",
+      "Sre",
+      "Čet",
+      "Pet"
+    ],
+    "slots": [
+      {
+        "time": "09:00",
+        "name": "J. Stanković",
+        "type": "Lečenje kanala"
+      },
+      {
+        "time": "10:00",
+        "name": "M. Ilić",
+        "type": "Kontrola"
+      },
+      {
+        "time": "11:30",
+        "name": "N. Popović",
+        "type": "Popravka zuba"
+      },
+      {
+        "time": "13:00",
+        "name": "S. Marković",
+        "type": "Uklanjanje kamenca"
+      }
+    ],
+    "followups": "3 zadatka praćenja",
+    "fictional": "Izmišljeni podaci"
+  },
+  "features": {
+    "meta": {
+      "title": "Funkcije platforme",
+      "description": "Sve funkcije MEDORA platforme: zakazivanje, evidencija pacijenata, digitalni stomatološki karton, AI diktiranje, praćenje pacijenata, naplata i izveštaji."
+    },
+    "hero": {
+      "eyebrow": "Funkcije",
+      "title": "Sve što ordinaciji treba, povezano",
+      "lead": "Dostupne funkcije koje ordinacije koriste danas, i jasan pregled onoga što razvijamo."
+    },
+    "availableTitle": "Dostupno danas",
+    "roadmapTitle": "U razvoju i planirano",
+    "roadmapLead": "Ove funkcije još nisu dostupne. Prikazujemo ih da bi bilo jasno kuda platforma ide — ne obećavamo rokove dok funkcija nije spremna.",
+    "items": {
+      "dentalChart": {
+        "meta": {
+          "title": "Digitalni stomatološki karton i odontogram",
+          "description": "Digitalni odontogram po FDI numeraciji, planovi terapije, posete, potpisane kliničke beleške i RTG snimci na jednom mestu. Pogledajte kako radi."
+        },
+        "name": "Stomatološki karton",
+        "h1": "Digitalni stomatološki karton i odontogram",
+        "intro": "Celokupna klinička slika pacijenta — od nalaza na svakom zubu do potpisane beleške i snimka — pregledna na jednom ekranu i dostupna samo onima koji smeju da je vide.",
+        "sections": [
+          {
+            "title": "Odontogram po FDI numeraciji",
+            "body": "Nalazi se beleže po zubu i površini, sa datumom i doktorom. Promene se ne brišu, već ostaju u istoriji, pa uvek vidite kako se stanje menjalo.",
+            "points": [
+              "Klik na zub otvara nalaze i istoriju",
+              "Površine zuba kod plombi i karijesa",
+              "Jasno razlikovanje postojećeg stanja i planiranog rada"
+            ]
+          },
+          {
+            "title": "Planovi terapije",
+            "body": "Plan sadrži stavke sa zubom, postupkom, cenom, prioritetom i statusom. Kada se usluga izvrši u poseti, stavka se automatski ažurira.",
+            "points": [
+              "Statusi: planirano, u toku, odloženo, završeno",
+              "Procena vrednosti otvorenih stavki",
+              "Nezavršen plan postaje zadatak praćenja"
+            ]
+          },
+          {
+            "title": "Posete i kliničke beleške",
+            "body": "Svaka poseta objedinjuje nalaze, izvršene usluge i belešku. Beleška se potpisuje; potpisana verzija se ne može promeniti, a ispravka je nova verzija sa razlogom.",
+            "points": [
+              "Nacrt, potpis i dopuna beleške",
+              "Kompletna istorija verzija",
+              "Datum kontrole koji odredi doktor"
+            ]
+          },
+          {
+            "title": "RTG snimci i dokumenti",
+            "body": "Snimci, fotografije, saglasnosti i PDF dokumenti čuvaju se u privatnom skladištu. Pristup ide preko kratkotrajnih linkova i beleži se u dnevnik.",
+            "points": [
+              "Proverava se stvarni tip fajla, ne samo ekstenzija",
+              "Arhiviranje umesto brisanja",
+              "Vidljivo samo ulogama sa dozvolom"
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Da li odontogram koristi FDI numeraciju?",
+            "a": "Da. Zubi se označavaju dvocifrenim FDI brojevima (npr. 36), kako je uobičajeno u stomatološkoj praksi u Srbiji."
+          },
+          {
+            "q": "Može li se potpisana beleška izmeniti?",
+            "a": "Ne može se prepraviti. Ispravka se dodaje kao nova verzija sa razlogom, a prethodne verzije ostaju sačuvane."
+          },
+          {
+            "q": "Ko vidi kliničke podatke?",
+            "a": "Samo uloge sa kliničkim dozvolama, na primer stomatolog i asistent. Recepcija i knjigovođa ih podrazumevano ne vide."
+          }
+        ]
+      },
+      "voiceDocumentation": {
+        "meta": {
+          "title": "AI glasovno diktiranje za stomatologe",
+          "description": "Diktirajte posetu na srpskom: MEDORA pravi strukturisan nacrt beleške sa citatom izvora za svako polje. Doktor proverava i potpisuje. Audio se ne čuva."
+        },
+        "name": "AI glasovno diktiranje",
+        "h1": "AI glasovno diktiranje kliničke dokumentacije",
+        "intro": "Stomatolog izgovori šta je urađeno, kao kolegi. MEDORA pretvara govor u tekst i predlaže strukturisan nacrt — zub, postupak, terapiju i kontrolu. Konačnu belešku uvek proverava i potpisuje doktor.",
+        "sections": [
+          {
+            "title": "Kako izgleda diktiranje",
+            "body": "Na stranici posete doktor pritisne dugme i diktira, na računaru ili telefonu. Posle nekoliko sekundi dobija transkript i predlog beleške u istom editoru u kom inače piše.",
+            "points": [
+              "Srpski jezik, latinica i ćirilica u transkriptu",
+              "Brojevi zuba izgovoreni rečima („trideset šest“) prepoznaju se kao 36",
+              "Bez posebnog mikrofona ili opreme"
+            ]
+          },
+          {
+            "title": "Svako polje sa izvorom",
+            "body": "Uz svako popunjeno polje prikazuje se tačan citat iz diktata na osnovu kog je predloženo. Ako za polje nema osnova u diktatu, ono ostaje prazno — sistem ne dopisuje.",
+            "points": [
+              "Lakša provera: vidi se odakle je podatak",
+              "Nalazi po zubu, izvršeni postupci, terapija, kontrola",
+              "Sve se može izmeniti pre čuvanja"
+            ]
+          },
+          {
+            "title": "Čovek uvek odlučuje",
+            "body": "AI ne postavlja dijagnozu i ne predlaže lečenje. Predlog je samo nacrt; tek potpis stomatologa pravi klinički zapis, a beleška se označava kao nastala uz pomoć AI.",
+            "points": [
+              "Doktor proverava i potpisuje",
+              "Oznaka „uz pomoć AI“ u istoriji beleške",
+              "Isti potpis i verzije kao kod ručno pisane beleške"
+            ]
+          },
+          {
+            "title": "Privatnost i kontrola",
+            "body": "Diktiranje je isključeno dok ga vlasnik ordinacije ne uključi i ne potvrdi da su ugovori o obradi podataka zaključeni. Audio snimak MEDORA ne čuva — obrađuje se i odbacuje.",
+            "points": [
+              "Uključuje se po ordinaciji",
+              "Audio se ne čuva",
+              "Obrada kod pouzdanih provajdera govora i jezika, uz ugovor o obradi"
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Da li AI piše dijagnozu?",
+            "a": "Ne. AI samo strukturiše ono što je stomatolog izgovorio. Dijagnozu i terapiju određuje doktor, i on potpisuje belešku."
+          },
+          {
+            "q": "Na kom jeziku radi diktiranje?",
+            "a": "Na srpskom. Transkript se normalizuje u latinicu, a brojevi zuba i dani se prepoznaju i kada su izgovoreni rečima."
+          },
+          {
+            "q": "Da li se čuva snimak glasa?",
+            "a": "Ne. Snimak se koristi samo za prepoznavanje govora i ne čuva se u MEDORA-i."
+          }
+        ]
+      },
+      "scheduling": {
+        "meta": {
+          "title": "Program za zakazivanje pacijenata",
+          "description": "Kalendar ordinacije po doktoru, stolici i lokaciji: bez duplih termina, sa predlogom slobodnih termina i statusima dolaska. Isprobajte demo kalendar."
+        },
+        "name": "Zakazivanje",
+        "h1": "Zakazivanje pacijenata bez duplih termina",
+        "intro": "Recepcija za nekoliko sekundi pronalazi slobodan termin, a sistem garantuje da isti doktor ili ista stolica nikada nisu zauzeti dva puta.",
+        "sections": [
+          {
+            "title": "Kalendar po danu, nedelji i mesecu",
+            "body": "Pregled po doktorima, filtriranje po doktoru i jasne boje vrsta termina. Radno vreme se vidi direktno u kalendaru.",
+            "points": [
+              "Dnevni, nedeljni i mesečni prikaz",
+              "Vrste termina sa podrazumevanim trajanjem",
+              "Upozorenje za termin van radnog vremena"
+            ]
+          },
+          {
+            "title": "Zaštita od preklapanja",
+            "body": "Preklapanje termina istog doktora ili iste stolice sprečava sama baza podataka, ne samo ekran. Ako ordinacija svesno dozvoli dvostruko zakazivanje, ono zahteva izričitu potvrdu.",
+            "points": [
+              "Doktor ne može biti na dva mesta istovremeno",
+              "Stolica i prostorija kao poseban resurs",
+              "Svesno preklapanje samo uz potvrdu"
+            ]
+          },
+          {
+            "title": "Predlog slobodnih termina",
+            "body": "Za izabranog doktora, stolicu i trajanje MEDORA nudi slobodne termine u okviru radnog vremena lokacije.",
+            "points": [
+              "Uzima u obzir postojeće termine",
+              "Radi i za više lokacija",
+              "Jedan klik za izbor termina"
+            ]
+          },
+          {
+            "title": "Statusi i istorija",
+            "body": "Termin prolazi kroz statuse: zakazan, potvrđen, pacijent stigao, u toku, završen, otkazan ili nije došao. Propušteni i otkazani termini automatski postaju zadaci praćenja.",
+            "points": [
+              "Razlog otkazivanja",
+              "Poseta se otvara iz termina",
+              "Istorija termina u kartonu pacijenta"
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Da li MEDORA šalje SMS podsetnike?",
+            "a": "Još ne. Automatsko slanje podsetnika je u razvoju. Danas MEDORA pravi nacrt poruke koji recepcija šalje ručno."
+          },
+          {
+            "q": "Da li podržava više lokacija?",
+            "a": "Da. Svaka lokacija ima svoje radno vreme i stolice, a kalendar prikazuje lokaciju na kojoj zaposleni radi."
+          },
+          {
+            "q": "Može li se zakazati van radnog vremena?",
+            "a": "Može, uz jasno upozorenje da je termin van radnog vremena lokacije."
+          }
+        ]
+      },
+      "patientRecords": {
+        "meta": {
+          "title": "Evidencija pacijenata i elektronski karton",
+          "description": "Elektronski karton pacijenta: lični i kontakt podaci, anamneza, saglasnosti, termini, posete, dokumenti i finansije — uz kontrolu pristupa po ulogama."
+        },
+        "name": "Pacijenti",
+        "h1": "Evidencija pacijenata i elektronski karton",
+        "intro": "Sve što ordinacija zna o pacijentu, uredno složeno: od kontakt podataka i anamneze do termina, poseta, snimaka i salda.",
+        "sections": [
+          {
+            "title": "Profil pacijenta",
+            "body": "Ime, datum rođenja, JMBG uz proveru ispravnosti, kontakt podaci i adresa. Svaki pacijent dobija broj kartona.",
+            "points": [
+              "Provera JMBG-a pri unosu",
+              "Broj kartona po ordinaciji",
+              "Arhiviranje umesto brisanja"
+            ]
+          },
+          {
+            "title": "Anamneza",
+            "body": "Alergije, hronične bolesti i terapija na vidnom mestu za stomatologa. Uvid u anamnezu se beleži u dnevnik, a recepcija je ne vidi.",
+            "points": [
+              "Upozorenje na alergije",
+              "Izmene sa istorijom",
+              "Pristup samo za ovlašćene uloge"
+            ]
+          },
+          {
+            "title": "Saglasnosti",
+            "body": "Saglasnost za podsetnike putem SMS-a i e-maila i za preventivne poruke čuva se sa datumom i ko ju je evidentirao.",
+            "points": [
+              "Odvojeno za SMS, e-mail i marketing",
+              "Istorija davanja i povlačenja",
+              "Upozorenje u zadacima praćenja"
+            ]
+          },
+          {
+            "title": "Brza pretraga",
+            "body": "Pacijent se pronalazi po imenu, prezimenu, telefonu ili broju kartona — bez obzira na kvačice i format broja telefona.",
+            "points": [
+              "Pretraga iz zaglavlja aplikacije",
+              "„Stankovic“ pronalazi „Stanković“",
+              "Telefon u bilo kom formatu"
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Da li recepcija vidi anamnezu?",
+            "a": "Ne, podrazumevano. Pristup anamnezi imaju uloge sa medicinskim dozvolama; vlasnik može podesiti dozvole po ulozi."
+          },
+          {
+            "q": "Mogu li da uvezem postojeće pacijente?",
+            "a": "Uvoz iz drugih programa radimo zajedno sa ordinacijom tokom uvođenja, u zavisnosti od formata podataka."
+          },
+          {
+            "q": "Šta se dešava kada se pacijent arhivira?",
+            "a": "Karton ostaje sačuvan, ali se pacijent ne nudi pri zakazivanju i ne ulazi u nove zadatke praćenja."
+          }
+        ]
+      },
+      "followUp": {
+        "meta": {
+          "title": "Praćenje pacijenata i propušteni termini",
+          "description": "MEDORA automatski pravi zadatke za propuštene i otkazane termine, kontrole, nezavršene terapije i dugovanja — i sama ih zatvara kada pacijent zakaže."
+        },
+        "name": "Praćenje pacijenata",
+        "h1": "Praćenje pacijenata: niko ne ostaje zaboravljen",
+        "intro": "Propušten termin, kontrola koju je doktor zakazao za šest meseci, plan terapije koji je stao — MEDORA to pretvara u jasne zadatke za recepciju.",
+        "sections": [
+          {
+            "title": "Automatski zadaci",
+            "body": "Svakog dana MEDORA proverava termine, beleške, planove i salda i pravi zadatke sa razlogom i rokom. Isti razlog nikada ne pravi duplikat.",
+            "points": [
+              "Propušteni i otkazani termini",
+              "Kontrola po datumu koji je odredio doktor",
+              "Redovna kontrola posle izabranog broja meseci",
+              "Nezavršeni planovi terapije i dugovanja"
+            ]
+          },
+          {
+            "title": "Doktorov datum ima prednost",
+            "body": "Ako je stomatolog u belešci odredio datum kontrole, opšte pravilo redovne kontrole se ne primenjuje. Recepcija dobija zadatak nekoliko dana pre roka.",
+            "points": [
+              "Podesiv broj dana unapred",
+              "Podesiv interval redovne kontrole",
+              "Bez duplih poziva istom pacijentu"
+            ]
+          },
+          {
+            "title": "Inbox za recepciju",
+            "body": "Zadaci po prioritetu i roku, dodela kolegi uz obaveštenje, evidencija svakog kontakta i ishoda.",
+            "points": [
+              "Pregledi: otvoreni, moji, nedodeljeni, kasne",
+              "Istorija kontakata",
+              "Zadatak se sam zatvara kada pacijent zakaže ili plati"
+            ]
+          },
+          {
+            "title": "Nacrt poruke bez medicinskih detalja",
+            "body": "Za svaki zadatak MEDORA predlaže kratku poruku bez kliničkih informacija i upozorava ako pacijent nije dao saglasnost za taj kanal.",
+            "points": [
+              "Poruku šalje zaposleni, ne sistem",
+              "Provera saglasnosti",
+              "Automatsko slanje je u razvoju"
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Da li MEDORA sama šalje poruke pacijentima?",
+            "a": "Ne. Danas MEDORA priprema nacrt poruke, a zaposleni ga šalje. Automatsko slanje SMS, Viber i e-mail poruka je u razvoju."
+          },
+          {
+            "q": "Ko vidi zadatke o dugovanjima?",
+            "a": "Samo uloge sa pristupom finansijama."
+          },
+          {
+            "q": "Kako se zadatak zatvara?",
+            "a": "Ručno, uz ishod kontakta, ili automatski — kada pacijent zakaže termin, dođe ili izmiri dug."
+          }
+        ]
+      },
+      "financeReports": {
+        "meta": {
+          "title": "Naplata, troškovi i izveštaji ordinacije",
+          "description": "Usluge, uplate i saldo pacijenta, troškovi ordinacije, broj fiskalnog računa uz uplatu i poslovni izveštaji sa izvozom za knjigovođu."
+        },
+        "name": "Naplata i izveštaji",
+        "h1": "Naplata i poslovni izveštaji ordinacije",
+        "intro": "Svaka izvršena usluga automatski zadužuje pacijenta, svaka uplata se evidentira, a vlasnik u svakom trenutku vidi naplatu, troškove i potraživanja.",
+        "sections": [
+          {
+            "title": "Saldo pacijenta",
+            "body": "Izvršene usluge iz posete automatski postaju zaduženje. Uplate gotovinom, karticom ili na račun smanjuju saldo. Greške se storniraju sa razlogom — ništa se ne briše.",
+            "points": [
+              "Zaduženja iz izvršenih usluga",
+              "Uplate po načinu plaćanja",
+              "Storno sa razlogom i tragom u dnevniku"
+            ]
+          },
+          {
+            "title": "Fiskalni računi",
+            "body": "MEDORA ne izdaje fiskalne račune — to radi fiskalna kasa ili ESIR ordinacije. Uz svaku uplatu se upisuje broj fiskalnog računa, a izveštaj upozorava na uplate gotovinom ili karticom bez njega.",
+            "points": [
+              "Broj računa uz uplatu",
+              "Lista uplata bez fiskalnog računa",
+              "Lakše usklađivanje sa kasom"
+            ]
+          },
+          {
+            "title": "Troškovi ordinacije",
+            "body": "Materijal, laboratorija, zakup, plate i ostalo, sa dobavljačem, brojem dokumenta i lokacijom.",
+            "points": [
+              "Kategorije troškova",
+              "Storno umesto brisanja",
+              "Po lokaciji ili za celu ordinaciju"
+            ]
+          },
+          {
+            "title": "Poslovni izveštaj",
+            "body": "Naplaćeno, izvršene usluge, troškovi, rezultat i potraživanja po starosti — za bilo koji period, doktora i lokaciju. Izvoz u CSV koji Excel otvara direktno.",
+            "points": [
+              "Naplata po danima i načinu plaćanja",
+              "Najvrednije usluge i učinak po doktoru",
+              "Izvoz uplata i troškova za knjigovođu"
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Da li MEDORA zamenjuje fiskalnu kasu?",
+            "a": "Ne. Fiskalni račun izdaje fiskalna kasa ili ESIR. MEDORA čuva broj računa uz uplatu radi evidencije i usklađivanja."
+          },
+          {
+            "q": "Ko vidi izveštaje?",
+            "a": "Vlasnik, administrator i knjigovođa. Dozvole se mogu podesiti po ulozi."
+          },
+          {
+            "q": "Da li je ovo knjigovodstvo?",
+            "a": "Ne. Izveštaj je gotovinski pregled poslovanja ordinacije, a ne zvanično knjigovodstvo. Izvoz pomaže saradnji sa knjigovođom."
+          }
+        ]
+      },
+      "clinicAdministration": {
+        "meta": {
+          "title": "Administracija ordinacije: uloge, lokacije, dnevnik",
+          "description": "Zaposleni i pozivnice, uloge i dozvole, više lokacija, moduli, cenovnik i dnevnik aktivnosti — sve što vlasnik ordinacije treba da podesi i kontroliše."
+        },
+        "name": "Administracija ordinacije",
+        "h1": "Administracija ordinacije pod kontrolom",
+        "intro": "Vlasnik određuje ko šta vidi i radi, gde ordinacija radi i šta koristi — a dnevnik aktivnosti beleži važne radnje.",
+        "sections": [
+          {
+            "title": "Zaposleni i uloge",
+            "body": "Zaposleni dobijaju pozivnicu e-mailom. Podrazumevane uloge su vlasnik, administrator, stomatolog, asistent, recepcija i knjigovođa, a mogu se praviti i sopstvene.",
+            "points": [
+              "Detaljne dozvole po ulozi",
+              "Zaštita od zaključavanja vlasnika",
+              "Jedan nalog za rad u više ordinacija"
+            ]
+          },
+          {
+            "title": "Više lokacija",
+            "body": "Ordinacija sa više adresa ima zajedničke pacijente i saldo, a svaka lokacija svoje radno vreme, stolice, termine i naplatu.",
+            "points": [
+              "Izbor lokacije na kojoj zaposleni radi",
+              "Glavna lokacija i dodatne",
+              "Izveštaji po lokaciji"
+            ]
+          },
+          {
+            "title": "Moduli po potrebi",
+            "body": "Delovi koje ordinacija ne koristi mogu se isključiti — nestaju iz menija za sve, a podaci ostaju sačuvani.",
+            "points": [
+              "Karton, dokumenti, finansije, praćenje, poslovanje, AI",
+              "Isključivanje bez gubitka podataka",
+              "Uključivanje u bilo kom trenutku"
+            ]
+          },
+          {
+            "title": "Dnevnik aktivnosti",
+            "body": "Prijave, uvidi u karton i anamnezu, izmene i izvozi beleže se sa vremenom i korisnikom. Dnevnik se ne može menjati ni brisati.",
+            "points": [
+              "Ko je, šta i kada video ili promenio",
+              "Bez medicinskih sadržaja u dnevniku",
+              "Pregled za vlasnika"
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Može li jedan stomatolog da radi u dve ordinacije?",
+            "a": "Da. Isti nalog može imati pristup u više ordinacija, a podaci ordinacija ostaju strogo odvojeni."
+          },
+          {
+            "q": "Šta ako vlasnik izgubi pristup?",
+            "a": "Sistem ne dozvoljava da ordinacija ostane bez aktivnog vlasnika, niti da vlasnik sam sebe deaktivira."
+          },
+          {
+            "q": "Mogu li isključiti AI?",
+            "a": "Da. AI diktiranje je podrazumevano isključeno i uključuje ga samo vlasnik."
+          }
+        ]
+      }
+    }
+  },
+  "featurePage": {
+    "breadcrumb": "Funkcije",
+    "tryDemo": "Pogledaj u interaktivnom demou",
+    "related": "Povezane funkcije",
+    "faqTitle": "Pitanja o ovoj funkciji",
+    "forDentists": "Deo rešenja za stomatološke ordinacije",
+    "statusNote": "Status: dostupno u aplikaciji"
+  },
+  "platform": {
+    "meta": {
+      "title": "Platforma: informacioni sistem za ordinacije",
+      "description": "Kako MEDORA povezuje recepciju, stomatologa i vlasnika: jedan model podataka, moduli, uloge, AI uz ljudsku proveru i bezbednost od prvog dana."
+    },
+    "hero": {
+      "eyebrow": "Platforma",
+      "title": "Jedna platforma, svi delovi ordinacije",
+      "lead": "MEDORA nije skup odvojenih alata. Pacijent, termin, poseta, beleška, uplata i zadatak su povezani podaci — pa svaka radnja automatski priprema sledeću."
+    },
+    "pillars": {
+      "title": "Na čemu je MEDORA zasnovana",
+      "items": [
+        {
+          "title": "Jedan izvor istine",
+          "body": "Pacijent postoji jednom. Termini, posete, karton, dokumenti i saldo vezani su za isti zapis, bez prepisivanja između programa."
+        },
+        {
+          "title": "Moduli koji se uključuju",
+          "body": "Ordinacija koristi samo ono što joj treba. Isključen modul nestaje iz menija i blokiran je na serveru, a podaci ostaju sačuvani."
+        },
+        {
+          "title": "Uloge umesto deljenih lozinki",
+          "body": "Svaki zaposleni ima svoj nalog i ulogu. Šta ko vidi i menja određuje vlasnik, a sistem to proverava pri svakom zahtevu."
+        },
+        {
+          "title": "AI uz ljudsku proveru",
+          "body": "AI štedi vreme na dokumentaciji, ali ne odlučuje. Svaki nacrt proverava i potpisuje stomatolog."
+        }
+      ]
+    },
+    "roles": {
+      "title": "Isti podaci, različiti pogledi",
+      "lead": "Svaka uloga vidi ekran prilagođen svom poslu.",
+      "items": [
+        {
+          "title": "Recepcija",
+          "body": "Kalendar, pacijenti i kontakt podaci, naplata i zadaci praćenja — bez medicinskih podataka."
+        },
+        {
+          "title": "Stomatolog",
+          "body": "Današnji pacijenti, karton i odontogram, plan terapije, diktiranje i potpis beleške."
+        },
+        {
+          "title": "Asistent",
+          "body": "Priprema posete, nalazi i dokumenti, rad na zadacima praćenja."
+        },
+        {
+          "title": "Vlasnik i administrator",
+          "body": "Tim, uloge, lokacije, cenovnik, moduli, izveštaji i dnevnik aktivnosti."
+        },
+        {
+          "title": "Knjigovođa",
+          "body": "Uplate, troškovi, izveštaji i izvoz — bez kliničkih podataka."
+        }
+      ]
+    },
+    "automation": {
+      "title": "Automatizacija koja ima smisla",
+      "lead": "Automatizujemo ono što se ponavlja, a ostavljamo ljudima ono što zahteva procenu.",
+      "items": [
+        {
+          "title": "Zaduženja iz usluga",
+          "body": "Izvršena usluga u poseti automatski postaje stavka na saldu pacijenta."
+        },
+        {
+          "title": "Zadaci praćenja",
+          "body": "Propušteni termini, kontrole i nezavršene terapije postaju zadaci, i sami se zatvaraju."
+        },
+        {
+          "title": "Diktiranje beleški",
+          "body": "Govor postaje strukturisan nacrt beleške za nekoliko sekundi."
+        },
+        {
+          "title": "Izveštaji bez tabela",
+          "body": "Naplata, troškovi i potraživanja računaju se iz podataka koji već postoje."
+        }
+      ]
+    },
+    "tech": {
+      "title": "Radi u pregledaču, bez instalacije",
+      "lead": "MEDORA je veb aplikacija: radi na računaru, tabletu i telefonu, uz automatska ažuriranja.",
+      "items": [
+        {
+          "title": "Bez instalacije i servera u ordinaciji",
+          "body": "Dovoljni su pregledač i internet veza."
+        },
+        {
+          "title": "Baza podataka u EU",
+          "body": "Podaci aplikacije čuvaju se u Frankfurtu, uz šifrovanu vezu."
+        },
+        {
+          "title": "Odvojeni javni sajt",
+          "body": "Ovaj sajt je potpuno odvojen od aplikacije i ne obrađuje podatke o pacijentima."
+        }
+      ]
+    }
+  },
+  "solutions": {
+    "meta": {
+      "title": "Rešenja za privatne zdravstvene ustanove",
+      "description": "MEDORA je danas dostupna za stomatološke ordinacije. Opšte i specijalističke ordinacije, fizikalna terapija i laboratorije su u planu."
+    },
+    "hero": {
+      "eyebrow": "Rešenja",
+      "title": "Počinjemo sa stomatologijom",
+      "lead": "Platforma je pravljena modularno, kako bi kasnije služila i drugim privatnim zdravstvenim ustanovama. Danas je dostupno rešenje za stomatološke ordinacije."
+    },
+    "dental": {
+      "title": "Stomatološke ordinacije",
+      "body": "Odontogram, planovi terapije, posete, AI diktiranje, praćenje pacijenata i naplata — za ordinacije sa jednim ili više doktora i lokacija.",
+      "cta": "Pogledaj rešenje"
+    },
+    "future": {
+      "title": "Sledeće delatnosti",
+      "lead": "Ovo su pravci razvoja, ne gotova rešenja. Ako vodite takvu ustanovu, javite se — razgovor nam pomaže da odredimo prioritete.",
+      "items": [
+        {
+          "title": "Opšte i porodične ordinacije",
+          "body": "Pregledi, anamneza, uputi i praćenje hroničnih pacijenata."
+        },
+        {
+          "title": "Specijalističke ordinacije",
+          "body": "Prilagođeni nalazi i protokoli po specijalnosti."
+        },
+        {
+          "title": "Fizikalna terapija",
+          "body": "Serije tretmana, planovi i praćenje napretka."
+        },
+        {
+          "title": "Laboratorije",
+          "body": "Prijem uzoraka, rezultati i komunikacija sa ordinacijama."
+        }
+      ],
+      "cta": "Javite nam se"
+    }
+  },
+  "dentalPage": {
+    "meta": {
+      "title": "Softver za stomatološke ordinacije",
+      "description": "MEDORA je program za stomatološke ordinacije u Srbiji: zakazivanje, digitalni karton i odontogram, AI diktiranje, praćenje pacijenata, naplata i izveštaji. Rani pristup."
+    },
+    "hero": {
+      "eyebrow": "Za stomatološke ordinacije",
+      "title": "Softver za stomatološke ordinacije koji prati ceo dan",
+      "lead": "Od prvog poziva do potpisane beleške i naplate: MEDORA je program napravljen za način na koji rade privatne stomatološke ordinacije u Srbiji."
+    },
+    "who": {
+      "title": "Za koga je",
+      "items": [
+        {
+          "title": "Stomatolog sa sopstvenom ordinacijom",
+          "body": "Manje administracije posle radnog vremena, uredan karton i jasan pregled naplate."
+        },
+        {
+          "title": "Ordinacija sa više doktora",
+          "body": "Zajednički kalendar bez preklapanja, uloge za tim i učinak po doktoru."
+        },
+        {
+          "title": "Ordinacija sa više lokacija",
+          "body": "Zajednički pacijenti i saldo, a kalendar, stolice i naplata po lokaciji."
+        }
+      ]
+    },
+    "day": {
+      "title": "Jedan dan u ordinaciji sa MEDORA-om",
+      "steps": [
+        {
+          "time": "08:00",
+          "role": "Recepcija",
+          "title": "Pregled dana i zadaci",
+          "body": "Današnji termini po doktoru i lista pacijenata koje treba pozvati: propušteni termini i kontrole."
+        },
+        {
+          "time": "09:00",
+          "role": "Stomatolog",
+          "title": "Pacijent u stolici",
+          "body": "Anamneza sa upozorenjem na alergije, odontogram i plan terapije na jednom ekranu."
+        },
+        {
+          "time": "09:40",
+          "role": "Stomatolog",
+          "title": "Beleška za minut",
+          "body": "Diktiranje posete, provera predloga i potpis. Izvršena usluga automatski zadužuje pacijenta."
+        },
+        {
+          "time": "09:45",
+          "role": "Recepcija",
+          "title": "Naplata i sledeći termin",
+          "body": "Uplata sa brojem fiskalnog računa i zakazivanje kontrole bez preklapanja."
+        },
+        {
+          "time": "18:00",
+          "role": "Vlasnik",
+          "title": "Pregled poslovanja",
+          "body": "Naplaćeno danas, otvorena potraživanja i troškovi — bez Excela."
+        }
+      ]
+    },
+    "features": {
+      "title": "Funkcije za stomatologe",
+      "lead": "Svaka funkcija ima svoju stranicu sa detaljima."
+    },
+    "local": {
+      "title": "Prilagođeno Srbiji",
+      "items": [
+        {
+          "title": "Srpski jezik",
+          "body": "Aplikacija i diktiranje na srpskom; transkript u latinici."
+        },
+        {
+          "title": "JMBG i lični podaci",
+          "body": "Provera ispravnosti JMBG-a i podaci u formatu koji se koristi u Srbiji."
+        },
+        {
+          "title": "Dinari i fiskalni računi",
+          "body": "Iznosi u RSD i evidencija broja fiskalnog računa uz svaku uplatu."
+        },
+        {
+          "title": "Ugovor o obradi podataka",
+          "body": "Pre rada sa stvarnim pacijentima zaključujemo ugovor o obradi podataka sa ordinacijom."
+        }
+      ]
+    },
+    "onboarding": {
+      "title": "Kako izgleda uvođenje",
+      "lead": "U programu ranog pristupa ordinacije uključujemo jednu po jednu.",
+      "steps": [
+        {
+          "title": "Razgovor",
+          "body": "Kratak poziv ili sastanak: kako ordinacija radi danas i šta vam je najvažnije."
+        },
+        {
+          "title": "Podešavanje",
+          "body": "Zajedno unosimo tim, radno vreme, stolice, cenovnik i po potrebi postojeće pacijente."
+        },
+        {
+          "title": "Obuka i početak",
+          "body": "Kratka obuka za recepciju i doktore, a zatim rad uz našu podršku."
+        },
+        {
+          "title": "Povratne informacije",
+          "body": "Vaše iskustvo direktno utiče na sledeće funkcije."
+        }
+      ]
+    },
+    "faq": [
+      {
+        "q": "Koliko traje uvođenje MEDORA-e u ordinaciju?",
+        "a": "Zavisi od veličine ordinacije i podataka koje prenosite. Osnovno podešavanje (tim, radno vreme, cenovnik) obično je pitanje jednog sastanka."
+      },
+      {
+        "q": "Da li mogu da prenesem postojeće pacijente?",
+        "a": "Da, u dogovoru. Prenos podataka iz drugog programa ili tabele radimo zajedno, u zavisnosti od formata."
+      },
+      {
+        "q": "Da li MEDORA radi na tabletu?",
+        "a": "Da. MEDORA je veb aplikacija i radi u pregledaču na računaru, tabletu i telefonu."
+      },
+      {
+        "q": "Šta je sa podacima ako prestanemo da koristimo MEDORA-u?",
+        "a": "Podaci pripadaju ordinaciji. Uslove izvoza i predaje podataka definišemo ugovorom pre početka rada."
+      }
+    ]
+  },
+  "pricing": {
+    "meta": {
+      "title": "Cene i rani pristup",
+      "description": "Cene MEDORA platforme još nisu konačne. Prijavite ordinaciju u program ranog pristupa ili zatražite demonstraciju."
+    },
+    "hero": {
+      "eyebrow": "Cene",
+      "title": "Jednostavne cene — uskoro",
+      "lead": "Paketi i cene su u pripremi. Ne objavljujemo cene dok nisu konačne. Do tada ordinacije počinju kroz program ranog pristupa, uz individualni dogovor."
+    },
+    "billing": {
+      "monthly": "Mesečno",
+      "annual": "Godišnje",
+      "label": "Način plaćanja"
+    },
+    "plans": {
+      "earlyAccess": {
+        "name": "Rani pristup",
+        "tagline": "Za ordinacije koje žele da počnu sada",
+        "price": "Individualni dogovor",
+        "cta": "Prijavi se za rani pristup",
+        "features": [
+          "Svi dostupni moduli",
+          "Lično uvođenje i podešavanje",
+          "Pomoć pri prenosu postojećih podataka",
+          "Direktan kontakt sa timom",
+          "Uticaj na razvoj sledećih funkcija"
+        ],
+        "badge": "Dostupno sada"
+      },
+      "standard": {
+        "name": "Ordinacija",
+        "tagline": "Paket za jednu lokaciju",
+        "price": "U pripremi",
+        "cta": "Zatraži demo",
+        "features": [
+          "Pacijenti, zakazivanje i karton",
+          "Praćenje pacijenata",
+          "Naplata i izveštaji",
+          "AI diktiranje kao dodatak"
+        ],
+        "badge": "Uskoro"
+      },
+      "multi": {
+        "name": "Više lokacija",
+        "tagline": "Za ordinacije sa više adresa i timova",
+        "price": "U pripremi",
+        "cta": "Kontaktiraj nas",
+        "features": [
+          "Sve iz paketa Ordinacija",
+          "Više lokacija i izveštaji po lokaciji",
+          "Napredne uloge i dozvole",
+          "Prioritetna podrška"
+        ],
+        "badge": "Uskoro"
+      }
+    },
+    "compare": {
+      "title": "Šta je uključeno",
+      "module": "Modul",
+      "status": "Status"
+    },
+    "faq": [
+      {
+        "q": "Zašto cene nisu objavljene?",
+        "a": "Zato što još nisu konačne. Radije ćemo sa svakom ordinacijom u ranom pristupu napraviti fer dogovor nego objaviti cenu koju ćemo uskoro menjati."
+      },
+      {
+        "q": "Da li ima besplatnog probnog perioda?",
+        "a": "Interaktivni demo na sajtu je besplatan i bez registracije. Uslove za ordinacije u ranom pristupu dogovaramo pojedinačno."
+      },
+      {
+        "q": "Da li će ordinacije iz ranog pristupa imati posebne uslove?",
+        "a": "To je naša namera, a konkretne uslove dogovaramo pre početka rada i definišemo ugovorom."
+      }
+    ]
+  },
+  "about": {
+    "meta": {
+      "title": "O nama",
+      "description": "MEDORA gradi modularnu platformu za privatne zdravstvene ustanove, počevši od stomatoloških ordinacija u Srbiji. Naša misija i principi."
+    },
+    "hero": {
+      "eyebrow": "O nama",
+      "title": "Gradimo softver koji štedi vreme zdravstvenim radnicima",
+      "lead": "MEDORA je mlad proizvod u ranoj fazi. Počinjemo sa stomatološkim ordinacijama u Srbiji, jer tu vidimo jasnu potrebu: mnogo administracije, rascepkani alati i malo vremena."
+    },
+    "mission": {
+      "title": "Misija",
+      "body": "Da privatne zdravstvene ustanove vode posao jednostavnije i sigurnije — kako bi zdravstveni radnici imali više vremena za pacijente, a manje za papirologiju."
+    },
+    "principles": {
+      "title": "Principi",
+      "items": [
+        {
+          "title": "Iskreno o mogućnostima",
+          "body": "Jasno pišemo šta je dostupno, šta je u razvoju i šta je samo plan."
+        },
+        {
+          "title": "Čovek odlučuje",
+          "body": "AI pomaže u dokumentaciji, ali odluke i potpis ostaju na stomatologu."
+        },
+        {
+          "title": "Privatnost kao osnova",
+          "body": "Podaci pacijenata pripadaju ordinaciji; pristup je ograničen ulogama i beleži se."
+        },
+        {
+          "title": "Pravljeno sa ordinacijama",
+          "body": "Funkcije razvijamo na osnovu stvarnog rada ordinacija u ranom pristupu."
+        }
+      ]
+    },
+    "stage": {
+      "title": "Gde smo danas",
+      "body": "Aplikacija pokriva svakodnevni rad stomatološke ordinacije: pacijente, zakazivanje, karton, AI diktiranje, praćenje pacijenata, naplatu i izveštaje. Sledeći korak su prve ordinacije u programu ranog pristupa."
+    },
+    "contact": {
+      "title": "Razgovarajmo",
+      "body": "Ako vodite ordinaciju ili vas zanima saradnja, pišite nam.",
+      "cta": "Kontakt"
+    }
+  },
+  "legal": {
+    "updated": "Poslednja izmena: {date}",
+    "operatorTitle": "Rukovalac podacima",
+    "operatorMissing": "Podaci o pravnom licu koje upravlja ovim sajtom biće objavljeni pre zvaničnog pokretanja.",
+    "operatorFields": {
+      "name": "Naziv",
+      "address": "Adresa",
+      "registrationNo": "Matični broj",
+      "taxId": "PIB",
+      "email": "E-mail"
+    },
+    "privacy": {
+      "meta": {
+        "title": "Politika privatnosti",
+        "description": "Kako MEDORA sajt obrađuje podatke koje ostavite kroz formulare i koje kolačiće koristi."
+      },
+      "title": "Politika privatnosti",
+      "lead": "Ova politika se odnosi na javni sajt MEDORA. Ne odnosi se na obradu podataka pacijenata u aplikaciji — ona se uređuje ugovorom o obradi podataka sa svakom ordinacijom.",
+      "sections": [
+        {
+          "title": "Koje podatke prikupljamo",
+          "body": "Samo podatke koje sami unesete u formular za kontakt, zahtev za demonstraciju ili rani pristup: ime i prezime, poslovnu e-mail adresu, naziv ordinacije, državu, vrstu ustanove i poruku. Formulari ne traže i ne smeju sadržati podatke o zdravlju ili pacijentima."
+        },
+        {
+          "title": "Zašto ih koristimo",
+          "body": "Da bismo odgovorili na vaš upit, dogovorili demonstraciju ili vas kontaktirali u vezi sa programom ranog pristupa. Podatke ne prodajemo i ne koristimo za reklamiranje trećih lica."
+        },
+        {
+          "title": "Pravni osnov",
+          "body": "Obrada se zasniva na vašem pristanku koji dajete pri slanju formulara i na preduzimanju radnji na vaš zahtev pre eventualnog zaključenja ugovora, u skladu sa Zakonom o zaštiti podataka o ličnosti."
+        },
+        {
+          "title": "Koliko dugo ih čuvamo",
+          "body": "Dok traje komunikacija sa vama, a najduže 24 meseca od poslednjeg kontakta, osim ako zaključimo ugovor ili zakon nalaže duže čuvanje. Pristanak možete povući u svakom trenutku."
+        },
+        {
+          "title": "Ko ima pristup",
+          "body": "Pristup imaju samo članovi MEDORA tima zaduženi za komunikaciju sa ordinacijama. Sajt i podaci se čuvaju kod provajdera hostinga i baze podataka koji ih obrađuju po našem nalogu; baza podataka se nalazi u Evropskoj uniji."
+        },
+        {
+          "title": "Kolačići",
+          "body": "Sajt koristi samo funkcionalni kolačić koji pamti izabrani jezik. Ne koristimo kolačiće za analitiku ni oglašavanje. Ako to promenimo, prethodno ćemo zatražiti vašu saglasnost."
+        },
+        {
+          "title": "Vaša prava",
+          "body": "Imate pravo na pristup, ispravku i brisanje podataka, ograničenje obrade, prenosivost i prigovor, kao i pravo da povučete pristanak. Pritužbu možete podneti Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti."
+        },
+        {
+          "title": "Interaktivni demo",
+          "body": "Demo na sajtu koristi isključivo izmišljene podatke, radi u vašem pregledaču i ne šalje unete podatke na server. Demo diktiranja ne koristi mikrofon."
+        }
+      ]
+    },
+    "terms": {
+      "meta": {
+        "title": "Uslovi korišćenja",
+        "description": "Uslovi korišćenja javnog sajta MEDORA i interaktivnog demoa."
+      },
+      "title": "Uslovi korišćenja",
+      "lead": "Ovi uslovi važe za korišćenje javnog sajta MEDORA. Korišćenje aplikacije MEDORA uređuje se posebnim ugovorom sa ordinacijom.",
+      "sections": [
+        {
+          "title": "Namena sajta",
+          "body": "Sajt informiše o platformi MEDORA, njenim funkcijama i statusu razvoja. Funkcije označene kao „U razvoju“ ili „Planirano“ nisu dostupne i mogu se promeniti."
+        },
+        {
+          "title": "Interaktivni demo",
+          "body": "Demo prikazuje izmišljene podatke i simulira rad aplikacije. Nije medicinski alat, ne daje medicinske savete i ne čuva podatke koje unesete."
+        },
+        {
+          "title": "Bez medicinskih saveta",
+          "body": "Sadržaj sajta, uključujući članke, ima informativni karakter i ne zamenjuje stručno mišljenje zdravstvenog radnika."
+        },
+        {
+          "title": "Intelektualna svojina",
+          "body": "Naziv MEDORA, logo, tekstovi i prikazi aplikacije zaštićeni su. Nije dozvoljeno njihovo kopiranje ili korišćenje bez saglasnosti."
+        },
+        {
+          "title": "Odgovornost",
+          "body": "Trudimo se da informacije budu tačne i ažurne, ali ne odgovaramo za odluke donete isključivo na osnovu sadržaja sajta."
+        },
+        {
+          "title": "Merodavno pravo",
+          "body": "Na ove uslove primenjuje se pravo Republike Srbije."
+        }
+      ]
+    }
+  },
+  "resources": {
+    "meta": {
+      "title": "Resursi za stomatološke ordinacije",
+      "description": "Praktični vodiči za vođenje i digitalizaciju stomatološke ordinacije: izbor softvera, zakazivanje, propušteni termini i još mnogo toga."
+    },
+    "hero": {
+      "eyebrow": "Resursi",
+      "title": "Vodiči za vođenje ordinacije",
+      "lead": "Praktični saveti o organizaciji, zakazivanju i digitalizaciji ordinacije. Bez medicinskih saveta i bez izmišljenih statistika."
+    },
+    "readingTime": "{minutes} min čitanja",
+    "by": "Autor: {author}",
+    "published": "Objavljeno {date}",
+    "updated": "Ažurirano {date}",
+    "related": "Povezani tekstovi",
+    "relatedFeature": "Povezana funkcija",
+    "backToList": "Svi resursi",
+    "empty": "Uskoro novi tekstovi."
   }
 }

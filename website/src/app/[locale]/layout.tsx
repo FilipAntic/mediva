@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { inter, manrope } from "../fonts";
 import "../globals.css";
 
@@ -39,9 +40,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html lang={locale === "sr" ? "sr-Latn" : "en"} className={`${inter.variable} ${manrope.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
-          <Header />
-          <main id="main" className="flex-1">{children}</main>
-          <Footer />
+          <MotionProvider>
+            <Header />
+            <main id="main" className="flex-1">{children}</main>
+            <Footer />
+          </MotionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,8 +1,181 @@
-/** Articles (resources). Filled in Phase 2; typed here so routing helpers can reference them. */
+/**
+ * Resources (articles). Typed content blocks — no raw HTML is ever rendered.
+ * Rules: written for people, no invented statistics, no clinical advice; clinical topics need a named reviewer
+ * before `status: "published"`. Drafts are not routed, listed or put in the sitemap.
+ */
+export type Block =
+  | { type: "p"; text: string }
+  | { type: "h2"; text: string }
+  | { type: "ul"; items: string[] }
+  | { type: "ol"; items: string[] }
+  | { type: "note"; text: string };
+
 export interface Article {
   translationKey: string;
   locale: "sr" | "en";
   slug: string;
   status: "draft" | "published";
+  title: string;
+  seoTitle: string;
+  metaDescription: string;
+  summary: string;
+  primaryKeyword: string;
+  secondaryKeywords: string[];
+  author: string;
+  reviewer?: string;
+  published: string; // ISO date
+  updated: string;
+  readingMinutes: number;
+  noindex?: boolean;
+  related: string[]; // translationKeys
+  /** Feature page this article supports (internal linking). */
+  feature?: "scheduling" | "followUp" | "dentalChart" | "voiceDocumentation" | "patientRecords" | "financeReports" | "clinicAdministration";
+  body: Block[];
 }
-export const ARTICLES: Article[] = [];
+
+export const ARTICLES: Article[] = [
+  {
+    translationKey: "choose-software",
+    locale: "sr",
+    slug: "kako-izabrati-softver-za-stomatolosku-ordinaciju",
+    status: "published",
+    title: "Kako izabrati softver za stomatološku ordinaciju",
+    seoTitle: "Kako izabrati softver za stomatološku ordinaciju: lista pitanja",
+    metaDescription: "Praktična lista pitanja za izbor programa za stomatološku ordinaciju: zakazivanje, karton i odontogram, uloge i privatnost, vlasništvo nad podacima, uvođenje i cena.",
+    summary: "Šta da proverite pre nego što izaberete program za ordinaciju — od zakazivanja i kartona do vlasništva nad podacima i podrške.",
+    primaryKeyword: "softver za stomatološke ordinacije",
+    secondaryKeywords: ["program za stomatologe", "program za vođenje stomatološke ordinacije", "stomatološki karton"],
+    author: "MEDORA tim",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readingMinutes: 6,
+    related: ["missed-appointments"],
+    feature: "dentalChart",
+    body: [
+      { type: "p", text: "Program za ordinaciju koristićete svakog dana, verovatno godinama. Zato je izbor važniji od pojedinačne funkcije koja lepo izgleda na prezentaciji. Ova lista pitanja pomaže da uporedite rešenja po onome što vam zaista treba." },
+      { type: "h2", text: "1. Krenite od svog radnog dana, ne od liste funkcija" },
+      { type: "p", text: "Zapišite kako izgleda tipičan dan: ko zakazuje, ko vodi karton, kako se naplaćuje i kako pozivate pacijente na kontrolu. Dobar program prati taj tok bez prepisivanja istih podataka na više mesta." },
+      { type: "ul", items: ["Da li se izvršena usluga automatski pojavljuje na računu pacijenta?", "Da li se iz termina direktno otvara poseta?", "Da li recepcija vidi ko treba da dođe na kontrolu?"] },
+      { type: "h2", text: "2. Zakazivanje bez duplih termina" },
+      { type: "p", text: "Proverite da li program sprečava da isti doktor ili ista stolica budu zauzeti dva puta, da li radi sa više doktora i lokacija i koliko brzo se pronalazi slobodan termin." },
+      { type: "h2", text: "3. Stomatološki karton i odontogram" },
+      { type: "ul", items: ["FDI numeracija i nalazi po zubu i površini", "Planovi terapije sa statusom i cenom", "Istorija izmena — šta je, kada i ko promenio", "Snimci i dokumenti uz karton, uz kontrolu pristupa"] },
+      { type: "h2", text: "4. Uloge, privatnost i bezbednost" },
+      { type: "p", text: "Podaci o zdravlju zahtevaju poseban oprez. Pitajte ko u ordinaciji šta vidi: da li recepcija vidi anamnezu, da li se beleži ko je otvarao karton i gde se podaci čuvaju. Zatražite ugovor o obradi podataka pre nego što unesete stvarne pacijente." },
+      { type: "h2", text: "5. Vlasništvo nad podacima i izvoz" },
+      { type: "p", text: "Podaci pripadaju ordinaciji. Pre potpisivanja proverite kako se podaci izvoze i šta se dešava ako prestanete da koristite program." },
+      { type: "h2", text: "6. Jezik, lokalni zahtevi i podrška" },
+      { type: "ul", items: ["Da li je program na srpskom i da li razume lokalne podatke (JMBG, dinari)?", "Kako se program uklapa sa fiskalnom kasom ili ESIR-om?", "Ko vam pomaže pri uvođenju i prenosu postojećih podataka?"] },
+      { type: "h2", text: "7. Isprobajte pre odluke" },
+      { type: "p", text: "Demo ili probni period vredi više od bilo kog opisa. Prođite kroz jedan stvaran scenario: zakažite pacijenta, otvorite posetu, upišite nalaz i naplatite uslugu." },
+      { type: "note", text: "MEDORA je jedno od rešenja koje možete uporediti. Interaktivni demo na ovom sajtu prikazuje glavne delove aplikacije sa izmišljenim podacima, bez registracije." },
+    ],
+  },
+  {
+    translationKey: "choose-software",
+    locale: "en",
+    slug: "how-to-choose-dental-practice-management-software",
+    status: "published",
+    title: "How to choose dental practice management software",
+    seoTitle: "How to choose dental practice management software: a checklist",
+    metaDescription: "A practical checklist for choosing dental practice software: scheduling, charting and odontogram, roles and privacy, data ownership, onboarding and pricing.",
+    summary: "What to check before choosing software for your clinic — from scheduling and charting to data ownership and support.",
+    primaryKeyword: "dental practice management software",
+    secondaryKeywords: ["dental clinic management software", "dental charting software"],
+    author: "MEDORA team",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readingMinutes: 6,
+    related: ["missed-appointments"],
+    feature: "dentalChart",
+    body: [
+      { type: "p", text: "You will use your practice software every day, probably for years. That makes the choice more important than any single feature that looks good in a presentation. This checklist helps you compare options by what you actually need." },
+      { type: "h2", text: "1. Start from your working day, not a feature list" },
+      { type: "p", text: "Write down a typical day: who books appointments, who keeps the records, how you take payments and how you call patients back for check-ups. Good software follows that flow without retyping the same data in several places." },
+      { type: "ul", items: ["Does a performed service automatically appear on the patient's account?", "Can you open a visit directly from the appointment?", "Can the front desk see who is due for a check-up?"] },
+      { type: "h2", text: "2. Scheduling without double bookings" },
+      { type: "p", text: "Check whether the software prevents the same doctor or chair from being booked twice, whether it supports several doctors and locations, and how quickly you can find a free slot." },
+      { type: "h2", text: "3. Dental charting and odontogram" },
+      { type: "ul", items: ["FDI numbering and findings per tooth and surface", "Treatment plans with status and price", "Change history — what changed, when and by whom", "X-rays and documents attached to the record, with access control"] },
+      { type: "h2", text: "4. Roles, privacy and security" },
+      { type: "p", text: "Health data needs special care. Ask who in the clinic can see what: can the front desk see the medical history, is access to records logged, and where is the data stored? Ask for a data processing agreement before entering real patients." },
+      { type: "h2", text: "5. Data ownership and export" },
+      { type: "p", text: "The data belongs to the clinic. Before signing, check how data is exported and what happens if you stop using the software." },
+      { type: "h2", text: "6. Language, local requirements and support" },
+      { type: "ul", items: ["Is the software available in your language, and does it handle local data formats?", "How does it work alongside your fiscal cash register or invoicing system?", "Who helps you with onboarding and migrating existing data?"] },
+      { type: "h2", text: "7. Try before you decide" },
+      { type: "p", text: "A demo or trial is worth more than any description. Walk through one real scenario: book a patient, open a visit, record a finding and charge for the service." },
+      { type: "note", text: "MEDORA is one of the options you can compare. The interactive demo on this website shows the main parts of the application with fictional data, without registration." },
+    ],
+  },
+  {
+    translationKey: "missed-appointments",
+    locale: "sr",
+    slug: "kako-smanjiti-broj-propustenih-termina",
+    status: "published",
+    title: "Kako smanjiti broj propuštenih termina",
+    seoTitle: "Kako smanjiti broj propuštenih termina u ordinaciji",
+    metaDescription: "Praktični koraci za manje propuštenih termina: potvrde i podsetnici uz saglasnost, lako pomeranje termina, praćenje pacijenata koji nisu došli i redovne kontrole.",
+    summary: "Propušten termin je izgubljeno vreme stolice i često prekinuta terapija. Evo koraka koji pomažu, bez komplikovanih sistema.",
+    primaryKeyword: "propušteni termini",
+    secondaryKeywords: ["podsetnici za pacijente", "zakazivanje pacijenata", "praćenje pacijenata"],
+    author: "MEDORA tim",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readingMinutes: 5,
+    related: ["choose-software"],
+    feature: "followUp",
+    body: [
+      { type: "p", text: "Svaka ordinacija ima pacijente koji ne dođu na zakazan termin. Neki zaborave, nekima se promene obaveze, a neki odustanu od terapije. Potpuno izbeći propuštene termine nije realno, ali se njihov broj i posledice mogu smanjiti." },
+      { type: "h2", text: "1. Potvrdite termin pre dolaska" },
+      { type: "p", text: "Kratak poziv ili poruka dan-dva pre termina daje pacijentu priliku da potvrdi ili pomeri termin. Za poruke je potrebna saglasnost pacijenta — evidentirajte je pri prvom dolasku." },
+      { type: "h2", text: "2. Olakšajte pomeranje termina" },
+      { type: "p", text: "Pacijent koji lako može da pomeri termin ređe jednostavno ne dođe. Recite jasno kako i do kada se termin može pomeriti." },
+      { type: "h2", text: "3. Ne zaboravite pacijente koji nisu došli" },
+      { type: "p", text: "Najveći gubitak nije sam propušten termin, već pacijent koji posle toga ne zakaže novi — posebno usred terapije. Napravite listu pacijenata koji nisu došli ili su otkazali, a nemaju novi termin, i pozovite ih." },
+      { type: "ul", items: ["Prvo pacijente sa započetom terapijom", "Zatim one kojima je doktor odredio kontrolu", "Zabeležite ishod svakog poziva"] },
+      { type: "h2", text: "4. Redovne kontrole kao sistem, ne kao sećanje" },
+      { type: "p", text: "Ako doktor odredi kontrolu za šest meseci, taj datum treba da postane zadatak, a ne napomena u svesci. Kada pacijent zakaže, zadatak se zatvara." },
+      { type: "h2", text: "5. Pratite brojeve" },
+      { type: "p", text: "Koliko je termina propušteno ovog meseca i koliko je tih pacijenata ponovo zakazalo? Kada to vidite, lakše je proceniti šta pomaže." },
+      { type: "note", text: "U MEDORA-i se propušteni i otkazani termini, kontrole i nezavršene terapije automatski pretvaraju u zadatke za recepciju. Automatsko slanje poruka je u razvoju — danas MEDORA priprema nacrt poruke koji šalje zaposleni." },
+    ],
+  },
+  {
+    translationKey: "missed-appointments",
+    locale: "en",
+    slug: "how-to-reduce-missed-dental-appointments",
+    status: "published",
+    title: "How to reduce missed dental appointments",
+    seoTitle: "How to reduce missed dental appointments: practical steps",
+    metaDescription: "Practical steps to reduce no-shows: confirmations and reminders with consent, easy rescheduling, following up patients who missed visits and systematic recalls.",
+    summary: "A missed appointment means lost chair time and often interrupted treatment. Here are steps that help, without complicated systems.",
+    primaryKeyword: "reduce missed dental appointments",
+    secondaryKeywords: ["patient recall", "dental appointment reminders", "patient follow-up"],
+    author: "MEDORA team",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readingMinutes: 5,
+    related: ["choose-software"],
+    feature: "followUp",
+    body: [
+      { type: "p", text: "Every clinic has patients who don't show up. Some forget, some have a change of plans, and some give up on treatment. Eliminating missed appointments entirely isn't realistic, but you can reduce how often they happen and what they cost you." },
+      { type: "h2", text: "1. Confirm before the visit" },
+      { type: "p", text: "A short call or message a day or two before gives the patient a chance to confirm or reschedule. Messages require the patient's consent — record it at the first visit." },
+      { type: "h2", text: "2. Make rescheduling easy" },
+      { type: "p", text: "A patient who can easily move an appointment is less likely to simply not show up. Say clearly how and until when an appointment can be changed." },
+      { type: "h2", text: "3. Don't lose patients who missed a visit" },
+      { type: "p", text: "The biggest loss is not the missed slot itself but a patient who never books again — especially in the middle of treatment. Keep a list of patients who missed or cancelled and have no new appointment, and call them." },
+      { type: "ul", items: ["Start with patients in ongoing treatment", "Then those whose dentist set a check-up", "Record the outcome of every call"] },
+      { type: "h2", text: "4. Make recalls a system, not a memory" },
+      { type: "p", text: "If the dentist sets a check-up in six months, that date should become a task, not a note in a notebook. When the patient books, the task closes." },
+      { type: "h2", text: "5. Track the numbers" },
+      { type: "p", text: "How many appointments were missed this month, and how many of those patients rebooked? Once you can see it, it's easier to judge what helps." },
+      { type: "note", text: "In MEDORA, missed and cancelled appointments, check-ups and unfinished treatment automatically become tasks for the front desk. Automatic message sending is in development — today MEDORA drafts the message and a staff member sends it." },
+    ],
+  },
+];
+
+export const publishedArticles = (locale: "sr" | "en") => ARTICLES.filter((a) => a.locale === locale && a.status === "published");
+export const articleBySlug = (locale: "sr" | "en", slug: string) =>
+  ARTICLES.find((a) => a.locale === locale && a.slug === slug && a.status === "published") ?? null;
