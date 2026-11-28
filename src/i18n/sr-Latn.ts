@@ -44,6 +44,13 @@ export const srLatn = {
   weekdays: { "1": "Ponedeljak", "2": "Utorak", "3": "Sreda", "4": "Četvrtak", "5": "Petak", "6": "Subota", "7": "Nedelja" },
   weekdaysShort: { "1": "Pon", "2": "Uto", "3": "Sre", "4": "Čet", "5": "Pet", "6": "Sub", "7": "Ned" },
   calendarView: { day: "Dan", week: "Nedelja", month: "Mesec" },
+  planStatus: { active: "Aktivan", completed: "Završen", cancelled: "Otkazan" },
+  planItemStatus: { planned: "Planirano", in_progress: "U toku", completed: "Završeno", postponed: "Odloženo", cancelled: "Otkazano" },
+  priority: { high: "Hitno", normal: "Uobičajeno", low: "Može da sačeka" },
+  visitStatus: { open: "Otvorena", closed: "Zatvorena" },
+  paymentMethod: { cash: "Gotovina", card: "Kartica", transfer: "Uplata na račun", other: "Drugo" },
+  documentKind: { xray: "Rendgen snimak", photo: "Fotografija", pdf: "PDF dokument", consent: "Saglasnost", report: "Izveštaj", other: "Ostalo" },
+  procedureScope: { tooth: "Zub", mouth: "Cela usta", general: "Opšte" },
   common: {
     save: "Sačuvaj",
     cancel: "Otkaži",

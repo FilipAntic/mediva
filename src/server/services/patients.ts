@@ -108,7 +108,7 @@ function latestConsents(rows: { type: string; granted: boolean; recordedAt: Date
   return Object.fromEntries(map) as Record<string, { granted: boolean; recordedAt: Date }>;
 }
 
-export async function getPatient(ctx: TenantContext, patientId: string) {
+export async function getPatient(ctx: TenantContext, patientId: string, opts: { audit?: boolean } = {}) {
   assertPermission(ctx, "patients.read");
   const db = tenantDb(ctx.tenantId);
   const patient = await db.patient.findUnique({ where: { id: patientId } });
@@ -120,11 +120,13 @@ export async function getPatient(ctx: TenantContext, patientId: string) {
     canMedical ? db.patientMedicalProfile.findUnique({ where: { tenantId_patientId: { tenantId: ctx.tenantId, patientId } } }) : null,
   ]);
 
-  await audit(ctx, {
-    action: canMedical ? "patient.medical_viewed" : "patient.viewed",
-    entityType: "Patient",
-    entityId: patientId,
-  });
+  if (opts.audit !== false) {
+    await audit(ctx, {
+      action: canMedical ? "patient.medical_viewed" : "patient.viewed",
+      entityType: "Patient",
+      entityId: patientId,
+    });
+  }
 
   return {
     patient,

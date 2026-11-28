@@ -9,6 +9,7 @@ import { createRole, deleteRole, inviteStaff, setStaffStatus, updateRole, update
 import { supabaseIdentityAdmin } from "@/server/auth/supabase-admin";
 import { env } from "@/server/env";
 import type { ActionState } from "@/lib/action-state";
+import { saveProcedure } from "@/server/services/catalog";
 
 const DAYS = ["1", "2", "3", "4", "5", "6", "7"] as const;
 
@@ -121,6 +122,17 @@ export async function saveScheduleItemAction(
     else if (kind === "resource") await saveResource(ctx, id, raw);
     else await saveAppointmentType(ctx, id, raw);
     revalidatePath("/settings/schedule");
+    return { status: "success", message: "Sačuvano." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function saveProcedureAction(id: string | null, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    await saveProcedure(ctx, id, formToObject(fd));
+    revalidatePath("/settings/catalog");
     return { status: "success", message: "Sačuvano." };
   } catch (e) {
     return toActionError(e);

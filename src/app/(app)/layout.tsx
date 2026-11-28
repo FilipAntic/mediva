@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const items: NavItem[] = [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
   if (can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });
   if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });
-  if (["clinic.settings.manage", "staff.manage", "schedule.configure", "audit.read"].some((p) => can(ctx, p as never))) {
+  if (["clinic.settings.manage", "staff.manage", "schedule.configure", "catalog.configure", "audit.read"].some((p) => can(ctx, p as never))) {
     items.push({ href: "/settings", label: t.nav.settings, icon: "settings" });
   }
 
@@ -49,9 +49,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen">{sidebar}</aside>
+      <aside className="hidden print:!hidden w-60 shrink-0 border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen">{sidebar}</aside>
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8">
+        <header className="print:hidden sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8">
           <details className="relative lg:hidden">
             <summary className="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Meni">
               <Menu className="size-5" aria-hidden />

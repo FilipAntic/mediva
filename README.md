@@ -3,8 +3,9 @@
 Softver za privatne zdravstvene ordinacije — prva verzija za **stomatološke ordinacije u Srbiji**.
 Modularni monolit, multi-tenant od prvog dana: svaka ordinacija je zaseban tenant sa strogom izolacijom podataka.
 
-> Status: **Faza 1 (temelj)** — prijava, ordinacije i uloge, pacijenti, kalendar i zakazivanje, kontrolna tabla, dnevnik aktivnosti.
-> Sledi Faza 2 (stomatološki modul: odontogram, planovi terapije, posete, dokumenti).
+> Status: **Faza 2 (stomatološki MVP)** — uz temelj iz Faze 1 (prijava, uloge, pacijenti, kalendar, dnevnik): zubni status (odontogram),
+> planovi terapije sa verzijom za pacijenta, posete sa kliničkim beleškama (potpisivanje i dopune), dokumenti i snimci, finansije pacijenta i cenovnik.
+> Sledi Faza 3 (glasovni AI za kliničke beleške).
 
 ## Stack
 
@@ -47,9 +48,23 @@ supabase/                  lokalni Supabase (config, e-mail šabloni)
 4. Tabele su u šemi `app` koju Supabase Data API ne izlaže; uz to je uključen RLS bez polisa (deny-all) i oduzeta prava rolama `anon`/`authenticated`.
 5. Dvostruko zakazivanje sprečava i aplikacija (advisory lock) i baza (exclusion constraint).
 6. Dnevnik aktivnosti je append-only (trigger blokira izmenu i brisanje) i ne sadrži zdravstvene podatke — samo ko, kada, šta i nazive izmenjenih polja.
+7. Kliničke beleške: nacrt → potpis → nepromenljivo (trigger u bazi). Ispravke su dopune sa obaveznim razlogom; čuva se svaka verzija.
+   Nalazi u zubnom statusu, usluge i uplate se nikad ne brišu — zatvaraju se ili storniraju sa razlogom.
+8. Dokumenti: privatni bucket, direktno otpremanje sa jednokratnim potpisanim URL-om, provera stvarnog tipa fajla (magic bytes),
+   pristup preko `/api/documents/[id]` koji proverava dozvolu, beleži pristup i preusmerava na URL koji važi 60 sekundi.
 
 **Uloge** (podrazumevane, izmenjive po ordinaciji): Vlasnik, Administrator, Stomatolog, Sestra/asistent, Recepcija, Knjigovođa.
-Recepcija i knjigovođa nemaju pristup anamnezi. Administrator platforme nema automatski pristup podacima ordinacija.
+
+| Uloga | Anamneza | Klinički karton | Potpis beleške | Dokumenti | Finansije |
+|---|---|---|---|---|---|
+| Vlasnik | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Administrator | ✔ | — | — | ✔ | ✔ |
+| Stomatolog | ✔ | ✔ | ✔ | ✔ | pregled |
+| Sestra/asistent | pregled | ✔ (bez potpisa) | — | ✔ | — |
+| Recepcija | — | — | — | — | ✔ |
+| Knjigovođa | — | — | — | — | ✔ |
+
+Administrator platforme nema automatski pristup podacima ordinacija.
 
 ## Lokalno pokretanje
 
@@ -89,9 +104,11 @@ Lokalni servisi: Supabase Studio http://127.0.0.1:55323 · Mailpit (lokalni e-ma
 Pre prvog pokretanja napravite test bazu: `docker exec supabase_db_medora psql -U postgres -c "CREATE DATABASE medora_test;"`.
 Testovi primenjuju migracije na `medora_test` i nikada ne diraju razvojnu bazu (zaštita u `tests/global-setup.ts`).
 
-Pokriveno: izolacija ordinacija (servisi, tenantDb, strani ključevi u bazi), uloge i dozvole, zaštita od gubitka pristupa,
+Pokriveno (107 testova): izolacija ordinacija (servisi, tenantDb, strani ključevi u bazi), uloge i dozvole, zaštita od gubitka pristupa,
 pacijenti (CRUD, pretraga, JMBG, arhiviranje, saglasnosti), zakazivanje (konflikti, paralelna zakazivanja, statusi, slobodni termini, DST),
-dnevnik aktivnosti (bez zdravstvenih podataka, nepromenljiv), metrike kontrolne table.
+dnevnik aktivnosti (bez zdravstvenih podataka, nepromenljiv), metrike kontrolne table,
+zubni status (FDI, istorija), planovi terapije (iznosi, statusi), posete i beleške (potpis, nepromenljivost u bazi, dopune),
+usluge i storniranje, dokumenti (provera tipa, pristup, arhiviranje), finansije (tačni iznosi u parama), cenovnik.
 
 ## Produkcija: Supabase + Vercel
 
@@ -102,7 +119,9 @@ dnevnik aktivnosti (bez zdravstvenih podataka, nepromenljiv), metrike kontrolne 
 4. **Authentication → Email Templates**: prekopirajte `supabase/templates/invite.html` (Invite user) i `recovery.html` (Reset password).
 5. **Authentication → SMTP**: podesite sopstveni SMTP (ugrađeni ima vrlo nizak limit slanja).
 6. **API → Data API**: ostavite izložene samo `public` šeme — šema `app` ne sme biti izložena.
-7. Lozinke: minimalna dužina 10, mala/velika slova i cifre (kao lokalno). Preporuka: uključiti zaštitu od procurelih lozinki (Pro).
+7. **Storage**: aplikacija sama pravi privatni bucket `medical-documents` pri prvom otpremanju (limit 25 MB, JPG/PNG/WEBP/PDF).
+   Proverite u Dashboard → Storage da je bucket **Private**. Ne dodajte javne polise.
+8. Lozinke: minimalna dužina 10, mala/velika slova i cifre (kao lokalno). Preporuka: uključiti zaštitu od procurelih lozinki (Pro).
 
 ### 2. Migracije
 Iz terminala, sa produkcionim konekcijama:
@@ -142,7 +161,7 @@ Pogledajte [`docs/SECURITY-PRIVACY-CHECKLIST.md`](docs/SECURITY-PRIVACY-CHECKLIS
 ## Roadmap
 
 - **Faza 1 — temelj** ✅ prijava, multi-tenant, uloge, pacijenti, kalendar, kontrolna tabla, dnevnik
-- **Faza 2 — stomatološki MVP**: odontogram, planovi terapije, posete, klinički zapisi (sa istorijom izmena), dokumenti (Supabase Storage, privatno), finansijski pregled pacijenta
+- **Faza 2 — stomatološki MVP** ✅ odontogram, planovi terapije, posete, klinički zapisi (sa istorijom izmena), dokumenti (Supabase Storage, privatno), finansijski pregled pacijenta, cenovnik
 - **Faza 3 — glasovni AI**: diktiranje na srpskom → strukturisana beleška → odobrenje stomatologa
 - **Faza 4 — praćenje pacijenata**: propušteni termini, nedovršene terapije, zadaci, inbox, nacrti poruka
 - **Faza 5 — poslovanje**: uplate, troškovi, izveštaji, poslovni AI nad proverenim upitima

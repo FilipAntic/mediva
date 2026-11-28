@@ -12,6 +12,10 @@ import { formatDateTime, formatIsoDate, formatTime, todayIn, utcToZoned } from "
 import { AppointmentForm } from "../appointment-form";
 import { changeStatusAction, updateAppointmentAction } from "../actions";
 import { StatusActions } from "./status-actions";
+import { StartVisitButton } from "../../patients/[id]/start-visit-button";
+import { startVisitAction } from "../../patients/[id]/visits/actions";
+import { tenantDb } from "@/server/db/tenant-db";
+import { LinkButton } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Termin" };
 
@@ -27,6 +31,10 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
   const editable = canWrite && EDITABLE_STATUSES.includes(a.status);
   const opts = editable || canWrite ? await getSchedulingOptions(ctx) : null;
   const transitions = canWrite ? [...STATUS_TRANSITIONS[a.status]] : [];
+  const visit = can(ctx, "clinical.read")
+    ? await tenantDb(ctx.tenantId).visit.findUnique({ where: { tenantId_appointmentId: { tenantId: ctx.tenantId, appointmentId: id } }, select: { id: true } })
+    : null;
+  const canStartVisit = can(ctx, "clinical.write") && !visit && !["cancelled", "no_show"].includes(a.status);
   const futureLocked = isFuture ? transitions.filter((s) => ["arrived", "in_progress", "completed", "no_show"].includes(s)) : [];
 
   return (
@@ -46,9 +54,17 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
         <Card>
           <CardHeader
             title="Detalji termina"
-            actions={can(ctx, "patients.read") && (
-              <Link href={`/patients/${a.patient.id}`} className="text-sm font-medium text-teal-700 hover:underline">Karton pacijenta →</Link>
-            )}
+            actions={
+              <div className="flex flex-wrap items-center gap-3">
+                {can(ctx, "patients.read") && (
+                  <Link href={`/patients/${a.patient.id}`} className="text-sm font-medium text-teal-700 hover:underline">Karton pacijenta →</Link>
+                )}
+                {visit && <LinkButton href={`/patients/${a.patient.id}/visits/${visit.id}`} size="sm">Otvori posetu</LinkButton>}
+                {canStartVisit && (
+                  <StartVisitButton action={startVisitAction.bind(null, a.patient.id)} providers={[]} ownProviderId={null} appointmentId={id} label="Započni posetu" />
+                )}
+              </div>
+            }
           />
           <CardBody className="space-y-5">
             <DefinitionList

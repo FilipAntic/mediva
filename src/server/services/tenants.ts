@@ -2,6 +2,7 @@ import { prisma } from "../db/client";
 import { SYSTEM_ROLE_TEMPLATES, type SystemRoleKey } from "../auth/permissions";
 import type { WorkingHours } from "@/lib/validation";
 import { auditSystem } from "../audit";
+import { DEFAULT_PROCEDURES } from "@/lib/dental";
 
 export const DEFAULT_WORKING_HOURS: WorkingHours = {
   "1": [{ start: "08:00", end: "20:00" }],
@@ -82,6 +83,7 @@ export async function createTenant(input: CreateTenantInput) {
 
     await tx.appointmentType.createMany({ data: DEFAULT_APPOINTMENT_TYPES.map((t) => ({ ...t, tenantId: tenant.id })) });
     await tx.resource.create({ data: { tenantId: tenant.id, name: "Stolica 1", kind: "chair" } });
+    await tx.procedure.createMany({ data: DEFAULT_PROCEDURES.map((p) => ({ ...p, tenantId: tenant.id })) });
     return tenant;
   });
 

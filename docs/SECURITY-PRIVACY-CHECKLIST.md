@@ -47,7 +47,10 @@ Legend: ✅ implemented in code · 🔶 partially / needs configuration · ⬜ o
 - ✅ Authenticated responses sent with `Cache-Control: private, no-store`; Next.js data caching disabled
 - 🔶 Dev server request logs include URLs — never use real data in development
 - ⬜ Third-party monitoring (Sentry etc.) must be configured to scrub PII/PHI before enabling
-- ⬜ File storage (Phase 2): private bucket, signed short-lived URLs, access audit
+- ✅ File storage: private bucket, direct upload via one-time signed URL, magic-byte verification, 60 s signed download URLs, every access audited
+- ✅ Signed clinical notes immutable at DB level (trigger); amendments versioned with mandatory reason
+- ✅ Chart findings, treatments and payments are never deleted (resolved / voided with reason)
+- ⬜ Malware scanning of uploaded files (consider before accepting files from patients)
 
 ## 5. Application security
 - ✅ Server-side Zod validation for every write

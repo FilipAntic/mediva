@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-export function SubNav({ items }: { items: { href: string; label: string }[] }) {
+export function SubNav({ items, label = "Podešavanja" }: { items: { href: string; label: string; exact?: boolean }[]; label?: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Podešavanja" className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-200">
+    <nav aria-label={label} className="mb-6 print:hidden flex gap-1 overflow-x-auto border-b border-slate-200">
       {items.map((i) => {
-        const active = pathname.startsWith(i.href);
+        const active = i.exact ? pathname === i.href || pathname === `${i.href}/edit` : pathname.startsWith(i.href);
         return (
           <Link
             key={i.href}

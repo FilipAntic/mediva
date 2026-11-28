@@ -65,9 +65,79 @@ const PATIENTS = [
   ["Mila", "Tomić", "1975-08-16", "female", "062 303 4040"],
 ] as const;
 
+/** Synthetic demo prices (RSD) — NOT a real price list. */
+const DEMO_PRICES: Record<string, string> = {
+  "Stomatološki pregled": "2000", "Kontrolni pregled": "1000", "Retroalveolarni snimak": "1200", "Ortopan snimak": "3000",
+  "Lokalna anestezija": "800", "Kompozitni ispun – jedna površina": "4000", "Kompozitni ispun – dve površine": "5000",
+  "Kompozitni ispun – tri i više površina": "6000", "Privremeni ispun": "1500", "Zalivanje fisura": "2000",
+  "Lečenje kanala korena – jednokanalni zub": "8000", "Lečenje kanala korena – višekanalni zub": "14000",
+  "Vađenje zuba": "3000", "Hirurško vađenje zuba": "8000", "Uklanjanje zubnog kamenca": "3500",
+  "Metalokeramička krunica": "15000", "Cirkonijum krunica": "30000", "Ugradnja implantata": "80000", "Izbeljivanje zuba": "20000",
+};
+
+/** Phase 2 demo data (idempotent): price list, chart findings, a plan, a signed visit and a payment. */
+async function seedDentalDemo(tenantId: string) {
+  const db = tenantDb(tenantId);
+  if ((await db.procedure.count()) === 0) {
+    const { DEFAULT_PROCEDURES } = await import("../src/lib/dental");
+    await db.procedure.createMany({ data: DEFAULT_PROCEDURES.map((p) => ({ ...p, tenantId })) });
+  }
+  for (const [name, price] of Object.entries(DEMO_PRICES)) {
+    await db.procedure.updateMany({ where: { name, defaultPrice: null }, data: { defaultPrice: price } });
+  }
+  if ((await db.treatmentPlan.count()) > 0) return;
+
+  const owner = await db.membership.findFirstOrThrow({ where: { roles: { some: { role: { key: "owner" } } } } });
+  const r = await resolveTenantContext(owner.userId, tenantId);
+  if (r.kind !== "ok") throw new Error("owner context failed");
+  const ctx = r.ctx;
+  const { addOdontogramEntry } = await import("../src/server/services/clinical/chart");
+  const { createPlan, addPlanItem } = await import("../src/server/services/clinical/plans");
+  const { startVisit, saveNoteDraft, signNote, recordTreatment, closeVisit } = await import("../src/server/services/clinical/visits");
+  const { recordPayment } = await import("../src/server/services/finance");
+  const proc = async (name: string) => (await db.procedure.findFirstOrThrow({ where: { name } })).id;
+
+  const marko = await db.patient.findFirstOrThrow({ where: { firstName: "Marko", lastName: "Nikolić" } });
+  for (const e of [
+    { toothNumber: "16", finding: "filling", surfaces: ["O", "D"] },
+    { toothNumber: "18", finding: "missing" },
+    { toothNumber: "26", finding: "crown" },
+    { toothNumber: "26", finding: "root_canal" },
+    { toothNumber: "36", finding: "caries", surfaces: ["O", "M"], note: "Duboki karijes (primer)" },
+    { toothNumber: "46", finding: "caries", surfaces: ["O"] },
+    { toothNumber: "38", finding: "impacted" },
+  ]) await addOdontogramEntry(ctx, marko.id, e);
+
+  const plan = await createPlan(ctx, marko.id, {
+    title: "Sanacija donje vilice",
+    patientNote: "Potrebno je popraviti dva zuba sa karijesom i ukloniti kamenac. Redosled možemo prilagoditi vašim obavezama.",
+  });
+  await addPlanItem(ctx, plan.id, { toothNumber: "36", surfaces: ["M", "O"], procedureId: await proc("Kompozitni ispun – dve površine"), description: "Kompozitni ispun MO", priority: "high" });
+  await addPlanItem(ctx, plan.id, { toothNumber: "46", surfaces: ["O"], procedureId: await proc("Kompozitni ispun – jedna površina"), description: "Kompozitni ispun O" });
+  const kamenac = await addPlanItem(ctx, plan.id, { procedureId: await proc("Uklanjanje zubnog kamenca"), description: "Uklanjanje zubnog kamenca", priority: "low" });
+  await addPlanItem(ctx, plan.id, { toothNumber: "38", procedureId: await proc("Hirurško vađenje zuba"), description: "Hirurško vađenje umnjaka", priority: "low", notes: "Konsultacija sa hirurgom (primer)" });
+
+  const visit = await startVisit(ctx, marko.id, {});
+  const note = await saveNoteDraft(ctx, visit.id, null, {
+    chiefComplaint: "Redovan pregled (sintetički primer)",
+    findings: "Karijes 36 MO i 46 O. Naslage kamenca u donjem frontu.",
+    diagnosisCode: "K02.1", diagnosisText: "Karijes dentina",
+    treatmentText: "Pregled, uklanjanje kamenca.",
+    recommendations: "Sanacija 36 i 46 u narednim posetama.",
+  });
+  await signNote(ctx, note.id);
+  await recordTreatment(ctx, visit.id, { procedureId: await proc("Stomatološki pregled"), description: "Stomatološki pregled", price: "2000" });
+  await recordTreatment(ctx, visit.id, { planItemId: kamenac.id, completePlanItem: "on", procedureId: await proc("Uklanjanje zubnog kamenca"), description: "Uklanjanje zubnog kamenca", price: "3500" });
+  await closeVisit(ctx, visit.id);
+  await recordPayment(ctx, marko.id, { amount: "4000", method: "cash", paidAt: todayIn(ctx.timezone) });
+  console.log("Phase 2 demo data added for Marko Nikolić (chart, plan, visit, payment).");
+}
+
 async function main() {
-  if (await prisma.tenant.findUnique({ where: { slug: SLUG } })) {
-    console.log("Demo clinic already exists — nothing to do. (Reset: pnpm supabase db reset && pnpm db:deploy && pnpm db:seed)");
+  const existing = await prisma.tenant.findUnique({ where: { slug: SLUG } });
+  if (existing) {
+    await seedDentalDemo(existing.id);
+    console.log("Demo clinic already exists — ensured Phase 2 demo data. (Full reset: pnpm supabase db reset && pnpm db:deploy && pnpm db:seed)");
     return;
   }
   const ownerSpec = STAFF[0];
@@ -144,6 +214,7 @@ async function main() {
     day = addDays(day, 1);
   }
 
+  await seedDentalDemo(tenant.id);
   console.log("\nDemo clinic seeded (synthetic data). Logins — password for all:", PASSWORD);
   for (const s of STAFF) console.log(`  ${s.role.padEnd(13)} ${s.email}`);
 }

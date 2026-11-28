@@ -17,6 +17,16 @@ export const TENANT_MODELS = new Set<string>([
   "AppointmentType",
   "Appointment",
   "AuditLog",
+  "Procedure",
+  "OdontogramEntry",
+  "TreatmentPlan",
+  "TreatmentPlanItem",
+  "Visit",
+  "ClinicalNote",
+  "ClinicalNoteVersion",
+  "Treatment",
+  "MedicalDocument",
+  "Payment",
 ]);
 
 const WHERE_OPS = new Set([

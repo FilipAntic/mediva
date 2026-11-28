@@ -5,5 +5,6 @@ export const SETTINGS_TABS: { href: string; label: string; permission: Permissio
   { href: "/settings/staff", label: "Zaposleni", permission: "staff.manage" },
   { href: "/settings/roles", label: "Uloge i dozvole", permission: "staff.manage" },
   { href: "/settings/schedule", label: "Kalendar", permission: "schedule.configure" },
+  { href: "/settings/catalog", label: "Cenovnik", permission: "catalog.configure" },
   { href: "/settings/audit", label: "Dnevnik aktivnosti", permission: "audit.read" },
 ];

@@ -32,7 +32,31 @@ export type AuditAction =
   | "appointment.status_changed"
   | "schedule.provider_saved"
   | "schedule.resource_saved"
-  | "schedule.type_saved";
+  | "schedule.type_saved"
+  | "clinical.chart_entry_added"
+  | "clinical.chart_entry_status"
+  | "plan.created"
+  | "plan.updated"
+  | "plan.status_changed"
+  | "plan.item_added"
+  | "plan.item_updated"
+  | "plan.item_status_changed"
+  | "visit.started"
+  | "visit.closed"
+  | "visit.viewed"
+  | "note.draft_saved"
+  | "note.signed"
+  | "note.amended"
+  | "treatment.recorded"
+  | "treatment.voided"
+  | "document.upload_started"
+  | "document.uploaded"
+  | "document.rejected"
+  | "document.accessed"
+  | "document.archived"
+  | "payment.recorded"
+  | "payment.voided"
+  | "catalog.procedure_saved";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

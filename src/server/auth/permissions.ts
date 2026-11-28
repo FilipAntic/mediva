@@ -14,6 +14,14 @@ export const PERMISSIONS = {
   "patients.write": { group: "patients", label: "Unos i izmena pacijenata" },
   "patients.medical.read": { group: "patients", label: "Pregled anamneze (alergije, terapija, bolesti)" },
   "patients.medical.write": { group: "patients", label: "Izmena anamneze" },
+  "clinical.read": { group: "clinical", label: "Pregled kartona: zubni status, posete, beleške, planovi terapije" },
+  "clinical.write": { group: "clinical", label: "Unos nalaza, poseta, nacrta beleški i planova terapije" },
+  "clinical.sign": { group: "clinical", label: "Potpisivanje (odobravanje) kliničkih beleški" },
+  "documents.read": { group: "clinical", label: "Pregled dokumenata i snimaka" },
+  "documents.write": { group: "clinical", label: "Otpremanje i arhiviranje dokumenata" },
+  "finance.read": { group: "finance", label: "Pregled finansija pacijenta (usluge, uplate, saldo)" },
+  "finance.write": { group: "finance", label: "Evidentiranje i storniranje uplata" },
+  "catalog.configure": { group: "clinic", label: "Cenovnik i katalog procedura" },
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -24,6 +32,8 @@ export const PERMISSION_GROUPS: Record<string, string> = {
   clinic: "Ordinacija",
   schedule: "Kalendar",
   patients: "Pacijenti",
+  clinical: "Klinički podaci",
+  finance: "Finansije",
 };
 
 export function isPermission(value: string): value is Permission {
@@ -44,28 +54,34 @@ export const SYSTEM_ROLE_TEMPLATES: Record<SystemRoleKey, { name: string; descri
   },
   admin: {
     name: "Administrator",
-    description: "Upravljanje ordinacijom, zaposlenima i kalendarom.",
-    permissions: ALL_PERMISSIONS,
+    description: "Upravljanje ordinacijom, zaposlenima, kalendarom i finansijama. Bez kliničkih beleški.",
+    permissions: ALL_PERMISSIONS.filter((p) => !p.startsWith("clinical.")),
   },
   dentist: {
     name: "Stomatolog",
     description: "Rad sa pacijentima, anamnezom i terminima.",
-    permissions: ["patients.read", "patients.write", "patients.medical.read", "patients.medical.write", "appointments.read", "appointments.write"],
+    permissions: [
+      "patients.read", "patients.write", "patients.medical.read", "patients.medical.write", "appointments.read", "appointments.write",
+      "clinical.read", "clinical.write", "clinical.sign", "documents.read", "documents.write", "finance.read",
+    ],
   },
   assistant: {
     name: "Stomatološka sestra / asistent",
     description: "Pomoć u radu: pregled pacijenata i anamneze, termini.",
-    permissions: ["patients.read", "patients.medical.read", "appointments.read", "appointments.write"],
+    permissions: [
+      "patients.read", "patients.medical.read", "appointments.read", "appointments.write",
+      "clinical.read", "clinical.write", "documents.read", "documents.write",
+    ],
   },
   receptionist: {
     name: "Recepcija",
-    description: "Zakazivanje i kontakt podaci pacijenata. Bez pristupa medicinskim podacima.",
-    permissions: ["patients.read", "patients.write", "appointments.read", "appointments.write"],
+    description: "Zakazivanje, kontakt podaci i naplata. Bez pristupa medicinskim podacima.",
+    permissions: ["patients.read", "patients.write", "appointments.read", "appointments.write", "finance.read", "finance.write"],
   },
   accountant: {
     name: "Knjigovođa",
-    description: "Finansijski podaci (od faze 5). Bez pristupa medicinskim podacima.",
-    permissions: ["patients.read"],
+    description: "Finansijski podaci. Bez pristupa medicinskim podacima.",
+    permissions: ["patients.read", "finance.read", "finance.write"],
   },
 };
 

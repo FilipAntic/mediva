@@ -216,3 +216,147 @@ export function toFieldErrors(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+// ── Phase 2: dental / clinical ───────────────────────────────────────────────
+
+import { FINDING_BY_CODE, SURFACES, isFdiTooth } from "./dental";
+import { parseAmount } from "./money";
+
+const toothNumber = z.coerce
+  .number({ error: "Izaberite zub." })
+  .int()
+  .refine(isFdiTooth, "Neispravan broj zuba (FDI).");
+const optToothNumber = z
+  .union([z.literal(""), z.null(), z.coerce.number().int()])
+  .optional()
+  .transform((v) => (v === "" || v == null ? null : v))
+  .refine((v) => v === null || isFdiTooth(v), "Neispravan broj zuba (FDI).");
+const surfaces = z
+  .union([z.array(z.enum(SURFACES)), z.null()])
+  .optional()
+  .transform((v) => [...new Set(v ?? [])]);
+
+/** Required money amount ("1.500,00" etc.) → canonical "1500.00". */
+export const amount = z
+  .union([z.string(), z.number()])
+  .transform((v, ctx) => {
+    const parsed = parseAmount(String(v));
+    if (parsed === null) {
+      ctx.addIssue({ code: "custom", message: "Neispravan iznos (npr. 1.500,00)." });
+      return z.NEVER;
+    }
+    return parsed;
+  });
+export const optAmount = z
+  .union([z.string(), z.number(), z.null()])
+  .optional()
+  .transform((v, ctx) => {
+    if (v == null || String(v).trim() === "") return null;
+    const parsed = parseAmount(String(v));
+    if (parsed === null) {
+      ctx.addIssue({ code: "custom", message: "Neispravan iznos (npr. 1.500,00)." });
+      return z.NEVER;
+    }
+    return parsed;
+  });
+
+export const odontogramEntrySchema = z
+  .object({
+    toothNumber,
+    surfaces,
+    finding: z.string().refine((c) => c in FINDING_BY_CODE, "Izaberite nalaz."),
+    note: optText(500),
+    visitId: optUuid,
+  })
+  .transform((v) => ({ ...v, category: FINDING_BY_CODE[v.finding].category, surfaces: FINDING_BY_CODE[v.finding].surfaces ? v.surfaces : [] }));
+
+export const entryStatusSchema = z.object({
+  status: z.enum(["resolved", "entered_in_error"]),
+  reason: optText(300),
+}).refine((v) => v.status !== "entered_in_error" || !!v.reason, { path: ["reason"], message: "Navedite razlog ispravke." });
+
+export const procedureSchema = z.object({
+  name: reqText(120),
+  code: optText(30),
+  category: optText(60),
+  scope: z.enum(["tooth", "mouth", "general"]),
+  defaultPrice: optAmount,
+  active: checkbox,
+});
+
+export const PLAN_ITEM_STATUSES = ["planned", "in_progress", "completed", "postponed", "cancelled"] as const;
+export const PLAN_PRIORITIES = ["high", "normal", "low"] as const;
+
+export const planSchema = z.object({
+  title: reqText(120),
+  providerId: optUuid,
+  notes: optText(2000),
+  patientNote: optText(2000),
+});
+
+export const planItemSchema = z.object({
+  toothNumber: optToothNumber,
+  surfaces,
+  procedureId: optUuid,
+  description: reqText(300),
+  price: optAmount,
+  plannedVisits: z.coerce.number().int().min(1, "Najmanje 1 poseta.").max(50).default(1),
+  priority: z.enum(PLAN_PRIORITIES).default("normal"),
+  estimatedDate: optIsoDate,
+  providerId: optUuid,
+  notes: optText(1000),
+});
+
+export const planItemStatusSchema = z.object({
+  status: z.enum(["planned", "in_progress", "postponed", "cancelled"]),
+});
+
+export const noteContentSchema = z.object({
+  chiefComplaint: optText(2000),
+  findings: optText(4000),
+  diagnosisCode: optPattern(/^[A-Z]\d{2}(\.\d{1,2})?$/, "Šifra u formatu MKB-10, npr. K02.1", 10),
+  diagnosisText: optText(1000),
+  treatmentText: optText(4000),
+  recommendations: optText(2000),
+  followUpDate: optIsoDate,
+});
+export type NoteContent = z.infer<typeof noteContentSchema>;
+
+export const amendmentSchema = noteContentSchema.extend({
+  amendmentReason: reqText(500),
+});
+
+export const treatmentSchema = z.object({
+  toothNumber: optToothNumber,
+  surfaces,
+  procedureId: optUuid,
+  description: reqText(300),
+  price: amount,
+  planItemId: optUuid,
+  /** Mark the linked plan item as completed. */
+  completePlanItem: checkbox,
+  notes: optText(1000),
+});
+
+export const voidSchema = z.object({ reason: reqText(300) });
+
+export const PAYMENT_METHODS = ["cash", "card", "transfer", "other"] as const;
+export const paymentSchema = z.object({
+  amount: amount.refine((v) => v !== "0.00", "Iznos mora biti veći od nule."),
+  method: z.enum(PAYMENT_METHODS),
+  paidAt: isoDate,
+  note: optText(300),
+});
+
+export const DOCUMENT_KINDS = ["xray", "photo", "pdf", "consent", "report", "other"] as const;
+export const DOCUMENT_MAX_BYTES = 25 * 1024 * 1024;
+export const DOCUMENT_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;
+export const documentInitSchema = z.object({
+  kind: z.enum(DOCUMENT_KINDS),
+  title: reqText(120),
+  fileName: reqText(200),
+  mimeType: z.enum(DOCUMENT_MIME_TYPES, { error: "Dozvoljeni formati: JPG, PNG, WEBP, PDF." }),
+  sizeBytes: z.coerce.number().int().min(1, "Prazan fajl.").max(DOCUMENT_MAX_BYTES, "Fajl je veći od 25 MB."),
+  takenAt: optIsoDate,
+  toothNumbers: z.array(toothNumber).max(32).optional().default([]),
+});

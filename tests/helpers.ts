@@ -94,3 +94,31 @@ export const patientInput = (over: Record<string, unknown> = {}) => ({
   phone: "064 123 4567",
   ...over,
 });
+
+/** In-memory FileStorage for tests (simulates the browser uploading directly to storage). */
+import type { FileStorage } from "@/server/storage/types";
+export function memoryStorage() {
+  const files = new Map<string, Uint8Array>();
+  const removed: string[] = [];
+  const storage: FileStorage & { files: Map<string, Uint8Array>; removed: string[] } = {
+    files,
+    removed,
+    async createUploadUrl(key) {
+      return { signedUrl: `memory://upload/${key}`, token: "t" };
+    },
+    async read(key) {
+      return files.get(key) ?? null;
+    },
+    async signedDownloadUrl(key, ttl) {
+      return `memory://download/${key}?ttl=${ttl}`;
+    },
+    async remove(key) {
+      files.delete(key);
+      removed.push(key);
+    },
+  };
+  return storage;
+}
+
+export const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+export const PDF_BYTES = new TextEncoder().encode("%PDF-1.7\n%synthetic test document\n");
