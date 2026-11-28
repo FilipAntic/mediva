@@ -83,10 +83,10 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {result.items.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50">
+                  <tr key={p.id} className="group relative cursor-pointer hover:bg-slate-50 has-[a:focus-visible]:bg-teal-50 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-teal-600">
                     <td className="px-4 py-3 tabular-nums text-slate-500">{p.patientNumber}</td>
                     <td className="px-4 py-3">
-                      <Link href={`/patients/${p.id}`} className="font-medium text-slate-900 hover:text-teal-700">
+                      <Link href={`/patients/${p.id}`} className="font-medium text-slate-900 group-hover:text-teal-700 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
                         {p.lastName} {p.firstName}
                       </Link>
                       {p.city && <span className="block text-xs text-slate-500">{p.city}</span>}

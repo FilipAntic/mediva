@@ -40,9 +40,9 @@ export default async function StaffPage({ searchParams }: PageProps<"/settings/s
             </thead>
             <tbody className="divide-y divide-slate-100">
               {staff.map((m) => (
-                <tr key={m.id} className="hover:bg-slate-50">
+                <tr key={m.id} className="group relative cursor-pointer hover:bg-slate-50 has-[a:focus-visible]:bg-teal-50 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-teal-600">
                   <td className="px-4 py-3">
-                    <Link href={`/settings/staff/${m.id}`} className="font-medium text-slate-900 hover:text-teal-700">
+                    <Link href={`/settings/staff/${m.id}`} className="font-medium text-slate-900 group-hover:text-teal-700 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
                       {[m.title, m.user.fullName].filter(Boolean).join(" ")}
                     </Link>
                     <span className="block text-xs text-slate-500">{m.user.email}</span>
