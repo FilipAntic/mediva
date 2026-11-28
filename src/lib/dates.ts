@@ -103,12 +103,12 @@ export function monthGrid(isoDate: string): string[] {
 // ── Formatting (always pass the clinic timezone) ─────────────────────────────
 
 export function formatDate(instant: Date, tz: string): string {
-  return new Intl.DateTimeFormat(DISPLAY_LOCALE, { day: "numeric", month: "numeric", year: "numeric", timeZone: tz }).format(instant);
+  return new Intl.DateTimeFormat(DISPLAY_LOCALE, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: tz }).format(instant);
 }
 
 export function formatDateTime(instant: Date, tz: string): string {
   return new Intl.DateTimeFormat(DISPLAY_LOCALE, {
-    day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: tz,
+    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: tz,
   }).format(instant);
 }
 
@@ -123,8 +123,8 @@ export function formatIsoDate(isoDate: string, style: "long" | "short" | "weekda
     style === "long"
       ? { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }
       : style === "weekdayShort"
-        ? { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" }
-        : { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" };
+        ? { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "UTC" }
+        : { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" };
   return new Intl.DateTimeFormat(DISPLAY_LOCALE, opts).format(d);
 }
 

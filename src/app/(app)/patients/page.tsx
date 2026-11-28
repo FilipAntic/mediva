@@ -91,12 +91,12 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
                       </Link>
                       {p.city && <span className="block text-xs text-slate-500">{p.city}</span>}
                     </td>
-                    <td className="px-4 py-3 text-slate-600">
+                    <td className="px-4 py-3 tabular-nums text-slate-600">
                       {p.dateOfBirth ? `${formatDate(p.dateOfBirth, "UTC")} (${ageInYears(p.dateOfBirth, today)} god.)` : "—"}
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{p.phone ?? "—"}</td>
+                    <td className="px-4 py-3 tabular-nums text-slate-600">{p.phone ?? "—"}</td>
                     {can(ctx, "appointments.read") && (
-                      <td className="px-4 py-3 text-slate-600">{p.nextAppointmentAt ? formatDateTime(p.nextAppointmentAt, ctx.timezone) : "—"}</td>
+                      <td className="px-4 py-3 tabular-nums text-slate-600">{p.nextAppointmentAt ? formatDateTime(p.nextAppointmentAt, ctx.timezone) : "—"}</td>
                     )}
                   </tr>
                 ))}
