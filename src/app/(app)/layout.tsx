@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { LogOut, Menu, Search } from "lucide-react";
+import { Bell, LogOut, Menu, Search } from "lucide-react";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { prisma } from "@/server/db/client";
 import { t } from "@/i18n";
 import { NavLinks, type NavItem } from "@/components/shell/nav-links";
 import { logoutAction } from "../(auth)/actions";
+import { countOpenTasks, unreadNotificationCount } from "@/server/services/followup/tasks";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireTenantContext();
@@ -14,6 +15,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const items: NavItem[] = [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
   if (can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });
   if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });
+  const [taskCounts, unread] = await Promise.all([countOpenTasks(ctx), unreadNotificationCount(ctx)]);
+  if (can(ctx, "followup.read")) {
+    items.push({ href: "/follow-up", label: t.nav.followUp, icon: "followUp", badge: taskCounts.open, badgeTone: taskCounts.overdue > 0 ? "red" : "slate" });
+  }
   if (["clinic.settings.manage", "staff.manage", "schedule.configure", "catalog.configure", "audit.read"].some((p) => can(ctx, p as never))) {
     items.push({ href: "/settings", label: t.nav.settings, icon: "settings" });
   }
@@ -70,6 +75,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               />
             </form>
           )}
+          <Link href="/notifications" className="relative ml-auto flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100" aria-label={`Obaveštenja${unread ? `, ${unread} nepročitanih` : ""}`}>
+            <Bell className="size-5" aria-hidden />
+            {unread > 0 && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{unread}</span>}
+          </Link>
         </header>
         <main className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-8">{children}</main>
       </div>

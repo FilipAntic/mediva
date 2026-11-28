@@ -8,6 +8,7 @@ export const srLatn = {
   nav: {
     dashboard: "Početna",
     calendar: "Kalendar",
+    followUp: "Praćenje",
     patients: "Pacijenti",
     settings: "Podešavanja",
     logout: "Odjava",
@@ -51,6 +52,21 @@ export const srLatn = {
   paymentMethod: { cash: "Gotovina", card: "Kartica", transfer: "Uplata na račun", other: "Drugo" },
   documentKind: { xray: "Rendgen snimak", photo: "Fotografija", pdf: "PDF dokument", consent: "Saglasnost", report: "Izveštaj", other: "Ostalo" },
   procedureScope: { tooth: "Zub", mouth: "Cela usta", general: "Opšte" },
+  followUpKind: {
+    missed_appointment: "Propušten termin",
+    cancelled_appointment: "Otkazan termin",
+    follow_up_due: "Kontrola po preporuci",
+    incomplete_plan: "Nezavršen plan",
+    recall_due: "Redovna kontrola",
+    unpaid_balance: "Dugovanje",
+    manual: "Ručni zadatak",
+  },
+  followUpStatus: { pending: "Novo", assigned: "Dodeljeno", contacted: "Kontaktiran", rescheduled: "Zakazano", completed: "Završeno", dismissed: "Odbačeno" },
+  contactChannel: { phone: "Telefon", sms: "SMS", viber: "Viber", whatsapp: "WhatsApp", email: "E-mail", in_person: "Lično", other: "Drugo" },
+  contactOutcome: {
+    reached: "Razgovarali smo", no_answer: "Ne javlja se", left_message: "Ostavljena poruka", message_sent: "Poslata poruka",
+    rescheduled: "Zakazan termin", declined: "Ne želi termin", wrong_number: "Pogrešan broj", other: "Drugo",
+  },
   common: {
     save: "Sačuvaj",
     cancel: "Otkaži",

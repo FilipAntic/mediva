@@ -97,6 +97,17 @@ export async function getDashboard(ctx: TenantContext, now = new Date()) {
     );
   }
 
+  if (can(ctx, "followup.read")) {
+    const { countOpenTasks } = await import("./followup/tasks");
+    const c = await countOpenTasks(ctx);
+    metrics.push({
+      key: "followUps",
+      label: "Za kontaktirati",
+      value: c.open,
+      definition: `Otvoreni zadaci praćenja (propušteni/otkazani termini, kontrole, nezavršeni planovi, redovni pregledi${can(ctx, "finance.read") ? ", dugovanja" : ""}). Od toga kasni: ${c.overdue}.`,
+      period: c.overdue ? `${c.overdue} kasni` : "Trenutno",
+    });
+  }
   return { today, metrics, todayAppointments };
 }
 

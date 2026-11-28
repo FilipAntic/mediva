@@ -4,7 +4,8 @@ import { can } from "@/server/auth/context";
 import { getClinicSettings } from "@/server/services/settings";
 import { NoPermission } from "@/components/ui/page";
 import { ClinicForm } from "./clinic-form";
-import { setAiDictationAction, updateClinicAction } from "../actions";
+import { setAiDictationAction, updateClinicAction, updateFollowUpSettingsAction } from "../actions";
+import { FollowUpSettingsCard } from "./followup-settings-card";
 import { AiDictationCard } from "./ai-dictation-card";
 import { formatDateTime } from "@/lib/dates";
 
@@ -24,6 +25,7 @@ export default async function ClinicSettingsPage() {
           workingHours: settings.workingHours,
         }}
       />
+      <FollowUpSettingsCard action={updateFollowUpSettingsAction} recallIntervalMonths={settings.recallIntervalMonths} followUpLeadDays={settings.followUpLeadDays} />
       <AiDictationCard
         enabled={settings.aiDictationEnabled}
         enabledAt={settings.aiDictationEnabledAt ? formatDateTime(settings.aiDictationEnabledAt, ctx.timezone) : null}

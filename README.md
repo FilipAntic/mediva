@@ -7,6 +7,8 @@ Modularni monolit, multi-tenant od prvog dana: svaka ordinacija je zaseban tenan
 > planovi terapije sa verzijom za pacijenta, posete sa kliničkim beleškama (potpisivanje i dopune), dokumenti i snimci, finansije pacijenta i cenovnik.
 > **Faza 3a (AI diktiranje)**: stomatolog diktira na srpskom → ElevenLabs Scribe (transkripcija) → Claude (strukturisanje) →
 > nacrt beleške sa citatom izvora za svako polje → stomatolog pregleda i potpisuje.
+> **Faza 4 (praćenje pacijenata)**: automatski zadaci (propušteni/otkazani termini, kontrola po preporuci doktora, nezavršeni planovi,
+> redovna kontrola, dugovanja), inbox za recepciju, istorija kontakata, nacrti poruka bez medicinskih detalja, obaveštenja.
 
 ## Stack
 
@@ -138,7 +140,12 @@ Migracije se namerno **ne** pokreću u Vercel build-u.
 - Pravila: audio se ne čuva; transkript se čuva; svako AI polje mora imati doslovan citat iz diktata (server proverava i odbacuje ostalo);
   dijagnoza i šifra samo ako su izgovorene; datum kontrole računa server; ništa se ne upisuje bez potpisa stomatologa.
 
-### 4. Vercel
+### 4. Praćenje pacijenata (cron)
+- `vercel.json` pokreće `/api/cron/follow-up` svaki dan u 05:00 UTC. Postavite `CRON_SECRET` u Vercel env (Vercel ga šalje kao Bearer token).
+- Pravila (Podešavanja → Ordinacija → Pravila praćenja): redovna kontrola posle N meseci, podsetnik N dana pre kontrole.
+  Datum kontrole koji odredi doktor uvek ima prednost. Zadaci se sami zatvaraju kada pacijent zakaže ili plati. Poruke se ne šalju automatski.
+
+### 5. Vercel
 1. Import repozitorijuma (framework: Next.js; Node 22 se čita iz `engines`).
 2. Environment Variables (Production):
 
@@ -152,7 +159,7 @@ Migracije se namerno **ne** pokreću u Vercel build-u.
 | `APP_URL` | `https://VAŠ-DOMEN` |
 | `DEFAULT_TIMEZONE` | `Europe/Belgrade` |
 
-### 5. Prva ordinacija
+### 6. Prva ordinacija
 ```bash
 pnpm exec dotenv -e .env.production -- tsx scripts/create-tenant.ts \
   --name "Stomatološka ordinacija …" --slug naziv --owner-email vlasnik@… --owner-name "Ime Prezime" --title "dr stom." --provider
@@ -171,6 +178,6 @@ Pogledajte [`docs/SECURITY-PRIVACY-CHECKLIST.md`](docs/SECURITY-PRIVACY-CHECKLIS
 - **Faza 1 — temelj** ✅ prijava, multi-tenant, uloge, pacijenti, kalendar, kontrolna tabla, dnevnik
 - **Faza 2 — stomatološki MVP** ✅ odontogram, planovi terapije, posete, klinički zapisi (sa istorijom izmena), dokumenti (Supabase Storage, privatno), finansijski pregled pacijenta, cenovnik
 - **Faza 3 — glasovni AI**: ✅ 3a diktiranje → nacrt beleške → potpis; ⬜ 3b predlozi za zubni status i usluge (jednim klikom), evaluacija na ~30 test diktata
-- **Faza 4 — praćenje pacijenata**: propušteni termini, nedovršene terapije, zadaci, inbox, nacrti poruka
+- **Faza 4 — praćenje pacijenata** ✅ pravila, zadaci, inbox, kontakti, nacrti poruka, obaveštenja; ⬜ slanje SMS/Viber/e-mail preko provajdera (uz saglasnost)
 - **Faza 5 — poslovanje**: uplate, troškovi, izveštaji, poslovni AI nad proverenim upitima
 - **Faza 6 — proširenje**: zalihe, AI za knjigovodstvo, praćenje propisa, portal za pacijente, AI recepcionar, druge delatnosti

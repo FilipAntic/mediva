@@ -29,6 +29,9 @@ export const TENANT_MODELS = new Set<string>([
   "Payment",
   "AITranscription",
   "AIExtraction",
+  "FollowUpTask",
+  "FollowUpContact",
+  "Notification",
 ]);
 
 const WHERE_OPS = new Set([

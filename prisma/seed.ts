@@ -133,10 +133,47 @@ async function seedDentalDemo(tenantId: string) {
   console.log("Phase 2 demo data added for Marko Nikolić (chart, plan, visit, payment).");
 }
 
+/** Phase 4 demo (idempotent): four synthetic patients with typical follow-up situations, then one engine run. */
+async function seedFollowUpDemo(tenantId: string) {
+  const db = tenantDb(tenantId);
+  if (await db.patient.findFirst({ where: { firstName: "Dragana", lastName: "Ilić" } })) return;
+  const owner = await db.membership.findFirstOrThrow({ where: { roles: { some: { role: { key: "owner" } } } } });
+  const r = await resolveTenantContext(owner.userId, tenantId);
+  if (r.kind !== "ok") throw new Error("owner context failed");
+  const ctx = r.ctx;
+  const tz = ctx.timezone;
+  const provider = await db.provider.findFirstOrThrow({ orderBy: { createdAt: "asc" } });
+  const { zonedToUtc } = await import("../src/lib/dates");
+  const { startVisit, recordTreatment, closeVisit } = await import("../src/server/services/clinical/visits");
+  const { generateFollowUps } = await import("../src/server/services/followup/engine");
+  const mk = (firstName: string, lastName: string, phone: string, sms = true) =>
+    createPatient(ctx, { firstName, lastName, phone, city: "Novi Sad", consentRemindersSms: sms ? "on" : undefined });
+  const past = async (patientId: string, daysAgo: number, status: "no_show" | "cancelled" | "completed") => {
+    const startsAt = zonedToUtc(addDays(todayIn(tz), -daysAgo), "10:00", tz);
+    await db.appointment.create({ data: { tenantId, patientId, providerId: provider.id, startsAt, endsAt: new Date(+startsAt + 30 * 60_000), status, statusChangedAt: startsAt } });
+  };
+  const DAY = 86_400_000;
+
+  const a = await mk("Dragana", "Ilić", "064 321 1111");
+  await past(a.id, 2, "no_show");
+  const b = await mk("Nemanja", "Kostić", "065 321 2222", false);
+  await past(b.id, 4, "cancelled");
+  const c = await mk("Vesna", "Marić", "063 321 3333");
+  await past(c.id, 240, "completed");
+  const d = await mk("Bojan", "Savić", "062 321 4444");
+  const visitAt = new Date(Date.now() - 20 * DAY);
+  const v = await startVisit(ctx, d.id, { providerId: provider.id }, visitAt);
+  await recordTreatment(ctx, v.id, { description: "Uklanjanje zubnog kamenca", price: "3500" }, visitAt);
+  await closeVisit(ctx, v.id, visitAt);
+  const res = await generateFollowUps(tenantId);
+  console.log(`Phase 4 demo: follow-up tasks created ${res.created}.`);
+}
+
 async function main() {
   const existing = await prisma.tenant.findUnique({ where: { slug: SLUG } });
   if (existing) {
     await seedDentalDemo(existing.id);
+    await seedFollowUpDemo(existing.id);
     console.log("Demo clinic already exists — ensured Phase 2 demo data. (Full reset: pnpm supabase db reset && pnpm db:deploy && pnpm db:seed)");
     return;
   }
@@ -215,6 +252,7 @@ async function main() {
   }
 
   await seedDentalDemo(tenant.id);
+  await seedFollowUpDemo(tenant.id);
   console.log("\nDemo clinic seeded (synthetic data). Logins — password for all:", PASSWORD);
   for (const s of STAFF) console.log(`  ${s.role.padEnd(13)} ${s.email}`);
 }

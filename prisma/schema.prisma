@@ -68,6 +68,9 @@ model Tenant {
   payments         Payment[]
   aiTranscriptions AITranscription[]
   aiExtractions    AIExtraction[]
+  followUpTasks    FollowUpTask[]
+  followUpContacts FollowUpContact[]
+  notifications    Notification[]
 }
 
 model TenantSettings {
@@ -83,6 +86,11 @@ model TenantSettings {
   aiDictationEnabled     Boolean   @default(false)
   aiDictationEnabledAt   DateTime? @db.Timestamptz(3)
   aiDictationEnabledById String?   @db.Uuid
+  /// Follow-up (Phase 4): generic recall interval when the dentist set no follow-up date.
+  recallIntervalMonths   Int       @default(6)
+  /// Create "check-up due" tasks this many days before the dentist's follow-up date.
+  followUpLeadDays       Int       @default(7)
+  followUpLastRunAt      DateTime? @db.Timestamptz(3)
   /// Optional clinic contact data shown on documents.
   address            String?
   phone              String?
@@ -143,6 +151,8 @@ model Membership {
   user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   roles    MembershipRole[]
   provider Provider?
+  assignedFollowUps FollowUpTask[]
+  notifications     Notification[]
 
   @@unique([tenantId, userId])
   @@unique([tenantId, id])
@@ -239,6 +249,7 @@ model Patient {
   documents      MedicalDocument[]
   payments       Payment[]
   aiTranscriptions AITranscription[]
+  followUpTasks  FollowUpTask[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, patientNumber])
@@ -813,6 +824,125 @@ model AIExtraction {
 
   @@unique([tenantId, id])
   @@index([tenantId, transcriptionId])
+}
+
+// ─────────────────────────────────────────────────────────────── Follow-up (Phase 4)
+
+enum FollowUpKind {
+  missed_appointment
+  cancelled_appointment
+  follow_up_due
+  incomplete_plan
+  recall_due
+  unpaid_balance
+  manual
+}
+
+enum FollowUpStatus {
+  pending
+  assigned
+  contacted
+  rescheduled
+  completed
+  dismissed
+}
+
+enum FollowUpPriority {
+  high
+  normal
+  low
+}
+
+/// A staff task to contact a patient. System tasks are deduplicated by `sourceKey`.
+model FollowUpTask {
+  id                     String           @id @default(uuid()) @db.Uuid
+  tenantId               String           @db.Uuid
+  patientId              String           @db.Uuid
+  kind                   FollowUpKind
+  /// Deduplication key, e.g. "appt:<id>", "note:<id>", "plan:<id>", "recall:<patientId>:<date>". Null for manual tasks.
+  sourceKey              String?
+  appointmentId          String?          @db.Uuid
+  planId                 String?          @db.Uuid
+  /// Short, non-clinical reason shown to staff.
+  reason                 String
+  priority               FollowUpPriority @default(normal)
+  dueDate                DateTime         @db.Date
+  status                 FollowUpStatus   @default(pending)
+  assignedToMembershipId String?          @db.Uuid
+  statusChangedAt        DateTime?        @db.Timestamptz(3)
+  resolvedAt             DateTime?        @db.Timestamptz(3)
+  resolutionNote         String?
+  /// true if closed automatically (e.g. the patient booked an appointment).
+  autoResolved           Boolean          @default(false)
+  createdById            String?          @db.Uuid
+  createdAt              DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime         @updatedAt @db.Timestamptz(3)
+
+  tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient    Patient           @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  assignedTo Membership?       @relation(fields: [tenantId, assignedToMembershipId], references: [tenantId, id], onDelete: Restrict)
+  contacts   FollowUpContact[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, sourceKey])
+  @@index([tenantId, status, dueDate])
+  @@index([tenantId, patientId])
+}
+
+enum ContactChannel {
+  phone
+  sms
+  viber
+  whatsapp
+  email
+  in_person
+  other
+}
+
+enum ContactOutcome {
+  reached
+  no_answer
+  left_message
+  message_sent
+  rescheduled
+  declined
+  wrong_number
+  other
+}
+
+/// Contact history for a follow-up task (append-only in the app).
+model FollowUpContact {
+  id            String         @id @default(uuid()) @db.Uuid
+  tenantId      String         @db.Uuid
+  taskId        String         @db.Uuid
+  channel       ContactChannel
+  outcome       ContactOutcome
+  note          String?
+  contactedById String         @db.Uuid
+  contactedAt   DateTime       @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  task   FollowUpTask @relation(fields: [tenantId, taskId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, taskId, contactedAt])
+}
+
+/// In-app notification for a staff member (no health data in title/body).
+model Notification {
+  id                    String    @id @default(uuid()) @db.Uuid
+  tenantId              String    @db.Uuid
+  recipientMembershipId String    @db.Uuid
+  kind                  String
+  title                 String
+  body                  String?
+  link                  String?
+  readAt                DateTime? @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  recipient Membership @relation(fields: [tenantId, recipientMembershipId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, recipientMembershipId, readAt])
 }
 
 // ─────────────────────────────────────────────────────────────── Audit

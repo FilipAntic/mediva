@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutDashboard, Settings, Users } from "lucide-react";
+import { CalendarDays, LayoutDashboard, ListChecks, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, settings: Settings };
+const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, followUp: ListChecks, settings: Settings };
 
-export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
+export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; badgeTone?: "red" | "slate" };
 
 export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
@@ -27,7 +27,13 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             )}
           >
             <Icon className="size-4" aria-hidden />
-            {item.label}
+            <span className="flex-1">{item.label}</span>
+            {item.badge ? (
+              <span className={cn("rounded-full px-1.5 text-xs font-semibold tabular-nums", item.badgeTone === "red" ? "bg-red-100 text-red-700" : "bg-slate-200 text-slate-700")}>
+                {item.badge}
+                <span className="sr-only"> otvorenih zadataka</span>
+              </span>
+            ) : null}
           </Link>
         );
       })}

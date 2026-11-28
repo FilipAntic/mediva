@@ -12,6 +12,9 @@ import { formatDate, formatDateTime, formatTime } from "@/lib/dates";
 import { CONSENT_TYPES } from "@/lib/validation";
 import { ArchiveButton, ConsentToggle, FlashMessage, MedicalForm } from "./patient-widgets";
 import { recordConsentAction, setArchivedAction, updateMedicalAction } from "../actions";
+import { openTasksForPatient } from "@/server/services/followup/tasks";
+import { LinkButton } from "@/components/ui/button";
+import { t as tt } from "@/i18n";
 
 export const metadata: Metadata = { title: "Pacijent" };
 
@@ -22,6 +25,7 @@ export default async function PatientDetailPage({ params, searchParams }: PagePr
   const query = await searchParams;
   const { patient, consents, medicalProfile } = await loadOrNotFound(getPatient(ctx, id, { audit: false }));
   const appointments = can(ctx, "appointments.read") ? await getPatientAppointments(ctx, id) : null;
+  const followUps = await openTasksForPatient(ctx, id);
   const tz = ctx.timezone;
   const now = new Date();
   const upcoming = appointments?.filter((a) => a.startsAt >= now && !["cancelled", "no_show", "completed"].includes(a.status)).reverse() ?? [];
@@ -106,6 +110,25 @@ export default async function PatientDetailPage({ params, searchParams }: PagePr
         </div>
 
         <div className="space-y-6">
+          {can(ctx, "followup.read") && (
+            <Card>
+              <CardHeader
+                title="Praćenje"
+                description={followUps.length ? `${followUps.length} otvorenih zadataka` : "Nema otvorenih zadataka"}
+                actions={can(ctx, "followup.manage") && !patient.archivedAt ? <LinkButton href={`/follow-up/new?patientId=${id}`} variant="secondary" size="sm">Dodaj zadatak praćenja</LinkButton> : undefined}
+              />
+              {followUps.length > 0 && (
+                <ul className="divide-y divide-slate-100">
+                  {followUps.map((f) => (
+                    <li key={f.id} className="relative px-5 py-2.5 text-sm hover:bg-slate-50">
+                      <Link href={`/follow-up/${f.id}`} className="font-medium text-slate-900 after:absolute after:inset-0 after:content-['']">{tt.followUpKind[f.kind]}</Link>
+                      <span className="block text-xs text-slate-500">{f.reason} · rok {formatDate(f.dueDate, "UTC")}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
           <Card>
             <CardHeader title="Saglasnosti za komunikaciju" description="Istorija promena se čuva." />
             <ul className="divide-y divide-slate-100">

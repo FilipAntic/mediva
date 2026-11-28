@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase-cookie";
 
-const PUBLIC_PATHS = ["/login", "/auth/"];
+// /api/cron/ authenticates itself with CRON_SECRET (no user session).
+const PUBLIC_PATHS = ["/login", "/auth/", "/api/cron/"];
 
 /**
  * Refreshes the Supabase session cookie on every request and redirects anonymous users to /login.

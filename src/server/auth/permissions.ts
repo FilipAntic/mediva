@@ -22,6 +22,8 @@ export const PERMISSIONS = {
   "finance.read": { group: "finance", label: "Pregled finansija pacijenta (usluge, uplate, saldo)" },
   "finance.write": { group: "finance", label: "Evidentiranje i storniranje uplata" },
   "catalog.configure": { group: "clinic", label: "Cenovnik i katalog procedura" },
+  "followup.read": { group: "followup", label: "Pregled zadataka praćenja pacijenata" },
+  "followup.manage": { group: "followup", label: "Rad na zadacima praćenja (kontakt, dodela, zatvaranje)" },
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -34,6 +36,7 @@ export const PERMISSION_GROUPS: Record<string, string> = {
   patients: "Pacijenti",
   clinical: "Klinički podaci",
   finance: "Finansije",
+  followup: "Praćenje pacijenata",
 };
 
 export function isPermission(value: string): value is Permission {
@@ -63,6 +66,7 @@ export const SYSTEM_ROLE_TEMPLATES: Record<SystemRoleKey, { name: string; descri
     permissions: [
       "patients.read", "patients.write", "patients.medical.read", "patients.medical.write", "appointments.read", "appointments.write",
       "clinical.read", "clinical.write", "clinical.sign", "documents.read", "documents.write", "finance.read",
+      "followup.read",
     ],
   },
   assistant: {
@@ -71,17 +75,21 @@ export const SYSTEM_ROLE_TEMPLATES: Record<SystemRoleKey, { name: string; descri
     permissions: [
       "patients.read", "patients.medical.read", "appointments.read", "appointments.write",
       "clinical.read", "clinical.write", "documents.read", "documents.write",
+      "followup.read", "followup.manage",
     ],
   },
   receptionist: {
     name: "Recepcija",
     description: "Zakazivanje, kontakt podaci i naplata. Bez pristupa medicinskim podacima.",
-    permissions: ["patients.read", "patients.write", "appointments.read", "appointments.write", "finance.read", "finance.write"],
+    permissions: [
+      "patients.read", "patients.write", "appointments.read", "appointments.write", "finance.read", "finance.write",
+      "followup.read", "followup.manage",
+    ],
   },
   accountant: {
     name: "Knjigovođa",
     description: "Finansijski podaci. Bez pristupa medicinskim podacima.",
-    permissions: ["patients.read", "finance.read", "finance.write"],
+    permissions: ["patients.read", "finance.read", "finance.write", "followup.read"],
   },
 };
 

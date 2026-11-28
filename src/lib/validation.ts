@@ -360,3 +360,33 @@ export const documentInitSchema = z.object({
   takenAt: optIsoDate,
   toothNumbers: z.array(toothNumber).max(32).optional().default([]),
 });
+
+// ── Phase 4: follow-up ───────────────────────────────────────────────────────
+
+export const FOLLOWUP_STATUSES = ["pending", "assigned", "contacted", "rescheduled", "completed", "dismissed"] as const;
+export const CONTACT_CHANNELS = ["phone", "sms", "viber", "whatsapp", "email", "in_person", "other"] as const;
+export const CONTACT_OUTCOMES = ["reached", "no_answer", "left_message", "message_sent", "rescheduled", "declined", "wrong_number", "other"] as const;
+
+export const manualTaskSchema = z.object({
+  patientId: uuid,
+  reason: reqText(300),
+  priority: z.enum(PLAN_PRIORITIES).default("normal"),
+  dueDate: isoDate,
+  assignedToMembershipId: optUuid,
+});
+
+export const contactSchema = z.object({
+  channel: z.enum(CONTACT_CHANNELS),
+  outcome: z.enum(CONTACT_OUTCOMES),
+  note: optText(500),
+});
+
+export const closeTaskSchema = z.object({
+  status: z.enum(["completed", "dismissed", "rescheduled"]),
+  note: optText(300),
+}).refine((v) => v.status !== "dismissed" || !!v.note, { path: ["note"], message: "Navedite razlog odbacivanja." });
+
+export const followUpSettingsSchema = z.object({
+  recallIntervalMonths: z.coerce.number().int().min(1, "Najmanje 1 mesec.").max(36, "Najviše 36 meseci."),
+  followUpLeadDays: z.coerce.number().int().min(0).max(60, "Najviše 60 dana."),
+});

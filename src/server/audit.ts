@@ -61,7 +61,12 @@ export type AuditAction =
   | "ai.transcribed"
   | "ai.transcription_failed"
   | "ai.extracted"
-  | "ai.extraction_failed";
+  | "ai.extraction_failed"
+  | "followup.generated"
+  | "followup.created"
+  | "followup.assigned"
+  | "followup.contacted"
+  | "followup.status_changed";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

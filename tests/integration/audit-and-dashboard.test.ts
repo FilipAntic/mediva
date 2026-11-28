@@ -74,7 +74,7 @@ describe("dashboard metrics", () => {
 
   it("shows only the metrics a role may see", async () => {
     const dash = await getDashboard(C.accountant);
-    expect(dash.metrics.map((m) => m.key)).toEqual(["newPatients", "activePatients"]);
+    expect(dash.metrics.map((m) => m.key)).toEqual(["newPatients", "activePatients", "followUps"]);
     expect(dash.todayAppointments).toEqual([]);
   });
 });

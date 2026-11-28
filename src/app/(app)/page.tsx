@@ -36,7 +36,7 @@ export default async function DashboardPage() {
       />
 
       {metrics.length > 0 && (
-        <section aria-label="Pokazatelji" className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <section aria-label="Pokazatelji" className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
           {metrics.map((m) => (
             <Card key={m.key} className="p-4">
               <p className="flex items-center gap-1 text-xs font-medium text-slate-500">
