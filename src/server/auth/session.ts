@@ -1,22 +1,26 @@
 import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createSupabaseServerClient } from "./supabase-server";
 import { resolveTenantContext } from "./tenant-context";
 import type { TenantContext } from "./context";
 import { AppError } from "../errors";
 import { prisma } from "../db/client";
+import { platformContextFor, type PlatformContext } from "../services/platform";
 
 export const ACTIVE_TENANT_COOKIE = "mf_tenant";
 
-/** Verified auth user id (JWT signature/expiry checked by Supabase `getClaims`). */
-export const getAuthUserId = cache(async (): Promise<string | null> => {
+/** Verified auth claims (JWT signature/expiry checked by Supabase `getClaims`). `aal2` = second factor verified. */
+export const getAuthClaims = cache(async (): Promise<{ sub: string; aal: string } | null> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
-  return data.claims.sub;
+  return { sub: data.claims.sub, aal: String(data.claims.aal ?? "aal1") };
 });
+
+/** Verified auth user id. */
+export const getAuthUserId = cache(async (): Promise<string | null> => (await getAuthClaims())?.sub ?? null);
 
 export const getCurrentUser = cache(async () => {
   const id = await getAuthUserId();
@@ -57,4 +61,32 @@ export async function getActionContext(): Promise<TenantContext> {
 
 export async function getContextResolution() {
   return resolve();
+}
+
+// ── Platform operator ─────────────────────────────────────────────────────────
+
+/**
+ * For platform pages. Non-admins get a 404 (the panel's existence is not revealed).
+ * Requires a verified second factor (TOTP, session `aal2`) unless `allowAal1` (only the MFA page itself).
+ */
+export async function requirePlatformAdmin({ allowAal1 = false } = {}): Promise<PlatformContext> {
+  const claims = await getAuthClaims();
+  if (!claims) redirect("/login?next=/platform");
+  let p: PlatformContext;
+  try {
+    p = await platformContextFor(claims.sub, await requestMeta());
+  } catch {
+    notFound();
+  }
+  if (!allowAal1 && claims.aal !== "aal2") redirect("/platform/mfa");
+  return p;
+}
+
+/** For platform Server Actions: same checks, throws instead of redirecting. */
+export async function getPlatformActionContext({ allowAal1 = false } = {}): Promise<PlatformContext> {
+  const claims = await getAuthClaims();
+  if (!claims) throw new AppError("UNAUTHENTICATED", "Sesija je istekla. Prijavite se ponovo.");
+  const p = await platformContextFor(claims.sub, await requestMeta());
+  if (!allowAal1 && claims.aal !== "aal2") throw new AppError("FORBIDDEN", "Potrebna je dvofaktorska potvrda.");
+  return p;
 }

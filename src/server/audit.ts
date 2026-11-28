@@ -66,7 +66,13 @@ export type AuditAction =
   | "followup.created"
   | "followup.assigned"
   | "followup.contacted"
-  | "followup.status_changed";
+  | "followup.status_changed"
+  | "tenant.modules_changed"
+  | "platform.tenant_created"
+  | "platform.tenant_status_changed"
+  | "platform.tenant_plan_changed"
+  | "platform.mfa_enrolled"
+  | "platform.admin_changed";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

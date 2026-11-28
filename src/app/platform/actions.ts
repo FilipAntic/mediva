@@ -1,0 +1,94 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getPlatformActionContext } from "@/server/auth/session";
+import { createSupabaseServerClient } from "@/server/auth/supabase-server";
+import { supabaseIdentityAdmin } from "@/server/auth/supabase-admin";
+import { toActionError, formToObject } from "@/server/action";
+import { onboardTenant, setTenantPlan, setTenantStatus } from "@/server/services/platform";
+import { auditSystem } from "@/server/audit";
+import { env } from "@/server/env";
+import type { ActionState } from "@/lib/action-state";
+
+export async function onboardTenantAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  let id: string;
+  try {
+    const p = await getPlatformActionContext();
+    const { tenant } = await onboardTenant(p, formToObject(fd), supabaseIdentityAdmin, env.appUrl);
+    id = tenant.id;
+  } catch (e) {
+    return toActionError(e);
+  }
+  revalidatePath("/platform");
+  redirect(`/platform/tenants/${id}?created=1`);
+}
+
+export async function setTenantStatusAction(tenantId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const p = await getPlatformActionContext();
+    await setTenantStatus(p, tenantId, formToObject(fd));
+    revalidatePath(`/platform/tenants/${tenantId}`);
+    revalidatePath("/platform");
+    return { status: "success", message: fd.get("status") === "active" ? "Ordinacija je ponovo aktivna." : "Ordinacija je suspendovana." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function setTenantPlanAction(tenantId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const p = await getPlatformActionContext();
+    await setTenantPlan(p, tenantId, formToObject(fd));
+    revalidatePath(`/platform/tenants/${tenantId}`);
+    revalidatePath("/platform");
+    return { status: "success", message: "Paket i moduli su sačuvani." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+// ── Two-factor (TOTP) for platform admins ─────────────────────────────────────
+
+/** Start TOTP enrollment: removes unfinished earlier attempts, returns QR + secret for the authenticator app. */
+export async function startMfaEnrollAction(_prev: ActionState): Promise<ActionState> {
+  try {
+    await getPlatformActionContext({ allowAal1: true });
+    const supabase = await createSupabaseServerClient();
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    if (factors?.totp.length) return { status: "error", message: "Dvofaktorska prijava je već podešena. Unesite kod iz aplikacije." };
+    for (const f of factors?.all ?? []) if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `MEDORA ${new Date().toISOString().slice(0, 16)}` });
+    if (error || !data) {
+      console.error("[mfa] enroll failed", { code: error?.code, status: error?.status });
+      return { status: "error", message: "Podešavanje nije uspelo. Proverite da je TOTP uključen u Supabase Auth podešavanjima." };
+    }
+    return { status: "success", data: { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret } };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function verifyMfaAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  let enrolled = false;
+  try {
+    const p = await getPlatformActionContext({ allowAal1: true });
+    const code = String(fd.get("code") ?? "").replace(/\s/g, "");
+    if (!/^\d{6}$/.test(code)) return { status: "error", message: "Unesite 6 cifara iz aplikacije.", fieldErrors: { code: "6 cifara." } };
+    const supabase = await createSupabaseServerClient();
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    const requested = String(fd.get("factorId") ?? "");
+    const factor = factors?.totp[0] ?? factors?.all.find((f) => f.id === requested && f.factor_type === "totp" && f.status === "unverified");
+    if (!factor) return { status: "error", message: "Dvofaktorska prijava nije podešena." };
+    enrolled = factor.status === "unverified";
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+    if (error) {
+      if (error.status === 429) return { status: "error", message: "Previše pokušaja. Sačekajte malo." };
+      return { status: "error", message: "Kod nije ispravan ili je istekao.", fieldErrors: { code: "Pogrešan kod." } };
+    }
+    if (enrolled) await auditSystem({ action: "platform.mfa_enrolled", actorUserId: p.userId, ip: p.ip, userAgent: p.userAgent });
+  } catch (e) {
+    return toActionError(e);
+  }
+  redirect("/platform");
+}

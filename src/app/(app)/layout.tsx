@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Bell, LogOut, Menu, Search } from "lucide-react";
-import { requireTenantContext } from "@/server/auth/session";
+import { getCurrentUser, requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { prisma } from "@/server/db/client";
 import { t } from "@/i18n";
@@ -10,6 +10,7 @@ import { countOpenTasks, unreadNotificationCount } from "@/server/services/follo
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireTenantContext();
+  const isPlatformAdmin = !!(await getCurrentUser())?.isPlatformAdmin;
   const clinicCount = await prisma.membership.count({ where: { userId: ctx.userId, status: "active", tenant: { status: "active" } } });
 
   const items: NavItem[] = [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
@@ -37,6 +38,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="px-3 pb-2">
           <p className="truncate text-sm font-medium text-slate-900">{ctx.userName}</p>
         </div>
+        {isPlatformAdmin && (
+          <Link href="/platform" className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">Panel platforme</Link>
+        )}
         {clinicCount > 1 && (
           <Link href="/select-clinic" className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">
             {t.nav.switchClinic}

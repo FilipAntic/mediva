@@ -16,7 +16,7 @@ export default async function NewRolePage() {
     <div className="space-y-4">
       <Link href="/settings/roles" className="text-sm text-slate-500 hover:text-slate-800">← Uloge</Link>
       <h2 className="text-lg font-semibold">Nova uloga</h2>
-      <RoleForm action={saveRoleAction.bind(null, null)} groups={permissionGroups(false)} initial={{ name: "", description: null, permissions: [] }} />
+      <RoleForm action={saveRoleAction.bind(null, null)} groups={permissionGroups(false, ctx.modules)} initial={{ name: "", description: null, permissions: [] }} />
     </div>
   );
 }

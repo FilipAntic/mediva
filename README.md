@@ -159,11 +159,22 @@ Migracije se namerno **ne** pokreću u Vercel build-u.
 | `APP_URL` | `https://VAŠ-DOMEN` |
 | `DEFAULT_TIMEZONE` | `Europe/Belgrade` |
 
-### 6. Prva ordinacija
+### 6. Panel platforme i nove ordinacije
+Ordinacije se dodaju u **panelu platforme** (`/platform`): lista ordinacija, nova ordinacija + pozivnica vlasniku,
+paket i dostupni moduli, suspenzija/ponovno aktiviranje. Panel nema pristup podacima pacijenata (samo zbirni brojevi)
+i zahteva **dvofaktorsku prijavu (TOTP)** — u Supabase: Authentication → Multi-Factor → TOTP mora biti uključen.
+
+Dodela uloge administratora platforme (jednom, iz terminala):
 ```bash
-pnpm exec dotenv -e .env.production -- tsx scripts/create-tenant.ts \
-  --name "Stomatološka ordinacija …" --slug naziv --owner-email vlasnik@… --owner-name "Ime Prezime" --title "dr stom." --provider
+pnpm exec dotenv -e .env.production -o -- tsx scripts/platform-admin.ts --email vi@primer.rs --name "Ime Prezime"
 ```
+Ako osoba nema nalog, dobija pozivnicu e-mailom. Opoziv: `--revoke`. (Rezervni put bez panela: `scripts/create-tenant.ts`.)
+
+### Moduli po ordinaciji
+Osnovno je uvek uključeno (pacijenti, anamneza, kalendar, zaposleni, cenovnik, dnevnik). Opcioni moduli: karton i terapije,
+dokumenti, finansije, praćenje, AI diktiranje. Platforma određuje šta je **dostupno** (paket), vlasnik u
+Podešavanja → Moduli **uključuje/isključuje** dostupne. Isključen modul nestaje iz menija i blokiran je na serveru za sve
+uloge; podaci se ne brišu.
 
 ### Troškovi (proverite aktuelne cene)
 - **Vercel Hobby** je samo za nekomercijalnu upotrebu → za klinike koje plaćaju potreban je **Pro**.
@@ -179,5 +190,6 @@ Pogledajte [`docs/SECURITY-PRIVACY-CHECKLIST.md`](docs/SECURITY-PRIVACY-CHECKLIS
 - **Faza 2 — stomatološki MVP** ✅ odontogram, planovi terapije, posete, klinički zapisi (sa istorijom izmena), dokumenti (Supabase Storage, privatno), finansijski pregled pacijenta, cenovnik
 - **Faza 3 — glasovni AI**: ✅ 3a diktiranje → nacrt beleške → potpis; ⬜ 3b predlozi za zubni status i usluge (jednim klikom), evaluacija na ~30 test diktata
 - **Faza 4 — praćenje pacijenata** ✅ pravila, zadaci, inbox, kontakti, nacrti poruka, obaveštenja; ⬜ slanje SMS/Viber/e-mail preko provajdera (uz saglasnost)
+- **Platforma** ✅ panel administratora (2FA), nove ordinacije, paketi i moduli po ordinaciji, suspenzija
 - **Faza 5 — poslovanje**: uplate, troškovi, izveštaji, poslovni AI nad proverenim upitima
 - **Faza 6 — proširenje**: zalihe, AI za knjigovodstvo, praćenje propisa, portal za pacijente, AI recepcionar, druge delatnosti

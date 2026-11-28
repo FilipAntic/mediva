@@ -3,6 +3,7 @@ import { SYSTEM_ROLE_TEMPLATES, type SystemRoleKey } from "../auth/permissions";
 import type { WorkingHours } from "@/lib/validation";
 import { auditSystem } from "../audit";
 import { DEFAULT_PROCEDURES } from "@/lib/dental";
+import { MODULES, MODULE_KEYS } from "../modules";
 
 export const DEFAULT_WORKING_HOURS: WorkingHours = {
   "1": [{ start: "08:00", end: "20:00" }],
@@ -84,6 +85,10 @@ export async function createTenant(input: CreateTenantInput) {
     await tx.appointmentType.createMany({ data: DEFAULT_APPOINTMENT_TYPES.map((t) => ({ ...t, tenantId: tenant.id })) });
     await tx.resource.create({ data: { tenantId: tenant.id, name: "Stolica 1", kind: "chair" } });
     await tx.procedure.createMany({ data: DEFAULT_PROCEDURES.map((p) => ({ ...p, tenantId: tenant.id })) });
+    // Explicit module rows with catalog defaults (the platform can change availability afterwards).
+    await tx.tenantModule.createMany({
+      data: MODULE_KEYS.map((module) => ({ tenantId: tenant.id, module, available: MODULES[module].defaultAvailable, enabled: MODULES[module].defaultEnabled })),
+    });
     return tenant;
   });
 

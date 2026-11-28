@@ -17,6 +17,7 @@
     "db:studio": "prisma studio",
     "supabase": "supabase",
     "tenant:create": "dotenv -e .env -- tsx scripts/create-tenant.ts",
+    "platform:admin": "dotenv -e .env -- tsx scripts/platform-admin.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

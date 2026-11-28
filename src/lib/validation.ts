@@ -390,3 +390,29 @@ export const followUpSettingsSchema = z.object({
   recallIntervalMonths: z.coerce.number().int().min(1, "Najmanje 1 mesec.").max(36, "Najviše 36 meseci."),
   followUpLeadDays: z.coerce.number().int().min(0).max(60, "Najviše 60 dana."),
 });
+
+// ── Platform (operator) ──────────────────────────────────────────────────────
+
+export const TENANT_SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
+
+export const onboardTenantSchema = z.object({
+  name: reqText(120),
+  slug: z.string().trim().toLowerCase().regex(TENANT_SLUG_RE, "3–40 znakova: mala slova, cifre i crtica (ne na početku/kraju)."),
+  plan: optText(40),
+  ownerEmail: z.string().trim().toLowerCase().pipe(z.email({ error: MSG.email })),
+  ownerName: reqText(120),
+  ownerTitle: optText(40),
+  ownerIsProvider: checkbox,
+  timezone: z.string().trim().default("Europe/Belgrade"),
+  modules: z.array(z.string()).default([]),
+});
+
+export const tenantStatusSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("active") }),
+  z.object({ status: z.literal("suspended"), reason: reqText(300) }),
+]);
+
+export const tenantPlanSchema = z.object({
+  plan: optText(40),
+  modules: z.array(z.string()).default([]),
+});

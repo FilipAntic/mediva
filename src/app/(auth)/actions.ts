@@ -55,6 +55,10 @@ export async function loginAction(_prev: ActionState, fd: FormData): Promise<Act
   }
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await auditLoginEvent("auth.login", user.id, meta);
+  if (user.isPlatformAdmin && !next) {
+    const clinics = await prisma.membership.count({ where: { userId: user.id, status: "active", tenant: { status: "active" } } });
+    if (clinics === 0) redirect("/platform");
+  }
   redirect(safeNextPath(next));
 }
 

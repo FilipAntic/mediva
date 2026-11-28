@@ -25,13 +25,13 @@ export default async function ClinicSettingsPage() {
           workingHours: settings.workingHours,
         }}
       />
-      <FollowUpSettingsCard action={updateFollowUpSettingsAction} recallIntervalMonths={settings.recallIntervalMonths} followUpLeadDays={settings.followUpLeadDays} />
-      <AiDictationCard
+      {ctx.modules.has("followup") && <FollowUpSettingsCard action={updateFollowUpSettingsAction} recallIntervalMonths={settings.recallIntervalMonths} followUpLeadDays={settings.followUpLeadDays} />}
+      {ctx.modules.has("ai_dictation") && <AiDictationCard
         enabled={settings.aiDictationEnabled}
         enabledAt={settings.aiDictationEnabledAt ? formatDateTime(settings.aiDictationEnabledAt, ctx.timezone) : null}
         enableAction={setAiDictationAction.bind(null, true)}
         disableAction={setAiDictationAction.bind(null, false)}
-      />
+      />}
     </div>
   );
 }

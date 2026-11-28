@@ -41,6 +41,10 @@ model Tenant {
   slug      String         @unique
   vertical  TenantVertical @default(dental)
   status    TenantStatus   @default(active)
+  /// Why the clinic was suspended (platform note, shown to platform admins only).
+  statusReason String?
+  /// Free-form commercial plan label set by the platform (e.g. "Pilot", "Osnovni"). Modules are the real switch.
+  plan      String?
   createdAt DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt DateTime       @updatedAt @db.Timestamptz(3)
 
@@ -71,6 +75,7 @@ model Tenant {
   followUpTasks    FollowUpTask[]
   followUpContacts FollowUpContact[]
   notifications    Notification[]
+  modules          TenantModule[]
 }
 
 model TenantSettings {
@@ -966,4 +971,20 @@ model AuditLog {
   @@index([tenantId, createdAt])
   @@index([tenantId, entityType, entityId])
   @@index([actorUserId, createdAt])
+}
+
+/// Optional module switches per clinic. `available` is set by the platform (plan/contract), `enabled` by the
+/// clinic owner. Missing row = catalog default (src/server/modules.ts). Not a tenant-scoped app model:
+/// only the platform service and the context resolver touch it, always with an explicit tenantId.
+model TenantModule {
+  tenantId    String   @db.Uuid
+  module      String
+  available   Boolean
+  enabled     Boolean
+  updatedById String?  @db.Uuid
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, module])
 }

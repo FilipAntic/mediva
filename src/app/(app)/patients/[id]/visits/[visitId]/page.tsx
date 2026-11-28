@@ -78,7 +78,7 @@ export default async function VisitPage({ params }: PageProps<"/patients/[id]/vi
     ? await Promise.all([listProcedures(ctx, { activeOnly: true }), openPlanItems(ctx, id)])
     : [[], []];
   const hasDraft = visit.notes.some((n) => n.status === "draft");
-  const dictationEnabled = open && canWrite
+  const dictationEnabled = open && canWrite && ctx.modules.has("ai_dictation")
     ? !!(await tenantDb(ctx.tenantId).tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { aiDictationEnabled: true } }))?.aiDictationEnabled
     : false;
   const activeTreatments = visit.treatments.filter((tr) => !tr.voidedAt);

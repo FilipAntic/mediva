@@ -12,6 +12,7 @@ import type { ActionState } from "@/lib/action-state";
 import { saveProcedure } from "@/server/services/catalog";
 import { setAiDictation } from "@/server/services/clinical/dictation";
 import { updateFollowUpSettings } from "@/server/services/followup/tasks";
+import { setClinicModules } from "@/server/services/platform";
 
 const DAYS = ["1", "2", "3", "4", "5", "6", "7"] as const;
 
@@ -159,6 +160,17 @@ export async function updateFollowUpSettingsAction(_prev: ActionState, fd: FormD
     await updateFollowUpSettings(ctx, formToObject(fd));
     revalidatePath("/settings/clinic");
     return { status: "success", message: "Pravila praćenja su sačuvana." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function setClinicModulesAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    const { changed } = await setClinicModules(ctx, fd.getAll("modules[]").map(String));
+    revalidatePath("/", "layout");
+    return { status: "success", message: changed.length ? "Moduli su sačuvani." : "Nema promena." };
   } catch (e) {
     return toActionError(e);
   }

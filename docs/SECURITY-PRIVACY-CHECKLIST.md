@@ -25,7 +25,8 @@ Legend: ✅ implemented in code · 🔶 partially / needs configuration · ⬜ o
 - ✅ `tenantDb()` injects `tenantId` into every query; throws on explicit cross-tenant ids
 - ✅ Composite foreign keys `(tenantId, id)` — database rejects cross-tenant links
 - ✅ App tables in non-exposed `app` schema; RLS enabled (deny-all) and privileges revoked from `anon`/`authenticated`
-- ✅ Platform admins have no implicit access to clinic data
+- ✅ Platform admins have no implicit access to clinic data; the platform panel shows clinic metadata and aggregate counts only
+- ✅ Module switches enforced server-side (permissions of inactive modules removed when the context is built)
 - ✅ Lock-out protection (last owner, self-deactivation, owner role changes)
 - ✅ Automated tests for cross-tenant access and role boundaries (`tests/integration`)
 - ⬜ Controlled, justified, audited "break-glass" support access (not implemented — currently impossible by design)
@@ -38,7 +39,8 @@ Legend: ✅ implemented in code · 🔶 partially / needs configuration · ⬜ o
 - ✅ No account enumeration in password reset; open-redirect protection on `next` parameter
 - ✅ Dedicated auth cookie name; HttpOnly, SameSite=Lax, Secure in production
 - 🔶 Login rate limiting relies on Supabase Auth limits — review limits in the cloud project
-- ⬜ MFA (TOTP) for owners/admins — recommended before production
+- ✅ MFA (TOTP, session `aal2`) required for the platform panel
+- ⬜ MFA (TOTP) for clinic owners/admins — recommended before production
 - ⬜ Session lifetime / inactivity timeout policy for shared clinic computers
 
 ## 4. Data protection

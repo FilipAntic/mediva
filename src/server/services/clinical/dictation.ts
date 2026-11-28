@@ -1,5 +1,5 @@
 import { tenantDb } from "../../db/tenant-db";
-import { assertPermission, type TenantContext } from "../../auth/context";
+import { assertPermission, hasModule, type TenantContext } from "../../auth/context";
 import { audit } from "../../audit";
 import { AppError, conflict, notFound } from "../../errors";
 import { normalizeTranscript } from "@/lib/ai/normalize";
@@ -52,6 +52,7 @@ export async function dictateNote(
   deps: { stt: SpeechToTextProvider; extractor: ClinicalExtractionProvider },
 ): Promise<DictationResult> {
   assertPermission(ctx, "clinical.write");
+  if (!hasModule(ctx, "ai_dictation")) throw new AppError("FORBIDDEN", "AI diktiranje nije uključeno u paket ove ordinacije.");
   const db = tenantDb(ctx.tenantId);
   const settings = await db.tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { aiDictationEnabled: true } });
   if (!settings?.aiDictationEnabled) throw new AppError("FORBIDDEN", "AI diktiranje nije uključeno za ovu ordinaciju.");
@@ -129,6 +130,7 @@ export async function dictateNote(
 /** Clinic owner/admin switch. Enabling requires confirming that data-processing agreements are in place. */
 export async function setAiDictation(ctx: TenantContext, enabled: boolean, confirmedAgreements: boolean, now = new Date()) {
   assertPermission(ctx, "clinic.settings.manage");
+  if (enabled && !hasModule(ctx, "ai_dictation")) throw new AppError("FORBIDDEN", "AI diktiranje nije uključeno u paket ove ordinacije.");
   if (enabled && !confirmedAgreements) {
     throw new AppError("VALIDATION", "Potvrdite da su ugovori o obradi podataka zaključeni.", { confirm: "Obavezna potvrda." });
   }

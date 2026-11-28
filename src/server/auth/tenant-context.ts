@@ -1,6 +1,7 @@
 import { prisma } from "../db/client";
 import { isPermission, type Permission } from "./permissions";
 import type { TenantContext } from "./context";
+import { activeModules, blockedPermissions } from "../modules";
 
 export interface MembershipSummary {
   tenantId: string;
@@ -28,7 +29,7 @@ export async function resolveTenantContext(
       memberships: {
         where: { status: "active", tenant: { status: "active" } },
         include: {
-          tenant: { include: { settings: { select: { timezone: true } } } },
+          tenant: { include: { settings: { select: { timezone: true } }, modules: true } },
           roles: { include: { role: { include: { permissions: true } } } },
         },
         orderBy: { createdAt: "asc" },
@@ -44,8 +45,12 @@ export async function resolveTenantContext(
     return { kind: "choose", memberships: user.memberships.map((m) => ({ tenantId: m.tenantId, tenantName: m.tenant.name })) };
   }
 
+  const modules = activeModules(membership.tenant.modules);
+  const blocked = blockedPermissions(modules);
   const permissions = new Set<Permission>();
-  for (const mr of membership.roles) for (const rp of mr.role.permissions) if (isPermission(rp.permission)) permissions.add(rp.permission);
+  for (const mr of membership.roles) {
+    for (const rp of mr.role.permissions) if (isPermission(rp.permission) && !blocked.has(rp.permission)) permissions.add(rp.permission);
+  }
 
   return {
     kind: "ok",
@@ -56,6 +61,7 @@ export async function resolveTenantContext(
       userName: user.fullName,
       membershipId: membership.id,
       permissions,
+      modules,
       roleKeys: membership.roles.map((r) => r.role.key),
       timezone: membership.tenant.settings?.timezone ?? "Europe/Belgrade",
       ip: request.ip ?? null,

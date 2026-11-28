@@ -3,6 +3,8 @@ import { tenantDb } from "../../db/tenant-db";
 import { auditSystem } from "../../audit";
 import { addDays, addMonthsKeepDay, formatDate, todayIn, utcToZoned } from "@/lib/dates";
 import { formatMoney, fromPara, toPara } from "@/lib/money";
+import { prisma } from "../../db/client";
+import { activeModules } from "../../modules";
 
 /**
  * Rule-based follow-up engine (deterministic, idempotent). Runs per clinic from the daily cron job and,
@@ -46,6 +48,12 @@ export interface EngineResult {
 const dateOnly = (d: string) => new Date(`${d}T00:00:00Z`);
 
 export async function generateFollowUps(tenantId: string, now = new Date()): Promise<EngineResult> {
+  // Module switches: no follow-up module → nothing to do; rules that need a switched-off module are skipped,
+  // and their open tasks are left untouched (never "auto-resolved" just because the data is not looked at).
+  const modules = activeModules(await prisma.tenantModule.findMany({ where: { tenantId } }));
+  if (!modules.has("followup")) return { created: 0, updated: 0, resolved: 0 };
+  const useClinical = modules.has("clinical");
+  const useFinance = modules.has("finance");
   const db = tenantDb(tenantId);
   const settings = await db.tenantSettings.findUniqueOrThrow({ where: { tenantId } });
   const tz = settings.timezone;
@@ -104,7 +112,7 @@ export async function generateFollowUps(tenantId: string, now = new Date()): Pro
   }
 
   // 3) Dentist-defined follow-up dates (from the CURRENT version of signed notes)
-  const notes = await db.clinicalNote.findMany({
+  const notes = !useClinical ? [] : await db.clinicalNote.findMany({
     where: { status: "signed", versions: { some: { followUpDate: { gte: dateOnly(addDays(today, -180)) } } } },
     select: { id: true, patientId: true, visit: { select: { startedAt: true } }, versions: { select: { version: true, followUpDate: true }, orderBy: { version: "desc" }, take: 1 } },
   });
@@ -127,7 +135,7 @@ export async function generateFollowUps(tenantId: string, now = new Date()): Pro
   }
 
   // 4) Incomplete treatment plans
-  const plans = await db.treatmentPlan.findMany({
+  const plans = !useClinical ? [] : await db.treatmentPlan.findMany({
     where: { status: "active", items: { some: { status: { in: ["planned", "in_progress", "postponed"] } } } },
     select: {
       id: true, patientId: true, updatedAt: true,
@@ -171,7 +179,7 @@ export async function generateFollowUps(tenantId: string, now = new Date()): Pro
   }
 
   // 6) Unpaid balances
-  const [charges, payments] = await Promise.all([
+  const [charges, payments] = !useFinance ? [[], []] : await Promise.all([
     db.treatment.groupBy({ by: ["patientId"], where: { voidedAt: null }, _sum: { price: true }, _max: { performedAt: true } }),
     db.payment.groupBy({ by: ["patientId"], where: { voidedAt: null }, _sum: { amount: true } }),
   ]);
@@ -222,10 +230,10 @@ export async function generateFollowUps(tenantId: string, now = new Date()): Pro
     let outcome: { status: "rescheduled" | "completed" | "dismissed"; note: string } | null = null;
     if (archived.has(t.patientId)) outcome = { status: "dismissed", note: "Automatski zatvoreno: pacijent je arhiviran." };
     else if (t.kind === "unpaid_balance") {
-      if ((balances.get(t.patientId) ?? BigInt(0)) <= BigInt(0)) outcome = { status: "completed", note: "Automatski zatvoreno: dugovanje je izmireno." };
+      if (useFinance && (balances.get(t.patientId) ?? BigInt(0)) <= BigInt(0)) outcome = { status: "completed", note: "Automatski zatvoreno: dugovanje je izmireno." };
     } else if (booked.has(t.patientId) || cameBackAfter(t.patientId, t.createdAt)) {
       outcome = { status: "rescheduled", note: "Automatski zatvoreno: pacijent ima zakazan termin ili je došao." };
-    } else if (t.kind === "incomplete_plan" && t.planId && !activePlans.has(t.planId)) {
+    } else if (t.kind === "incomplete_plan" && useClinical && t.planId && !activePlans.has(t.planId)) {
       outcome = { status: "completed", note: "Automatski zatvoreno: plan terapije više nema otvorenih stavki." };
     }
     if (outcome) {
