@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/*
+ * MEDORA design tokens.
+ * Brand palette (given): navy #153B53, clinical blue #E8F1F4, teal #38A69A, text #18313F, muted #647985,
+ * border #DFE8EC, background #F6F9FA. Accessibility adjustments (WCAG AA, measured):
+ *  - teal #38A69A is 2.96:1 on white → used for decoration/graphics only; readable teal text uses teal-ink.
+ *  - muted #647985 fails on tinted surfaces → muted text uses #566A76 (≥4.9:1 on all light surfaces).
+ *  - on navy, light accents use teal-300 #5FC4B8 (5.65:1) and slate-blue #A9C3CE (6.39:1).
+ */
+@theme {
+  --color-navy-950: #0c2436;
+  --color-navy-900: #102f43;
+  --color-navy: #153b53;
+  --color-navy-700: #1e4d69;
+  --color-navy-600: #2a5f7e;
+
+  --color-clinical: #e8f1f4;
+  --color-canvas: #f6f9fa;
+  --color-line: #dfe8ec;
+  --color-line-strong: #c9d8de;
+
+  --color-ink: #18313f;
+  --color-muted: #566a76;
+  --color-muted-brand: #647985;
+  --color-on-navy: #e8f1f4;
+  --color-on-navy-muted: #a9c3ce;
+
+  --color-teal: #38a69a;
+  --color-teal-300: #5fc4b8;
+  --color-teal-100: #d7efec;
+  --color-teal-50: #eef8f6;
+  --color-teal-ink: #1d746a;
+
+  --color-amber-ink: #8a5a00;
+  --color-amber-soft: #fdf3dc;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+
+  --shadow-soft: 0 1px 2px rgb(21 59 83 / 0.04), 0 4px 16px rgb(21 59 83 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(21 59 83 / 0.04), 0 18px 48px -12px rgb(21 59 83 / 0.18);
+  --shadow-product: 0 1px 2px rgb(12 36 54 / 0.06), 0 30px 80px -24px rgb(12 36 54 / 0.35);
+
+  --animate-wave: wave 1.1s ease-in-out infinite;
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-ink;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-teal-100); color: var(--color-ink); }
+  :focus-visible {
+    outline: 2px solid var(--color-teal-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) { padding-inline: 2rem; }
+}
+
+/* Fine dotted grid used behind product visuals (decorative). */
+@utility bg-grid {
+  background-image: radial-gradient(rgb(21 59 83 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}

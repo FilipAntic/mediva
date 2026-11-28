@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "siteName": "MEDORA",
+    "defaultTitle": "MEDORA — dental practice management software",
+    "titleTemplate": "%s | MEDORA",
+    "defaultDescription": "MEDORA is a platform for running a private dental clinic: patients, scheduling, digital charting and odontogram, AI voice documentation, patient follow-up and reports."
+  },
+  "nav": {
+    "platform": "Platform",
+    "features": "Features",
+    "solutions": "Solutions",
+    "pricing": "Pricing",
+    "about": "About",
+    "resources": "Resources",
+    "demo": "Interactive demo",
+    "login": "Log in",
+    "cta": "Request a demo",
+    "getStarted": "Early access",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNav": "Main navigation",
+    "skip": "Skip to content",
+    "home": "MEDORA — home"
+  },
+  "language": {
+    "label": "Language",
+    "sr": "Srpski",
+    "en": "English",
+    "switchTo": "Switch to {language}"
+  },
+  "status": {
+    "available": "Available",
+    "in_development": "In development",
+    "planned": "Planned"
+  },
+  "common": {
+    "learnMore": "Learn more",
+    "tryDemo": "Try the demo",
+    "requestDemo": "Request a demo",
+    "earlyAccess": "Join early access",
+    "backToTop": "Back to top",
+    "breadcrumbHome": "Home",
+    "fictional": "Interactive demonstration — fictional data"
+  },
+  "footer": {
+    "tagline": "Healthcare, connected intelligently.",
+    "description": "A modular platform for private healthcare providers. Starting with dental clinics in Serbia.",
+    "product": "Product",
+    "solutions": "Solutions",
+    "company": "Company",
+    "legal": "Legal",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "contact": "Contact",
+    "dentalClinics": "Dental clinics",
+    "otherPractices": "Other practices (coming later)",
+    "copyright": "© {year} MEDORA. All rights reserved.",
+    "noPatientData": "This public website does not process patient data."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or has moved.",
+    "home": "Go to the homepage",
+    "demo": "Open the interactive demo"
+  }
+}

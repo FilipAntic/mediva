@@ -44,3 +44,10 @@ next-env.d.ts
 !.env.example
 .env.test.local
 /.idea
+
+# website (separate app)
+/website/.next/
+/website/node_modules/
+/website/next-env.d.ts
+/website/tsconfig.tsbuildinfo
+/website/test-results/

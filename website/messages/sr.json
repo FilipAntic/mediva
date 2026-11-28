@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "siteName": "MEDORA",
+    "defaultTitle": "MEDORA — softver za stomatološke ordinacije",
+    "titleTemplate": "%s | MEDORA",
+    "defaultDescription": "MEDORA je platforma za vođenje privatne stomatološke ordinacije: pacijenti, zakazivanje, digitalni karton i odontogram, AI glasovno diktiranje, praćenje pacijenata i izveštaji."
+  },
+  "nav": {
+    "platform": "Platforma",
+    "features": "Funkcije",
+    "solutions": "Rešenja",
+    "pricing": "Cene",
+    "about": "O nama",
+    "resources": "Resursi",
+    "demo": "Interaktivni demo",
+    "login": "Prijava",
+    "cta": "Zatraži demo",
+    "getStarted": "Rani pristup",
+    "openMenu": "Otvori meni",
+    "closeMenu": "Zatvori meni",
+    "mainNav": "Glavna navigacija",
+    "skip": "Preskoči na sadržaj",
+    "home": "MEDORA — početna"
+  },
+  "language": {
+    "label": "Jezik",
+    "sr": "Srpski",
+    "en": "English",
+    "switchTo": "Prebaci na {language}"
+  },
+  "status": {
+    "available": "Dostupno",
+    "in_development": "U razvoju",
+    "planned": "Planirano"
+  },
+  "common": {
+    "learnMore": "Saznaj više",
+    "tryDemo": "Isprobaj demo",
+    "requestDemo": "Zatraži demo",
+    "earlyAccess": "Prijavi se za rani pristup",
+    "backToTop": "Na vrh",
+    "breadcrumbHome": "Početna",
+    "fictional": "Interaktivna demonstracija — izmišljeni podaci"
+  },
+  "footer": {
+    "tagline": "Zdravstvo, pametno povezano.",
+    "description": "Modularna platforma za privatne zdravstvene ustanove. Počinjemo sa stomatološkim ordinacijama u Srbiji.",
+    "product": "Proizvod",
+    "solutions": "Rešenja",
+    "company": "Kompanija",
+    "legal": "Pravno",
+    "privacy": "Politika privatnosti",
+    "terms": "Uslovi korišćenja",
+    "contact": "Kontakt",
+    "dentalClinics": "Stomatološke ordinacije",
+    "otherPractices": "Druge ordinacije (uskoro)",
+    "copyright": "© {year} MEDORA. Sva prava zadržana.",
+    "noPatientData": "Javni sajt ne obrađuje podatke o pacijentima."
+  },
+  "notFound": {
+    "title": "Stranica nije pronađena",
+    "body": "Stranica koju tražite ne postoji ili je premeštena.",
+    "home": "Na početnu",
+    "demo": "Otvori interaktivni demo"
+  }
+}

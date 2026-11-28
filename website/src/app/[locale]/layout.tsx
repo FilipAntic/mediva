@@ -1,0 +1,49 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/site";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
+import { inter, manrope } from "../fonts";
+import "../globals.css";
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export const viewport: Viewport = { themeColor: "#153B53", width: "device-width", initialScale: 1 };
+
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: locale as "sr" | "en", namespace: "meta" });
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("defaultTitle"), template: t("titleTemplate") },
+    description: t("defaultDescription"),
+    applicationName: "MEDORA",
+    formatDetection: { telephone: false, email: false, address: false },
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
+    },
+  };
+}
+
+export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  return (
+    <html lang={locale === "sr" ? "sr-Latn" : "en"} className={`${inter.variable} ${manrope.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider>
+          <Header />
+          <main id="main" className="flex-1">{children}</main>
+          <Footer />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}
