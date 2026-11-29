@@ -21,6 +21,7 @@ import {
 } from "./rules";
 import { z } from "zod";
 import { getLocation, resolveLocationId } from "../locations";
+import { trackFirst } from "../../analytics";
 
 const NON_BLOCKING: AppointmentStatusValue[] = ["cancelled", "no_show"];
 
@@ -169,6 +170,7 @@ export async function createAppointment(ctx: TenantContext, raw: unknown): Promi
       }, tx);
       return created;
     });
+    await trackFirst("first_appointment_created", ctx.tenantId, ctx.userId);
     return { appointment, outsideWorkingHours: !isWithinWorkingHours({ start, end }, input.date, location.workingHours, tz) };
   } catch (e) {
     if (isExclusionViolation(e)) throw conflict("Termin se preklapa sa drugim terminom.", { conflicts: [], canOverride: settings.allowDoubleBooking });

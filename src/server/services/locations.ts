@@ -4,6 +4,7 @@ import { audit, changedFields } from "../audit";
 import { AppError, conflict, notFound, validationError } from "../errors";
 import { parseInput } from "../validate";
 import { locationSchema, workingHoursSchema, type WorkingHours } from "@/lib/validation";
+import { assertWithinLimit } from "./usage";
 
 /**
  * Locations (offices / business premises). Every clinic has exactly one primary location (DB: partial unique
@@ -59,6 +60,7 @@ export async function saveLocation(ctx: TenantContext, id: string | null, raw: u
   try {
     if (!id) {
       const created = await db.$transaction(async (tx) => {
+        await assertWithinLimit(tx, ctx, "locations");
         const l = await tx.location.create({ data: { tenantId: ctx.tenantId, ...input } });
         await audit(ctx, { action: "location.created", entityType: "Location", entityId: l.id }, tx);
         return l;
@@ -97,6 +99,7 @@ export async function setLocationActive(ctx: TenantContext, id: string, active: 
     }
   }
   return db.$transaction(async (tx) => {
+    if (active) await assertWithinLimit(tx, ctx, "locations");
     const updated = await tx.location.update({ where: { id }, data: { active } });
     await audit(ctx, { action: "location.status_changed", entityType: "Location", entityId: id, metadata: { active } }, tx);
     return updated;

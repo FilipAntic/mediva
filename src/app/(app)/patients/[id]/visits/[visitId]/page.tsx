@@ -20,6 +20,7 @@ import { AmendForm, CloseVisitButton, TreatmentForm, VoidButton, type NoteValues
 import { NoteComposer } from "./note-composer";
 import { tenantDb } from "@/server/db/tenant-db";
 import { amendNoteAction, closeVisitAction, recordTreatmentAction, saveNoteAction, voidTreatmentAction } from "../actions";
+import { UpgradePrompt } from "@/components/plan/upgrade-prompt";
 
 export const metadata: Metadata = { title: "Poseta" };
 
@@ -103,6 +104,8 @@ export default async function VisitPage({ params }: PageProps<"/patients/[id]/vi
           {open && canWrite && <CloseVisitButton action={closeVisitAction.bind(null, id, visitId)} />}
         </div>
       </div>
+
+      {open && canWrite && ctx.lockedModules.has("ai_dictation") && <UpgradePrompt trigger="ai_dictation" plan={ctx.plan} />}
 
       {/* Clinical notes */}
       <Card>

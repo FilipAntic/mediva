@@ -22,10 +22,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });
   const [taskCounts, unread] = await Promise.all([countOpenTasks(ctx), unreadNotificationCount(ctx)]);
   if (can(ctx, "followup.read")) {
-    items.push({ href: "/follow-up", label: t.nav.followUp, icon: "followUp", badge: taskCounts.open, badgeTone: taskCounts.overdue > 0 ? "red" : "slate" });
+    items.push({
+      href: "/follow-up", label: t.nav.followUp, icon: "followUp", badge: taskCounts.open, badgeTone: taskCounts.overdue > 0 ? "red" : "slate",
+      tag: ctx.lockedModules.has("followup") ? "Pro" : undefined,
+    });
   }
-  if (can(ctx, "reports.read") || can(ctx, "expenses.read")) {
-    items.push({ href: can(ctx, "reports.read") ? "/business" : "/business/expenses", label: "Poslovanje", icon: "business" });
+  if (can(ctx, "reports.read") || can(ctx, "expenses.read") || ctx.lockedModules.has("business")) {
+    const reports = can(ctx, "reports.read") || ctx.lockedModules.has("business");
+    items.push({ href: reports ? "/business" : "/business/expenses", label: "Poslovanje", icon: "business", tag: ctx.lockedModules.has("business") ? "Pro" : undefined });
   }
   if (["clinic.settings.manage", "staff.manage", "schedule.configure", "catalog.configure", "audit.read"].some((p) => can(ctx, p as never))) {
     items.push({ href: "/settings", label: t.nav.settings, icon: "settings" });

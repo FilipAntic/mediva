@@ -6,14 +6,18 @@ import { audit } from "../audit";
 import { AppError, conflict, forbidden, notFound, validationError } from "../errors";
 import { parseInput } from "../validate";
 import { inviteStaffSchema, roleSchema, updateStaffSchema } from "@/lib/validation";
+import { assertWithinLimit } from "./usage";
 
 /**
  * Identity provider operations needed by staff management. Implemented with the Supabase
  * Auth admin API in production (src/server/auth/supabase-admin.ts) and faked in tests.
  */
 export interface IdentityAdmin {
-  /** Send an invitation e-mail and return the auth user id (creates the auth user). */
-  inviteUser(email: string, redirectTo: string): Promise<{ userId: string }>;
+  /**
+   * Send an invitation e-mail and return the auth user id (creates the auth user).
+   * `data` becomes user metadata; the e-mail template uses `signup` to word a self-registration differently.
+   */
+  inviteUser(email: string, redirectTo: string, data?: Record<string, string>): Promise<{ userId: string }>;
 }
 
 export async function listStaff(ctx: TenantContext) {
@@ -70,6 +74,8 @@ export async function inviteStaff(ctx: TenantContext, raw: unknown, idp: Identit
     const existing = await db.membership.findUnique({ where: { tenantId_userId: { tenantId: ctx.tenantId, userId: user.id } } });
     if (existing) throw conflict("Ova osoba je već član ordinacije.");
   }
+  // Cheap pre-check before an invitation e-mail is sent; the locked check below is the one that counts.
+  await assertWithinLimit(prisma, ctx, "users");
   // New identity → invitation e-mail with a link to set a password.
   // Existing identity (works in another clinic) → simply gets access; logs in with their password.
   const isNewIdentity = !user;
@@ -79,6 +85,7 @@ export async function inviteStaff(ctx: TenantContext, raw: unknown, idp: Identit
   }
 
   const membership = await db.$transaction(async (tx) => {
+    await assertWithinLimit(tx, ctx, "users");
     const m = await tx.membership.create({
       data: { tenantId: ctx.tenantId, userId: user.id, title: input.title, status: isNewIdentity ? "invited" : "active" },
     });
@@ -141,6 +148,8 @@ export async function setStaffStatus(ctx: TenantContext, membershipId: string, s
   if (isOwner && !ctx.roleKeys.includes("owner")) throw forbidden("Samo vlasnik može menjati status vlasnika.");
   if (m.status === "invited" && status === "active") throw conflict("Pozvani korisnik postaje aktivan kada postavi lozinku.");
   await db.$transaction(async (tx) => {
+    // Re-activating a disabled team member counts against the plan's user limit.
+    if (status === "active" && m.status === "disabled") await assertWithinLimit(tx, ctx, "users");
     await tx.membership.update({ where: { id: membershipId }, data: { status } });
     await audit(ctx, { action: "staff.status_changed", entityType: "Membership", entityId: membershipId, metadata: { status } }, tx);
   });

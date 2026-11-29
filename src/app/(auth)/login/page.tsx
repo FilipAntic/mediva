@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { getAuthUserId } from "@/server/auth/session";
 import { LoginForm } from "./login-form";
+import Link from "next/link";
+import { env } from "@/server/env";
 
 export const metadata: Metadata = { title: "Prijava" };
 
@@ -21,6 +23,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <p className="mb-5 text-sm text-slate-500">Prijavite se svojim poslovnim nalogom.</p>
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
       <LoginForm next={next} />
+      {env.signupEnabled && (
+        <p className="mt-5 text-center text-sm text-slate-500">Nemate nalog? <Link href="/signup" className="font-medium text-teal-700 hover:underline">Počnite besplatno</Link></p>
+      )}
     </>
   );
 }

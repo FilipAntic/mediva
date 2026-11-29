@@ -1248,45 +1248,128 @@
   },
   "pricing": {
     "meta": {
-      "title": "Pricing and early access",
-      "description": "MEDORA currently onboards dental practices one at a time through early access. Terms are agreed individually."
+      "title": "Pricing: Free, Pro and Business plans",
+      "description": "Start free with the Free plan for dental practices. Pro is around €12 per month per practice, Business is custom. No card needed to start."
     },
     "hero": {
       "eyebrow": "Pricing",
-      "title": "We're setting prices together with the first practices that use MEDORA.",
-      "lead": "MEDORA is in early access and there is no final price list yet. With practices that join now we agree terms individually — and check together what is genuinely worth it for the practice."
+      "title": "Start free. Grow with MEDORA.",
+      "lead": "Get to know MEDORA through your practice's daily work. Start without paying and move to advanced features when you need them."
     },
-    "includes": {
-      "title": "What early access includes",
+    "perMonth": "per practice per month",
+    "forever": "forever, no card",
+    "custom": "Custom",
+    "recommended": "For practices in full operation",
+    "priceNote": "Indicative price. VAT and payment method are not decided yet.",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "tagline": "Start running your practice in MEDORA with no upfront cost.",
+        "audience": "For solo dentists, smaller practices and those moving off spreadsheets.",
+        "features": [
+          "Calendar and scheduling",
+          "Patient record and medical history",
+          "Odontogram and treatment plans",
+          "Visits and signed clinical notes",
+          "Documents and X-rays"
+        ],
+        "limits": [
+          "Up to 100 active patients",
+          "Up to 2 team members",
+          "One location",
+          "500 MB for documents",
+          "No AI dictation"
+        ],
+        "cta": "Start free"
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "Everything a modern dental practice needs to run day to day.",
+        "audience": "For practices working with a team every day that want complete records.",
+        "features": [
+          "Everything in Free",
+          "No limit on patients",
+          "Up to 10 team members, with roles and permissions",
+          "Billing, payments and patient balances",
+          "Patient follow-up — automatic tasks",
+          "Reports, expenses and export for your accountant",
+          "AI dictation — up to 300 minutes a month",
+          "10 GB for documents"
+        ],
+        "limits": [
+          "One location"
+        ],
+        "cta": "Start free, upgrade when needed"
+      },
+      "business": {
+        "name": "Business",
+        "tagline": "Advanced control and organisation for larger practices and multiple locations.",
+        "audience": "For larger teams and practices at several addresses.",
+        "features": [
+          "Everything in Pro",
+          "Multiple locations with shared records",
+          "No limit on team members",
+          "50 GB for documents and 1,000 AI minutes a month",
+          "Onboarding and data migration with our team"
+        ],
+        "limits": [],
+        "cta": "Talk to us"
+      }
+    },
+    "includedTitle": "Included",
+    "limitsTitle": "Limits",
+    "how": {
+      "title": "How upgrading works",
       "items": [
-        "Individual onboarding and initial setup",
-        "Team training around your daily processes",
-        "Help with data migration, where migration is possible",
-        "Direct contact with the MEDORA team",
-        "A say in how the product develops"
+        {
+          "title": "Start on Free",
+          "body": "No card and no time limit. Calendar, records and odontogram work from day one."
+        },
+        {
+          "title": "Upgrade when you need it",
+          "body": "When you reach a limit or need a Pro feature, request the upgrade in the app. Payment isn't automated yet — we arrange it directly."
+        },
+        {
+          "title": "Your data stays yours",
+          "body": "Reaching a limit or moving to a lower plan never deletes anything. Existing patients and records stay available."
+        }
       ]
     },
-    "terms": {
-      "title": "Terms",
-      "body": "Commercial terms are agreed individually, depending on the size of the practice and scope of use. We will publish pricing once it is final."
+    "security": "Security is the same on every plan: personal accounts, role-based permissions, activity records and each practice's data kept separate.",
+    "open": {
+      "title": "Not final yet",
+      "body": "VAT, payment method, annual billing and final plan limits. We'll publish them before billing starts. Prices and limits on this page are indicative."
     },
+    "signupSoon": "Self-registration opens soon. Until then, leave your details and we'll open a Free account for you.",
     "faq": [
       {
-        "q": "Why isn't pricing published?",
-        "a": "Because it isn't final yet. We'd rather agree terms with each practice than publish a price we'll soon change."
+        "q": "Is the Free plan really free?",
+        "a": "Yes — no time limit and no payment card. What's limited is the number of patients, team members, document storage and extra features, not how long you use it."
       },
       {
-        "q": "Can I see MEDORA before we talk?",
+        "q": "What happens when I reach 100 patients?",
+        "a": "Existing patients and their records stay fully available. You can add a new patient after archiving patients who no longer come, or by moving to Pro."
+      },
+      {
+        "q": "Does the price include VAT?",
+        "a": "That isn't decided yet. €12 per month is an indicative price per practice; VAT, payment method and any annual billing will be published before billing starts."
+      },
+      {
+        "q": "What if I move from Pro to Free?",
+        "a": "Nothing is deleted. Payments, tasks and other records stay visible, and new entries in Pro features wait until you upgrade again. Signing clinical notes always stays available."
+      },
+      {
+        "q": "Is security the same on every plan?",
+        "a": "Yes. Personal accounts, role-based permissions, activity records and separation of practices' data are the same on every plan."
+      },
+      {
+        "q": "Can I see MEDORA before signing up?",
         "a": "Yes. The interactive demo is available without registration, with fictional data."
-      },
-      {
-        "q": "What do we agree on before starting?",
-        "a": "Scope of use, onboarding, data migration and terms, including a data processing agreement."
       }
     ],
     "cta": {
-      "title": "Apply for early access.",
-      "lead": "We'll reply by e-mail and arrange a short conversation about your practice. Applying is not binding."
+      "title": "Start free.",
+      "lead": "The Free plan is enough to try the whole basic workflow with real patients. When you need more, upgrading is one request."
     }
   },
   "about": {
@@ -1903,7 +1986,8 @@
       "early": "Apply for early access",
       "talk": "Talk to the MEDORA team",
       "tryDemo": "Try the interactive demo",
-      "meet": "Get to know MEDORA"
+      "meet": "Get to know MEDORA",
+      "startFree": "Start free"
     },
     "earlyBadge": "Early access for private dental practices in Serbia"
   },

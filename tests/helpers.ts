@@ -38,6 +38,7 @@ export interface TestClinic {
 export async function createTestClinic(name = "Test ordinacija"): Promise<TestClinic> {
   const owner = await createUser("Vlasnik Test");
   const tenant = await createTenant({
+    plan: "business", // existing tests exercise every module; plan limits have their own tests
     name,
     slug: `t-${randomUUID().slice(0, 12)}`,
     timezone: "Europe/Belgrade",

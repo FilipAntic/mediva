@@ -183,6 +183,7 @@ async function main() {
   const tenant = await createTenant({
     name: "Stomatološka ordinacija Osmeh (DEMO)",
     slug: SLUG,
+    plan: "business", // the demo shows every module
     owner: { userId: ownerId, email: ownerSpec.email, fullName: ownerSpec.fullName, title: ownerSpec.title, isProvider: true },
   });
   const db = tenantDb(tenant.id);

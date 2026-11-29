@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/page";
 import { formatDate, formatDateTime } from "@/lib/dates";
+import { PLANS } from "@/server/plans";
 
 export const metadata: Metadata = { title: "Ordinacije" };
 
@@ -17,7 +18,11 @@ const TZ = "Europe/Belgrade";
 
 export default async function PlatformHome() {
   const p = await requirePlatformAdmin();
-  const [tenants, newLeads] = await Promise.all([listTenantsForPlatform(p), prisma.lead.count({ where: { status: "new" } })]);
+  const [tenants, newLeads, openUpgrades] = await Promise.all([
+    listTenantsForPlatform(p),
+    prisma.lead.count({ where: { status: "new" } }),
+    prisma.upgradeRequest.count({ where: { status: "open" } }),
+  ]);
   const active = tenants.filter((t) => t.status === "active").length;
   return (
     <div>
@@ -25,6 +30,7 @@ export default async function PlatformHome() {
         title="Ordinacije"
         description={`${tenants.length} ukupno · ${active} aktivnih`}
         actions={<>
+          <LinkButton href="/platform/growth" variant="secondary">Rast i paketi{openUpgrades ? ` (${openUpgrades})` : ""}</LinkButton>
           <LinkButton href="/platform/leads" variant="secondary">Zahtevi sa sajta{newLeads ? ` (${newLeads})` : ""}</LinkButton>
           <LinkButton href="/platform/tenants/new"><Plus className="size-4" aria-hidden /> Nova ordinacija</LinkButton>
         </>}
@@ -53,7 +59,7 @@ export default async function PlatformHome() {
                     {t.status === "suspended" && <Badge tone="red" className="mt-1">Suspendovana</Badge>}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="block text-slate-700">{t.plan ?? "—"}</span>
+                    <span className="block text-slate-700">{PLANS[t.plan].name}{t.subscriptionStatus && t.subscriptionStatus !== "active" ? ` (${t.subscriptionStatus === "cancelled" ? "otkazan" : "kasni"})` : ""}{t.origin === "self_signup" ? " · samostalno" : ""}</span>
                     <span className="block text-xs text-slate-500">{t.activeModules.map((m) => MODULES[m].label).join(" · ") || "samo osnovno"}</span>
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">{t.staff}</td>

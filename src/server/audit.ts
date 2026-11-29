@@ -83,7 +83,10 @@ export type AuditAction =
   | "report.exported"
   | "platform.lead_received"
   | "platform.lead_updated"
-  | "platform.leads_purged";
+  | "platform.leads_purged"
+  | "platform.upgrade_request_updated"
+  | "subscription.upgrade_requested"
+  | "tenant.self_registered";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

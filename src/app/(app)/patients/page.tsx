@@ -10,6 +10,7 @@ import { EmptyState, NoPermission, PageHeader } from "@/components/ui/page";
 import { LinkButton } from "@/components/ui/button";
 import { inputBase } from "@/components/form";
 import { ageInYears, formatDate, formatDateTime, todayIn } from "@/lib/dates";
+import { getUsage } from "@/server/services/usage";
 
 export const metadata: Metadata = { title: "Pacijenti" };
 
@@ -32,6 +33,10 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
     return `/patients${str ? `?${str}` : ""}`;
   };
 
+  const patientLimit = ctx.limits.patients;
+  const activePatients = patientLimit ? (await getUsage(ctx.tenantId)).patients : 0;
+  const nearLimit = !!patientLimit && activePatients >= Math.floor(patientLimit * 0.8);
+
   return (
     <>
       <PageHeader
@@ -39,6 +44,13 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
         description={`${result.total} ${archived ? "arhiviranih" : "aktivnih"} pacijenata${q ? ` za pretragu „${q}”` : ""}`}
         actions={can(ctx, "patients.write") && <LinkButton href="/patients/new"><UserPlus aria-hidden />Novi pacijent</LinkButton>}
       />
+      {nearLimit && (
+        <p className="mb-4 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600 ring-1 ring-slate-200">
+          Aktivnih pacijenata: <strong className="text-slate-900">{activePatients} od {patientLimit}</strong> u vašem paketu.{" "}
+          {activePatients >= patientLimit ? "Postojeći kartoni ostaju dostupni; za nove pacijente " : "Kada dostignete ograničenje, za nove pacijente "}
+          <Link href="/settings/plan?trigger=patients" className="font-medium text-teal-700 hover:underline">pogledajte pakete</Link> ili arhivirajte pacijente koji više ne dolaze.
+        </p>
+      )}
 
       <form className="mb-4 flex flex-wrap items-center gap-3" role="search">
         <div className="relative w-full max-w-md">

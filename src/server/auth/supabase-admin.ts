@@ -12,8 +12,8 @@ function adminClient() {
 }
 
 export const supabaseIdentityAdmin: IdentityAdmin = {
-  async inviteUser(email, redirectTo) {
-    const { data, error } = await adminClient().auth.admin.inviteUserByEmail(email, { redirectTo });
+  async inviteUser(email, redirectTo, metadata) {
+    const { data, error } = await adminClient().auth.admin.inviteUserByEmail(email, { redirectTo, data: metadata });
     if (error || !data.user) {
       console.error("[auth] invite failed", { status: error?.status, code: error?.code });
       throw new AppError("CONFLICT", "Slanje pozivnice nije uspelo. Pokušajte ponovo ili proverite e-mail adresu.");

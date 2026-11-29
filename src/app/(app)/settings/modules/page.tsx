@@ -3,7 +3,10 @@ import Link from "next/link";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { getClinicModules, OWNER_SWITCHABLE } from "@/server/services/platform";
-import { MODULES } from "@/server/modules";
+import { MODULES, type ModuleKey } from "@/server/modules";
+import { PLANS, planForModule } from "@/server/plans";
+
+const planLabel = (m: ModuleKey) => `${PLANS[planForModule(m)].name} paket`;
 import { NoPermission } from "@/components/ui/page";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +36,8 @@ export default async function ModulesPage() {
                 <span className="flex-1">
                   <span className="flex items-center gap-2 font-medium text-slate-900">
                     {MODULES[m.module].label}
-                    {!m.available && <Badge>Nije u vašem paketu</Badge>}
+                    {!m.available && <Badge>Nije dostupno</Badge>}
+                    {m.available && !m.entitled && <Link href={`/settings/plan?trigger=${m.module}`} className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 hover:bg-teal-100">{planLabel(m.module)}</Link>}
                   </span>
                   <span className="block text-xs text-slate-500">{MODULES[m.module].description}</span>
                 </span>

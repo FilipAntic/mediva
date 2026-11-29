@@ -4,6 +4,8 @@ import { CalendarPlus, Clock, Info, UserPlus } from "lucide-react";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { getDashboard } from "@/server/services/dashboard";
+import { getOnboardingChecklist } from "@/server/services/subscription";
+import { OnboardingChecklist } from "@/components/plan/onboarding-checklist";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, PageHeader } from "@/components/ui/page";
 import { LinkButton } from "@/components/ui/button";
@@ -13,9 +15,9 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Početna" };
 
-export default async function DashboardPage() {
+export default async function DashboardPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireTenantContext();
-  const { today, metrics, todayAppointments } = await getDashboard(ctx);
+  const [{ today, metrics, todayAppointments }, checklist, sp] = await Promise.all([getDashboard(ctx), getOnboardingChecklist(ctx), props.searchParams]);
   const firstName = ctx.userName.split(" ")[0];
 
   return (
@@ -34,6 +36,7 @@ export default async function DashboardPage() {
           </>
         }
       />
+      {checklist && <OnboardingChecklist tenantId={ctx.tenantId} steps={checklist} welcome={sp.welcome === "1"} />}
 
       {metrics.length > 0 && (
         <section aria-label="Pokazatelji" className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">

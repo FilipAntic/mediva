@@ -6,7 +6,7 @@ import { getPlatformActionContext } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/auth/supabase-server";
 import { supabaseIdentityAdmin } from "@/server/auth/supabase-admin";
 import { toActionError, formToObject } from "@/server/action";
-import { onboardTenant, setTenantPlan, setTenantStatus } from "@/server/services/platform";
+import { onboardTenant, setTenantPlan, setUpgradeRequestStatus, setTenantStatus } from "@/server/services/platform";
 import { setLeadStatus } from "@/server/services/leads";
 import { auditSystem } from "@/server/audit";
 import { env } from "@/server/env";
@@ -103,4 +103,10 @@ export async function setLeadStatusAction(leadId: string, _prev: ActionState, fd
   } catch (e) {
     return toActionError(e);
   }
+}
+
+export async function setUpgradeRequestStatusAction(id: string, status: "handled" | "dismissed"): Promise<void> {
+  const p = await getPlatformActionContext();
+  await setUpgradeRequestStatus(p, id, status);
+  revalidatePath("/platform/growth");
 }

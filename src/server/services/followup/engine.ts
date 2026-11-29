@@ -5,6 +5,7 @@ import { addDays, addMonthsKeepDay, formatDate, todayIn, utcToZoned } from "@/li
 import { formatMoney, fromPara, toPara } from "@/lib/money";
 import { prisma } from "../../db/client";
 import { activeModules } from "../../modules";
+import { subscriptionEntitlements } from "../../plans";
 
 /**
  * Rule-based follow-up engine (deterministic, idempotent). Runs per clinic from the daily cron job and,
@@ -50,7 +51,11 @@ const dateOnly = (d: string) => new Date(`${d}T00:00:00Z`);
 export async function generateFollowUps(tenantId: string, now = new Date()): Promise<EngineResult> {
   // Module switches: no follow-up module → nothing to do; rules that need a switched-off module are skipped,
   // and their open tasks are left untouched (never "auto-resolved" just because the data is not looked at).
-  const modules = activeModules(await prisma.tenantModule.findMany({ where: { tenantId } }));
+  const [moduleRows, sub] = await Promise.all([
+    prisma.tenantModule.findMany({ where: { tenantId } }),
+    prisma.subscription.findUnique({ where: { tenantId } }),
+  ]);
+  const modules = activeModules(moduleRows, subscriptionEntitlements(sub).modules);
   if (!modules.has("followup")) return { created: 0, updated: 0, resolved: 0 };
   const useClinical = modules.has("clinical");
   const useFinance = modules.has("finance");

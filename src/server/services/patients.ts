@@ -13,6 +13,8 @@ import {
 } from "@/lib/validation";
 import { buildSearchName, foldForSearch, phoneToDigits } from "@/lib/text";
 import { jmbgBirthDate } from "@/lib/jmbg";
+import { assertWithinLimit } from "./usage";
+import { trackFirst } from "../analytics";
 
 const ACTIVE_STATUSES = ["scheduled", "confirmed", "arrived", "in_progress"] as const;
 
@@ -169,7 +171,8 @@ export async function createPatient(ctx: TenantContext, raw: unknown) {
   const db = tenantDb(ctx.tenantId);
 
   try {
-    return await db.$transaction(async (tx) => {
+    const created = await db.$transaction(async (tx) => {
+      await assertWithinLimit(tx, ctx, "patients");
       const patientNumber = await nextPatientNumber(tx, ctx.tenantId);
       const patient = await tx.patient.create({
         data: {
@@ -195,6 +198,8 @@ export async function createPatient(ctx: TenantContext, raw: unknown) {
       await audit(ctx, { action: "patient.created", entityType: "Patient", entityId: patient.id }, tx);
       return patient;
     });
+    await trackFirst("first_patient_created", ctx.tenantId, ctx.userId);
+    return created;
   } catch (e) {
     if (isUniqueViolation(e, "nationalId")) throw validationError({ nationalId: "Pacijent sa ovim JMBG-om već postoji." });
     throw e;
@@ -247,6 +252,8 @@ export async function setPatientArchived(ctx: TenantContext, patientId: string, 
     if (upcoming > 0) throw conflict("Pacijent ima zakazane termine. Otkažite ih pre arhiviranja.");
   }
   await db.$transaction(async (tx) => {
+    // Restoring an archived patient counts against the plan's active-patient limit again.
+    if (!archived && existing.archivedAt) await assertWithinLimit(tx, ctx, "patients");
     await tx.patient.update({
       where: { id: patientId },
       data: { archivedAt: archived ? new Date() : null, updatedById: ctx.userId },

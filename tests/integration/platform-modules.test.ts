@@ -70,17 +70,17 @@ describe("module enforcement", () => {
 
   it("only clinic managers can switch modules, and only modules the platform made available", async () => {
     await expectAppError(setClinicModules(C.receptionist, []), "FORBIDDEN");
-    await setTenantPlan(P, C.tenantId, { plan: "Osnovni", modules: ["clinical", "documents", "finance", "followup"] }); // no AI
+    await setTenantPlan(P, C.tenantId, { plan: "business", status: "active", modules: ["clinical", "documents", "finance", "followup"] }); // no AI
     const owner = await refresh(C.owner);
     expect(owner.modules.has("ai_dictation")).toBe(false);
     await expectAppError(setAiDictation(owner, true, true), "FORBIDDEN");
     // The platform switch wins over the owner's choice; the owner's choice is remembered.
-    await setTenantPlan(P, C.tenantId, { plan: "Osnovni", modules: ["clinical", "documents", "followup"] }); // finance not available
+    await setTenantPlan(P, C.tenantId, { plan: "business", status: "active", modules: ["clinical", "documents", "followup"] }); // finance not available
     const states = await getClinicModules(await refresh(C.owner));
     expect(states.find((m) => m.module === "finance")).toMatchObject({ available: false, enabled: true, active: false });
     await setClinicModules(await refresh(C.owner), ["clinical", "documents", "followup", "finance"]); // trying to enable has no effect
     expect((await refresh(C.owner)).modules.has("finance")).toBe(false);
-    await setTenantPlan(P, C.tenantId, { plan: "Pro", modules: ["clinical", "documents", "finance", "followup", "ai_dictation"] });
+    await setTenantPlan(P, C.tenantId, { plan: "business", status: "active", modules: ["clinical", "documents", "finance", "followup", "ai_dictation"] });
     expect((await refresh(C.owner)).modules.has("finance")).toBe(true);
   });
 
@@ -118,13 +118,13 @@ describe("platform operator", () => {
     const slug = `p-${randomUUID().slice(0, 8)}`;
     const email = `${slug}@test.medora.local`;
     const { tenant, invited } = await onboardTenant(P, {
-      name: "Ordinacija Novi", slug, plan: "Pilot", ownerEmail: email, ownerName: "Nova Vlasnica", ownerTitle: "dr stom.",
+      name: "Ordinacija Novi", slug, plan: "pro", ownerEmail: email, ownerName: "Nova Vlasnica", ownerTitle: "dr stom.",
       ownerIsProvider: "on", modules: ["clinical", "finance"],
     }, idp, "https://app.test");
     expect(invited).toBe(true);
     expect(idp.invited).toEqual([email]);
-    const t = await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id }, include: { modules: true } });
-    expect(t.plan).toBe("Pilot");
+    const t = await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id }, include: { modules: true, subscription: true } });
+    expect(t.subscription?.plan).toBe("pro");
     expect([...activeModules(t.modules)].sort()).toEqual(["clinical", "finance"]);
     const m = await prisma.membership.findFirstOrThrow({ where: { tenantId: tenant.id } });
     expect(m.status).toBe("invited"); // active after setting a password

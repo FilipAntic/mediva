@@ -403,10 +403,12 @@ export const followUpSettingsSchema = z.object({
 
 export const TENANT_SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
 
+export const planKey = z.enum(["free", "pro", "business"], { error: "Izaberite paket." });
+
 export const onboardTenantSchema = z.object({
   name: reqText(120),
   slug: z.string().trim().toLowerCase().regex(TENANT_SLUG_RE, "3–40 znakova: mala slova, cifre i crtica (ne na početku/kraju)."),
-  plan: optText(40),
+  plan: planKey.default("free"),
   ownerEmail: z.string().trim().toLowerCase().pipe(z.email({ error: MSG.email })),
   ownerName: reqText(120),
   ownerTitle: optText(40),
@@ -420,9 +422,40 @@ export const tenantStatusSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("suspended"), reason: reqText(300) }),
 ]);
 
+/** Blank = plan default; a whole number ≥ 0 = custom limit for this clinic; "-" = no limit. */
+const optLimit = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v, c) => {
+    if (!v) return undefined;
+    if (v === "-") return null;
+    if (!/^\d{1,7}$/.test(v)) {
+      c.addIssue({ code: "custom", message: "Ceo broj, prazno (podrazumevano) ili - (bez ograničenja)." });
+      return z.NEVER;
+    }
+    return Number(v);
+  });
+
 export const tenantPlanSchema = z.object({
-  plan: optText(40),
+  plan: planKey,
+  status: z.enum(["active", "past_due", "cancelled"]),
+  billingPeriod: z.enum(["", "monthly", "yearly"]).default("").transform((v) => (v ? v : null)),
+  currentPeriodEnd: optIsoDate,
+  graceUntil: optIsoDate,
+  note: optText(200),
+  limit_users: optLimit,
+  limit_patients: optLimit,
+  limit_locations: optLimit,
+  limit_storageMb: optLimit,
+  limit_aiMinutesPerMonth: optLimit,
   modules: z.array(z.string()).default([]),
+});
+
+export const upgradeRequestSchema = z.object({
+  plan: z.enum(["pro", "business"]),
+  trigger: optText(40),
+  message: optText(1000),
 });
 
 // ── Locations ────────────────────────────────────────────────────────────────
@@ -453,3 +486,31 @@ export const expenseSchema = z.object({
 export const reportRangeSchema = z
   .object({ from: isoDate, to: isoDate, locationId: optUuid })
   .refine((r) => r.from <= r.to, { message: "Početak mora biti pre kraja.", path: ["to"] });
+
+// ── Self-registration (Free plan) ────────────────────────────────────────────
+
+export const signupSchema = z.object({
+  fullName: reqText(120),
+  email: z.string().trim().toLowerCase().pipe(z.email({ error: MSG.email })),
+  /** Honeypot: hidden field, humans leave it empty. */
+  website: z.string().optional().default(""),
+});
+
+const mustAccept = checkbox.refine((v) => v, "Potrebna je vaša saglasnost.");
+
+export const clinicRegistrationSchema = z.object({
+  clinicName: reqText(120),
+  city: reqText(80),
+  address: optText(160),
+  phone: optPhone,
+  title: optText(40),
+  isProvider: checkbox,
+  acceptTerms: mustAccept,
+});
+
+export const onboardingSetupSchema = z.object({
+  hours: z.enum(["08-16", "09-17", "08-20", "shifts"]).default("08-16"),
+  saturday: checkbox,
+  chairs: z.coerce.number().int().min(1, "Najmanje 1.").max(10, "Najviše 10.").default(1),
+  slotIntervalMin: z.coerce.number().int().refine((v) => [10, 15, 20, 30].includes(v), "Izaberite 10, 15, 20 ili 30 minuta.").default(15),
+});

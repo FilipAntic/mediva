@@ -6,6 +6,7 @@ import { idleState, type ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Alert } from "./ui/alert";
+import { UpgradePrompt, type UpgradeTrigger } from "@/components/plan/upgrade-prompt";
 
 type Ctx = { state: ActionState; pending: boolean };
 const FormCtx = createContext<Ctx>({ state: idleState, pending: false });
@@ -71,6 +72,11 @@ export function ActionForm({
 export function FormMessage({ successFallback }: { successFallback?: string }) {
   const { state } = useFormCtx();
   if (state.status === "error") {
+    if (state.code === "PLAN_LIMIT") {
+      const d = state.details as { limit?: UpgradeTrigger; feature?: UpgradeTrigger; plan?: string } | undefined;
+      const trigger = d?.limit ?? d?.feature;
+      if (trigger) return <UpgradePrompt trigger={trigger} plan={d?.plan} />;
+    }
     return <Alert tone="error">{state.fieldErrors?._form ?? state.message}</Alert>;
   }
   if (state.status === "success" && (state.message || successFallback)) {

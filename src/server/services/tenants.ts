@@ -4,6 +4,7 @@ import type { WorkingHours } from "@/lib/validation";
 import { auditSystem } from "../audit";
 import { DEFAULT_PROCEDURES } from "@/lib/dental";
 import { MODULES, MODULE_KEYS } from "../modules";
+import { DEFAULT_PLAN, type PlanKey } from "../plans";
 
 export const DEFAULT_WORKING_HOURS: WorkingHours = {
   "1": [{ start: "08:00", end: "20:00" }],
@@ -31,6 +32,11 @@ export interface CreateTenantInput {
   timezone?: string;
   owner: { userId: string; email: string; fullName: string; title?: string | null; isProvider?: boolean };
   actorUserId?: string | null;
+  /** Commercial plan. New clinics start on Free unless the platform decides otherwise. */
+  plan?: PlanKey;
+  origin?: "platform" | "self_signup";
+  /** Terms + data processing agreement version accepted by the owner (self-registration). */
+  termsVersion?: string | null;
 }
 
 /**
@@ -39,7 +45,16 @@ export interface CreateTenantInput {
  */
 export async function createTenant(input: CreateTenantInput) {
   const tenant = await prisma.$transaction(async (tx) => {
-    const tenant = await tx.tenant.create({ data: { name: input.name, slug: input.slug } });
+    const tenant = await tx.tenant.create({
+      data: {
+        name: input.name,
+        slug: input.slug,
+        origin: input.origin ?? "platform",
+        termsVersion: input.termsVersion ?? null,
+        termsAcceptedAt: input.termsVersion ? new Date() : null,
+      },
+    });
+    await tx.subscription.create({ data: { tenantId: tenant.id, plan: input.plan ?? DEFAULT_PLAN, status: "active" } });
     await tx.tenantSettings.create({
       data: { tenantId: tenant.id, timezone: input.timezone ?? process.env.DEFAULT_TIMEZONE ?? "Europe/Belgrade" },
     });

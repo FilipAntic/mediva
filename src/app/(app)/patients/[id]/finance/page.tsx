@@ -13,6 +13,7 @@ import { formatSurfaces } from "@/lib/dental";
 import { VoidButton } from "../visits/[visitId]/visit-forms";
 import { FiscalNumberButton, PaymentForm } from "./payment-form";
 import { recordPaymentAction, setFiscalReceiptAction, voidPaymentAction } from "./actions";
+import { UpgradePrompt } from "@/components/plan/upgrade-prompt";
 
 export const metadata: Metadata = { title: "Finansije pacijenta" };
 
@@ -55,6 +56,7 @@ export default async function FinancePage({ params }: PageProps<"/patients/[id]/
 
   return (
     <div className="space-y-6">
+      {ctx.lockedModules.has("finance") && <UpgradePrompt trigger="finance" plan={ctx.plan} dismissible={false} />}
       <section aria-label="Pregled" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
           <Card key={c.label} className="p-4">

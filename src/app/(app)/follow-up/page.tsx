@@ -14,6 +14,7 @@ import { formatDate, formatDateTime, todayIn } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { RefreshButton } from "./widgets";
 import { refreshAction } from "./actions";
+import { UpgradePrompt } from "@/components/plan/upgrade-prompt";
 
 export const metadata: Metadata = { title: "Praćenje pacijenata" };
 
@@ -44,8 +45,9 @@ export default async function FollowUpPage({ searchParams }: PageProps<"/follow-
       <PageHeader
         title="Praćenje pacijenata"
         description="Propušteni i otkazani termini, kontrole, nezavršeni planovi, redovni pregledi i dugovanja — koga treba kontaktirati."
-        actions={<RefreshButton action={refreshAction} />}
+        actions={ctx.lockedModules.has("followup") ? undefined : <RefreshButton action={refreshAction} />}
       />
+      {ctx.lockedModules.has("followup") && <UpgradePrompt trigger="followup" plan={ctx.plan} dismissible={false} className="mb-6" />}
       <nav aria-label="Prikaz" className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
         {VIEWS.map((v) => (
           <Link
@@ -62,7 +64,7 @@ export default async function FollowUpPage({ searchParams }: PageProps<"/follow-
 
       <Card className="overflow-hidden">
         {tasks.length === 0 ? (
-          <EmptyState icon={<ListChecks />} title={view === "closed" ? "Nema zatvorenih zadataka" : "Nema zadataka"} description={view === "closed" ? undefined : "Sve je pod kontrolom. Sistem svakodnevno proverava termine, kontrole, planove i dugovanja."} />
+          <EmptyState icon={<ListChecks />} title={view === "closed" ? "Nema zatvorenih zadataka" : "Nema zadataka"} description={view === "closed" ? undefined : ctx.lockedModules.has("followup") ? "Automatska provera nije uključena u vaš paket." : "Sve je pod kontrolom. Sistem svakodnevno proverava termine, kontrole, planove i dugovanja."} />
         ) : (
           <ul className="divide-y divide-slate-100">
             {tasks.map((task) => {

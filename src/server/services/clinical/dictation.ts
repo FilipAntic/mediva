@@ -1,11 +1,13 @@
 import { tenantDb } from "../../db/tenant-db";
-import { assertPermission, hasModule, type TenantContext } from "../../auth/context";
+import { assertPermission, hasModule, planFeatureLocked, type TenantContext } from "../../auth/context";
 import { audit } from "../../audit";
 import { AppError, conflict, notFound } from "../../errors";
 import { normalizeTranscript } from "@/lib/ai/normalize";
 import { utcToZoned } from "@/lib/dates";
 import { AIProviderError, type ClinicalExtractionProvider, type SpeechToTextProvider } from "../../ai/types";
 import { validateExtraction, type ValidatedExtraction } from "../../ai/validate-extraction";
+import { assertWithinLimit } from "../usage";
+import { prisma } from "../../db/client";
 
 export const DICTATION_MAX_BYTES = 4 * 1024 * 1024; // ~4 min of Opus at 32 kbps, under Vercel's request limit
 /**
@@ -52,7 +54,10 @@ export async function dictateNote(
   deps: { stt: SpeechToTextProvider; extractor: ClinicalExtractionProvider },
 ): Promise<DictationResult> {
   assertPermission(ctx, "clinical.write");
+  if (ctx.lockedModules.has("ai_dictation")) throw planFeatureLocked("ai_dictation", ctx.plan);
   if (!hasModule(ctx, "ai_dictation")) throw new AppError("FORBIDDEN", "AI diktiranje nije uključeno u paket ove ordinacije.");
+  // Monthly allowance: blocks a new dictation once the month's minutes are used (one recording may run over).
+  await assertWithinLimit(prisma, ctx, "aiMinutesPerMonth", 0.01);
   const db = tenantDb(ctx.tenantId);
   const settings = await db.tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { aiDictationEnabled: true } });
   if (!settings?.aiDictationEnabled) throw new AppError("FORBIDDEN", "AI diktiranje nije uključeno za ovu ordinaciju.");

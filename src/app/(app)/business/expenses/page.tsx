@@ -13,6 +13,7 @@ import { VoidButton } from "../../patients/[id]/visits/[visitId]/visit-forms";
 import { PeriodPicker, readPeriod } from "../period";
 import { recordExpenseAction, voidExpenseAction } from "./actions";
 import { ExpenseForm } from "./expense-form";
+import { UpgradePrompt } from "@/components/plan/upgrade-prompt";
 
 export const metadata: Metadata = { title: "Troškovi" };
 
@@ -26,6 +27,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/busines
   const canWrite = can(ctx, "expenses.write");
   return (
     <div>
+      {ctx.lockedModules.has("business") && <UpgradePrompt trigger="business" plan={ctx.plan} className="mb-4" />}
       <PeriodPicker base="/business/expenses" period={period} tz={ctx.timezone} locations={locations} />
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Card className="overflow-x-auto">

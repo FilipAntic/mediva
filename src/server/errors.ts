@@ -1,7 +1,8 @@
 /**
  * Application errors. Messages are user-facing (Serbian) and must never contain health data.
  */
-export type AppErrorCode = "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION" | "CONFLICT";
+/** PLAN_LIMIT: a plan quota or a feature outside the plan (details: { limit, max } or { feature }). */
+export type AppErrorCode = "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION" | "CONFLICT" | "PLAN_LIMIT";
 
 export class AppError extends Error {
   constructor(

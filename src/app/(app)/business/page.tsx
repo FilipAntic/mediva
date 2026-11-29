@@ -12,6 +12,7 @@ import { formatMoney, toPara } from "@/lib/money";
 import { addDays, formatDate, formatIsoDate } from "@/lib/dates";
 import { t } from "@/i18n";
 import { PeriodPicker, readPeriod } from "./period";
+import { UpgradePrompt } from "@/components/plan/upgrade-prompt";
 
 export const metadata: Metadata = { title: "Poslovni izveštaj" };
 
@@ -46,7 +47,9 @@ function Metric({ label, value, hint, tone }: { label: string; value: string; hi
 
 export default async function BusinessReportPage({ searchParams }: PageProps<"/business">) {
   const ctx = await requireTenantContext();
-  if (!can(ctx, "reports.read")) return <NoPermission />;
+  if (!can(ctx, "reports.read")) {
+    return ctx.lockedModules.has("business") ? <UpgradePrompt trigger="business" plan={ctx.plan} dismissible={false} /> : <NoPermission />;
+  }
   const locations = ctx.locationCount > 1 ? await listActiveLocations(ctx) : [];
   const period = readPeriod(await searchParams, ctx.timezone, locations.map((l) => l.id));
   const r = await getBusinessReport(ctx, { from: period.from, to: period.to, locationId: period.locationId ?? "" });

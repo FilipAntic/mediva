@@ -6,6 +6,7 @@ import { parseInput } from "../validate";
 import { documentInitSchema, DOCUMENT_MAX_BYTES } from "@/lib/validation";
 import { detectMime, type FileStorage } from "../storage/types";
 import { requirePatient } from "./clinical/common";
+import { assertWithinLimit } from "./usage";
 
 const DOWNLOAD_URL_TTL_SEC = 60;
 
@@ -29,6 +30,7 @@ export async function initDocumentUpload(ctx: TenantContext, patientId: string, 
   const id = crypto.randomUUID();
   const storageKey = `${ctx.tenantId}/${patientId}/${id}`;
   const doc = await db.$transaction(async (tx) => {
+    await assertWithinLimit(tx, ctx, "storageMb", input.sizeBytes / (1024 * 1024));
     const d = await tx.medicalDocument.create({
       data: {
         id,

@@ -1,7 +1,8 @@
 import { prisma } from "../db/client";
 import { isPermission, type Permission } from "./permissions";
 import type { TenantContext } from "./context";
-import { activeModules, blockedPermissions } from "../modules";
+import { blockedPermissions, moduleStates } from "../modules";
+import { RETAINED_READS, subscriptionEntitlements } from "../plans";
 
 export interface MembershipSummary {
   tenantId: string;
@@ -34,6 +35,7 @@ export async function resolveTenantContext(
             include: {
               settings: { select: { timezone: true } },
               modules: true,
+              subscription: true,
               locations: { where: { active: true }, select: { id: true, isPrimary: true }, orderBy: [{ isPrimary: "desc" }, { name: "asc" }] },
             },
           },
@@ -52,8 +54,12 @@ export async function resolveTenantContext(
     return { kind: "choose", memberships: user.memberships.map((m) => ({ tenantId: m.tenantId, tenantName: m.tenant.name })) };
   }
 
-  const modules = activeModules(membership.tenant.modules);
-  const blocked = blockedPermissions(modules);
+  const ent = subscriptionEntitlements(membership.tenant.subscription);
+  const states = moduleStates(membership.tenant.modules, ent.modules);
+  const modules = new Set(states.filter((m) => m.active).map((m) => m.module));
+  const lockedModules = new Set(states.filter((m) => m.lockedByPlan).map((m) => m.module));
+  const keep = new Set([...lockedModules].flatMap((m) => RETAINED_READS[m] ?? []));
+  const blocked = blockedPermissions(modules, keep);
   const permissions = new Set<Permission>();
   for (const mr of membership.roles) {
     for (const rp of mr.role.permissions) if (isPermission(rp.permission) && !blocked.has(rp.permission)) permissions.add(rp.permission);
@@ -69,6 +75,9 @@ export async function resolveTenantContext(
       membershipId: membership.id,
       permissions,
       modules,
+      plan: ent.plan,
+      limits: ent.limits,
+      lockedModules,
       roleKeys: membership.roles.map((r) => r.role.key),
       timezone: membership.tenant.settings?.timezone ?? "Europe/Belgrade",
       locationId:

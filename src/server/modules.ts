@@ -78,34 +78,52 @@ export interface ModuleState {
   module: ModuleKey;
   available: boolean;
   enabled: boolean;
-  /** available && enabled && all required modules active */
+  /** Included in the clinic's subscription plan. */
+  entitled: boolean;
+  /** available && enabled && entitled && all required modules active */
   active: boolean;
+  /** Would be active, but the plan does not include it (shown with an upgrade prompt; existing data stays readable). */
+  lockedByPlan: boolean;
 }
 
-/** Combine stored rows with catalog defaults (a module added later gets its defaults). */
-export function moduleStates(rows: { module: string; available: boolean; enabled: boolean }[]): ModuleState[] {
+/**
+ * Combine stored rows with catalog defaults (a module added later gets its defaults) and the plan.
+ * `entitled` = modules of the clinic's plan; omitted → treated as all entitled (platform overviews).
+ */
+export function moduleStates(
+  rows: { module: string; available: boolean; enabled: boolean }[],
+  entitled?: ReadonlySet<ModuleKey>,
+): ModuleState[] {
   const byKey = new Map(rows.filter((r) => isModuleKey(r.module)).map((r) => [r.module as ModuleKey, r]));
   const base = MODULE_KEYS.map((module) => {
     const r = byKey.get(module);
     const available = r?.available ?? MODULES[module].defaultAvailable;
     const enabled = r?.enabled ?? MODULES[module].defaultEnabled;
-    return { module, available, enabled, active: available && enabled };
+    const isEntitled = entitled ? entitled.has(module) : true;
+    return { module, available, enabled, entitled: isEntitled, active: available && enabled && isEntitled };
   });
   const activeSet = new Set(base.filter((m) => m.active).map((m) => m.module));
   return base.map((m) => ({
     ...m,
     active: m.active && MODULES[m.module].requires.every((req) => activeSet.has(req as ModuleKey)),
+    lockedByPlan: m.available && m.enabled && !m.entitled,
   }));
 }
 
-export function activeModules(rows: { module: string; available: boolean; enabled: boolean }[]): Set<ModuleKey> {
-  return new Set(moduleStates(rows).filter((m) => m.active).map((m) => m.module));
+export function activeModules(
+  rows: { module: string; available: boolean; enabled: boolean }[],
+  entitled?: ReadonlySet<ModuleKey>,
+): Set<ModuleKey> {
+  return new Set(moduleStates(rows, entitled).filter((m) => m.active).map((m) => m.module));
 }
 
-/** Permissions that belong to modules which are NOT active. */
-export function blockedPermissions(active: ReadonlySet<ModuleKey>): Set<Permission> {
+/**
+ * Permissions that belong to modules which are NOT active. `keep` = permissions that stay even so
+ * (read access to records of modules that only the plan blocks).
+ */
+export function blockedPermissions(active: ReadonlySet<ModuleKey>, keep: ReadonlySet<Permission> = new Set()): Set<Permission> {
   const out = new Set<Permission>();
-  for (const k of MODULE_KEYS) if (!active.has(k)) for (const p of MODULES[k].permissions) out.add(p);
+  for (const k of MODULE_KEYS) if (!active.has(k)) for (const p of MODULES[k].permissions) if (!keep.has(p)) out.add(p);
   return out;
 }
 

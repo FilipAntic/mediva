@@ -989,7 +989,7 @@
   "platform": {
     "meta": {
       "title": "Platforma: jedan tok rada za celu ordinaciju",
-      "description": "Stomatološki informacioni sistem koji povezuje recepciju, stomatologa i vlasnika: od zakazivanja i kartona do naplate, zadataka praćenja i pregleda poslovanja."
+      "description": "MEDORA je stomatološki informacioni sistem koji povezuje recepciju, stomatologa i vlasnika: od zakazivanja i kartona do naplate, zadataka praćenja i pregleda poslovanja."
     },
     "hero": {
       "eyebrow": "Platforma",
@@ -1248,45 +1248,128 @@
   },
   "pricing": {
     "meta": {
-      "title": "Cene i program ranog pristupa",
-      "description": "MEDORA trenutno uključuje stomatološke ordinacije pojedinačno, kroz program ranog pristupa. Uslovi saradnje dogovaraju se individualno."
+      "title": "Cene: Free, Pro i Business paket",
+      "description": "Počnite besplatno sa Free paketom za stomatološke ordinacije. Pro je okvirno 12 € mesečno po ordinaciji, Business po dogovoru. Bez platne kartice za početak."
     },
     "hero": {
       "eyebrow": "Cene",
-      "title": "Cene pripremamo zajedno sa ordinacijama koje prve koriste MEDORA‑u.",
-      "lead": "MEDORA je u ranom pristupu i konačan cenovnik još ne postoji. Sa ordinacijama koje se sada uključe uslove dogovaramo pojedinačno — i zajedno proveravamo šta je ordinaciji zaista vredno."
+      "title": "Počnite besplatno. Rastite uz MEDORA‑u.",
+      "lead": "Upoznajte MEDORA‑u kroz svakodnevni rad svoje ordinacije. Počnite bez plaćanja i pređite na napredne mogućnosti kada vam zatrebaju."
     },
-    "includes": {
-      "title": "Šta uključuje rani pristup",
+    "perMonth": "mesečno po ordinaciji",
+    "forever": "zauvek, bez kartice",
+    "custom": "Po dogovoru",
+    "recommended": "Za ordinacije u punom radu",
+    "priceNote": "Okvirna cena. PDV i način plaćanja još nisu utvrđeni.",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "tagline": "Počnite da vodite ordinaciju kroz MEDORA‑u, bez početnih troškova.",
+        "audience": "Za stomatologe koji rade sami, manje ordinacije i one koje prelaze sa tabela.",
+        "features": [
+          "Kalendar i zakazivanje",
+          "Karton pacijenta i anamneza",
+          "Odontogram i planovi terapije",
+          "Posete i potpisane kliničke beleške",
+          "Dokumenti i RTG snimci"
+        ],
+        "limits": [
+          "Do 100 aktivnih pacijenata",
+          "Do 2 člana tima",
+          "Jedna lokacija",
+          "500 MB za dokumente",
+          "Bez AI diktiranja"
+        ],
+        "cta": "Počnite besplatno"
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "Sve što je potrebno za svakodnevno vođenje moderne stomatološke ordinacije.",
+        "audience": "Za ordinacije koje svakodnevno rade sa timom i žele kompletnu evidenciju.",
+        "features": [
+          "Sve iz Free paketa",
+          "Bez ograničenja broja pacijenata",
+          "Do 10 članova tima, sa ulogama i dozvolama",
+          "Naplata, uplate i saldo pacijenata",
+          "Praćenje pacijenata — automatski zadaci",
+          "Izveštaji, troškovi i izvoz za knjigovođu",
+          "AI diktiranje — do 300 minuta mesečno",
+          "10 GB za dokumente"
+        ],
+        "limits": [
+          "Jedna lokacija"
+        ],
+        "cta": "Počnite besplatno, pređite kad zatreba"
+      },
+      "business": {
+        "name": "Business",
+        "tagline": "Napredna kontrola i organizacija poslovanja za veće ordinacije i više lokacija.",
+        "audience": "Za veće timove i ordinacije na više adresa.",
+        "features": [
+          "Sve iz Pro paketa",
+          "Više lokacija sa zajedničkim kartonima",
+          "Bez ograničenja broja članova tima",
+          "50 GB za dokumente i 1.000 AI minuta mesečno",
+          "Uvođenje i prenos podataka uz naš tim"
+        ],
+        "limits": [],
+        "cta": "Razgovarajte sa nama"
+      }
+    },
+    "includedTitle": "Uključeno",
+    "limitsTitle": "Ograničenja",
+    "how": {
+      "title": "Kako funkcioniše prelazak",
       "items": [
-        "Individualno uvođenje i početno podešavanje",
-        "Obuka tima kroz vaše svakodnevne procese",
-        "Pomoć pri prenosu podataka, kada je prenos moguć",
-        "Direktna komunikacija sa MEDORA timom",
-        "Mogućnost da utičete na razvoj proizvoda"
+        {
+          "title": "Počnite na Free paketu",
+          "body": "Bez platne kartice i bez roka trajanja. Kalendar, karton i odontogram rade od prvog dana."
+        },
+        {
+          "title": "Pređite kada vam zatreba",
+          "body": "Kada dostignete ograničenje ili vam zatreba Pro mogućnost, zatražite prelazak iz aplikacije. Plaćanje još nije automatizovano — dogovaramo ga direktno."
+        },
+        {
+          "title": "Vaši podaci ostaju vaši",
+          "body": "Kada dostignete ograničenje ili pređete na niži paket, ništa se ne briše. Postojeći pacijenti i zapisi ostaju dostupni."
+        }
       ]
     },
-    "terms": {
-      "title": "Uslovi saradnje",
-      "body": "Komercijalne uslove dogovaramo pojedinačno, u zavisnosti od veličine ordinacije i obima korišćenja. Cenovnik ćemo objaviti kada bude konačan."
+    "security": "Bezbednost je ista u svakom paketu: lični nalozi, dozvole po ulozi, evidencija aktivnosti i odvojeni podaci svake ordinacije.",
+    "open": {
+      "title": "Šta još nije konačno",
+      "body": "Iznos PDV-a, način plaćanja, godišnji obračun i konačna ograničenja paketa. Objavićemo ih pre početka naplate. Cene i ograničenja na ovoj stranici su okvirni."
     },
+    "signupSoon": "Samostalna registracija se uskoro otvara. Do tada nam ostavite podatke i otvorićemo vam Free nalog.",
     "faq": [
       {
-        "q": "Zašto cene nisu objavljene?",
-        "a": "Zato što još nisu konačne. Radije dogovaramo uslove sa svakom ordinacijom nego da objavimo cenu koju ćemo uskoro menjati."
+        "q": "Da li je Free paket stvarno besplatan?",
+        "a": "Da — bez roka trajanja i bez platne kartice. Ograničen je broj pacijenata, članova tima, prostor za dokumente i dodatne mogućnosti, a ne vreme korišćenja."
       },
       {
-        "q": "Mogu li da vidim MEDORA‑u pre razgovora?",
+        "q": "Šta se dešava kada dostignem 100 pacijenata?",
+        "a": "Postojeći pacijenti i njihovi kartoni ostaju potpuno dostupni. Novog pacijenta možete dodati kada arhivirate pacijente koji više ne dolaze ili kada pređete na Pro."
+      },
+      {
+        "q": "Da li cena uključuje PDV?",
+        "a": "To još nije utvrđeno. 12 € mesečno je okvirna cena po ordinaciji; PDV, način plaćanja i eventualni godišnji obračun objavićemo pre početka naplate."
+      },
+      {
+        "q": "Šta ako pređem sa Pro na Free?",
+        "a": "Ništa se ne briše. Uplate, zadaci i drugi zapisi ostaju vidljivi, a novi unosi u Pro mogućnostima čekaju ponovni prelazak. Potpisivanje kliničkih beleški uvek ostaje dostupno."
+      },
+      {
+        "q": "Da li je bezbednost ista u svim paketima?",
+        "a": "Da. Lični nalozi, dozvole po ulozi, evidencija aktivnosti i odvajanje podataka ordinacija isti su u svakom paketu."
+      },
+      {
+        "q": "Mogu li da vidim MEDORA‑u pre registracije?",
         "a": "Da. Interaktivni demo je dostupan bez registracije, sa izmišljenim podacima."
-      },
-      {
-        "q": "Šta dogovaramo pre početka rada?",
-        "a": "Obim korišćenja, uvođenje, prenos podataka i uslove saradnje, uključujući ugovor o obradi podataka."
       }
     ],
     "cta": {
-      "title": "Prijavite ordinaciju za rani pristup.",
-      "lead": "Javićemo vam se e-mailom i dogovoriti kratak razgovor o vašoj ordinaciji. Prijava nije obavezujuća."
+      "title": "Počnite besplatno.",
+      "lead": "Free paket je dovoljan da isprobate ceo osnovni tok rada sa stvarnim pacijentima. Kada vam zatreba više, prelazak je jedan zahtev."
     }
   },
   "about": {
@@ -1903,7 +1986,8 @@
       "early": "Prijavite se za rani pristup",
       "talk": "Razgovarajte sa MEDORA timom",
       "tryDemo": "Isprobajte interaktivni demo",
-      "meet": "Upoznajte MEDORA‑u"
+      "meet": "Upoznajte MEDORA‑u",
+      "startFree": "Počnite besplatno"
     },
     "earlyBadge": "Rani pristup za privatne stomatološke ordinacije u Srbiji"
   },

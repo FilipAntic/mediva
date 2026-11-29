@@ -1,17 +1,52 @@
 "use client";
 
-import { ActionForm, FormMessage, SubmitButton, TextAreaField, TextField } from "@/components/form";
+import { ActionForm, FormMessage, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/form";
 import type { ActionState } from "@/lib/action-state";
 
 type Action = (p: ActionState, fd: FormData) => Promise<ActionState>;
 
-export function PlanForm({ action, plan, children }: { action: Action; plan: string; children: React.ReactNode }) {
+export interface PlanFormValues {
+  plan: string;
+  status: string;
+  billingPeriod: string;
+  currentPeriodEnd: string;
+  graceUntil: string;
+  note: string;
+  limits: Record<string, string>;
+}
+
+const LIMIT_FIELDS: { key: string; label: string }[] = [
+  { key: "users", label: "Članovi tima" },
+  { key: "patients", label: "Aktivni pacijenti" },
+  { key: "locations", label: "Lokacije" },
+  { key: "storageMb", label: "Prostor (MB)" },
+  { key: "aiMinutesPerMonth", label: "AI minuta mesečno" },
+];
+
+/** Manual subscription management (no payment provider yet). Blank limit = plan default, "-" = no limit. */
+export function PlanForm({ action, values, defaults, children }: { action: Action; values: PlanFormValues; defaults: Record<string, string>; children: React.ReactNode }) {
   return (
     <ActionForm action={action} className="space-y-4">
-      <TextField name="plan" label="Paket (opis)" defaultValue={plan} maxLength={40} placeholder="npr. Pilot, Osnovni, Pro" className="max-w-xs" />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <SelectField name="plan" label="Paket" defaultValue={values.plan} options={[{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }, { value: "business", label: "Business" }]} />
+        <SelectField name="status" label="Status" defaultValue={values.status} options={[{ value: "active", label: "Aktivna" }, { value: "past_due", label: "Plaćanje kasni" }, { value: "cancelled", label: "Otkazana" }]} />
+        <SelectField name="billingPeriod" label="Obračun" defaultValue={values.billingPeriod} options={[{ value: "", label: "—" }, { value: "monthly", label: "Mesečno" }, { value: "yearly", label: "Godišnje" }]} />
+        <TextField name="currentPeriodEnd" type="date" label="Plaćeno do" defaultValue={values.currentPeriodEnd} hint="Otkazana pretplata važi do ovog datuma." />
+        <TextField name="graceUntil" type="date" label="Odlaganje do" defaultValue={values.graceUntil} hint="Za status „plaćanje kasni“." />
+        <TextField name="note" label="Napomena" defaultValue={values.note} maxLength={200} />
+      </div>
+      <fieldset>
+        <legend className="mb-1 text-sm font-medium text-slate-700">Izuzeci od ograničenja paketa</legend>
+        <p className="mb-2 text-xs text-slate-500">Prazno = podrazumevano za paket, broj = posebno ograničenje, „-“ = bez ograničenja.</p>
+        <div className="grid gap-3 sm:grid-cols-5">
+          {LIMIT_FIELDS.map((f) => (
+            <TextField key={f.key} name={`limit_${f.key}`} label={f.label} defaultValue={values.limits[f.key] ?? ""} placeholder={defaults[f.key]} inputMode="numeric" />
+          ))}
+        </div>
+      </fieldset>
       {children}
       <FormMessage />
-      <SubmitButton size="sm">Sačuvaj paket i module</SubmitButton>
+      <SubmitButton size="sm">Sačuvaj paket</SubmitButton>
     </ActionForm>
   );
 }

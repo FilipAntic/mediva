@@ -28,6 +28,7 @@ export const TENANT_MODELS = new Set<string>([
   "ClinicalNoteVersion",
   "Treatment",
   "MedicalDocument",
+  "UpgradeRequest",
   "Payment",
   "AITranscription",
   "AIExtraction",

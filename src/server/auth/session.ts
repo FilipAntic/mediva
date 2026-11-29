@@ -7,6 +7,7 @@ import { resolveTenantContext } from "./tenant-context";
 import type { TenantContext } from "./context";
 import { AppError } from "../errors";
 import { prisma } from "../db/client";
+import { env } from "../env";
 import { platformContextFor, type PlatformContext } from "../services/platform";
 
 export const ACTIVE_TENANT_COOKIE = "mf_tenant";
@@ -50,7 +51,12 @@ const resolve = cache(async () => {
 export async function requireTenantContext(): Promise<TenantContext> {
   const r = await resolve();
   if (r.kind === "unauthenticated") redirect("/login");
-  if (r.kind === "no_access") redirect("/no-access");
+  if (r.kind === "no_access") {
+    // A self-registered account that hasn't created its clinic yet continues the registration.
+    const userId = await getAuthUserId();
+    if (env.signupEnabled && userId && (await prisma.membership.count({ where: { userId } })) === 0) redirect("/onboarding");
+    redirect("/no-access");
+  }
   if (r.kind === "choose") redirect("/select-clinic");
   return r.ctx;
 }

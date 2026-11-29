@@ -43,8 +43,11 @@ model Tenant {
   status       TenantStatus   @default(active)
   /// Why the clinic was suspended (platform note, shown to platform admins only).
   statusReason String?
-  /// Free-form commercial plan label set by the platform (e.g. "Pilot", "Osnovni"). Modules are the real switch.
-  plan         String?
+  /// How the clinic was created: by the platform admin or through public self-registration.
+  origin       TenantOrigin   @default(platform)
+  /// Version of the terms + data processing agreement the owner accepted at self-registration.
+  termsVersion    String?
+  termsAcceptedAt DateTime?   @db.Timestamptz(3)
   createdAt    DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
 
@@ -78,6 +81,8 @@ model Tenant {
   modules          TenantModule[]
   locations        Location[]
   expenses         Expense[]
+  subscription     Subscription?
+  upgradeRequests  UpgradeRequest[]
 }
 
 model TenantSettings {
@@ -1113,4 +1118,92 @@ model Lead {
 
   @@index([createdAt])
   @@index([ipHash, createdAt])
+}
+
+enum TenantOrigin {
+  platform
+  self_signup
+}
+
+enum PlanKey {
+  free
+  pro
+  business
+}
+
+enum SubscriptionStatus {
+  active
+  past_due
+  cancelled
+}
+
+enum BillingPeriod {
+  monthly
+  yearly
+}
+
+/// The clinic's commercial plan. What a plan includes (modules + limits) lives in the plan catalog in code
+/// (src/server/plans.ts), plus optional per-clinic overrides. Payments are NOT integrated: the platform admin
+/// changes plans manually; `provider`/`providerRef` are reserved for a future payment integration.
+model Subscription {
+  tenantId          String             @id @db.Uuid
+  plan              PlanKey            @default(free)
+  status            SubscriptionStatus @default(active)
+  billingPeriod     BillingPeriod?
+  startedAt         DateTime           @default(now()) @db.Timestamptz(3)
+  /// End of the paid period. A cancelled subscription keeps its plan until then.
+  currentPeriodEnd  DateTime?          @db.Timestamptz(3)
+  cancelledAt       DateTime?          @db.Timestamptz(3)
+  /// past_due keeps the plan until this moment (grace period).
+  graceUntil        DateTime?          @db.Timestamptz(3)
+  /// Per-clinic exceptions, e.g. {"limits":{"patients":300}}. Validated in code; unknown keys are ignored.
+  overrides         Json?
+  note              String?
+  provider          String?
+  providerRef       String?
+  updatedById       String?            @db.Uuid
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+enum UpgradeRequestStatus {
+  open
+  handled
+  dismissed
+}
+
+/// "Pređite na Pro" from inside the app. Handled by the platform admin (no automated payment yet).
+model UpgradeRequest {
+  id            String               @id @default(uuid()) @db.Uuid
+  tenantId      String               @db.Uuid
+  plan          PlanKey
+  /// Which limit or feature prompted the request (e.g. "patients", "ai_dictation"). Never patient data.
+  trigger       String?
+  message       String?
+  status        UpgradeRequestStatus @default(open)
+  requestedById String               @db.Uuid
+  handledById   String?              @db.Uuid
+  handledAt     DateTime?            @db.Timestamptz(3)
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([status, createdAt])
+}
+
+/// Product analytics (activation funnel). Event names and counters only — never patient names, notes or
+/// any health data. Written by server code with an explicit tenantId (nullable for pre-clinic events).
+model ProductEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  event     String
+  tenantId  String?  @db.Uuid
+  userId    String?  @db.Uuid
+  props     Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([event, createdAt])
+  @@index([tenantId, event])
 }

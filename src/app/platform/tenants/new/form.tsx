@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActionForm, CheckboxField, FormMessage, SubmitButton, TextField } from "@/components/form";
+import { ActionForm, SelectField, CheckboxField, FormMessage, SubmitButton, TextField } from "@/components/form";
 import { onboardTenantAction } from "../../actions";
 
 /** "Stomatološka ordinacija Osmeh" → "osmeh"-like slug suggestion (Latin, no diacritics). */
@@ -30,7 +30,7 @@ export function NewTenantForm({ modules }: { modules: React.ReactNode }) {
             onChange={(e) => { setTouched(true); setSlug(e.target.value.toLowerCase()); }}
             hint="Mala slova, cifre i crtica. Koristi se interno i za buduću web adresu."
           />
-          <TextField name="plan" label="Paket (opis)" maxLength={40} placeholder="npr. Pilot, Osnovni, Pro" />
+          <SelectField name="plan" label="Paket" defaultValue="free" options={[{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }, { value: "business", label: "Business" }]} />
         </div>
       </section>
       <section className="space-y-4">

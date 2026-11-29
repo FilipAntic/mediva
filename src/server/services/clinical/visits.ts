@@ -10,6 +10,7 @@ import { requirePatient } from "./common";
 import { assertExtractionForVisit } from "./dictation";
 import { z } from "zod";
 import { resolveLocationId } from "../locations";
+import { trackFirst } from "../../analytics";
 
 // ── Visits ───────────────────────────────────────────────────────────────────
 
@@ -87,7 +88,7 @@ export async function startVisit(ctx: TenantContext, patientId: string, raw: unk
   // A visit from an appointment happens where the appointment is; otherwise at the user's current location.
   const locationId = appointment ? appointment.locationId : await resolveLocationId(ctx, input.locationId);
 
-  return db.$transaction(async (tx) => {
+  const visit = await db.$transaction(async (tx) => {
     const visit = await tx.visit.create({
       data: { tenantId: ctx.tenantId, patientId, providerId: provider.id, appointmentId: appointment?.id ?? null, locationId, createdById: ctx.userId, startedAt: now },
     });
@@ -102,6 +103,8 @@ export async function startVisit(ctx: TenantContext, patientId: string, raw: unk
     await audit(ctx, { action: "visit.started", entityType: "Visit", entityId: visit.id, metadata: { patientId, appointmentId: appointment?.id ?? null } }, tx);
     return visit;
   });
+  await trackFirst("first_visit_recorded", ctx.tenantId, ctx.userId);
+  return visit;
 }
 
 /** Close a visit. Requires all notes to be signed. Completes the linked appointment if in progress. */

@@ -9,6 +9,8 @@ import { TENANT_MODELS } from "@/server/db/tenant-db";
 const DELIBERATE_EXCEPTIONS = new Set([
   "AuditLog",     // written via audit()/auditSystem() with explicit tenantId; tenantId is nullable (platform events)
   "TenantModule", // read by the context resolver / platform service with explicit tenantId
+  "Subscription", // read by the context resolver / platform service with explicit tenantId; written by the platform
+  "ProductEvent", // analytics written by server code with explicit (nullable) tenantId; no patient data
 ]);
 
 describe("tenant scoping", () => {
