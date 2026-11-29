@@ -1,39 +1,43 @@
-import { getTranslations } from "next-intl/server";
-import { ArrowRight, CalendarDays, Check, ChartColumn, ListChecks, ShieldCheck, Stethoscope } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ArrowRight, Check, FileText, Mic, PenLine, ShieldCheck, Sparkles, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { ProductScreen, ScreenBody, type ScreenKey } from "@/components/product/screens";
+import { FEATURES } from "@/content/modules";
+import type { Locale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { ScreenFrame } from "@/components/product/screens/frame";
 import { ShowcaseTabs } from "./showcase-tabs";
 import { Faq } from "./faq";
 
 type Item = { title: string; body: string };
 
-/** Section 2 — the central promise: one connected workflow, four outcomes. */
-export async function PromiseSection() {
-  const t = await getTranslations("home.promise");
-  const cards = t.raw("cards") as Item[];
-  const icons = [CalendarDays, Stethoscope, ListChecks, ChartColumn];
+/** Section 2 — everyday problems and what changes: concrete situations instead of a module list. */
+export async function ProblemsSection() {
+  const t = await getTranslations("home.problems");
+  const items = t.raw("items") as { problem: string; solution: string }[];
   return (
     <Section tone="white">
-      <SectionHeading eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
-      <Stagger as="ol" className="mt-12 grid gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c, i) => {
-          const I = icons[i];
-          return (
-            <StaggerItem as="li" key={c.title} className="relative bg-white p-6">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-clinical text-navy"><I className="size-5" aria-hidden /></span>
-                <span className="font-display text-sm font-bold tabular-nums text-teal-ink">0{i + 1}</span>
-              </div>
-              <h3 className="mt-5 text-lg font-bold">{c.title}</h3>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{c.body}</p>
-            </StaggerItem>
-          );
-        })}
+      <SectionHeading eyebrow={t("eyebrow")} title={t("title")} />
+      <Stagger as="ul" className="mt-12 divide-y divide-line overflow-hidden rounded-panel border border-line">
+        {items.map((it) => (
+          <StaggerItem as="li" key={it.problem} className="grid md:grid-cols-2">
+            <div className="flex gap-3 bg-canvas/60 p-5 md:p-6">
+              <X className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+              <p><span className="sr-only">{t("before")}: </span><span className="text-[0.9375rem] leading-relaxed text-muted">{it.problem}</span></p>
+            </div>
+            <div className="flex gap-3 bg-white p-5 md:p-6">
+              <Check className="mt-0.5 size-4 shrink-0 text-teal-ink" aria-hidden />
+              <p><span className="sr-only">{t("after")}: </span><span className="text-[0.9375rem] font-medium leading-relaxed text-ink">{it.solution}</span></p>
+            </div>
+          </StaggerItem>
+        ))}
       </Stagger>
+      <div aria-hidden className="mt-3 hidden grid-cols-2 px-1 text-xs font-semibold uppercase tracking-wider text-muted md:grid">
+        <span>{t("before")}</span><span className="pl-1 text-teal-ink">{t("after")}</span>
+      </div>
     </Section>
   );
 }
@@ -58,63 +62,155 @@ export async function ShowcaseSection() {
     <Section tone="canvas" id="prikaz">
       <SectionHeading eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
       <div className="mt-12"><ShowcaseTabs label={t("label")} items={items} screens={screens} /></div>
+      <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Link href="/demo" className="inline-flex items-center gap-1.5 font-semibold text-teal-ink hover:underline">{t("demoLink")} <ArrowRight className="size-4" aria-hidden /></Link>
+        <span className="text-sm text-muted">{t("demoNote")}</span>
+      </p>
     </Section>
   );
 }
 
-/** Section 4 — AI documentation (practical, human confirms; simulation labelled where interactive). */
+/** Section 4 — AI documentation as a visible pipeline: speech → transcript → draft → dentist's review and signature. */
 export async function VoiceSection() {
   const t = await getTranslations("home.voice");
+  const sv = await getTranslations("screens.voice");
   const b = await getTranslations("brand");
-  const steps = t.raw("steps") as string[];
+  const stages = t.raw("stages") as { label: string; title: string }[];
+  const fields = ["tooth", "procedure", "medication", "followUp"] as const;
+  const icons = [Mic, FileText, Sparkles, PenLine];
+  const card = "flex flex-col rounded-card border border-line bg-white p-4 shadow-soft";
+  const head = (i: number) => {
+    const I = icons[i];
+    return (
+      <div className="mb-3 flex items-center gap-2">
+        <span className="flex size-7 items-center justify-center rounded-full bg-navy text-white"><I className="size-3.5" aria-hidden /></span>
+        <span className="text-xs font-bold uppercase tracking-wider text-teal-ink">{i + 1}. {stages[i].label}</span>
+      </div>
+    );
+  };
   return (
-    <Section tone="white">
-      <div className="grid gap-14 lg:grid-cols-[1fr_1.05fr] lg:items-center">
-        <div>
-          <SectionHeading eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
-          <ol className="mt-8 space-y-3">
-            {steps.map((s, i) => (
-              <li key={s} className="flex items-center gap-3.5">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-navy font-display text-xs font-bold text-white">{i + 1}</span>
-                <span className="text-[0.9375rem] font-medium text-ink">{s}</span>
-              </li>
+    <Section tone="white" id="ai-diktiranje">
+      <SectionHeading eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <Stagger as="ol" aria-label={t("visualLabel")} className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <StaggerItem as="li" className={card}>
+          {head(0)}
+          <p className="text-sm font-semibold text-ink">{stages[0].title}</p>
+          <blockquote className="mt-3 rounded-lg bg-navy p-3 text-sm font-medium leading-relaxed text-white">„{sv("quote")}“</blockquote>
+        </StaggerItem>
+        <StaggerItem as="li" className={card}>
+          {head(1)}
+          <p className="text-sm font-semibold text-ink">{stages[1].title}</p>
+          <p className="mt-3 rounded-lg border border-dashed border-line-strong bg-canvas p-3 font-mono text-[0.8125rem] leading-relaxed text-muted">{t("transcript")}</p>
+        </StaggerItem>
+        <StaggerItem as="li" className={card}>
+          {head(2)}
+          <p className="text-sm font-semibold text-ink">{stages[2].title}</p>
+          <dl className="mt-3 flex-1 divide-y divide-line rounded-lg border border-line text-[0.8125rem]">
+            {fields.map((f) => (
+              <div key={f} className="grid grid-cols-[5.5rem_1fr] gap-2 px-3 py-2">
+                <dt className="text-muted">{sv(`fields.${f}`)}</dt>
+                <dd><span className="block font-semibold text-ink">{sv(`values.${f}`)}</span><span className="block text-[0.6875rem] italic text-muted">{sv("source")}: „{sv(`sources.${f}`)}“</span></dd>
+              </div>
             ))}
-          </ol>
-          <p className="mt-6 flex gap-2 text-sm leading-relaxed text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-ink" aria-hidden />{b("aiDisclaimer")}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href={{ pathname: "/demo", hash: "voice" }} className={buttonVariants()}>{t("cta")} <ArrowRight /></Link>
-            <span className="text-xs text-muted">{b("simulation")}</span>
-          </div>
+          </dl>
+          <p className="mt-2 rounded-md bg-amber-soft px-2 py-1 text-[0.6875rem] font-semibold text-amber-ink">{sv("status")}</p>
+        </StaggerItem>
+        <StaggerItem as="li" className={card}>
+          {head(3)}
+          <p className="text-sm font-semibold text-ink">{stages[3].title}</p>
+          <ul className="mt-3 flex-1 space-y-2">
+            {(t.raw("review") as string[]).map((r) => <li key={r} className="flex gap-2 text-sm text-ink"><Check className="mt-0.5 size-4 shrink-0 text-teal-ink" aria-hidden />{r}</li>)}
+          </ul>
+          <p className="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">{t("signed")}</p>
+        </StaggerItem>
+      </Stagger>
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+        <ul className="space-y-2.5">
+          {[b("aiDisclaimer"), ...(t.raw("notes") as string[])].map((n) => (
+            <li key={n} className="flex gap-2 text-sm leading-relaxed text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-ink" aria-hidden />{n}</li>
+          ))}
+        </ul>
+        <div className="lg:text-right">
+          <Link href={{ pathname: "/demo", hash: "voice" }} className={buttonVariants()}>{t("cta")} <ArrowRight /></Link>
+          <p className="mt-2 text-xs text-muted">{t("simulation")}</p>
         </div>
-        <Reveal><ProductScreen k="voice" label={t("visualLabel")} sidebar={false} /></Reveal>
       </div>
     </Section>
   );
 }
 
-/** Section 5 — patient follow-up. */
+type BoardRow = { patient: string; reason: string; next: string; owner?: string; status: "pending" | "assigned" | "contacted" | "closedAuto"; priority: "high" | "normal" | "low" };
+
+/** Section 5 — follow-up: what lands on the list, a realistic task board, and who does what (system vs team vs not automatic). */
 export async function FollowupSection() {
   const t = await getTranslations("home.followup");
-  const items = t.raw("items") as Item[];
+  const s = await getTranslations("screens");
+  const locale = (await getLocale()) as Locale;
+  const board = t.raw("board") as { title: string; open: string; columns: string[]; rows: BoardRow[]; status: Record<string, string>; priority: Record<string, string>; unassigned: string; note: string };
+  const how = t.raw("how") as Item[];
+  const fu = FEATURES.find((f) => f.key === "followUp")!;
+  const statusCls: Record<BoardRow["status"], string> = {
+    pending: "bg-canvas text-muted ring-line-strong",
+    assigned: "bg-clinical text-navy ring-navy/15",
+    contacted: "bg-amber-soft text-amber-ink ring-amber-200",
+    closedAuto: "bg-teal/10 text-teal-ink ring-teal/25",
+  };
+  const prioCls = { high: "bg-red-600", normal: "bg-navy/40", low: "bg-line-strong" };
   return (
-    <Section tone="clinical">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+    <Section tone="clinical" id="pracenje">
+      <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-end">
+        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
         <div>
-          <SectionHeading eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
-          <ul className="mt-8 space-y-4">
-            {items.map((it) => (
-              <li key={it.title} className="flex gap-3">
-                <Check className="mt-1 size-4 shrink-0 text-teal-ink" aria-hidden />
-                <span><span className="block font-semibold text-ink">{it.title}</span><span className="block text-[0.9375rem] leading-relaxed text-muted">{it.body}</span></span>
-              </li>
-            ))}
+          <p className="text-sm font-bold text-ink">{t("reasonsTitle")}</p>
+          <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {(t.raw("reasons") as string[]).map((r) => <li key={r} className="flex gap-2 text-[0.9375rem] leading-snug text-ink"><Check className="mt-0.5 size-4 shrink-0 text-teal-ink" aria-hidden />{r}</li>)}
           </ul>
         </div>
-        <Reveal className="space-y-4">
-          <ProductScreen k="followup" label={t("visualLabel")} />
-          <p className="rounded-lg border border-amber-200/70 bg-amber-soft px-4 py-3 text-sm leading-relaxed text-amber-ink">{t("note")}</p>
-        </Reveal>
       </div>
+
+      <Reveal className="mt-10">
+        <figure aria-label={t("visualLabel")} className="overflow-hidden rounded-panel border border-line bg-white shadow-lift">
+          <div className="flex items-center justify-between gap-3 border-b border-line bg-canvas/70 px-4 py-2.5">
+            <span className="flex items-center gap-2 text-sm font-bold text-ink">{board.title}<span className="whitespace-nowrap rounded-full bg-navy px-2 py-0.5 text-[0.6875rem] font-semibold text-white">{board.open}</span></span>
+            <span className="whitespace-nowrap rounded-full bg-amber-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-amber-ink">{s("fictional")}</span>
+          </div>
+          <table className="w-full text-left text-sm">
+            <thead className="hidden border-b border-line text-xs font-semibold uppercase tracking-wider text-muted md:table-header-group">
+              <tr>{board.columns.map((c) => <th key={c} scope="col" className="px-4 py-2.5 font-semibold">{c}</th>)}</tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {board.rows.map((r) => (
+                <tr key={r.patient} className={cn("grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 px-4 py-3 md:table-row md:p-0", r.status === "closedAuto" && "bg-canvas/50")}>
+                  <td className="md:px-4 md:py-3">
+                    <span className="flex items-center gap-2 font-semibold text-ink">
+                      <span className={cn("size-2 shrink-0 rounded-full", prioCls[r.priority])} title={board.priority[r.priority]} aria-hidden />
+                      <span className={cn(r.status === "closedAuto" && "text-muted line-through decoration-line-strong")}>{r.patient}</span>
+                      <span className="sr-only">({board.priority[r.priority]})</span>
+                    </span>
+                  </td>
+                  <td className="col-span-2 row-start-2 text-muted md:px-4 md:py-3">{r.reason}</td>
+                  <td className="col-span-2 row-start-3 font-medium text-ink md:px-4 md:py-3"><span className="mr-1 text-muted md:hidden">→</span>{r.next}</td>
+                  <td className="col-span-2 row-start-4 text-xs text-muted md:px-4 md:py-3 md:text-sm">{r.owner || <span className="italic">{board.unassigned}</span>}</td>
+                  <td className="col-start-2 row-start-1 md:px-4 md:py-3">
+                    <span className={cn("inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1", statusCls[r.status])}>{board.status[r.status]}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <figcaption className="border-t border-line bg-canvas/50 px-4 py-2.5 text-xs leading-relaxed text-muted">{board.note}</figcaption>
+        </figure>
+      </Reveal>
+
+      <ul className="mt-10 grid gap-6 md:grid-cols-3">
+        {how.map((h, i) => (
+          <li key={h.title} className={cn("rounded-card border p-5", i === 2 ? "border-amber-200/70 bg-amber-soft/60" : "border-line bg-white")}>
+            <h3 className={cn("text-base font-bold", i === 2 ? "text-amber-ink" : "text-ink")}>{h.title}</h3>
+            <p className={cn("mt-2 text-[0.9375rem] leading-relaxed", i === 2 ? "text-amber-ink" : "text-muted")}>{h.body}</p>
+          </li>
+        ))}
+      </ul>
+      <Link href={{ pathname: "/features/[slug]", params: { slug: fu.slug[locale] } }} className="mt-8 inline-flex items-center gap-1.5 font-semibold text-teal-ink hover:underline">{t("cta")} <ArrowRight className="size-4" aria-hidden /></Link>
     </Section>
   );
 }
@@ -182,7 +278,7 @@ export async function TrustSection({ tone = "white" }: { tone?: "white" | "canva
   );
 }
 
-/** Section 9 — early access. */
+/** Early access: the main conversion point. */
 export async function EarlyAccessSection() {
   const t = await getTranslations("home.early");
   const b = await getTranslations("brand");

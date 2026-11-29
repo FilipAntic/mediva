@@ -6,7 +6,7 @@ import { faqLd, organizationLd, softwareLd, websiteLd } from "@/lib/structured-d
 import { JsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/marketing/hero";
 import {
-  BusinessSection, DentalSection, EarlyAccessSection, FollowupSection, HomeFaq, PromiseSection, ShowcaseSection, TrustSection, VoiceSection,
+  BusinessSection, DentalSection, EarlyAccessSection, FollowupSection, HomeFaq, ProblemsSection, ShowcaseSection, TrustSection, VoiceSection,
 } from "@/components/marketing/home-sections";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
@@ -24,10 +24,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
     <>
       <JsonLd data={[organizationLd(brand("description")), websiteLd(locale), softwareLd(locale, brand("description")), faqLd(faq)]} />
       <Hero />
-      <PromiseSection />
+      <ProblemsSection />
       <ShowcaseSection />
-      <VoiceSection />
       <FollowupSection />
+      <VoiceSection />
       <BusinessSection />
       <DentalSection />
       <TrustSection tone="canvas" />

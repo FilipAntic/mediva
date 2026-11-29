@@ -139,41 +139,17 @@
   "home": {
     "meta": {
       "title": "MEDORA — dental practice management software",
-      "description": "Scheduling, dental records and odontogram, AI voice dictation, patient follow-up and finances — connected in one system for your dental practice."
+      "description": "Dental practice software: scheduling, digital patient records and odontogram, AI dictation, patient follow-up and billing — connected in one system."
     },
     "hero": {
-      "eyebrow": "Dental practice management software",
-      "title": "Everything your dental practice runs on. Connected in one system.",
-      "lead": "From scheduling and dental records to AI dictation, patient follow-up and finances — MEDORA connects the daily work of your practice, so you spend less time on admin and see more clearly how the practice is doing.",
-      "visualLabel": "The MEDORA application: a practice's daily calendar and a patient record with fictional data"
-    },
-    "promise": {
-      "eyebrow": "One system. Connected work.",
-      "title": "From the first appointment to the finished treatment — without scattered information.",
-      "lead": "Scheduling, the patient record, the treatment plan, billing and follow-up tasks are part of the same workflow. When one step is done, the next one is already visible to the team.",
-      "cards": [
-        {
-          "title": "Organize the practice.",
-          "body": "Appointments, patients, staff and locations in one overview."
-        },
-        {
-          "title": "Document every visit.",
-          "body": "Keep dental records, the odontogram and treatment plans, with AI-assisted dictation."
-        },
-        {
-          "title": "Follow up on next steps.",
-          "body": "Turn check-ups, missed appointments and unfinished treatment into clear tasks."
-        },
-        {
-          "title": "Understand the business.",
-          "body": "Track collections, outstanding balances, expenses and results."
-        }
-      ]
+      "title": "Run your practice. Don't let the paperwork run you.",
+      "lead": "Patients, appointments, records, billing and treatment follow-up — connected in one system. MEDORA helps your team cut repetitive administration and see the practice's daily work more clearly.",
+      "visualLabel": "MEDORA application: the practice's daily calendar and a patient record with fictional data"
     },
     "showcase": {
-      "eyebrow": "What MEDORA looks like",
-      "title": "Meet your practice's workspace.",
-      "lead": "MEDORA brings together what the front desk, the dentist and the owner need — with a view tailored to each role.",
+      "eyebrow": "A connected workflow",
+      "title": "From appointment to payment — one patient, one system.",
+      "lead": "The front desk, dentists and the owner work in the same system, and everyone sees what their role needs. These are the screens one patient passes through.",
       "label": "Application screens",
       "items": {
         "calendar": {
@@ -206,50 +182,148 @@
           "title": "Your practice's numbers, without spreadsheets",
           "body": "Collections, services performed, expenses and receivables for any period, by dentist and location."
         }
-      }
+      },
+      "demoLink": "Try these screens in the interactive demo",
+      "demoNote": "No sign-up, fictional data."
     },
     "voice": {
       "eyebrow": "AI voice dictation",
-      "title": "Less typing after each patient. Tidier clinical records.",
-      "lead": "The dentist says what was done during the visit. MEDORA turns the dictation into a structured draft note, shows the source of each recognized detail and leaves the dentist to review and confirm everything.",
-      "steps": [
-        "The dentist dictates the visit.",
-        "MEDORA creates a transcript.",
-        "The details are organized into structured fields.",
-        "The dentist reviews and corrects the draft.",
-        "A signature confirms the final record."
+      "title": "From speech to structured documentation.",
+      "lead": "After a procedure the dentist says what was done. MEDORA creates a transcript and turns it into a structured note draft. The draft doesn't become part of the record until the dentist checks, corrects and signs it.",
+      "stages": [
+        {
+          "label": "Speech",
+          "title": "The dentist dictates in Serbian"
+        },
+        {
+          "label": "Transcript",
+          "title": "Recognised text"
+        },
+        {
+          "label": "Draft",
+          "title": "Fields with their source in the dictation"
+        },
+        {
+          "label": "Review and sign",
+          "title": "The dentist decides"
+        }
       ],
-      "cta": "See AI dictation",
-      "visualLabel": "A draft note created from dictation, with the source of every field"
+      "transcript": "zub trideset šest urađeno čišćenje kanala ispiranje i postavljen privremeni lek kontrola za sedam dana",
+      "review": [
+        "Corrects fields that are wrong",
+        "Adds what is missing",
+        "Signs the note — only then does it enter the record"
+      ],
+      "signed": "A signed note is marked as created with AI assistance.",
+      "notes": [
+        "AI can mishear a word or a tooth number. That's why every field shows the part of the dictation it came from, and a field with no basis in the dictation stays empty.",
+        "MEDORA does not store the audio. The recording is processed by an external speech-recognition service under its own terms."
+      ],
+      "simulation": "The example on this page is prepared in advance. In the demo, dictation is simulated — the microphone is not used.",
+      "cta": "Try the dictation simulation",
+      "visualLabel": "Four steps: dictation, transcript, structured note draft and the dentist's signature"
     },
     "followup": {
       "eyebrow": "Patient follow-up",
-      "title": "Care doesn't end when the patient leaves the chair.",
-      "lead": "A check-up, a missed appointment or unfinished treatment is easily lost among daily tasks. MEDORA turns these situations into tasks the team can track.",
-      "items": [
+      "title": "No treatment should slip out of sight.",
+      "lead": "Every day MEDORA checks appointments, treatment plans and check-ups and builds a list of patients you should contact. The front desk doesn't need a separate notebook or to remember who cancelled.",
+      "reasonsTitle": "Who MEDORA puts on the list",
+      "reasons": [
+        "Patients who missed an appointment and have no new one",
+        "Patients who cancelled and haven't rebooked",
+        "Unfinished treatment plans with nothing booked",
+        "Check-ups the dentist set in a signed note",
+        "Routine check-ups, at an interval the practice sets",
+        "Balances older than two weeks"
+      ],
+      "how": [
         {
-          "title": "Missed appointment",
-          "body": "The patient didn't come and has no new appointment — a high-priority task waits for the front desk."
+          "title": "Automatically, in MEDORA",
+          "body": "Once a day, and whenever staff refresh the list, MEDORA creates internal tasks with a reason and priority. A system task closes itself when the reason goes away: the patient books or comes in, the plan has no open items, or the balance is paid."
         },
         {
-          "title": "Check-up set by the dentist",
-          "body": "The date from the signed note becomes a task a few days before it's due."
+          "title": "The team's work",
+          "body": "A staff member picks up or assigns the task, calls the patient and records the outcome. Tasks entered manually are also closed manually."
         },
         {
-          "title": "Unfinished treatment plan",
-          "body": "A plan with no activity for two weeks and no upcoming appointment."
-        },
-        {
-          "title": "Task assigned to the front desk",
-          "body": "Tasks are assigned to a colleague, who is notified in the application."
-        },
-        {
-          "title": "Contact history and outcome",
-          "body": "Every call is recorded with its outcome. When the patient books, the task closes by itself."
+          "title": "What doesn't happen automatically",
+          "body": "MEDORA does not send messages to patients. It prepares a message draft without medical details, and a staff member checks and sends it. Automatic SMS, Viber and e-mail sending is in development."
         }
       ],
-      "note": "Automatic SMS, Viber and e-mail sending is in development. Today MEDORA prepares a short message draft without medical details, and a staff member sends it.",
-      "visualLabel": "Follow-up task list with priority, due date and owner"
+      "board": {
+        "title": "Follow-up tasks",
+        "open": "Open (5)",
+        "columns": [
+          "Patient",
+          "Reason",
+          "Next step",
+          "Assigned",
+          "Status"
+        ],
+        "rows": [
+          {
+            "patient": "Stefan Marković",
+            "reason": "Missed appointment yesterday, nothing booked",
+            "next": "Call and offer a slot",
+            "owner": "Ana",
+            "status": "assigned",
+            "priority": "high"
+          },
+          {
+            "patient": "Jelena Stanković",
+            "reason": "Check-up in 7 days, per Dr Kovačević's note",
+            "next": "Book the check-up",
+            "owner": "Ana",
+            "status": "contacted",
+            "priority": "normal"
+          },
+          {
+            "patient": "Nina Popović",
+            "reason": "Treatment plan: 2 open items, nothing booked",
+            "next": "Agree next treatment step",
+            "status": "pending",
+            "priority": "normal"
+          },
+          {
+            "patient": "Milan Ilić",
+            "reason": "Cancelled, hasn't rebooked",
+            "next": "Call the patient",
+            "owner": "Milica",
+            "status": "assigned",
+            "priority": "normal"
+          },
+          {
+            "patient": "Nemanja Kostić",
+            "reason": "Routine check-up, last visit 7 months ago",
+            "next": "Invite for a check-up",
+            "status": "pending",
+            "priority": "low"
+          },
+          {
+            "patient": "Ivana Đorđević",
+            "reason": "Missed appointment",
+            "next": "Patient booked a new appointment",
+            "owner": "Ana",
+            "status": "closedAuto",
+            "priority": "normal"
+          }
+        ],
+        "status": {
+          "pending": "Waiting",
+          "assigned": "Assigned",
+          "contacted": "Contacted",
+          "closedAuto": "Closed automatically"
+        },
+        "priority": {
+          "high": "High priority",
+          "normal": "Normal priority",
+          "low": "Low priority"
+        },
+        "unassigned": "unassigned",
+        "note": "Fictional data. The dentist sets the check-up date; MEDORA only turns it into a task. The team decides who to contact and how."
+      },
+      "cta": "How patient follow-up works",
+      "visualLabel": "Follow-up task list: patient, reason, next step, owner and status"
     },
     "business": {
       "eyebrow": "Business overview",
@@ -278,24 +352,12 @@
           "body": "Items per tooth with price and status, linked to visits."
         },
         {
-          "title": "Clinical history",
-          "body": "Visits and signed notes, with every version of a correction."
-        },
-        {
           "title": "Images and documents",
           "body": "X-rays, photos and consents attached to the patient record."
         },
         {
           "title": "Dentist and chair scheduling",
           "body": "Booking that accounts for both the dentist and the chair."
-        },
-        {
-          "title": "Patient balances",
-          "body": "Services and payments, always with the exact amount owed."
-        },
-        {
-          "title": "Check-ups set by the dentist",
-          "body": "The date in the note becomes a task for the front desk."
         }
       ],
       "cta": "See the solution for dentists"
@@ -318,7 +380,7 @@
         },
         {
           "title": "Activity records",
-          "body": "Views of records and medical history, changes and exports are logged with time and user. The log cannot be altered."
+          "body": "Views of records and medical history, changes and exports are logged with time and user. The database blocks editing and deleting these entries."
         },
         {
           "title": "Each practice's data kept separate",
@@ -340,6 +402,30 @@
     },
     "faq": {
       "title": "Frequently asked questions"
+    },
+    "problems": {
+      "eyebrow": "Everyday practice",
+      "title": "Where a practice loses time — and what MEDORA changes.",
+      "before": "Today",
+      "after": "With MEDORA",
+      "items": [
+        {
+          "problem": "Appointments live in one program, records in another, and balances in a notebook.",
+          "solution": "Appointments, visits, records and billing are connected. A service recorded in a visit shows up in the patient's balance straight away."
+        },
+        {
+          "problem": "A patient who missed an appointment is forgotten until they call.",
+          "solution": "Missed and cancelled appointments without a new booking become tasks for the front desk."
+        },
+        {
+          "problem": "The note after an appointment is written in a hurry at the end of the day.",
+          "solution": "The dentist dictates the visit and MEDORA prepares a structured draft for them to check and sign."
+        },
+        {
+          "problem": "Answering \"who still owes us\" means going through spreadsheets.",
+          "solution": "Collections, balances and expenses are visible by period, dentist and location."
+        }
+      ]
     }
   },
   "faq": {
@@ -679,7 +765,7 @@
       "voiceDocumentation": {
         "meta": {
           "title": "AI voice documentation for dentists",
-          "description": "Dictate the visit in Serbian: MEDORA prepares a structured draft note showing the source of every field. The dentist reviews and signs. Audio is not stored."
+          "description": "Dictate a visit in Serbian: MEDORA prepares a structured note draft with a source for every field. The dentist checks and signs. MEDORA does not store the audio."
         },
         "name": "AI voice dictation",
         "h1": "From a spoken note to structured documentation.",
@@ -721,7 +807,7 @@
           },
           {
             "q": "Is the voice recording stored?",
-            "a": "No. The recording is used only for speech recognition and is not stored in MEDORA."
+            "a": "MEDORA does not store the recording: it is processed in memory and passed to an external speech-recognition service, which processes it under its own terms. Only the transcript and the note draft are kept."
           }
         ],
         "cta": {
@@ -754,7 +840,7 @@
           },
           {
             "title": "Tasks close themselves",
-            "body": "When the patient books, comes in or pays, the task closes without manual work."
+            "body": "A system task closes itself when the reason goes away: the patient books or comes in, the plan has no open items, or the balance is paid. The check runs once a day and whenever staff refresh the list. Tasks entered manually are closed manually."
           }
         ],
         "useCase": "A patient didn't come to the second stage of root canal treatment. The next morning the front desk sees a high-priority task, calls the patient and records the outcome. When the patient books a new appointment, the task closes.",
@@ -1167,18 +1253,17 @@
     },
     "hero": {
       "eyebrow": "Pricing",
-      "title": "Start with MEDORA through early access.",
-      "lead": "MEDORA currently onboards dental practices one at a time. Before we start, we agree on the scope of use, onboarding and terms."
+      "title": "We're setting prices together with the first practices that use MEDORA.",
+      "lead": "MEDORA is in early access and there is no final price list yet. With practices that join now we agree terms individually — and check together what is genuinely worth it for the practice."
     },
     "includes": {
       "title": "What early access includes",
       "items": [
-        "Individual onboarding",
-        "Initial practice setup",
-        "Team introduction and training",
-        "Data migration assessment",
-        "Direct communication with the MEDORA team",
-        "A chance to shape the product"
+        "Individual onboarding and initial setup",
+        "Team training around your daily processes",
+        "Help with data migration, where migration is possible",
+        "Direct contact with the MEDORA team",
+        "A say in how the product develops"
       ]
     },
     "terms": {
@@ -1200,8 +1285,8 @@
       }
     ],
     "cta": {
-      "title": "Talk to us about early access terms.",
-      "lead": "We'll reply by e-mail and arrange a short call."
+      "title": "Apply for early access.",
+      "lead": "We'll reply by e-mail and arrange a short conversation about your practice. Applying is not binding."
     }
   },
   "about": {
@@ -1631,7 +1716,7 @@
       "reset": "Start again",
       "disclaimer": "AI does not diagnose. The draft is always reviewed and signed by the dentist.",
       "steps": [
-        "Recording",
+        "Dictation",
         "Transcript",
         "Draft",
         "Approval"
@@ -1661,10 +1746,10 @@
       "items": {
         "dashboard": "Today's overview, follow-up tasks and collections over the last 7 days",
         "calendar": "Daily and weekly calendar, with appointment details",
-        "patient": "Patient record: overview, visits, treatment plan, documents and finances",
-        "odontogram": "Odontogram — pick a tooth and see its findings",
+        "patient": "Overview, visits, treatment plan, documents and finances",
+        "odontogram": "Select a tooth and see its findings and history",
         "voice": "AI dictation simulation, from dictation to signature",
-        "insights": "Business questions answered from the demo data"
+        "insights": "A preview of the planned AI business assistant — answers are predefined calculations on the demo data"
       }
     },
     "loadingSlow": "The demo is taking longer than usual to load…",
@@ -1806,7 +1891,7 @@
   "brand": {
     "tagline": "Healthcare, connected intelligently.",
     "description": "MEDORA connects the daily work of a dental practice — from scheduling and patient records to AI documentation, patient follow-up and finances.",
-    "promise": "Less admin. More control over your practice.",
+    "promise": "Less administration. More time for patients.",
     "audience": "For private dental practices in Serbia.",
     "aiDisclaimer": "AI does not diagnose or decide on treatment. The dentist confirms the final clinical note.",
     "simulation": "Simulation: the dictation example is prepared in advance; no microphone is used.",
@@ -1816,8 +1901,11 @@
       "demo": "Interactive demo",
       "howItWorks": "See how MEDORA works",
       "early": "Apply for early access",
-      "talk": "Talk to the MEDORA team"
-    }
+      "talk": "Talk to the MEDORA team",
+      "tryDemo": "Try the interactive demo",
+      "meet": "Get to know MEDORA"
+    },
+    "earlyBadge": "Early access for private dental practices in Serbia"
   },
   "screens": {
     "fictional": "Fictional data",

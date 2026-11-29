@@ -139,41 +139,17 @@
   "home": {
     "meta": {
       "title": "MEDORA — softver za stomatološke ordinacije",
-      "description": "Zakazivanje, stomatološki karton i odontogram, AI glasovno diktiranje, praćenje pacijenata i finansije — povezano u jednom sistemu za vašu stomatološku ordinaciju."
+      "description": "Softver za stomatološke ordinacije: zakazivanje, digitalna kartoteka pacijenata i odontogram, AI diktiranje, praćenje pacijenata i naplata — povezano u jednom sistemu."
     },
     "hero": {
-      "eyebrow": "Softver za stomatološke ordinacije",
-      "title": "Sve za vašu stomatološku ordinaciju. Povezano u jednom sistemu.",
-      "lead": "Od zakazivanja i stomatološkog kartona do AI diktiranja, praćenja pacijenata i finansija — MEDORA povezuje svakodnevni rad ordinacije kako biste imali manje administracije i bolji pregled poslovanja.",
+      "title": "Vodite ordinaciju. Ne dozvolite da administracija vodi vas.",
+      "lead": "Pacijenti, termini, dokumentacija, naplata i praćenje terapija — povezani u jednom sistemu. MEDORA pomaže vašem timu da smanji ponavljajuću administraciju i ima jasniji pregled svakodnevnog rada ordinacije.",
       "visualLabel": "MEDORA aplikacija: dnevni kalendar ordinacije i karton pacijenta sa izmišljenim podacima"
     },
-    "promise": {
-      "eyebrow": "Jedan sistem. Povezan rad.",
-      "title": "Od prvog termina do završene terapije — bez rasutih informacija.",
-      "lead": "Zakazivanje, karton pacijenta, plan terapije, naplata i kontrolni zadaci povezani su u isti tok rada. Kada se jedna aktivnost završi, sledeći korak je već vidljiv timu.",
-      "cards": [
-        {
-          "title": "Organizujte ordinaciju.",
-          "body": "Pregled termina, pacijenata, zaposlenih i lokacija na jednom mestu."
-        },
-        {
-          "title": "Dokumentujte svaku posetu.",
-          "body": "Vodite stomatološki karton, odontogram i plan terapije uz AI podržano diktiranje."
-        },
-        {
-          "title": "Pratite sledeće korake.",
-          "body": "Pretvorite kontrole, propuštene termine i nezavršene terapije u jasne zadatke."
-        },
-        {
-          "title": "Razumite poslovanje.",
-          "body": "Pratite naplatu, dugovanja, troškove i rezultate ordinacije."
-        }
-      ]
-    },
     "showcase": {
-      "eyebrow": "Kako izgleda MEDORA",
-      "title": "Upoznajte radno okruženje svoje ordinacije.",
-      "lead": "MEDORA povezuje informacije koje su potrebne recepciji, stomatologu i vlasniku — uz pregled prilagođen svakoj ulozi.",
+      "eyebrow": "Povezan tok rada",
+      "title": "Od termina do naplate — jedan pacijent, jedan sistem.",
+      "lead": "Recepcija, stomatolog i vlasnik rade u istom sistemu, a svako vidi ono što mu je potrebno za njegovu ulogu. Ovo su ekrani kroz koje prolazi jedan pacijent.",
       "label": "Ekrani aplikacije",
       "items": {
         "calendar": {
@@ -206,50 +182,148 @@
           "title": "Brojevi ordinacije bez tabela",
           "body": "Naplata, izvršene usluge, troškovi i potraživanja za izabrani period, po stomatologu i lokaciji."
         }
-      }
+      },
+      "demoLink": "Isprobajte ove ekrane u interaktivnom demou",
+      "demoNote": "Bez registracije, sa izmišljenim podacima."
     },
     "voice": {
       "eyebrow": "AI glasovno diktiranje",
-      "title": "Manje kucanja posle pregleda. Urednija klinička dokumentacija.",
-      "lead": "Stomatolog izgovara šta je urađeno tokom posete. MEDORA pretvara diktat u strukturisan nacrt beleške, prikazuje izvor za prepoznate podatke i ostavlja stomatologu da sve proveri i potvrdi.",
-      "steps": [
-        "Stomatolog diktira posetu.",
-        "MEDORA pravi transkript.",
-        "Podaci se organizuju u strukturisana polja.",
-        "Stomatolog proverava i ispravlja nacrt.",
-        "Potpisom potvrđuje konačan zapis."
+      "title": "Od govora do strukturisane dokumentacije.",
+      "lead": "Posle intervencije stomatolog izgovori šta je urađeno. MEDORA pravi transkript i od njega strukturisan nacrt beleške. Nacrt ne postaje deo kartona dok ga stomatolog ne proveri, ispravi i potpiše.",
+      "stages": [
+        {
+          "label": "Govor",
+          "title": "Stomatolog diktira na srpskom"
+        },
+        {
+          "label": "Transkript",
+          "title": "Prepoznat tekst"
+        },
+        {
+          "label": "Nacrt",
+          "title": "Polja sa izvorom iz diktata"
+        },
+        {
+          "label": "Provera i potpis",
+          "title": "Odluku donosi stomatolog"
+        }
       ],
-      "cta": "Pogledajte AI diktiranje",
-      "visualLabel": "Nacrt beleške napravljen iz diktata, sa izvorom za svako polje"
+      "transcript": "zub trideset šest urađeno čišćenje kanala ispiranje i postavljen privremeni lek kontrola za sedam dana",
+      "review": [
+        "Ispravlja polja koja nisu tačna",
+        "Dopunjuje ono što nedostaje",
+        "Potpisuje belešku — tek tada ulazi u karton"
+      ],
+      "signed": "Potpisana beleška nosi oznaku da je nastala uz pomoć AI.",
+      "notes": [
+        "AI može pogrešno da prepozna reč ili broj zuba. Zato svako polje prikazuje deo diktata iz kog je nastalo, a polje bez osnova u diktatu ostaje prazno.",
+        "MEDORA ne čuva audio snimak. Snimak obrađuje spoljni servis za prepoznavanje govora, prema svojim uslovima korišćenja."
+      ],
+      "simulation": "Primer na ovoj stranici je unapred pripremljen. U demou je diktiranje simulirano — mikrofon se ne koristi.",
+      "cta": "Isprobajte simulaciju diktiranja",
+      "visualLabel": "Četiri koraka: diktat, transkript, strukturisan nacrt beleške i potpis stomatologa"
     },
     "followup": {
       "eyebrow": "Praćenje pacijenata",
-      "title": "Ne završava se sve kada pacijent izađe iz ordinacije.",
-      "lead": "Kontrola, propušten termin ili nezavršena terapija lako se izgube među svakodnevnim obavezama. MEDORA pretvara ove situacije u zadatke koje tim može da prati.",
-      "items": [
+      "title": "Nijedna terapija ne treba da se izgubi iz vida.",
+      "lead": "MEDORA svakog dana proverava termine, planove terapije i kontrole i pravi listu pacijenata kojima treba da se javite. Recepcija ne mora da vodi posebnu svesku niti da pamti ko je otkazao.",
+      "reasonsTitle": "Koga MEDORA stavlja na listu",
+      "reasons": [
+        "Pacijente koji nisu došli na termin, a nemaju novi",
+        "Pacijente koji su otkazali i nisu ponovo zakazali",
+        "Nezavršene planove terapije bez zakazanog termina",
+        "Kontrole koje je stomatolog upisao u potpisanu belešku",
+        "Redovne kontrole, po intervalu koji ordinacija podesi",
+        "Dugovanja starija od dve nedelje"
+      ],
+      "how": [
         {
-          "title": "Propušten termin",
-          "body": "Pacijent nije došao i nema novi termin — zadatak sa visokim prioritetom čeka recepciju."
+          "title": "Automatski, u MEDORA‑i",
+          "body": "Jednom dnevno, i kada zaposleni osveži listu, MEDORA pravi interne zadatke sa razlogom i prioritetom. Sistemski zadatak se sam zatvara kada razlog prestane: pacijent zakaže termin ili dođe, plan više nema otvorenih stavki ili je dug izmiren."
         },
         {
-          "title": "Kontrola koju je odredio stomatolog",
-          "body": "Datum iz potpisane beleške postaje zadatak nekoliko dana pre roka."
+          "title": "Posao tima",
+          "body": "Zaposleni preuzima ili dodeljuje zadatak, zove pacijenta i beleži ishod. Zadatke koje unese ručno takođe zatvara ručno."
         },
         {
-          "title": "Nezavršen plan terapije",
-          "body": "Plan u kome se ništa ne dešava dve nedelje, a pacijent nema zakazan termin."
-        },
-        {
-          "title": "Zadatak dodeljen recepciji",
-          "body": "Zadatak se dodeljuje kolegi, koji dobija obaveštenje u aplikaciji."
-        },
-        {
-          "title": "Istorija kontakata i ishod",
-          "body": "Svaki poziv se beleži sa ishodom. Kada pacijent zakaže termin, zadatak se sam zatvara."
+          "title": "Šta se ne dešava automatski",
+          "body": "MEDORA ne šalje poruke pacijentima. Priprema nacrt poruke bez medicinskih detalja, a zaposleni ga proverava i šalje. Automatsko slanje SMS, Viber i e-mail poruka je u razvoju."
         }
       ],
-      "note": "Automatsko slanje SMS, Viber i e-mail poruka je u razvoju. Danas MEDORA priprema kratak nacrt poruke bez medicinskih detalja, a šalje ga zaposleni.",
-      "visualLabel": "Lista zadataka praćenja sa prioritetom, rokom i odgovornom osobom"
+      "board": {
+        "title": "Zadaci za praćenje",
+        "open": "Otvoreni (5)",
+        "columns": [
+          "Pacijent",
+          "Razlog",
+          "Sledeći korak",
+          "Dodeljeno",
+          "Status"
+        ],
+        "rows": [
+          {
+            "patient": "Stefan Marković",
+            "reason": "Propušten termin juče, nema novi",
+            "next": "Pozvati i ponuditi termin",
+            "owner": "Ana",
+            "status": "assigned",
+            "priority": "high"
+          },
+          {
+            "patient": "Jelena Stanković",
+            "reason": "Kontrola za 7 dana, po belešci dr Kovačević",
+            "next": "Zakazati kontrolu",
+            "owner": "Ana",
+            "status": "contacted",
+            "priority": "normal"
+          },
+          {
+            "patient": "Nina Popović",
+            "reason": "Plan terapije: 2 otvorene stavke, bez termina",
+            "next": "Dogovoriti nastavak terapije",
+            "status": "pending",
+            "priority": "normal"
+          },
+          {
+            "patient": "Milan Ilić",
+            "reason": "Otkazao termin, nije ponovo zakazao",
+            "next": "Pozvati pacijenta",
+            "owner": "Milica",
+            "status": "assigned",
+            "priority": "normal"
+          },
+          {
+            "patient": "Nemanja Kostić",
+            "reason": "Redovna kontrola, poslednja poseta pre 7 meseci",
+            "next": "Pozvati na kontrolu",
+            "status": "pending",
+            "priority": "low"
+          },
+          {
+            "patient": "Ivana Đorđević",
+            "reason": "Propušten termin",
+            "next": "Pacijent je zakazao novi termin",
+            "owner": "Ana",
+            "status": "closedAuto",
+            "priority": "normal"
+          }
+        ],
+        "status": {
+          "pending": "Čeka",
+          "assigned": "Dodeljen",
+          "contacted": "Kontaktiran",
+          "closedAuto": "Zatvoren automatski"
+        },
+        "priority": {
+          "high": "Visok prioritet",
+          "normal": "Normalan prioritet",
+          "low": "Nizak prioritet"
+        },
+        "unassigned": "nedodeljeno",
+        "note": "Izmišljeni podaci. Datum kontrole određuje stomatolog; MEDORA ga samo pretvara u zadatak. Kome se i kako javiti, odlučuje tim."
+      },
+      "cta": "Kako radi praćenje pacijenata",
+      "visualLabel": "Lista zadataka praćenja: pacijent, razlog, sledeći korak, odgovorna osoba i status"
     },
     "business": {
       "eyebrow": "Pregled poslovanja",
@@ -278,24 +352,12 @@
           "body": "Stavke po zubu sa cenom i statusom, povezane sa posetama."
         },
         {
-          "title": "Klinička istorija",
-          "body": "Posete i potpisane beleške, sa svim verzijama ispravki."
-        },
-        {
           "title": "Snimci i dokumenti",
           "body": "RTG snimci, fotografije i saglasnosti uz karton pacijenta."
         },
         {
           "title": "Raspored stomatologa i stolica",
           "body": "Zakazivanje koje vodi računa i o doktoru i o stolici."
-        },
-        {
-          "title": "Saldo pacijenta",
-          "body": "Izvršene usluge i uplate, uvek sa tačnim stanjem duga."
-        },
-        {
-          "title": "Kontrole koje određuje stomatolog",
-          "body": "Datum iz beleške postaje zadatak za recepciju."
         }
       ],
       "cta": "Pogledajte rešenje za stomatologe"
@@ -318,7 +380,7 @@
         },
         {
           "title": "Evidencija aktivnosti",
-          "body": "Uvidi u karton i anamnezu, izmene i izvozi beleže se sa vremenom i korisnikom. Evidencija se ne može menjati."
+          "body": "Uvidi u karton i anamnezu, izmene i izvozi beleže se sa vremenom i korisnikom. Baza podataka blokira izmenu i brisanje tih zapisa."
         },
         {
           "title": "Odvojeni podaci svake ordinacije",
@@ -340,6 +402,30 @@
     },
     "faq": {
       "title": "Česta pitanja"
+    },
+    "problems": {
+      "eyebrow": "Svakodnevica ordinacije",
+      "title": "Gde se u ordinaciji gubi vreme — i šta MEDORA menja.",
+      "before": "Danas",
+      "after": "Sa MEDORA‑om",
+      "items": [
+        {
+          "problem": "Termini su u jednom programu, karton u drugom, a dugovanja u svesci.",
+          "solution": "Termin, poseta, karton i naplata su povezani. Usluga upisana u posetu odmah se vidi u saldu pacijenta."
+        },
+        {
+          "problem": "Pacijent koji nije došao ostaje zaboravljen dok se sam ne javi.",
+          "solution": "Propušteni i otkazani termini bez novog zakazivanja postaju zadaci za recepciju."
+        },
+        {
+          "problem": "Beleška posle pregleda piše se na brzinu, na kraju dana.",
+          "solution": "Stomatolog diktira posetu, a MEDORA priprema strukturisan nacrt koji on proverava i potpisuje."
+        },
+        {
+          "problem": "Za odgovor na pitanje „ko nam još duguje“ treba proći kroz tabele.",
+          "solution": "Naplata, dugovanja i troškovi vidljivi su po periodu, stomatologu i lokaciji."
+        }
+      ]
     }
   },
   "faq": {
@@ -679,7 +765,7 @@
       "voiceDocumentation": {
         "meta": {
           "title": "AI glasovno diktiranje za stomatologe",
-          "description": "Diktirajte posetu na srpskom: MEDORA priprema strukturisan nacrt beleške sa izvorom za svako polje. Stomatolog proverava i potpisuje. Snimak se ne čuva."
+          "description": "Diktirajte posetu na srpskom: MEDORA priprema strukturisan nacrt beleške sa izvorom za svako polje. Stomatolog proverava i potpisuje. MEDORA ne čuva audio snimak."
         },
         "name": "AI glasovno diktiranje",
         "h1": "Od izgovorene beleške do strukturisane dokumentacije.",
@@ -721,7 +807,7 @@
           },
           {
             "q": "Da li se čuva snimak glasa?",
-            "a": "Ne. Snimak se koristi samo za prepoznavanje govora i ne čuva se u MEDORA‑i."
+            "a": "MEDORA ne čuva snimak: obrađuje se u memoriji i prosleđuje spoljnom servisu za prepoznavanje govora, koji ga obrađuje prema svojim uslovima korišćenja. Čuva se samo transkript i nacrt beleške."
           }
         ],
         "cta": {
@@ -754,7 +840,7 @@
           },
           {
             "title": "Zadatak se sam zatvara",
-            "body": "Kada pacijent zakaže termin, dođe ili izmiri dug, zadatak se zatvara bez ručnog rada."
+            "body": "Sistemski zadatak se zatvara sam kada razlog prestane: pacijent zakaže termin ili dođe, plan više nema otvorenih stavki ili je dug izmiren. Provera se radi jednom dnevno i kada zaposleni osveži listu. Ručno uneti zadaci zatvaraju se ručno."
           }
         ],
         "useCase": "Pacijent nije došao na drugu fazu lečenja kanala. Sledećeg jutra recepcija vidi zadatak sa visokim prioritetom, poziva pacijenta i beleži ishod. Kada pacijent zakaže novi termin, zadatak se zatvara.",
@@ -903,7 +989,7 @@
   "platform": {
     "meta": {
       "title": "Platforma: jedan tok rada za celu ordinaciju",
-      "description": "Kako MEDORA povezuje recepciju, stomatologa i vlasnika: od zakazivanja i kartona do naplate, zadataka praćenja i pregleda poslovanja."
+      "description": "Stomatološki informacioni sistem koji povezuje recepciju, stomatologa i vlasnika: od zakazivanja i kartona do naplate, zadataka praćenja i pregleda poslovanja."
     },
     "hero": {
       "eyebrow": "Platforma",
@@ -1167,16 +1253,15 @@
     },
     "hero": {
       "eyebrow": "Cene",
-      "title": "Počnite sa MEDORA‑om kroz program ranog pristupa.",
-      "lead": "MEDORA trenutno uključuje stomatološke ordinacije pojedinačno. Pre početka rada dogovaramo obim korišćenja, uvođenje i uslove saradnje."
+      "title": "Cene pripremamo zajedno sa ordinacijama koje prve koriste MEDORA‑u.",
+      "lead": "MEDORA je u ranom pristupu i konačan cenovnik još ne postoji. Sa ordinacijama koje se sada uključe uslove dogovaramo pojedinačno — i zajedno proveravamo šta je ordinaciji zaista vredno."
     },
     "includes": {
       "title": "Šta uključuje rani pristup",
       "items": [
-        "Individualno uvođenje",
-        "Početno podešavanje ordinacije",
-        "Upoznavanje tima i obuka",
-        "Procena prenosa podataka",
+        "Individualno uvođenje i početno podešavanje",
+        "Obuka tima kroz vaše svakodnevne procese",
+        "Pomoć pri prenosu podataka, kada je prenos moguć",
         "Direktna komunikacija sa MEDORA timom",
         "Mogućnost da utičete na razvoj proizvoda"
       ]
@@ -1200,8 +1285,8 @@
       }
     ],
     "cta": {
-      "title": "Razgovarajte o uslovima ranog pristupa.",
-      "lead": "Javićemo vam se e-mailom i dogovoriti kratak razgovor."
+      "title": "Prijavite ordinaciju za rani pristup.",
+      "lead": "Javićemo vam se e-mailom i dogovoriti kratak razgovor o vašoj ordinaciji. Prijava nije obavezujuća."
     }
   },
   "about": {
@@ -1631,7 +1716,7 @@
       "reset": "Pokreni ponovo",
       "disclaimer": "AI ne postavlja dijagnozu. Nacrt uvek proverava i potpisuje stomatolog.",
       "steps": [
-        "Snimanje",
+        "Diktat",
         "Transkript",
         "Nacrt",
         "Potvrda"
@@ -1661,10 +1746,10 @@
       "items": {
         "dashboard": "Pregled dana, zadaci praćenja i naplata u poslednjih 7 dana",
         "calendar": "Dnevni i nedeljni kalendar, sa detaljima termina",
-        "patient": "Karton pacijenta: pregled, posete, plan terapije, dokumenti i finansije",
-        "odontogram": "Odontogram — izaberite zub i pogledajte nalaz",
+        "patient": "Pregled, posete, plan terapije, dokumenti i finansije",
+        "odontogram": "Izaberite zub i pogledajte nalaz i istoriju",
         "voice": "Simulacija AI diktiranja, od diktata do potpisa",
-        "insights": "Pitanja o poslovanju sa odgovorima iz demo podataka"
+        "insights": "Prikaz planiranog AI poslovnog asistenta — odgovori su unapred definisani proračuni iz demo podataka"
       }
     },
     "loadingSlow": "Demo se učitava duže nego obično…",
@@ -1806,7 +1891,7 @@
   "brand": {
     "tagline": "Zdravstvo, pametno povezano.",
     "description": "MEDORA povezuje svakodnevni rad stomatološke ordinacije — od zakazivanja i kartona do AI dokumentacije, praćenja pacijenata i finansija.",
-    "promise": "Manje administracije. Više kontrole nad ordinacijom.",
+    "promise": "Manje administracije. Više vremena za pacijente.",
     "audience": "Za privatne stomatološke ordinacije u Srbiji.",
     "aiDisclaimer": "AI ne postavlja dijagnozu i ne odlučuje o terapiji. Konačnu kliničku belešku potvrđuje stomatolog.",
     "simulation": "Simulacija: primer diktata je unapred pripremljen, mikrofon se ne koristi.",
@@ -1815,9 +1900,12 @@
       "presentation": "Zakažite prezentaciju",
       "demo": "Interaktivni demo",
       "howItWorks": "Pogledajte kako MEDORA radi",
-      "early": "Prijavite ordinaciju",
-      "talk": "Razgovarajte sa MEDORA timom"
-    }
+      "early": "Prijavite se za rani pristup",
+      "talk": "Razgovarajte sa MEDORA timom",
+      "tryDemo": "Isprobajte interaktivni demo",
+      "meet": "Upoznajte MEDORA‑u"
+    },
+    "earlyBadge": "Rani pristup za privatne stomatološke ordinacije u Srbiji"
   },
   "screens": {
     "fictional": "Izmišljeni podaci",

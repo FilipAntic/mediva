@@ -1,39 +1,47 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/section";
 import { ScreenFrame } from "@/components/product/screens/frame";
-import { CalendarScreen, PatientScreen, VoiceScreen } from "@/components/product/screens/screens";
+import { CalendarScreen, PatientScreen } from "@/components/product/screens/screens";
 
-/** Hero: message first, then a large view of the actual application (calendar + patient record) as visual proof. */
+/**
+ * Hero: the benefit-led headline dominates; early access is visible above it; the brand tagline sits below the CTAs.
+ * The application view underneath is proof, kept calm (no floating extras) so it supports the headline.
+ */
 export async function Hero() {
   const t = await getTranslations("home.hero");
   const b = await getTranslations("brand");
   const s = await getTranslations("screens");
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-clinical via-white to-white">
-      <div className="container-page pb-16 pt-12 md:pt-20">
-        <div className="mx-auto max-w-3xl text-center animate-rise">
-          <Eyebrow className="justify-center">{t("eyebrow")}</Eyebrow>
-          <h1 className="text-[2.35rem] font-extrabold leading-[1.06] sm:text-5xl lg:text-[3.6rem]">{t("title")}</h1>
+      <div className="container-page pb-16 pt-10 md:pt-16">
+        <div className="mx-auto max-w-4xl text-center animate-rise">
+          <Link href="/register" className="inline-flex items-center gap-2 rounded-full border border-teal/30 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-teal-ink shadow-soft transition-colors hover:border-teal/60 sm:text-sm">
+            <span className="size-1.5 rounded-full bg-teal" aria-hidden />
+            {b("earlyBadge")}
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+          <h1 className="mt-6 text-[2.4rem] font-extrabold leading-[1.04] tracking-tight sm:text-[3.4rem] lg:text-[4.1rem]">{t("title")}</h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{t("lead")}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/demo" className={buttonVariants({ size: "lg", className: "px-7" })}>{b("cta.howItWorks")} <ArrowRight className="transition-transform group-hover/btn:translate-x-0.5" /></Link>
-            <Link href="/contact" className={buttonVariants({ variant: "secondary", size: "lg" })}>{b("cta.presentation")}</Link>
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <Link href="/demo" className={buttonVariants({ size: "lg", className: "px-7" })}>
+              <Play className="fill-current" aria-hidden />
+              {b("cta.tryDemo")}
+            </Link>
+            <Link href="/platform" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+              {b("cta.meet")} <ArrowRight className="transition-transform group-hover/btn:translate-x-0.5" />
+            </Link>
           </div>
-          <p className="mt-5 text-sm text-muted">{b("audience")} <span aria-hidden>·</span> <span className="font-display font-semibold text-navy">{b("tagline")}</span></p>
+          <p className="mt-5 font-display text-sm font-semibold text-navy">{b("tagline")}</p>
         </div>
-        <div role="img" aria-label={t("visualLabel")} className="relative mx-auto mt-14 max-w-6xl animate-rise [animation-delay:120ms]">
+        <div role="img" aria-label={t("visualLabel")} className="relative mx-auto mt-12 max-w-6xl animate-rise [animation-delay:120ms]">
           <ScreenFrame title={s("window.calendar")} badge={s("fictional")} sidebar active="calendar">
             <div className="grid lg:grid-cols-[1.35fr_1fr]">
               <CalendarScreen hours={9} compact />
               <div className="hidden border-l border-line lg:block"><PatientScreen /></div>
             </div>
           </ScreenFrame>
-          <div className="absolute -bottom-10 right-4 hidden w-80 rounded-xl border border-line bg-white shadow-lift md:block lg:-right-6">
-            <VoiceScreen compact />
-          </div>
         </div>
       </div>
     </section>

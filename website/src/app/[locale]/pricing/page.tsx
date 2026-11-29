@@ -50,7 +50,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
         </div>
       </Section>
       <div className="pt-20 md:pt-24" />
-      <CtaSection title={t("cta.title")} lead={t("cta.lead")} primary={{ label: b("cta.talk"), href: "/contact" }} secondary={{ label: b("cta.demo"), href: "/demo" }} />
+      <CtaSection title={t("cta.title")} lead={t("cta.lead")} primary={{ label: b("cta.early"), href: "/register" }} secondary={{ label: b("cta.tryDemo"), href: "/demo" }} />
     </>
   );
 }
