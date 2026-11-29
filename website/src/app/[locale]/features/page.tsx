@@ -28,7 +28,7 @@ async function CategoryBlock({ c, index }: { c: Category; index: number }) {
   return (
     <Section tone={index % 2 ? "canvas" : "white"} id={c.key}>
       <SectionHeading title={c.title} lead={c.lead} />
-      <Stagger as="ul" className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <Stagger as="ul" className={`mt-10 grid gap-5 sm:grid-cols-2 ${c.cards.length === 4 ? "" : "lg:grid-cols-3"}`}>
         {c.cards.map((card) => {
           const f = FEATURES.find((x) => x.key === card.feature)!;
           return (

@@ -44,7 +44,7 @@ const SHOWCASE: ScreenKey[] = ["calendar", "patient", "odontogram", "plan", "fol
 export async function ShowcaseSection() {
   const t = await getTranslations("home.showcase");
   const s = await getTranslations("screens");
-  const all = t.raw("items") as Record<string, { tab: string; title: string; body: string }>;
+  const all = (t.raw as (key: string) => unknown)("items") as Record<string, { tab: string; title: string; body: string }>;
   const items = SHOWCASE.map((k) => ({ key: k, ...all[k] }));
   const windowTitle = (k: ScreenKey) => s(`window.${k}` as "window.calendar");
   const screens = items.map((it) => (

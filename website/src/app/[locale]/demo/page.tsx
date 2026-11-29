@@ -39,6 +39,19 @@ export default async function DemoPage({ params }: PageProps<"/[locale]/demo">) 
       </section>
       <section className="bg-canvas pb-16">
         <div className="container-page">
+          <nav aria-label={t("explore.title")} className="mb-6">
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted">{t("explore.title")}</h2>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {(["dashboard", "calendar", "patient", "odontogram", "voice", "insights"] as const).map((k) => (
+                <li key={k}>
+                  <a href={`#${k}`} className="flex h-full gap-2 rounded-lg border border-line bg-white px-3 py-2.5 text-sm hover:border-navy/30">
+                    <span className="font-semibold text-ink">{t(`nav.${k}`)}</span>
+                    <span className="text-muted">— {t(`explore.items.${k}`)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <DemoLoader />
           <noscript><p className="mt-4 text-sm text-muted">{t("loading")}</p></noscript>
         </div>

@@ -26,6 +26,7 @@ export async function Header() {
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <LanguageSwitcher className="hidden lg:inline-flex" />
           {loginUrl && <a href={loginUrl} className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden lg:inline-flex" })}>{t("login")}</a>}
+          <Link href="/demo" className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden xl:inline-flex" })}>{t("demo")}</Link>
           <Link href="/contact" className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}>{t("cta")}</Link>
           <MobileNav loginUrl={loginUrl} />
         </div>

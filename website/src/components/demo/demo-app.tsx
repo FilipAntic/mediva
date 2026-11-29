@@ -13,6 +13,8 @@ import { Odontogram } from "./odontogram";
 import { VoiceDemo } from "./voice";
 import { Insights } from "./insights";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
+import { buttonVariants } from "@/components/ui/button";
 
 export const SECTIONS = ["dashboard", "calendar", "patient", "odontogram", "voice", "insights"] as const;
 export type Section = (typeof SECTIONS)[number];
@@ -29,6 +31,8 @@ export default function DemoApp() {
   const data = useMemo(() => buildDemo(demoDay(isoToday())), []);
   const [section, setSection] = useState<Section>(initialSection);
   const [patientId, setPatientId] = useState("pt1");
+  // After a visitor has explored a few sections, offer a presentation (contextual, not on first view).
+  const [visited, setVisited] = useState<Set<Section>>(() => new Set([initialSection()]));
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Follow in-page hash links (e.g. a link to #voice while the demo is already open).
@@ -43,6 +47,7 @@ export default function DemoApp() {
 
   function go(s: Section) {
     setSection(s);
+    setVisited((v) => (v.has(s) ? v : new Set(v).add(s)));
     history.replaceState(null, "", `#${s}`);
   }
   function openPatient(id: string) {
@@ -80,6 +85,12 @@ export default function DemoApp() {
           })}
         </div>
         <div id="demo-panel" role="tabpanel" aria-labelledby={`dtab-${section}`} tabIndex={0} className="min-h-[36rem] min-w-0 flex-1 p-4 focus:outline-none sm:p-6">
+          {visited.size >= 3 && (
+            <div className="mb-5 flex flex-col items-start justify-between gap-3 rounded-xl bg-navy px-4 py-3 text-white sm:flex-row sm:items-center">
+              <p className="text-sm font-semibold">{t("contextCta.title")}</p>
+              <Link href="/contact" className={buttonVariants({ variant: "light", size: "sm" })}>{t("contextCta.button")}</Link>
+            </div>
+          )}
           <div key={section} className="animate-rise">
             {section === "dashboard" && <Dashboard data={data} onOpenPatient={openPatient} />}
             {section === "calendar" && <Calendar data={data} onOpenPatient={openPatient} />}

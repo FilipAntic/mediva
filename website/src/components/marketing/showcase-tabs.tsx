@@ -36,7 +36,8 @@ export function ShowcaseTabs({ label, items, screens }: {
           </button>
         ))}
       </div>
-      <div>
+      {/* Fixed minimum height: switching between shorter and taller screens must not move the page. */}
+      <div className="lg:min-h-[44rem]">
         {items.map((it, i) => (
           <div key={it.key} role="tabpanel" id={`sc-panel-${it.key}`} aria-labelledby={`sc-tab-${it.key}`} hidden={active !== i} className="animate-rise">
             {screens[i]}

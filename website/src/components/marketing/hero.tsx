@@ -27,7 +27,7 @@ export async function Hero() {
         <div role="img" aria-label={t("visualLabel")} className="relative mx-auto mt-14 max-w-6xl animate-rise [animation-delay:120ms]">
           <ScreenFrame title={s("window.calendar")} badge={s("fictional")} sidebar active="calendar">
             <div className="grid lg:grid-cols-[1.35fr_1fr]">
-              <CalendarScreen hours={6} />
+              <CalendarScreen hours={9} compact />
               <div className="hidden border-l border-line lg:block"><PatientScreen /></div>
             </div>
           </ScreenFrame>
