@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
-import { fieldErrors, leadSchemas, type LeadFormKind, type LeadFormState } from "@/lib/lead-schema";
+import { fieldErrors, leadSchema, type LeadFormState, type RequestType } from "@/lib/lead-schema";
 import { LEGAL_UPDATED } from "@/content/legal";
 
 /**
@@ -12,7 +12,7 @@ import { LEGAL_UPDATED } from "@/content/legal";
  * NEVER reports success. Spam protection: honeypot field, minimum fill time, per-instance rate limit (the app also
  * rate-limits per hashed IP across instances).
  */
-const KIND_MAP: Record<LeadFormKind, "demo_request" | "contact" | "early_access"> = { demo: "demo_request", contact: "contact", early: "early_access" };
+const KIND_MAP: Record<RequestType, "demo_request" | "contact" | "early_access"> = { demo: "demo_request", contact: "contact", early: "early_access" };
 const MIN_FILL_MS = 2500;
 const recent = new Map<string, number[]>(); // ipHash → timestamps (best effort, per server instance)
 
@@ -22,7 +22,7 @@ function ipHash(ip: string | null) {
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
 }
 
-export async function submitLead(kind: LeadFormKind, _prev: LeadFormState, fd: FormData): Promise<LeadFormState> {
+export async function submitLead(_prev: LeadFormState, fd: FormData): Promise<LeadFormState> {
   // Honeypot: humans never see or fill this field. Pretend success to bots without storing anything.
   if (String(fd.get("website") ?? "").trim() !== "") return { status: "success" };
   // Duration measured in the browser (start: first focus, end: submit) — independent of clock differences.
@@ -30,7 +30,7 @@ export async function submitLead(kind: LeadFormKind, _prev: LeadFormState, fd: F
   if (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) return { status: "error", reason: "tooFast" };
 
   const raw = Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith("$ACTION") && k !== "website" && k !== "elapsed"));
-  const parsed = leadSchemas[kind].safeParse(raw);
+  const parsed = leadSchema.safeParse(raw);
   if (!parsed.success) return { status: "invalid", errors: fieldErrors(parsed.error) };
 
   const h = await headers();
@@ -48,13 +48,13 @@ export async function submitLead(kind: LeadFormKind, _prev: LeadFormState, fd: F
   const secret = process.env.LEADS_API_SECRET;
   if (!url || !secret) return { status: "dev" };
 
-  const data = parsed.data as Record<string, string | undefined>;
+  const data = parsed.data;
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
       body: JSON.stringify({
-        kind: KIND_MAP[kind],
+        kind: KIND_MAP[data.requestType],
         name: data.name,
         email: data.email,
         clinicName: data.clinicName,

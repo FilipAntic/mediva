@@ -12,7 +12,7 @@ function form(fields: Record<string, string>, elapsedMs = 10_000) {
   for (const [k, v] of Object.entries(fields)) fd.set(k, v);
   return fd;
 }
-const valid = { name: "Ana Test", email: "ana@ordinacija.test", clinicName: "Ordinacija", clinicType: "dental", country: "RS", consent: "on" };
+const valid = { requestType: "demo", name: "Ana Test", email: "ana@ordinacija.test", clinicName: "Ordinacija", clinicType: "dental", country: "RS", consent: "on" };
 
 describe("submitLead (website server action)", () => {
   beforeEach(() => {
@@ -28,32 +28,34 @@ describe("submitLead (website server action)", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const fd = form(valid);
     fd.set("website", "http://spam.example");
-    expect(await submitLead("demo", { status: "idle" }, fd)).toEqual({ status: "success" });
+    expect(await submitLead({ status: "idle" }, fd)).toEqual({ status: "success" });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("rejects forms submitted faster than a person can fill them (duration from the browser, not clock comparison)", async () => {
-    expect(await submitLead("demo", { status: "idle" }, form(valid, 500))).toEqual({ status: "error", reason: "tooFast" });
+    expect(await submitLead({ status: "idle" }, form(valid, 500))).toEqual({ status: "error", reason: "tooFast" });
     const noTiming = form(valid);
     noTiming.delete("elapsed");
-    expect(await submitLead("demo", { status: "idle" }, noTiming)).toEqual({ status: "error", reason: "tooFast" });
+    expect(await submitLead({ status: "idle" }, noTiming)).toEqual({ status: "error", reason: "tooFast" });
   });
 
   it("returns field error keys (translated in the UI) for invalid input", async () => {
-    const r = await submitLead("demo", { status: "idle" }, form({ ...valid, email: "nope", consent: "" }));
+    const r = await submitLead({ status: "idle" }, form({ ...valid, email: "nope", consent: "" }));
     expect(r).toEqual({ status: "invalid", errors: { email: "email", consent: "consent" } });
+    // A general question requires the message.
+    expect(await submitLead({ status: "idle" }, form({ ...valid, requestType: "contact", email: "q@ordinacija.test" }))).toEqual({ status: "invalid", errors: { message: "required" } });
   });
 
   it("development mode without configuration — never a fake success", async () => {
     vi.stubEnv("LEADS_API_URL", "");
     const fetchSpy = vi.spyOn(globalThis, "fetch");
-    expect(await submitLead("early", { status: "idle" }, form({ ...valid, email: "dev@ordinacija.test" }))).toEqual({ status: "dev" });
+    expect(await submitLead({ status: "idle" }, form({ ...valid, email: "dev@ordinacija.test" }))).toEqual({ status: "dev" });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("delivers to the app with the secret and a hashed IP (never the IP itself)", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 201 }));
-    expect(await submitLead("contact", { status: "idle" }, form({ name: "B", email: "b@ordinacija.test", message: "Pitanje", consent: "on" }))).toEqual({ status: "success" });
+    expect(await submitLead({ status: "idle" }, form({ ...valid, requestType: "contact", email: "b@ordinacija.test", message: "Pitanje" }))).toEqual({ status: "success" });
     const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://app.test/api/public/leads");
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${"x".repeat(64)}`);
@@ -65,6 +67,6 @@ describe("submitLead (website server action)", () => {
 
   it("maps app errors to honest messages", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("{}", { status: 500 }));
-    expect(await submitLead("demo", { status: "idle" }, form({ ...valid, email: "c@ordinacija.test" }))).toEqual({ status: "error", reason: "server" });
+    expect(await submitLead({ status: "idle" }, form({ ...valid, email: "c@ordinacija.test" }))).toEqual({ status: "error", reason: "server" });
   });
 });

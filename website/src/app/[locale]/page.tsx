@@ -6,36 +6,34 @@ import { faqLd, organizationLd, softwareLd, websiteLd } from "@/lib/structured-d
 import { JsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/marketing/hero";
 import {
-  DentalSection, HomeFaq, HowItWorks, ModuleGrid, Positioning, PricingPreview, Problem, SolutionFlow, TrustSection, VoiceSection,
+  BusinessSection, DentalSection, EarlyAccessSection, FollowupSection, HomeFaq, PromiseSection, ShowcaseSection, TrustSection, VoiceSection,
 } from "@/components/marketing/home-sections";
-import { CtaSection } from "@/components/marketing/cta-section";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const locale = (await params).locale as Locale;
-  const t = await getTranslations({ locale, namespace: "home.meta" });
-  return pageMetadata({ locale, href: "/", title: t("title"), description: t("description"), absoluteTitle: true });
+  const t = await getTranslations({ locale, namespace: "home" });
+  return pageMetadata({ locale, href: "/", title: t("meta.title"), description: t("meta.description"), absoluteTitle: true });
 }
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
-  const meta = await getTranslations("meta");
+  const brand = await getTranslations("brand");
   const faq = (await getTranslations("faq")).raw("items") as { q: string; a: string }[];
   return (
     <>
-      <JsonLd data={[organizationLd(meta("defaultDescription")), websiteLd(locale), softwareLd(locale, meta("defaultDescription")), faqLd(faq)]} />
+      <JsonLd data={[organizationLd(brand("description")), websiteLd(locale), softwareLd(locale, brand("description")), faqLd(faq)]} />
       <Hero />
-      <Positioning />
-      <Problem />
-      <SolutionFlow />
-      <ModuleGrid />
+      <PromiseSection />
+      <ShowcaseSection />
       <VoiceSection />
-      <HowItWorks />
+      <FollowupSection />
+      <BusinessSection />
       <DentalSection />
-      <TrustSection />
-      <PricingPreview />
+      <TrustSection tone="canvas" />
+      <div className="pt-20 md:pt-24" />
+      <EarlyAccessSection />
       <HomeFaq />
-      <CtaSection />
     </>
   );
 }

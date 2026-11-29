@@ -23,7 +23,7 @@ export default async function RegisterPage({ params }: PageProps<"/[locale]/regi
     <>
       <PageHero eyebrow={t("hero.eyebrow")} title={t("hero.title")} lead={t("hero.lead")} crumbs={[{ name: nav("getStarted"), href: "/register" }]} />
       <div className="container-page grid gap-10 pb-24 lg:grid-cols-[1.5fr_1fr]">
-        <div className="relative rounded-panel border border-line bg-white p-6 shadow-soft md:p-8"><LeadForm kind="early" /></div>
+        <div className="relative rounded-panel border border-line bg-white p-6 shadow-soft md:p-8"><LeadForm defaultType="early" /></div>
         <aside className="space-y-6">
           <div className="rounded-panel border border-line bg-canvas p-6">
             <h2 className="text-lg font-bold">{t("steps.title")}</h2>

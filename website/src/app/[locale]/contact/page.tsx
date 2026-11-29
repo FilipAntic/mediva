@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHero } from "@/components/marketing/blocks";
-import { ContactTabs } from "@/components/forms/contact-tabs";
+import { LeadForm } from "@/components/forms/lead-form";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/contact">): Promise<Metadata> {
   const locale = (await params).locale as Locale;
@@ -20,12 +20,13 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
   setRequestLocale(locale);
   const t = await getTranslations("contact");
   const footer = await getTranslations("footer");
+  const b = await getTranslations("brand");
   const items = t.raw("aside.items") as string[];
   return (
     <>
       <PageHero eyebrow={t("hero.eyebrow")} title={t("hero.title")} lead={t("hero.lead")} crumbs={[{ name: footer("contact"), href: "/contact" }]} />
       <div className="container-page grid gap-10 pb-24 lg:grid-cols-[1.5fr_1fr]">
-        <div className="relative rounded-panel border border-line bg-white p-6 shadow-soft md:p-8"><ContactTabs /></div>
+        <div className="relative rounded-panel border border-line bg-white p-6 shadow-soft md:p-8"><LeadForm defaultType="demo" /></div>
         <aside className="space-y-6">
           <div className="rounded-panel border border-line bg-canvas p-6">
             <h2 className="text-lg font-bold">{t("aside.title")}</h2>
@@ -37,7 +38,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
           <div className="rounded-panel bg-navy p-6 text-on-navy">
             <h2 className="text-lg font-bold text-white">{t("aside.demoTitle")}</h2>
             <p className="mt-2 text-sm text-on-navy-muted">{t("aside.demoBody")}</p>
-            <Link href="/demo" className={buttonVariants({ variant: "light", size: "sm", className: "mt-5" })}><Play className="fill-current" />{(await getTranslations("nav"))("demo")} <ArrowRight /></Link>
+            <Link href="/demo" className={buttonVariants({ variant: "light", size: "sm", className: "mt-5" })}><Play className="fill-current" />{b("cta.demo")} <ArrowRight /></Link>
           </div>
         </aside>
       </div>

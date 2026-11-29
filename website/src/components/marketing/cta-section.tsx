@@ -1,26 +1,33 @@
-import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import type { AppPathname } from "@/i18n/routing";
 import { buttonVariants } from "@/components/ui/button";
 import { Reveal } from "@/components/motion/reveal";
 
-export async function CtaSection() {
-  const t = await getTranslations("cta");
+type Target = AppPathname | { pathname: "/demo"; hash: string };
+
+/** Contextual closing call to action — each page passes its own wording and destination. */
+export function CtaSection({ title, lead, primary, secondary }: {
+  title: string; lead?: string; primary: { label: string; href: Target }; secondary?: { label: string; href: Target };
+}) {
   return (
-    <section className="bg-white px-4 pb-20 md:pb-28">
-      <Reveal className="relative mx-auto max-w-[76rem] overflow-hidden rounded-[1.75rem] bg-navy px-6 py-16 text-center md:px-16 md:py-20">
-        <div aria-hidden className="absolute inset-0 opacity-[0.08] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
-        <div aria-hidden className="absolute -left-24 -top-24 size-72 rounded-full bg-teal/25 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-32 -right-16 size-80 rounded-full bg-teal-300/10 blur-3xl" />
-        <div className="relative">
-          <h2 className="mx-auto max-w-3xl text-3xl font-bold text-white md:text-[2.75rem] md:leading-tight">{t("title")}</h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-on-navy-muted">{t("lead")}</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link href="/demo" className={buttonVariants({ variant: "light", size: "lg" })}>{t("primary")} <ArrowRight /></Link>
-            <Link href="/contact" className={buttonVariants({ variant: "outlineLight", size: "lg" })}>{t("secondary")}</Link>
-          </div>
+    <section className="bg-white px-4 pb-20 md:pb-24">
+      <Reveal className="mx-auto flex max-w-[76rem] flex-col items-start justify-between gap-6 rounded-[1.5rem] bg-navy px-6 py-12 md:flex-row md:items-center md:px-12">
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-bold text-white md:text-3xl">{title}</h2>
+          {lead && <p className="mt-3 text-on-navy-muted">{lead}</p>}
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <Link href={primary.href as never} className={buttonVariants({ variant: "light", size: "lg" })}>{primary.label} <ArrowRight /></Link>
+          {secondary && <Link href={secondary.href as never} className={buttonVariants({ variant: "outlineLight", size: "lg" })}>{secondary.label}</Link>}
         </div>
       </Reveal>
     </section>
   );
+}
+
+/** Turn a message value like "/demo#voice" into a typed link target. */
+export function toTarget(href: string): Target {
+  const [path, hash] = href.split("#");
+  return hash ? { pathname: "/demo", hash } : (path as AppPathname);
 }

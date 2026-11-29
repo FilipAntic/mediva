@@ -106,7 +106,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/resou
           </footer>
         </div>
       </article>
-      <CtaSection />
+      <CtaSection title={(await getTranslations("brand"))("promise")} lead={(await getTranslations("brand"))("description")} primary={{ label: (await getTranslations("brand"))("cta.demo"), href: "/demo" }} secondary={{ label: (await getTranslations("brand"))("cta.presentation"), href: "/contact" }} />
     </>
   );
 }

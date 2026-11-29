@@ -46,12 +46,12 @@ export default async function DemoPage({ params }: PageProps<"/[locale]/demo">) 
       <section className="bg-white py-16">
         <div className="container-page flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <h2 className="text-2xl font-bold md:text-3xl">{t("cta.title")}</h2>
-            <p className="mt-2 text-muted">{t("cta.body")}</p>
+            <h2 className="text-2xl font-bold md:text-3xl">{t("contextCta.title")}</h2>
+            
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/contact" className={buttonVariants({ size: "lg" })}>{t("cta.primary")} <ArrowRight /></Link>
-            <Link href="/register" className={buttonVariants({ variant: "secondary", size: "lg" })}>{t("cta.secondary")}</Link>
+            <Link href="/contact" className={buttonVariants({ size: "lg" })}>{t("contextCta.button")} <ArrowRight /></Link>
+            <Link href="/register" className={buttonVariants({ variant: "secondary", size: "lg" })}>{(await getTranslations("brand"))("cta.early")}</Link>
           </div>
         </div>
       </section>
