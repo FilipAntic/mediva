@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-export const buttonVariants = cva(
+const buttonBase = cva(
   "group/btn inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
@@ -24,7 +24,13 @@ export const buttonVariants = cva(
   },
 );
 
-export type ButtonVariants = VariantProps<typeof buttonVariants>;
+/**
+ * Class names are merged with tailwind-merge so a caller's `className` wins over the base classes
+ * (e.g. "hidden lg:inline-flex" must override the base "inline-flex", otherwise the element shows on phones).
+ */
+export const buttonVariants = (props?: Parameters<typeof buttonBase>[0]) => cn(buttonBase(props));
+
+export type ButtonVariants = VariantProps<typeof buttonBase>;
 
 export function Button({ className, variant, size, type = "button", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & ButtonVariants) {
   return <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props} />;

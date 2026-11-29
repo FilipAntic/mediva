@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/server/db/client";
 import { generateFollowUps } from "@/server/services/followup/engine";
+import { purgeExpiredLeads } from "@/server/services/leads";
 
 /**
  * Daily follow-up generation for all active clinics. Called by Vercel Cron (vercel.json), which sends
@@ -26,5 +27,12 @@ export async function GET(request: NextRequest) {
       console.error("[cron] follow-up generation failed", { tenantId: t.id });
     }
   }
-  return NextResponse.json(results);
+  // Website requests: retention from the privacy policy (24 months after last contact).
+  let leadsPurged = 0;
+  try {
+    leadsPurged = await purgeExpiredLeads();
+  } catch {
+    console.error("[cron] lead retention purge failed");
+  }
+  return NextResponse.json({ ...results, leadsPurged });
 }

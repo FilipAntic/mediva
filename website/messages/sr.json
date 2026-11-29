@@ -1274,11 +1274,11 @@
         },
         {
           "title": "Koliko dugo ih čuvamo",
-          "body": "Dok traje komunikacija sa vama, a najduže 24 meseca od poslednjeg kontakta, osim ako zaključimo ugovor ili zakon nalaže duže čuvanje. Pristanak možete povući u svakom trenutku."
+          "body": "Dok traje komunikacija sa vama, a najduže 24 meseca od poslednje izmene zahteva; nakon toga se zahtev automatski briše. Ako zaključimo ugovor, podaci o saradnji se čuvaju u skladu sa ugovorom i zakonom. Pristanak možete povući u svakom trenutku."
         },
         {
           "title": "Ko ima pristup",
-          "body": "Pristup imaju samo članovi MEDORA tima zaduženi za komunikaciju sa ordinacijama. Sajt i podaci se čuvaju kod provajdera hostinga i baze podataka koji ih obrađuju po našem nalogu; baza podataka se nalazi u Evropskoj uniji."
+          "body": "Pristup imaju samo članovi MEDORA tima zaduženi za komunikaciju sa ordinacijama. Podatke po našem nalogu obrađuju: Vercel Inc. (SAD), koji hostuje sajt i aplikaciju, i Supabase, čija se baza podataka za MEDORA nalazi u data centru u Frankfurtu (Nemačka, EU). Pošto je Vercel kompanija iz SAD, podaci iz formulara mogu biti obrađeni i van Srbije i Evropske unije dok se prosleđuju sa sajta do baze."
         },
         {
           "title": "Kolačići",

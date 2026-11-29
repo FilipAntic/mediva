@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/server/db/client";
-import { createLead, LEAD_LIMITS, listLeads, setLeadStatus } from "@/server/services/leads";
+import { createLead, LEAD_LIMITS, listLeads, purgeExpiredLeads, setLeadStatus } from "@/server/services/leads";
 import { platformContextFor, type PlatformContext } from "@/server/services/platform";
 import { createUser, expectAppError } from "../helpers";
 
@@ -49,5 +49,15 @@ describe("website leads", () => {
     const { id } = await createLead(base());
     await setLeadStatus(P, id, { status: "contacted", note: "Pozvan 1.12." });
     expect(await prisma.lead.findUnique({ where: { id } })).toMatchObject({ status: "contacted", note: "Pozvan 1.12." });
+  });
+
+  it("deletes requests 24 months after their last change, keeps newer ones", async () => {
+    const old = await createLead(base());
+    const fresh = await createLead(base());
+    // updatedAt is set by Prisma; move the old one back in time with raw SQL.
+    await prisma.$executeRaw`UPDATE app."Lead" SET "updatedAt" = now() - interval '25 months' WHERE id = ${old.id}::uuid`;
+    expect(await purgeExpiredLeads()).toBeGreaterThanOrEqual(1);
+    expect(await prisma.lead.findUnique({ where: { id: old.id } })).toBeNull();
+    expect(await prisma.lead.findUnique({ where: { id: fresh.id } })).not.toBeNull();
   });
 });

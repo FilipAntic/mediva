@@ -1274,11 +1274,11 @@
         },
         {
           "title": "How long we keep it",
-          "body": "For as long as we are in contact with you, and no longer than 24 months after the last contact, unless we sign a contract or the law requires longer retention. You can withdraw consent at any time."
+          "body": "For as long as we are in contact with you, and at most 24 months after the request was last updated; after that the request is deleted automatically. If we sign a contract, data about the cooperation is kept as the contract and the law require. You can withdraw consent at any time."
         },
         {
           "title": "Who has access",
-          "body": "Only MEDORA team members responsible for communicating with clinics. The website and data are hosted by hosting and database providers that process them on our behalf; the database is located in the European Union."
+          "body": "Only MEDORA team members responsible for communicating with clinics have access. The following process data on our behalf: Vercel Inc. (USA), which hosts the website and the application, and Supabase, whose database for MEDORA is located in a data centre in Frankfurt (Germany, EU). Because Vercel is a US company, form data may be processed outside Serbia and the European Union while it is passed from the website to the database."
         },
         {
           "title": "Cookies",

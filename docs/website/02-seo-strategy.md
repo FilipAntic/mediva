@@ -82,6 +82,14 @@ Published at launch (written for people, no clinical advice, no invented statist
 |---|---|
 | Kako izabrati softver za stomatološku ordinaciju | How to choose dental practice management software |
 | Kako smanjiti broj propuštenih termina | How to reduce missed dental appointments |
+| Prelazak na novi program za ordinaciju: kako preneti podatke (→ /funkcije/karton-pacijenta) | — (to translate) |
+| Kako organizovati naplatu u stomatološkoj ordinaciji (→ /funkcije/finansije-i-izvestaji) | — (to translate) |
+
+Next, by priority (each article links to one feature page; Serbian first):
+1. Zaštita podataka o pacijentima u privatnoj ordinaciji. Reference the ZZPL ("Sl. glasnik RS", br. 87/2018) cautiously and have it reviewed by a lawyer before publishing.
+2. Šta je digitalni stomatološki karton i odontogram. Needs review by a dentist.
+3. Kako organizovati kontrole i praćenje pacijenata.
+4. AI diktiranje u stomatologiji: šta radi, a šta ne radi.
 
 Backlog (write when a reviewer is available; clinical topics need review by a dentist):
 Kako digitalizovati stomatološku ordinaciju · Šta je digitalni stomatološki karton · Kako funkcioniše digitalni odontogram ·

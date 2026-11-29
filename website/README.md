@@ -56,11 +56,11 @@ clearly that nothing was sent — never a fake success.
 - Analytics: none installed. If added, choose a privacy-friendly tool and add consent where required.
 - Content: clinical articles need a named reviewer before publishing (`src/content/resources.ts`).
 
-## Measured status (local production build, Lighthouse mobile, simulated slow 4G)
+## Measured status (live Vercel deployment after the redesign, Lighthouse mobile, simulated slow 4G)
 
 | Page | Performance | Accessibility | Best practices | SEO* | LCP | CLS |
 |---|---|---|---|---|---|---|
-| `/sr` | 89 | 100 | 100 | 66 | 3.8 s | 0 |
-| `/en/solutions/dental-clinics` | 90 | 100 | 100 | 66 | 3.7 s | 0 |
+| `/sr` | 92 | 100 | 100 | 66 | 3.2 s | 0 |
+| `/sr/funkcije` | 93 | 100 | 100 | 66 | 3.2 s | 0 |
 
 \* SEO is 66 only because indexing is deliberately disabled outside production (`is-crawlable`). Re-measure on Vercel.

@@ -60,3 +60,17 @@ export async function setLeadStatus(p: PlatformContext, id: string, raw: unknown
   await prisma.lead.update({ where: { id }, data: { status, ...(note !== null ? { note } : {}) } });
   await auditSystem({ action: "platform.lead_updated", actorUserId: p.userId, entityType: "Lead", entityId: id, metadata: { status }, ip: p.ip, userAgent: p.userAgent });
 }
+
+/**
+ * Retention promised in the website privacy policy: a website request is deleted 24 months after its last
+ * change (last contact). Runs from the daily cron. Returns how many were deleted (no personal data logged).
+ */
+export const LEAD_RETENTION_MONTHS = 24;
+
+export async function purgeExpiredLeads(now = new Date()) {
+  const cutoff = new Date(now);
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - LEAD_RETENTION_MONTHS);
+  const { count } = await prisma.lead.deleteMany({ where: { updatedAt: { lt: cutoff } } });
+  if (count > 0) await auditSystem({ action: "platform.leads_purged", entityType: "Lead", metadata: { count, retentionMonths: LEAD_RETENTION_MONTHS } });
+  return count;
+}

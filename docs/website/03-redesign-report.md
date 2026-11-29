@@ -56,8 +56,8 @@ Every page except the legal pages and the article bodies was changed:
 ## 7. Legal and privacy items for a qualified Serbian lawyer
 
 - **Data controller identity:** not set. The privacy page shows a placeholder until the `NEXT_PUBLIC_OPERATOR_*` variables are filled in.
-- **Processors and hosting:** the privacy policy speaks generally of "hosting and database providers". The real processors are Vercel (website and app hosting, a US company) and Supabase (database in the EU). Name them and assess international transfers, including whether Vercel functions run outside the EU.
-- **Retention:** the policy says "24 months after last contact", but no automatic deletion is implemented. Implement it or change the wording.
+- **Processors and hosting:** the policy now names Vercel Inc. (USA, hosting) and Supabase (database in Frankfurt, EU) and says form data may be processed outside Serbia and the EU. Counsel should confirm the legal basis for that transfer (e.g. contractual clauses with Vercel) and whether the Commissioner's transfer rules require more wording.
+- **Retention:** now enforced. The clinic app's daily cron deletes website requests 24 months after their last update (`purgeExpiredLeads`, tested); the policy wording was aligned. Counsel should confirm 24 months is proportionate.
 - **Legal basis and consent wording:** the form consent text and the "consent + pre-contractual steps" basis need review.
 - **Cookies:** only the next-intl locale cookie is used; no analytics. Confirm that no consent banner is needed.
 - **Website vs. application:** keep the website privacy policy (lead data) and the clinic DPA (patient data in the app) as separate documents. The policy already states this.
@@ -73,7 +73,7 @@ Every page except the legal pages and the article bodies was changed:
 
 ## 9. Not implemented or not verified
 
-- **Articles:** the 2 existing Serbian articles were not expanded, and new ones from the content plan were not written (migration from an old program, billing organization, patient data protection, digital chart and odontogram).
-- **Phone layouts:** not checked visually. The browser window could not be resized, and the site correctly refuses to be embedded in frames.
-- **Lighthouse:** not re-run after the redesign; the previous numbers came from the old design.
+- **Articles:** two new Serbian articles were added (moving to a new program and data migration; organizing billing). They have no English versions yet. Still to write: patient data protection in a clinic, digital chart and odontogram. The 2 older articles were not expanded.
+- **Phone layouts:** checked with Lighthouse's mobile emulation (412 px) on the home and contact pages. This found and fixed a bug where the login and demo links showed on phones and pushed the menu button off screen. Not tested on real devices.
+- **Lighthouse (live, mobile, after the redesign):** home 92 / 100 / 100, features 93 / 100 / 100 (performance / accessibility / best practices), LCP 3.2 s, CLS 0. SEO 66 only because indexing is off on the Vercel URL.
 - **English copy:** fully updated, but not reviewed by a native speaker.
