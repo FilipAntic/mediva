@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Bell, LogOut, Menu, Search } from "lucide-react";
-import { getCurrentUser, requireTenantContext } from "@/server/auth/session";
+import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
-import { prisma } from "@/server/db/client";
 import { t } from "@/i18n";
 import { NavLinks, type NavItem } from "@/components/shell/nav-links";
 import { logoutAction } from "../(auth)/actions";
@@ -13,9 +12,9 @@ import { switchLocationAction } from "./location-actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireTenantContext();
-  const isPlatformAdmin = !!(await getCurrentUser())?.isPlatformAdmin;
+  const isPlatformAdmin = ctx.isPlatformAdmin;
   const locations = ctx.locationCount > 1 ? await listActiveLocations(ctx) : [];
-  const clinicCount = await prisma.membership.count({ where: { userId: ctx.userId, status: "active", tenant: { status: "active" } } });
+  const clinicCount = ctx.clinicCount;
 
   const items: NavItem[] = [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
   if (can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });

@@ -7,6 +7,7 @@ import { parseInput } from "../../validate";
 import { closeTaskSchema, contactSchema, followUpSettingsSchema, manualTaskSchema } from "@/lib/validation";
 import { todayIn } from "@/lib/dates";
 import { z } from "zod";
+import { cache } from "react";
 
 export const OPEN: FollowUpStatus[] = ["pending", "assigned", "contacted"];
 
@@ -44,18 +45,23 @@ export async function listTasks(ctx: TenantContext, raw: unknown = {}) {
   });
 }
 
-export async function countOpenTasks(ctx: TenantContext) {
+/**
+ * Open / mine / overdue counts for the sidebar badge and the dashboard. One query (open tasks are few: they are
+ * worked down daily), memoised per request so the layout and the page share it.
+ */
+export const countOpenTasks = cache(async (ctx: TenantContext) => {
   if (!can(ctx, "followup.read")) return { open: 0, mine: 0, overdue: 0 };
-  const db = tenantDb(ctx.tenantId);
-  const base = { ...visibilityFilter(ctx), status: { in: OPEN } };
   const today = new Date(`${todayIn(ctx.timezone)}T00:00:00Z`);
-  const [open, mine, overdue] = await Promise.all([
-    db.followUpTask.count({ where: base }),
-    db.followUpTask.count({ where: { ...base, assignedToMembershipId: ctx.membershipId } }),
-    db.followUpTask.count({ where: { ...base, dueDate: { lt: today } } }),
-  ]);
-  return { open, mine, overdue };
-}
+  const rows = await tenantDb(ctx.tenantId).followUpTask.findMany({
+    where: { ...visibilityFilter(ctx), status: { in: OPEN } },
+    select: { assignedToMembershipId: true, dueDate: true },
+  });
+  return {
+    open: rows.length,
+    mine: rows.filter((r) => r.assignedToMembershipId === ctx.membershipId).length,
+    overdue: rows.filter((r) => r.dueDate < today).length,
+  };
+});
 
 export async function getTask(ctx: TenantContext, taskId: string) {
   assertPermission(ctx, "followup.read");

@@ -61,7 +61,7 @@ export async function requestUpgrade(ctx: TenantContext, raw: unknown) {
  * Shown to people who manage a self-registered clinic during its first 60 days, until every step is done.
  */
 export async function getOnboardingChecklist(ctx: TenantContext, now = new Date()) {
-  if (!ctx.permissions.has("clinic.settings.manage")) return null;
+  if (!ctx.permissions.has("clinic.settings.manage") || ctx.tenantOrigin !== "self_signup") return null;
   const tenant = await prisma.tenant.findUnique({ where: { id: ctx.tenantId }, select: { createdAt: true, origin: true } });
   // Platform-onboarded clinics are set up together with the MEDORA team; the checklist is for self-registration.
   if (!tenant || tenant.origin !== "self_signup" || now.getTime() - tenant.createdAt.getTime() > 60 * 86_400_000) return null;

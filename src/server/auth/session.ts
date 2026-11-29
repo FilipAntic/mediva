@@ -54,7 +54,10 @@ export async function requireTenantContext(): Promise<TenantContext> {
   if (r.kind === "no_access") {
     // A self-registered account that hasn't created its clinic yet continues the registration.
     const userId = await getAuthUserId();
-    if (env.signupEnabled && userId && (await prisma.membership.count({ where: { userId } })) === 0) redirect("/onboarding");
+    const user = userId ? await prisma.user.findUnique({ where: { id: userId }, select: { isPlatformAdmin: true, _count: { select: { memberships: true } } } }) : null;
+    // A platform admin without a clinic works in the platform panel, not in a clinic.
+    if (user?.isPlatformAdmin && user._count.memberships === 0) redirect("/platform");
+    if (env.signupEnabled && user && user._count.memberships === 0) redirect("/onboarding");
     redirect("/no-access");
   }
   if (r.kind === "choose") redirect("/select-clinic");

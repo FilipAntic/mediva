@@ -29,6 +29,10 @@ export interface TenantContext {
   locationId: string;
   /** Number of active locations — UI shows location choices only when > 1. */
   locationCount: number;
+  /** Loaded with the context (no extra queries): platform role, active clinics count, how the clinic was created. */
+  isPlatformAdmin: boolean;
+  clinicCount: number;
+  tenantOrigin: "platform" | "self_signup";
   /** Request metadata for audit logs. */
   ip?: string | null;
   userAgent?: string | null;

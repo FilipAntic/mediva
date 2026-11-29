@@ -11,7 +11,10 @@
 // - Timestamps are stored as timestamptz (UTC). Display uses the clinic's IANA timezone.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  /// Nested includes load in ONE query (JOINs) instead of one query per relation. Every round trip to the
+  /// pooled database costs ~100 ms, so this matters more than anything else for page speed.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

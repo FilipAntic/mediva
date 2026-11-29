@@ -85,6 +85,9 @@ export async function resolveTenantContext(
         membership.tenant.locations[0]?.id ??
         "",
       locationCount: membership.tenant.locations.length,
+      isPlatformAdmin: user.isPlatformAdmin,
+      clinicCount: user.memberships.length,
+      tenantOrigin: membership.tenant.origin,
       ip: request.ip ?? null,
       userAgent: request.userAgent ?? null,
     },

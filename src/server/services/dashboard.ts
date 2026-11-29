@@ -28,16 +28,26 @@ export async function getDashboard(ctx: TenantContext, now = new Date()) {
     const week = { start: dayRangeUtc(weekStart, tz).start, end: dayRangeUtc(addDays(weekStart, 6), tz).end };
     const last30 = { start: dayRangeUtc(addDays(today, -29), tz).start, end: day.end };
 
-    const [todays, weekCount, noShows, cancellations] = await Promise.all([
+    const from = new Date(Math.min(week.start.getTime(), last30.start.getTime()));
+    const to = new Date(Math.max(week.end.getTime(), last30.end.getTime()));
+    // Three counts in one round trip (raw SQL is not tenant-scoped automatically: tenantId passed explicitly).
+    const [todays, [counts]] = await Promise.all([
       db.appointment.findMany({
         where: { startsAt: { gte: day.start, lt: day.end } },
         include: APPOINTMENT_INCLUDE,
         orderBy: { startsAt: "asc" },
       }),
-      db.appointment.count({ where: { startsAt: { gte: week.start, lt: week.end }, status: { notIn: ["cancelled", "no_show"] } } }),
-      db.appointment.count({ where: { startsAt: { gte: last30.start, lt: last30.end }, status: "no_show" } }),
-      db.appointment.count({ where: { startsAt: { gte: last30.start, lt: last30.end }, status: "cancelled" } }),
+      db.$queryRaw<{ week: bigint; no_show: bigint; cancelled: bigint }[]>`
+        SELECT
+          count(*) FILTER (WHERE "startsAt" >= ${week.start} AND "startsAt" < ${week.end} AND "status"::text NOT IN ('cancelled', 'no_show')) AS week,
+          count(*) FILTER (WHERE "startsAt" >= ${last30.start} AND "startsAt" < ${last30.end} AND "status"::text = 'no_show') AS no_show,
+          count(*) FILTER (WHERE "startsAt" >= ${last30.start} AND "startsAt" < ${last30.end} AND "status"::text = 'cancelled') AS cancelled
+        FROM "Appointment"
+        WHERE "tenantId" = ${ctx.tenantId}::uuid AND "startsAt" >= ${from} AND "startsAt" < ${to}`,
     ]);
+    const weekCount = Number(counts.week);
+    const noShows = Number(counts.no_show);
+    const cancellations = Number(counts.cancelled);
     todayAppointments = todays;
     const activeToday = todays.filter((a) => a.status !== "cancelled" && a.status !== "no_show");
     metrics.push(
@@ -75,10 +85,13 @@ export async function getDashboard(ctx: TenantContext, now = new Date()) {
   if (can(ctx, "patients.read")) {
     const monthStart = dayRangeUtc(startOfMonth(today), tz).start;
     const monthEnd = dayRangeUtc(addMonths(today, 1), tz).start;
-    const [newPatients, totalPatients] = await Promise.all([
-      db.patient.count({ where: { createdAt: { gte: monthStart, lt: monthEnd } } }),
-      db.patient.count({ where: { archivedAt: null } }),
-    ]);
+    const [p] = await db.$queryRaw<{ new_patients: bigint; active: bigint }[]>`
+      SELECT
+        count(*) FILTER (WHERE "createdAt" >= ${monthStart} AND "createdAt" < ${monthEnd}) AS new_patients,
+        count(*) FILTER (WHERE "archivedAt" IS NULL) AS active
+      FROM "Patient" WHERE "tenantId" = ${ctx.tenantId}::uuid`;
+    const newPatients = Number(p.new_patients);
+    const totalPatients = Number(p.active);
     metrics.push(
       {
         key: "newPatients",
