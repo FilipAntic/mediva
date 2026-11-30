@@ -4,11 +4,11 @@ import { checkSiteSlugFormat, composePublicSite, suggestSiteSlug, summarizeWorki
 const source = (over: Partial<PublicSiteSource> = {}): PublicSiteSource => ({
   slug: "osmeh", look: "svetao", color: "teal", about: "Porodična ordinacija.",
   showHours: true, showServices: true, showPrices: false, showTeam: true, showRequestButton: true,
-  coverPhoto: null, galleryPhotos: [],
+  coverPhotoId: null, galleryPhotoIds: [],
   clinicName: "Ordinacija Osmeh", address: "Kralja Petra I 12", phone: "034 123 456", email: null,
   workingHours: { "1": [{ start: "09:00", end: "17:00" }], "2": [{ start: "09:00", end: "17:00" }], "3": [{ start: "09:00", end: "17:00" }], "4": [{ start: "09:00", end: "17:00" }], "5": [{ start: "09:00", end: "17:00" }], "6": [{ start: "08:00", end: "14:00" }], "7": [] },
   services: [{ name: "Pregled", category: null, pricePara: BigInt(250000) }],
-  dentists: [{ name: "dr Ana Kovačević" }],
+  dentists: [{ name: "dr Ana Kovačević", photoId: null }],
   ...over,
 });
 
@@ -67,13 +67,13 @@ describe("public site", () => {
     expect(site.colorHex).toBe("#2f7d6d");
   });
 
-  it("only keeps photos the website serves under /sites/", () => {
+  it("points photos at the website's /site-photos route; dentists without a photo get none", () => {
     const site = composePublicSite(source({
-      coverPhoto: "/sites/osmeh/cover.jpg",
-      galleryPhotos: ["/sites/osmeh/1.webp", "https://evil.example/x.jpg", "/sites/../secret.jpg", "/other/a.png", "/sites/osmeh/2.png"],
+      coverPhotoId: "c1", galleryPhotoIds: ["g1", "g2"],
+      dentists: [{ name: "dr A", photoId: "d1" }, { name: "dr B", photoId: null }],
     }));
-    expect(site.coverPhoto).toBe("/sites/osmeh/cover.jpg");
-    expect(site.gallery).toEqual(["/sites/osmeh/1.webp", "/sites/osmeh/2.png"]);
-    expect(composePublicSite(source({ coverPhoto: "javascript:alert(1)" })).coverPhoto).toBeNull();
+    expect(site.coverPhoto).toBe("/site-photos/osmeh/c1");
+    expect(site.gallery).toEqual(["/site-photos/osmeh/g1", "/site-photos/osmeh/g2"]);
+    expect(site.dentists).toEqual([{ name: "dr A", photo: "/site-photos/osmeh/d1" }, { name: "dr B", photo: null }]);
   });
 });

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { getSitePreview, getSiteSetup } from "@/server/services/site/site";
+import { listSitePhotos } from "@/server/services/site/site-photos";
+import { sitePhotoStorage } from "@/server/storage/supabase-storage";
 import { publicSiteUrl } from "@/server/site-links";
 import { env } from "@/server/env";
 import { SITE_COLORS } from "@/lib/validation";
@@ -26,9 +28,10 @@ export default async function SitePage(props: { searchParams: Promise<Record<str
   if (!ctx.modules.has("website")) return <NoPermission message="Sajt ordinacije je isključen u Podešavanja → Moduli." />;
 
   const { edit } = await props.searchParams;
-  const [{ site, suggestedSlug, filledFromApp, requests }, preview] = await Promise.all([getSiteSetup(ctx), getSitePreview(ctx)]);
+  const [{ site, suggestedSlug, filledFromApp, requests, dentists }, preview] = await Promise.all([getSiteSetup(ctx), getSitePreview(ctx)]);
 
   if (edit === "1") {
+    const photos = await listSitePhotos(ctx, sitePhotoStorage);
     return (
       <SiteWizard
         initial={site ? {
@@ -43,6 +46,9 @@ export default async function SitePage(props: { searchParams: Promise<Record<str
         rootLabel={env.sitesRootDomain ? `.${env.sitesRootDomain}` : "· adresa za pregled"}
         saveAction={saveSiteAction}
         checkSlug={checkSlugAction}
+        photos={photos}
+        dentists={dentists}
+        galleryLimit={ctx.limits.sitePhotos}
       />
     );
   }

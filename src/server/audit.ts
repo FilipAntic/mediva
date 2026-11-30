@@ -91,7 +91,9 @@ export type AuditAction =
   | "site.published"
   | "site.hidden"
   | "site.request_received"
-  | "site.request_handled";
+  | "site.request_handled"
+  | "site.photo_added"
+  | "site.photo_removed";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

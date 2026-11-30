@@ -449,6 +449,7 @@ export const tenantPlanSchema = z.object({
   limit_locations: optLimit,
   limit_storageMb: optLimit,
   limit_aiMinutesPerMonth: optLimit,
+  limit_sitePhotos: optLimit,
   modules: z.array(z.string()).default([]),
 });
 
@@ -540,3 +541,14 @@ export const siteRequestSchema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9 ()/-]{6,20}$/, MSG.phone),
   preferredTime: z.enum(["", "morning", "afternoon", "any"]).default("").transform((v) => (v ? v : null)),
 });
+
+export const SITE_PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+/** Photos are resized in the browser to ~2000 px before upload; this is the hard server-side ceiling. */
+export const SITE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+export const sitePhotoInitSchema = z.object({
+  kind: z.enum(["cover", "gallery", "dentist"]),
+  providerId: optUuid,
+  mimeType: z.enum(SITE_PHOTO_MIME_TYPES, { error: "Dozvoljene su fotografije JPG, PNG ili WEBP." }),
+  sizeBytes: z.coerce.number().int().min(1).max(SITE_PHOTO_MAX_BYTES, "Fotografija je veća od 5 MB."),
+}).refine((v) => v.kind !== "dentist" || !!v.providerId, { message: "Izaberite stomatologa.", path: ["providerId"] });

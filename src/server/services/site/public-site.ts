@@ -65,15 +65,15 @@ export interface PublicSiteSource {
   showPrices: boolean;
   showTeam: boolean;
   showRequestButton: boolean;
-  coverPhoto: string | null;
-  galleryPhotos: string[];
+  coverPhotoId: string | null;
+  galleryPhotoIds: string[];
   clinicName: string;
   address: string | null;
   phone: string | null;
   email: string | null;
   workingHours: WorkingHours | null;
   services: { name: string; category: string | null; pricePara: bigint | null }[];
-  dentists: { name: string }[];
+  dentists: { name: string; photoId: string | null }[];
 }
 
 export interface PublicSite {
@@ -85,18 +85,16 @@ export interface PublicSite {
   contact: { address: string | null; phone: string | null; email: string | null };
   hours: HoursLine[] | null;
   services: { name: string; price: string | null }[] | null;
-  dentists: { name: string }[] | null;
+  dentists: { name: string; photo: string | null }[] | null;
   acceptsRequests: boolean;
+  /** Paths on the website (/site-photos/<slug>/<photoId>); null/empty = the look's own picture. */
   coverPhoto: string | null;
   gallery: string[];
 }
 
 export const MAX_PUBLIC_SERVICES = 12;
-export const MAX_GALLERY_PHOTOS = 6;
-
-/** Site photos are files the website serves under /sites/; anything else (external URLs, other paths) is dropped. */
-const SITE_PHOTO_RE = /^\/sites\/[a-z0-9][a-z0-9/_-]*\.(?:jpe?g|png|webp)$/;
-export const isSitePhotoPath = (path: string) => SITE_PHOTO_RE.test(path) && !path.includes("..");
+/** Where the website serves an uploaded photo (it fetches the bytes from the app and caches them). */
+export const sitePhotoPath = (slug: string, photoId: string) => `/site-photos/${slug}/${photoId}`;
 
 /** Whole dinars, exact (integer division of para; a price list shows "od" amounts without para). */
 const formatPriceRsd = (para: bigint) =>
@@ -119,9 +117,9 @@ export function composePublicSite(src: PublicSiteSource): PublicSite {
           price: src.showPrices && s.pricePara !== null ? formatPriceRsd(s.pricePara) : null,
         }))
       : null,
-    dentists: src.showTeam ? src.dentists : null,
+    dentists: src.showTeam ? src.dentists.map((d) => ({ name: d.name, photo: d.photoId ? sitePhotoPath(src.slug, d.photoId) : null })) : null,
     acceptsRequests: src.showRequestButton,
-    coverPhoto: src.coverPhoto && isSitePhotoPath(src.coverPhoto) ? src.coverPhoto : null,
-    gallery: src.galleryPhotos.filter(isSitePhotoPath).slice(0, MAX_GALLERY_PHOTOS),
+    coverPhoto: src.coverPhotoId ? sitePhotoPath(src.slug, src.coverPhotoId) : null,
+    gallery: src.galleryPhotoIds.map((id) => sitePhotoPath(src.slug, id)),
   };
 }

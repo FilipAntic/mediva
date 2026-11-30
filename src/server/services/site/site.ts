@@ -21,7 +21,7 @@ export type SiteCacheRefresher = (slug: string) => Promise<void>;
 
 export const SITE_REQUEST_LIMITS = { perIpPerHour: 5 };
 
-function assertCanManageSite(ctx: TenantContext) {
+export function assertCanManageSite(ctx: TenantContext) {
   assertPermission(ctx, "clinic.settings.manage");
   if (ctx.modules.has("website")) return;
   if (ctx.lockedModules.has("website")) throw planFeatureLocked("website", ctx.plan);
@@ -43,17 +43,18 @@ export async function checkSlugAvailability(ctx: TenantContext, slug: string): P
 export async function getSiteSetup(ctx: TenantContext) {
   assertCanManageSite(ctx);
   const db = tenantDb(ctx.tenantId);
-  const [site, services, dentists, primary, requests] = await Promise.all([
+  const [site, services, dentistList, primary, requests] = await Promise.all([
     db.clinicSite.findUnique({ where: { tenantId: ctx.tenantId } }),
     db.procedure.count({ where: { active: true } }),
-    db.provider.count({ where: { active: true } }),
+    db.provider.findMany({ where: { active: true }, orderBy: { displayName: "asc" }, select: { id: true, displayName: true } }),
     db.location.findFirst({ where: { isPrimary: true }, select: { address: true, phone: true } }),
     db.siteRequest.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
   ]);
   return {
     site,
     suggestedSlug: suggestSiteSlug(ctx.tenantName),
-    filledFromApp: { services, dentists, hasAddress: !!primary?.address, hasPhone: !!primary?.phone },
+    dentists: dentistList,
+    filledFromApp: { services, dentists: dentistList.length, hasAddress: !!primary?.address, hasPhone: !!primary?.phone },
     requests,
   };
 }
@@ -114,6 +115,18 @@ async function setSiteStatus(ctx: TenantContext, status: "published" | "hidden",
   return { slug: site.slug, isCacheRefreshed };
 }
 
+/** After a photo change: if the site is live, let the website show it right away. */
+export async function refreshSiteIfPublished(ctx: TenantContext, refreshCache: SiteCacheRefresher) {
+  assertCanManageSite(ctx);
+  const site = await tenantDb(ctx.tenantId).clinicSite.findUnique({ where: { tenantId: ctx.tenantId }, select: { slug: true, status: true } });
+  if (site?.status !== "published") return;
+  try {
+    await refreshCache(site.slug);
+  } catch {
+    console.warn("[site] cache refresh failed; the site updates when its cache expires", { slug: site.slug });
+  }
+}
+
 export async function markSiteRequestHandled(ctx: TenantContext, requestId: string) {
   assertCanManageSite(ctx);
   const db = tenantDb(ctx.tenantId);
@@ -129,7 +142,7 @@ export async function markSiteRequestHandled(ctx: TenantContext, requestId: stri
 // ── Public side (no clinic session; called by the website app with a shared secret) ─────────────────
 
 /** A published site of a clinic whose plan includes the website, or null (unknown, hidden, draft, plan lapsed). */
-async function findLiveSite(slug: string) {
+export async function findLiveSite(slug: string) {
   const site = await prisma.clinicSite.findUnique({
     where: { slug },
     include: { tenant: { select: { name: true, status: true, modules: true, subscription: true } } },
@@ -140,17 +153,19 @@ async function findLiveSite(slug: string) {
   return isWebsiteActive ? site : null;
 }
 
-type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton" | "coverPhoto" | "galleryPhotos">;
+type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton">;
 
 /** The clinic's public data (contact, hours, price list, dentists): the only clinic data a site ever shows. */
 async function loadPublicSource(tenantId: string, clinicName: string, settings: SiteSettings): Promise<PublicSiteSource> {
   const db = tenantDb(tenantId);
-  const [clinic, primary, procedures, providers] = await Promise.all([
+  const [clinic, primary, procedures, providers, photos] = await Promise.all([
     db.tenantSettings.findUnique({ where: { tenantId }, select: { address: true, phone: true, email: true } }),
     db.location.findFirst({ where: { isPrimary: true }, select: { address: true, phone: true, workingHours: true } }),
     db.procedure.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { name: "asc" }], select: { name: true, category: true, defaultPrice: true } }),
-    db.provider.findMany({ where: { active: true }, orderBy: { displayName: "asc" }, select: { displayName: true } }),
+    db.provider.findMany({ where: { active: true }, orderBy: { displayName: "asc" }, select: { id: true, displayName: true } }),
+    db.sitePhoto.findMany({ where: { status: "ready" }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { id: true, kind: true, providerId: true } }),
   ]);
+  const dentistPhoto = new Map(photos.filter((p) => p.kind === "dentist").map((p) => [p.providerId, p.id]));
   return {
     ...settings,
     clinicName,
@@ -159,14 +174,15 @@ async function loadPublicSource(tenantId: string, clinicName: string, settings: 
     email: clinic?.email ?? null,
     workingHours: (primary?.workingHours as WorkingHours | undefined) ?? null,
     services: procedures.map((p) => ({ name: p.name, category: p.category, pricePara: p.defaultPrice === null ? null : toPara(p.defaultPrice) })),
-    dentists: providers.map((p) => ({ name: p.displayName })),
+    dentists: providers.map((p) => ({ name: p.displayName, photoId: dentistPhoto.get(p.id) ?? null })),
+    coverPhotoId: photos.find((p) => p.kind === "cover")?.id ?? null,
+    galleryPhotoIds: photos.filter((p) => p.kind === "gallery").map((p) => p.id),
   };
 }
 
 const pickSettings = (site: SiteSettings): SiteSettings => ({
   slug: site.slug, look: site.look, color: site.color, about: site.about, showHours: site.showHours,
   showServices: site.showServices, showPrices: site.showPrices, showTeam: site.showTeam, showRequestButton: site.showRequestButton,
-  coverPhoto: site.coverPhoto, galleryPhotos: site.galleryPhotos,
 });
 
 export async function getPublishedSite(slug: string): Promise<PublicSite | null> {
@@ -184,7 +200,6 @@ export async function getSitePreview(ctx: TenantContext): Promise<PublicSite> {
   const everything: SiteSettings = {
     slug: suggestSiteSlug(ctx.tenantName), look: "svetao", color: "teal", about: null,
     showHours: true, showServices: true, showPrices: true, showTeam: true, showRequestButton: true,
-    coverPhoto: null, galleryPhotos: [],
   };
   return composePublicSite(await loadPublicSource(ctx.tenantId, ctx.tenantName, everything));
 }

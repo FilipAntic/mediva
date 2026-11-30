@@ -20,7 +20,7 @@ const LOOK_STYLE = {
 const PREVIEW_SERVICES = 4;
 
 /** A small phone showing the clinic's real public data as the chosen look and switches would present it. */
-export function SitePhonePreview({ site, settings, colorHex }: { site: PublicSite; settings: PreviewSettings; colorHex: string }) {
+export function SitePhonePreview({ site, settings, colorHex, coverUrl }: { site: PublicSite; settings: PreviewSettings; colorHex: string; coverUrl: string | null }) {
   const look = LOOK_STYLE[settings.look];
   return (
     <div className="w-[18rem] max-w-full overflow-hidden rounded-[2rem] border-[10px] border-slate-900 text-[12px] leading-snug text-slate-800" style={{ background: look.ground }} aria-label="Pregled sajta na telefonu" role="img">
@@ -32,7 +32,10 @@ export function SitePhonePreview({ site, settings, colorHex }: { site: PublicSit
         <span aria-hidden>☰</span>
       </div>
       <div className="space-y-2 px-3 pb-3">
-        <div className="h-24 rounded-xl" style={{ background: `linear-gradient(135deg, ${colorHex}, #e2e8f0)` }} aria-hidden />
+        {coverUrl
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={coverUrl} alt="" className="h-24 w-full rounded-xl object-cover" />
+          : <div className="h-24 rounded-xl" style={{ background: `linear-gradient(135deg, ${colorHex}, #e2e8f0)` }} aria-hidden />}
         <p className="text-[15px] font-bold leading-tight" style={{ fontFamily: look.heading }}>{site.clinicName}</p>
         {settings.about && <p className="text-slate-600">{settings.about}</p>}
         {settings.showRequestButton && <span className="block py-1.5 text-center font-semibold text-white" style={{ background: colorHex, borderRadius: look.radius }}>Zatražite termin</span>}

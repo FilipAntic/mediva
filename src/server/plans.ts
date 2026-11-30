@@ -17,8 +17,8 @@ export type PlanKey = "free" | "pro" | "business";
 export const PLAN_KEYS: PlanKey[] = ["free", "pro", "business"];
 export const DEFAULT_PLAN: PlanKey = "free";
 
-export type LimitKey = "users" | "patients" | "locations" | "storageMb" | "aiMinutesPerMonth";
-export const LIMIT_KEYS: LimitKey[] = ["users", "patients", "locations", "storageMb", "aiMinutesPerMonth"];
+export type LimitKey = "users" | "patients" | "locations" | "storageMb" | "aiMinutesPerMonth" | "sitePhotos";
+export const LIMIT_KEYS: LimitKey[] = ["users", "patients", "locations", "storageMb", "aiMinutesPerMonth", "sitePhotos"];
 export type Limits = Record<LimitKey, number | null>;
 
 export interface PlanDef {
@@ -37,7 +37,7 @@ export const PLANS: Record<PlanKey, PlanDef> = {
     priceMonthlyEur: 0,
     // Full basic dental workflow: patients, calendar, visits, odontogram, treatment plans, signed notes, documents.
     modules: ["clinical", "documents"],
-    limits: { users: 2, patients: 100, locations: 1, storageMb: 500, aiMinutesPerMonth: 0 },
+    limits: { users: 2, patients: 100, locations: 1, storageMb: 250, aiMinutesPerMonth: 0, sitePhotos: 0 },
   },
   pro: {
     key: "pro",
@@ -45,14 +45,14 @@ export const PLANS: Record<PlanKey, PlanDef> = {
     priceMonthlyEur: 12,
     modules: ["clinical", "documents", "finance", "followup", "business", "ai_dictation", "website"],
     // aiMinutesPerMonth must be checked against the real speech-to-text + extraction cost before launch.
-    limits: { users: 10, patients: null, locations: 1, storageMb: 10_240, aiMinutesPerMonth: 300 },
+    limits: { users: 10, patients: null, locations: 1, storageMb: 10_240, aiMinutesPerMonth: 300, sitePhotos: 12 },
   },
   business: {
     key: "business",
     name: "Business",
     priceMonthlyEur: null,
     modules: MODULE_KEYS,
-    limits: { users: null, patients: null, locations: null, storageMb: 51_200, aiMinutesPerMonth: 1_000 },
+    limits: { users: null, patients: null, locations: null, storageMb: 51_200, aiMinutesPerMonth: 1_000, sitePhotos: 30 },
   },
 };
 
@@ -62,6 +62,7 @@ export const LIMIT_LABELS: Record<LimitKey, string> = {
   locations: "Lokacije",
   storageMb: "Prostor za dokumente",
   aiMinutesPerMonth: "AI diktiranje mesečno",
+  sitePhotos: "Fotografije na sajtu",
 };
 
 /**

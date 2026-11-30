@@ -8,7 +8,16 @@ export function initialsOf(name: string): string {
   return words.slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 }
 
-/** Dentists have no photos yet: their initials on the clinic colour. */
+/** The dentist's photo, or their initials on the clinic colour when there is none. */
+export function DentistAvatar({ name, photo, colorHex, size = 72, square = false }: { name: string; photo: string | null; colorHex: string; size?: number; square?: boolean }) {
+  if (photo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={photo} alt={name} loading="lazy" className={`shrink-0 object-cover ${square ? "" : "rounded-full"}`} style={{ width: size, height: size }} />;
+  }
+  return <Initials name={name} colorHex={colorHex} size={size} />;
+}
+
+/** Initials on the clinic colour (no photo uploaded). */
 export function Initials({ name, colorHex, size = 72 }: { name: string; colorHex: string; size?: number }) {
   const initials = initialsOf(name);
   return (

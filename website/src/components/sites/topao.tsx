@@ -1,5 +1,5 @@
 import type { PublicSite } from "@/server/sites-api";
-import { Gallery, Initials, telHref } from "./site-parts";
+import { DentistAvatar, Gallery, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Topao": warm and friendly for families and children; soft ground, rounded shapes. */
@@ -56,7 +56,7 @@ export function TopaoSite({ site }: { site: PublicSite }) {
             <ul className="m-0 grid list-none gap-6 p-0 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
               {site.dentists.map((d) => (
                 <li key={d.name} className="flex flex-col items-center gap-3 text-center">
-                  <Initials name={d.name} colorHex={accent} size={120} />
+                  <DentistAvatar name={d.name} photo={d.photo} colorHex={accent} size={140} />
                   <span className="text-[19px] font-extrabold">{d.name}</span>
                 </li>
               ))}

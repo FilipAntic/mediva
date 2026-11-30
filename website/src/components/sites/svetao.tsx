@@ -1,5 +1,5 @@
 import type { PublicSite } from "@/server/sites-api";
-import { Gallery, Initials, telHref } from "./site-parts";
+import { DentistAvatar, Gallery, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Svetao": airy and modern, white with the clinic colour as accent. */
@@ -57,7 +57,7 @@ export function SvetaoSite({ site }: { site: PublicSite }) {
             <h2 className="m-0 font-[family-name:var(--font-manrope)] text-3xl font-extrabold">Naš tim</h2>
             <ul className="m-0 grid list-none gap-6 p-0 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
               {site.dentists.map((d) => (
-                <li key={d.name} className="flex items-center gap-4"><Initials name={d.name} colorHex={accent} /><span className="text-lg font-semibold">{d.name}</span></li>
+                <li key={d.name} className="flex items-center gap-4"><DentistAvatar name={d.name} photo={d.photo} colorHex={accent} size={88} /><span className="text-lg font-semibold">{d.name}</span></li>
               ))}
             </ul>
           </div>

@@ -1,5 +1,5 @@
 import type { PublicSite } from "@/server/sites-api";
-import { Gallery, Initials, telHref } from "./site-parts";
+import { DentistAvatar, Gallery, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Klasičan": structured and serious; information bar, serif headings, list-style services with prices. */
@@ -71,7 +71,7 @@ export function KlasicanSite({ site }: { site: PublicSite }) {
             <ul className="m-0 grid list-none gap-5 p-0 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
               {site.dentists.map((d) => (
                 <li key={d.name} className="flex items-center gap-4 border border-slate-200 bg-white p-4">
-                  <Initials name={d.name} colorHex={accent} size={64} />
+                  <DentistAvatar name={d.name} photo={d.photo} colorHex={accent} size={88} square />
                   <span className="font-[family-name:var(--font-site-serif)] text-xl font-bold">{d.name}</span>
                 </li>
               ))}

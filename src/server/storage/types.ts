@@ -14,6 +14,7 @@ export interface FileStorage {
 }
 
 export const DOCUMENT_BUCKET = "medical-documents";
+export const SITE_PHOTO_BUCKET = "site-photos";
 
 /** Detect file type from magic bytes (never trust the extension or client MIME type). */
 export function detectMime(bytes: Uint8Array): string | null {

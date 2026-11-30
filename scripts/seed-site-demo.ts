@@ -5,12 +5,16 @@
  *   pnpm exec dotenv -e .env -- tsx scripts/seed-site-demo.ts
  *
  * Refuses to run against anything but a local database. Safe to run again (updates the same clinic).
- * Photos: website/public/sites/demo/*.jpg (local only, see website/public/sites/demo-CREDITS.txt).
+ * Photos: website/public/sites/demo/*.jpg (local only, see website/public/sites/demo-CREDITS.txt), uploaded into the
+ * local private "site-photos" bucket exactly like photos uploaded in the setup wizard.
  */
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { createClient } from "@supabase/supabase-js";
 import { prisma } from "../src/server/db/client";
 import { tenantDb } from "../src/server/db/tenant-db";
 import { createTenant } from "../src/server/services/tenants";
+import { SITE_PHOTO_BUCKET } from "../src/server/storage/types";
 
 const TENANT_SLUG = "demo-bela-rada";
 const SITE_SLUG = "belarada";
@@ -80,11 +84,40 @@ async function main() {
     slug: SITE_SLUG, look: "svetao" as const, color: "teal",
     about: "Porodična stomatološka ordinacija u centru Novog Sada. Tri stomatologa, savremena oprema i termini do 19h, da ne morate da uzimate slobodan dan.",
     showHours: true, showServices: true, showPrices: true, showTeam: true, showRequestButton: true,
-    coverPhoto: "/sites/demo/hero.jpg", galleryPhotos: ["/sites/demo/room.jpg", "/sites/demo/detail.jpg"],
     status: "published" as const, publishedAt: new Date(),
   };
   await db.clinicSite.upsert({ where: { tenantId }, create: { tenantId, ...site }, update: site });
+  await seedPhotos(tenantId);
   console.log(`Demo site published: http://${SITE_SLUG}.localhost:3200 (also http://127.0.0.1:3200/s/${SITE_SLUG})`);
+}
+
+const DEMO_PHOTOS: { file: string; kind: "cover" | "gallery" }[] = [
+  { file: "hero.jpg", kind: "cover" },
+  { file: "room.jpg", kind: "gallery" },
+  { file: "detail.jpg", kind: "gallery" },
+];
+
+/** Same storage and records as a wizard upload: a private bucket object plus a ready SitePhoto row. */
+async function seedPhotos(tenantId: string) {
+  const storage = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } }).storage;
+  const { data: bucket } = await storage.getBucket(SITE_PHOTO_BUCKET);
+  if (!bucket) {
+    const { error } = await storage.createBucket(SITE_PHOTO_BUCKET, { public: false });
+    if (error && !/already exists/i.test(error.message)) throw error;
+  }
+  const db = tenantDb(tenantId);
+  const old = await db.sitePhoto.findMany({ select: { storageKey: true } });
+  if (old.length) await storage.from(SITE_PHOTO_BUCKET).remove(old.map((p) => p.storageKey));
+  await db.sitePhoto.deleteMany({});
+  const owner = await db.membership.findFirstOrThrow({ select: { userId: true } });
+  for (const [i, photo] of DEMO_PHOTOS.entries()) {
+    const bytes = await readFile(new URL(`../website/public/sites/demo/${photo.file}`, import.meta.url));
+    const id = randomUUID();
+    const storageKey = `${tenantId}/${id}`;
+    const { error } = await storage.from(SITE_PHOTO_BUCKET).upload(storageKey, bytes, { contentType: "image/jpeg" });
+    if (error) throw new Error(`demo photo upload failed for ${photo.file}: ${error.message}`);
+    await db.sitePhoto.create({ data: { id, tenantId, kind: photo.kind, storageKey, mimeType: "image/jpeg", sizeBytes: bytes.byteLength, status: "ready", sortOrder: i, createdById: owner.userId } });
+  }
 }
 
 main()

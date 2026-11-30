@@ -10,7 +10,7 @@ export interface PublicSite {
   contact: { address: string | null; phone: string | null; email: string | null };
   hours: { days: string; time: string }[] | null;
   services: { name: string; price: string | null }[] | null;
-  dentists: { name: string }[] | null;
+  dentists: { name: string; photo: string | null }[] | null;
   acceptsRequests: boolean;
   /** Paths under /sites/ served by this app; null/empty = the look's own stand-in picture. */
   coverPhoto: string | null;

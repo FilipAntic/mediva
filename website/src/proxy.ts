@@ -11,6 +11,8 @@ const intl = createMiddleware(routing);
  */
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Clinic-site photos are served by their own route on every host.
+  if (pathname.startsWith("/site-photos/")) return NextResponse.next();
   const slug = siteSlugFromHost(request.headers.get("host"), process.env.SITES_ROOT_DOMAIN);
   if (slug) {
     const url = request.nextUrl.clone();

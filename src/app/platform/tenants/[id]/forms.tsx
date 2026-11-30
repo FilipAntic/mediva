@@ -21,6 +21,7 @@ const LIMIT_FIELDS: { key: string; label: string }[] = [
   { key: "locations", label: "Lokacije" },
   { key: "storageMb", label: "Prostor (MB)" },
   { key: "aiMinutesPerMonth", label: "AI minuta mesečno" },
+  { key: "sitePhotos", label: "Fotografije na sajtu" },
 ];
 
 /** Manual subscription management (no payment provider yet). Blank limit = plan default, "-" = no limit. */
@@ -38,7 +39,7 @@ export function PlanForm({ action, values, defaults, children }: { action: Actio
       <fieldset>
         <legend className="mb-1 text-sm font-medium text-slate-700">Izuzeci od ograničenja paketa</legend>
         <p className="mb-2 text-xs text-slate-500">Prazno = podrazumevano za paket, broj = posebno ograničenje, „-“ = bez ograničenja.</p>
-        <div className="grid gap-3 sm:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {LIMIT_FIELDS.map((f) => (
             <TextField key={f.key} name={`limit_${f.key}`} label={f.label} defaultValue={values.limits[f.key] ?? ""} placeholder={defaults[f.key]} inputMode="numeric" />
           ))}

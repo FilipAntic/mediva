@@ -12,7 +12,9 @@ import type { TenantTx } from "../db/tenant-db";
  *  - users: memberships that are active or invited (disabled staff don't count)
  *  - patients: patients that are not archived (archiving frees capacity; records stay)
  *  - locations: active locations
- *  - storageMb: all stored documents, including archived ones (they still occupy storage)
+ *  - storageMb: all stored documents (archived ones too) plus website photos
+ *  - sitePhotos: website gallery photos (cover and dentist photos don't count); an upload that was started but
+ *    not finished stops counting after an hour
  *  - aiMinutesPerMonth: completed transcriptions since the 1st of the current month (UTC)
  */
 export interface Usage {
@@ -21,7 +23,10 @@ export interface Usage {
   locations: number;
   storageMb: number;
   aiMinutesPerMonth: number;
+  sitePhotos: number;
 }
+
+const ABANDONED_UPLOAD_MS = 3_600_000;
 
 /** Base client or any transaction client (tenant-scoped ones included — same runtime API). */
 type Db = Prisma.TransactionClient;
@@ -38,9 +43,16 @@ async function count(db: Db, tenantId: string, key: LimitKey, now: Date): Promis
     case "locations":
       return db.location.count({ where: { tenantId, active: true } });
     case "storageMb": {
-      const r = await db.medicalDocument.aggregate({ where: { tenantId }, _sum: { sizeBytes: true } });
-      return (r._sum.sizeBytes ?? 0) / (1024 * 1024);
+      const [documents, photos] = await Promise.all([
+        db.medicalDocument.aggregate({ where: { tenantId }, _sum: { sizeBytes: true } }),
+        db.sitePhoto.aggregate({ where: { tenantId }, _sum: { sizeBytes: true } }),
+      ]);
+      return ((documents._sum.sizeBytes ?? 0) + (photos._sum.sizeBytes ?? 0)) / (1024 * 1024);
     }
+    case "sitePhotos":
+      return db.sitePhoto.count({
+        where: { tenantId, kind: "gallery", OR: [{ status: "ready" }, { createdAt: { gte: new Date(now.getTime() - ABANDONED_UPLOAD_MS) } }] },
+      });
     case "aiMinutesPerMonth": {
       const r = await db.aITranscription.aggregate({
         where: { tenantId, status: "completed", createdAt: { gte: monthStartUtc(now) } },
@@ -52,10 +64,10 @@ async function count(db: Db, tenantId: string, key: LimitKey, now: Date): Promis
 }
 
 export async function getUsage(tenantId: string, now = new Date()): Promise<Usage> {
-  const [users, patients, locations, storageMb, aiMinutesPerMonth] = await Promise.all(
-    (["users", "patients", "locations", "storageMb", "aiMinutesPerMonth"] as const).map((k) => count(prisma, tenantId, k, now)),
+  const [users, patients, locations, storageMb, aiMinutesPerMonth, sitePhotos] = await Promise.all(
+    (["users", "patients", "locations", "storageMb", "aiMinutesPerMonth", "sitePhotos"] as const).map((k) => count(prisma, tenantId, k, now)),
   );
-  return { users, patients, locations, storageMb, aiMinutesPerMonth };
+  return { users, patients, locations, storageMb, aiMinutesPerMonth, sitePhotos };
 }
 
 export function planLimitError(limit: LimitKey, max: number, plan?: string) {

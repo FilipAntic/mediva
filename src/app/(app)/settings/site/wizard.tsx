@@ -8,10 +8,11 @@ import type { ActionState } from "@/lib/action-state";
 import type { PublicSite } from "@/server/services/site/public-site";
 import type { SlugAvailability } from "@/server/services/site/site";
 import { SitePhonePreview, type PreviewSettings } from "./phone-preview";
+import { PhotosStep, type StepPhoto } from "./photos-step";
 
 export type WizardValues = PreviewSettings & { slug: string };
 
-const STEPS = ["Izgled", "Sadržaj", "Adresa i objava"] as const;
+const STEPS = ["Izgled", "Sadržaj", "Fotografije", "Adresa i objava"] as const;
 const LOOKS = [
   { id: "svetao", name: "Svetao", desc: "Moderan i prozračan. Odgovara većini ordinacija." },
   { id: "klasican", name: "Klasičan", desc: "Ozbiljan i pregledan, uz cene pored usluga." },
@@ -33,8 +34,11 @@ const SLUG_CHECK_DELAY_MS = 350;
 
 type Action = (p: ActionState, fd: FormData) => Promise<ActionState>;
 
-export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, checkSlug }: {
+export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, checkSlug, photos, dentists, galleryLimit }: {
   initial: WizardValues;
+  photos: StepPhoto[];
+  dentists: { id: string; displayName: string }[];
+  galleryLimit: number | null;
   preview: PublicSite;
   colors: Record<string, string>;
   /** e.g. ".medora.rs" or " (pregled: …/s/)" */
@@ -130,6 +134,13 @@ export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, ch
 
           {step === 2 && (
             <>
+              <StepHeading title="Fotografije ordinacije" lead="Prave fotografije prostora i tima čine sajt mnogo uverljivijim. Sve je opciono." />
+              <PhotosStep photos={photos} dentists={dentists} galleryLimit={galleryLimit} />
+            </>
+          )}
+
+          {step === 3 && (
+            <>
               <StepHeading title="Gde će sajt biti?" lead="Izaberite adresu. Ništa se ne objavljuje dok ne kliknete „Objavi sajt“." />
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <label htmlFor="site-slug" className="text-sm font-semibold text-slate-900">Adresa sajta</label>
@@ -165,7 +176,7 @@ export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, ch
 
         <div className="flex flex-col items-center gap-2">
           <span className="text-xs text-slate-500">Ovako sajt vide pacijenti</span>
-          <SitePhonePreview site={preview} settings={values} colorHex={colors[values.color] ?? Object.values(colors)[0]} />
+          <SitePhonePreview site={preview} settings={values} colorHex={colors[values.color] ?? Object.values(colors)[0]} coverUrl={photos.find((p) => p.kind === "cover")?.previewUrl ?? null} />
         </div>
       </div>
     </ActionForm>
