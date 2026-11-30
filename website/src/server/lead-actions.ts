@@ -1,10 +1,10 @@
 "use server";
 
-import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { fieldErrors, leadSchema, type LeadFormState, type RequestType } from "@/lib/lead-schema";
 import { LEGAL_UPDATED } from "@/content/legal";
+import { hashVisitorIp } from "./ip-hash";
 
 /**
  * Website form submission (server action). Delivery: POST to the clinic app's /api/public/leads, server-to-server,
@@ -15,12 +15,6 @@ import { LEGAL_UPDATED } from "@/content/legal";
 const KIND_MAP: Record<RequestType, "demo_request" | "contact" | "early_access"> = { demo: "demo_request", contact: "contact", early: "early_access" };
 const MIN_FILL_MS = 2500;
 const recent = new Map<string, number[]>(); // ipHash → timestamps (best effort, per server instance)
-
-function ipHash(ip: string | null) {
-  if (!ip) return null;
-  const salt = process.env.LEADS_IP_SALT ?? process.env.LEADS_API_SECRET ?? "medora-dev";
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
-}
 
 export async function submitLead(_prev: LeadFormState, fd: FormData): Promise<LeadFormState> {
   // Honeypot: humans never see or fill this field. Pretend success to bots without storing anything.
@@ -35,7 +29,7 @@ export async function submitLead(_prev: LeadFormState, fd: FormData): Promise<Le
 
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
-  const hash = ipHash(ip ?? null);
+  const hash = hashVisitorIp(ip ?? null);
   if (hash) {
     const now = Date.now();
     const list = (recent.get(hash) ?? []).filter((t) => now - t < 3_600_000);

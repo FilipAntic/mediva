@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { prisma } from "@/server/db/client";
 import {
-  checkSlugAvailability, createSiteRequest, getPublishedSite, getSiteSetup, hideSite, markSiteRequestHandled,
+  checkSlugAvailability, createSiteRequest, getPublishedSite, getSitePreview, getSiteSetup, hideSite, markSiteRequestHandled,
   publishSite, saveSiteSettings, SITE_REQUEST_LIMITS,
 } from "@/server/services/site/site";
 import { createPatient } from "@/server/services/patients";
@@ -34,6 +34,17 @@ describe("clinic website — setup", () => {
     expect(setup.suggestedSlug).toBe("bela-rada");
     expect(setup.filledFromApp.services).toBeGreaterThan(0);
     expect(setup.filledFromApp.dentists).toBe(2);
+  });
+
+  it("previews every section with the clinic's real public data, even before anything is saved", async () => {
+    const C = await createTestClinic("Ordinacija Pregled");
+    const preview = await getSitePreview(C.owner);
+    expect(preview.clinicName).toBe("Ordinacija Pregled");
+    expect(preview.hours).not.toBeNull();
+    expect(preview.dentists).toHaveLength(2);
+    expect(preview.services?.length).toBeGreaterThan(0);
+    const F = await createFreeClinic();
+    await expectAppError(getSitePreview(F.owner), "PLAN_LIMIT");
   });
 
   it("rejects reserved, malformed and taken addresses", async () => {

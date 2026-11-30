@@ -11,7 +11,7 @@ import { trackUpgradePromptAction } from "@/app/(app)/settings/plan/actions";
  */
 export type UpgradeTrigger =
   | "patients" | "users" | "locations" | "storageMb" | "aiMinutesPerMonth"
-  | "finance" | "followup" | "business" | "ai_dictation" | "documents" | "clinical";
+  | "finance" | "followup" | "business" | "ai_dictation" | "documents" | "clinical" | "website";
 
 type Copy = { title: string; body: string; cta: string; note?: string };
 
@@ -65,6 +65,12 @@ function copyFor(trigger: UpgradeTrigger, plan: string | undefined): Copy {
         title: "Neka nijedna terapija ne ostane zaboravljena.",
         body: "Automatski zadaci za propuštene termine, kontrole i nezavršene terapije deo su Pro paketa.",
         note: "Postojeći zadaci ostaju vidljivi.",
+        cta: "Pogledajte Pro paket",
+      };
+    case "website":
+      return {
+        title: "Sajt ordinacije za deset minuta.",
+        body: "Napravite sajt od podataka koje već imate u MEDORA-i: radno vreme, usluge i tim. Pacijenti preko njega mogu da zatraže termin.",
         cta: "Pogledajte Pro paket",
       };
     default:

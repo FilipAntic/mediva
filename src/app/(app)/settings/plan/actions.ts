@@ -18,7 +18,7 @@ export async function requestUpgradeAction(_prev: ActionState, fd: FormData): Pr
   }
 }
 
-const TRIGGERS = new Set(["patients", "users", "locations", "storageMb", "aiMinutesPerMonth", "finance", "followup", "business", "ai_dictation", "documents", "clinical"]);
+const TRIGGERS = new Set(["patients", "users", "locations", "storageMb", "aiMinutesPerMonth", "finance", "followup", "business", "ai_dictation", "documents", "clinical", "website"]);
 
 /** Analytics for upgrade prompts (event name + which limit only). Silently ignores anything unexpected. */
 export async function trackUpgradePromptAction(trigger: string, kind: "viewed" | "clicked"): Promise<void> {

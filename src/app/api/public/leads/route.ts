@@ -1,18 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { createLead } from "@/server/services/leads";
 import { AppError } from "@/server/errors";
+import { isBearerAuthorized } from "@/server/api-auth";
 
 /**
  * Receives website form submissions. Server-to-server only: the website's server action sends
  * "Authorization: Bearer $LEADS_API_SECRET". Browsers never call this endpoint (no CORS headers are sent).
  */
 function authorized(request: NextRequest) {
-  const secret = process.env.LEADS_API_SECRET;
-  if (!secret || secret.length < 32) return false;
-  const got = Buffer.from(request.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return got.length === expected.length && timingSafeEqual(got, expected);
+  return isBearerAuthorized(request.headers.get("authorization"), process.env.LEADS_API_SECRET);
 }
 
 export async function POST(request: NextRequest) {

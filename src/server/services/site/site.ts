@@ -8,7 +8,7 @@ import { siteRequestSchema, siteSettingsSchema, type WorkingHours } from "@/lib/
 import { moduleStates } from "../../modules";
 import { subscriptionEntitlements } from "../../plans";
 import { toPara } from "@/lib/money";
-import { checkSiteSlugFormat, composePublicSite, suggestSiteSlug, type PublicSite } from "./public-site";
+import { checkSiteSlugFormat, composePublicSite, suggestSiteSlug, type PublicSite, type PublicSiteSource } from "./public-site";
 
 /**
  * The clinic's public website. Clinic side: set it up, publish, hide, handle appointment requests.
@@ -140,28 +140,51 @@ async function findLiveSite(slug: string) {
   return isWebsiteActive ? site : null;
 }
 
-export async function getPublishedSite(slug: string): Promise<PublicSite | null> {
-  const site = await findLiveSite(slug);
-  if (!site) return null;
-  const db = tenantDb(site.tenantId);
-  const [settings, primary, procedures, providers] = await Promise.all([
-    db.tenantSettings.findUnique({ where: { tenantId: site.tenantId }, select: { address: true, phone: true, email: true } }),
+type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton">;
+
+/** The clinic's public data (contact, hours, price list, dentists): the only clinic data a site ever shows. */
+async function loadPublicSource(tenantId: string, clinicName: string, settings: SiteSettings): Promise<PublicSiteSource> {
+  const db = tenantDb(tenantId);
+  const [clinic, primary, procedures, providers] = await Promise.all([
+    db.tenantSettings.findUnique({ where: { tenantId }, select: { address: true, phone: true, email: true } }),
     db.location.findFirst({ where: { isPrimary: true }, select: { address: true, phone: true, workingHours: true } }),
     db.procedure.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { name: "asc" }], select: { name: true, category: true, defaultPrice: true } }),
     db.provider.findMany({ where: { active: true }, orderBy: { displayName: "asc" }, select: { displayName: true } }),
   ]);
-  return composePublicSite({
-    slug: site.slug, look: site.look, color: site.color, about: site.about,
-    showHours: site.showHours, showServices: site.showServices, showPrices: site.showPrices,
-    showTeam: site.showTeam, showRequestButton: site.showRequestButton,
-    clinicName: site.tenant.name,
-    address: primary?.address ?? settings?.address ?? null,
-    phone: primary?.phone ?? settings?.phone ?? null,
-    email: settings?.email ?? null,
+  return {
+    ...settings,
+    clinicName,
+    address: primary?.address ?? clinic?.address ?? null,
+    phone: primary?.phone ?? clinic?.phone ?? null,
+    email: clinic?.email ?? null,
     workingHours: (primary?.workingHours as WorkingHours | undefined) ?? null,
     services: procedures.map((p) => ({ name: p.name, category: p.category, pricePara: p.defaultPrice === null ? null : toPara(p.defaultPrice) })),
     dentists: providers.map((p) => ({ name: p.displayName })),
-  });
+  };
+}
+
+const pickSettings = (site: SiteSettings): SiteSettings => ({
+  slug: site.slug, look: site.look, color: site.color, about: site.about, showHours: site.showHours,
+  showServices: site.showServices, showPrices: site.showPrices, showTeam: site.showTeam, showRequestButton: site.showRequestButton,
+});
+
+export async function getPublishedSite(slug: string): Promise<PublicSite | null> {
+  const site = await findLiveSite(slug);
+  if (!site) return null;
+  return composePublicSite(await loadPublicSource(site.tenantId, site.tenant.name, pickSettings(site)));
+}
+
+/**
+ * Everything a site could show, with every section switched on: the setup screens hide sections locally as the
+ * owner flips switches, so the preview never waits for the server.
+ */
+export async function getSitePreview(ctx: TenantContext): Promise<PublicSite> {
+  assertCanManageSite(ctx);
+  const everything: SiteSettings = {
+    slug: suggestSiteSlug(ctx.tenantName), look: "svetao", color: "teal", about: null,
+    showHours: true, showServices: true, showPrices: true, showTeam: true, showRequestButton: true,
+  };
+  return composePublicSite(await loadPublicSource(ctx.tenantId, ctx.tenantName, everything));
 }
 
 /** "Zatražite termin": stores the request and notifies the owner and reception. Rate limited per visitor IP hash. */
