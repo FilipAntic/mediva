@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/server/db/client";
-import { createTenant } from "@/server/services/tenants";
 import { createPatient, getPatient, setPatientArchived, updatePatient } from "@/server/services/patients";
 import { createAppointment } from "@/server/services/scheduling/appointments";
 import { startVisit } from "@/server/services/clinical/visits";
@@ -17,22 +16,12 @@ import { PLANS, effectivePlan, entitlementsFor } from "@/server/plans";
 import { fakeExtractor, fakeStt } from "@/server/ai/fake-providers";
 import type { IdentityAdmin } from "@/server/services/staff";
 import type { TenantContext } from "@/server/auth/context";
-import { createTestClinic, createUser, ctxFor, expectAppError, patientInput } from "../helpers";
+import { createFreeClinic, createTestClinic, createUser, ctxFor, expectAppError, patientInput } from "../helpers";
 
 const idp = (): IdentityAdmin & { calls: { email: string; data?: Record<string, string> }[] } => {
   const calls: { email: string; data?: Record<string, string> }[] = [];
   return { calls, async inviteUser(email, _r, data) { calls.push({ email, data }); return { userId: randomUUID() }; } };
 };
-
-/** A clinic exactly as self-registration creates it: no plan given → Free, owner only. */
-async function freeClinic(name = "Free ordinacija") {
-  const owner = await createUser("Vlasnik Free");
-  const t = await createTenant({
-    name, slug: `f-${randomUUID().slice(0, 12)}`,
-    owner: { userId: owner.id, email: owner.email, fullName: owner.fullName, title: "dr", isProvider: true },
-  });
-  return { tenantId: t.id, owner: await ctxFor(owner.id, t.id) };
-}
 
 async function setLimits(tenantId: string, limits: Record<string, number | null>) {
   await prisma.subscription.update({ where: { tenantId }, data: { overrides: { limits } } });
@@ -75,14 +64,14 @@ describe("plan catalog", () => {
 
 describe("Free plan", () => {
   it("is the default for a new clinic", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     expect(F.owner.plan).toBe("free");
     expect((await prisma.subscription.findUnique({ where: { tenantId: F.tenantId } }))?.plan).toBe("free");
     expect(F.owner.limits.patients).toBe(100);
   });
 
   it("supports the complete basic workflow: patient → appointment → visit → history", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     const p = await createPatient(F.owner, patientInput());
     const provider = await prisma.provider.findFirstOrThrow({ where: { tenantId: F.tenantId } });
     const { appointment } = await createAppointment(F.owner, { patientId: p.id, providerId: provider.id, date: "2031-02-03", startTime: "09:00", durationMin: 30 });
@@ -97,7 +86,7 @@ describe("Free plan", () => {
   });
 
   it("blocks Pro features on the server with a plan error, not a generic 'no permission'", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     const p = await createPatient(F.owner, patientInput());
     expect(F.owner.lockedModules.has("finance")).toBe(true);
     const err = await expectAppError(recordPayment(F.owner, p.id, { amount: "500", method: "cash" }), "PLAN_LIMIT");
@@ -106,7 +95,7 @@ describe("Free plan", () => {
   });
 
   it("blocks AI dictation on Free (before any audio is sent to a provider)", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     const p = await createPatient(F.owner, patientInput());
     const visit = await startVisit(F.owner, p.id);
     let sttCalled = false;
@@ -122,7 +111,7 @@ describe("Free plan", () => {
 
 describe("limits", () => {
   it("patient limit: blocks the next patient, existing ones stay readable and editable; archiving frees a slot", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     await setLimits(F.tenantId, { patients: 2 });
     const ctx = await ctxFor(F.owner.userId, F.tenantId);
     const a = await createPatient(ctx, patientInput({ firstName: "Prvi" }));
@@ -142,7 +131,7 @@ describe("limits", () => {
   });
 
   it("cannot be bypassed by parallel requests", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     await setLimits(F.tenantId, { patients: 1 });
     const ctx = await ctxFor(F.owner.userId, F.tenantId);
     const results = await Promise.allSettled(Array.from({ length: 6 }, (_, i) => createPatient(ctx, patientInput({ firstName: `P${i}` }))));
@@ -151,7 +140,7 @@ describe("limits", () => {
   });
 
   it("users: Free allows the owner + one more; the third is refused before any invitation e-mail", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     const roles = await prisma.role.findMany({ where: { tenantId: F.tenantId, key: "receptionist" } });
     const i = idp();
     await inviteStaff(F.owner, { email: `a-${randomUUID().slice(0, 6)}@test.medora.local`, fullName: "Recepcija A", roleIds: [roles[0].id] }, i, "https://app.test");
@@ -160,13 +149,13 @@ describe("limits", () => {
   });
 
   it("locations: Free has one", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     await expectAppError(saveLocation(F.owner, null, { name: "Druga", workingHours: {} }), "PLAN_LIMIT");
   });
 
   it("usage is counted per clinic only", async () => {
-    const A = await freeClinic("A");
-    const B = await freeClinic("B");
+    const A = await createFreeClinic("A");
+    const B = await createFreeClinic("B");
     await createPatient(A.owner, patientInput());
     await createPatient(A.owner, patientInput());
     expect((await getUsage(A.tenantId)).patients).toBe(2);
@@ -204,7 +193,7 @@ describe("downgrade", () => {
 
 describe("upgrade request", () => {
   it("records the request for the platform (no payment), once while open; only clinic managers can ask", async () => {
-    const F = await freeClinic();
+    const F = await createFreeClinic();
     const r = await requestUpgrade(F.owner, { plan: "pro", trigger: "patients" });
     expect(r.status).toBe("open");
     await expectAppError(requestUpgrade(F.owner, { plan: "pro" }), "CONFLICT");

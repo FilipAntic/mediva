@@ -80,6 +80,16 @@ export async function createTestClinic(name = "Test ordinacija"): Promise<TestCl
 }
 
 /** Expect an AppError with a given code. */
+/** A clinic exactly as self-registration creates it: no plan given → Free, owner only. */
+export async function createFreeClinic(name = "Free ordinacija") {
+  const owner = await createUser("Vlasnik Free");
+  const tenant = await createTenant({
+    name, slug: `f-${randomUUID().slice(0, 12)}`,
+    owner: { userId: owner.id, email: owner.email, fullName: owner.fullName, title: "dr", isProvider: true },
+  });
+  return { tenantId: tenant.id, owner: await ctxFor(owner.id, tenant.id) };
+}
+
 export async function expectAppError(p: Promise<unknown>, code: string) {
   try {
     await p;

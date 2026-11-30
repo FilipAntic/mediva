@@ -43,7 +43,7 @@ export const PLANS: Record<PlanKey, PlanDef> = {
     key: "pro",
     name: "Pro",
     priceMonthlyEur: 12,
-    modules: ["clinical", "documents", "finance", "followup", "business", "ai_dictation"],
+    modules: ["clinical", "documents", "finance", "followup", "business", "ai_dictation", "website"],
     // aiMinutesPerMonth must be checked against the real speech-to-text + extraction cost before launch.
     limits: { users: 10, patients: null, locations: 1, storageMb: 10_240, aiMinutesPerMonth: 300 },
   },

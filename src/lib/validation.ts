@@ -514,3 +514,29 @@ export const onboardingSetupSchema = z.object({
   chairs: z.coerce.number().int().min(1, "Najmanje 1.").max(10, "Najviše 10.").default(1),
   slotIntervalMin: z.coerce.number().int().refine((v) => [10, 15, 20, 30].includes(v), "Izaberite 10, 15, 20 ili 30 minuta.").default(15),
 });
+
+// ── Clinic website ───────────────────────────────────────────────────────────
+
+/** 3–30 characters: lower-case letters, digits and hyphens, not at the start or end. */
+export const SITE_SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/;
+export const SITE_LOOKS = ["svetao", "klasican", "topao"] as const;
+export const SITE_COLORS = { teal: "#2f7d6d", blue: "#2b5f8a", plum: "#7a4e8c", clay: "#a35a3a", slate: "#3d4a55" } as const;
+export type SiteColor = keyof typeof SITE_COLORS;
+
+export const siteSettingsSchema = z.object({
+  slug: z.string().trim().toLowerCase().regex(SITE_SLUG_RE, "3–30 znakova: mala slova, brojevi i crtica (ne na početku ni kraju)."),
+  look: z.enum(SITE_LOOKS, { error: "Izaberite izgled." }),
+  color: z.enum(Object.keys(SITE_COLORS) as [SiteColor, ...SiteColor[]], { error: "Izaberite boju." }),
+  about: optText(400),
+  showHours: checkbox,
+  showServices: checkbox,
+  showPrices: checkbox,
+  showTeam: checkbox,
+  showRequestButton: checkbox,
+});
+
+export const siteRequestSchema = z.object({
+  name: reqText(120),
+  phone: z.string().trim().regex(/^\+?[0-9 ()/-]{6,20}$/, MSG.phone),
+  preferredTime: z.enum(["", "morning", "afternoon", "any"]).default("").transform((v) => (v ? v : null)),
+});

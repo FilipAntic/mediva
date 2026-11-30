@@ -86,6 +86,8 @@ model Tenant {
   expenses         Expense[]
   subscription     Subscription?
   upgradeRequests  UpgradeRequest[]
+  site             ClinicSite?
+  siteRequests     SiteRequest[]
 }
 
 model TenantSettings {
@@ -1209,4 +1211,65 @@ model ProductEvent {
 
   @@index([event, createdAt])
   @@index([tenantId, event])
+}
+
+enum SiteLook {
+  svetao
+  klasican
+  topao
+}
+
+enum SiteStatus {
+  draft
+  published
+  hidden
+}
+
+/// The clinic's public website (one per clinic). The public site never reads clinic tables: the app's public endpoint
+/// assembles only public data (name, contact, hours, services, dentists) for a PUBLISHED site, so changes to hours or
+/// the price list reach the site by themselves.
+model ClinicSite {
+  tenantId          String     @id @db.Uuid
+  /// Address name: <slug>.<sites root domain>. Lower-case letters, digits and hyphens; unique across MEDORA.
+  slug              String     @unique
+  look              SiteLook   @default(svetao)
+  color             String     @default("teal")
+  about             String?
+  showHours         Boolean    @default(true)
+  showServices      Boolean    @default(true)
+  showPrices        Boolean    @default(false)
+  showTeam          Boolean    @default(true)
+  showRequestButton Boolean    @default(true)
+  status            SiteStatus @default(draft)
+  publishedAt       DateTime?  @db.Timestamptz(3)
+  updatedById       String?    @db.Uuid
+  createdAt         DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+enum SiteRequestStatus {
+  open
+  handled
+}
+
+/// "Zatražite termin" from the public site: a name and a phone number, never health data.
+model SiteRequest {
+  id            String            @id @default(uuid()) @db.Uuid
+  tenantId      String            @db.Uuid
+  name          String
+  phone         String
+  preferredTime String?
+  status        SiteRequestStatus @default(open)
+  /// SHA-256 of the visitor IP with a salt (rate limiting only; the IP itself is not stored).
+  ipHash        String?
+  handledById   String?           @db.Uuid
+  handledAt     DateTime?         @db.Timestamptz(3)
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([ipHash, createdAt])
 }

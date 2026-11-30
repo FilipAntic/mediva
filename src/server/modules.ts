@@ -49,6 +49,14 @@ export const MODULES = {
     defaultAvailable: true,
     defaultEnabled: true,
   },
+  website: {
+    label: "Sajt ordinacije",
+    description: "Javni sajt ordinacije napravljen od podataka iz aplikacije, sa zahtevima za termin.",
+    permissions: [],
+    requires: [],
+    defaultAvailable: true,
+    defaultEnabled: true,
+  },
   ai_dictation: {
     label: "AI diktiranje",
     description: "Diktiranje kliničke beleške; AI predlaže strukturisan nacrt koji doktor proverava i potpisuje.",

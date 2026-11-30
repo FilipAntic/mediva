@@ -39,7 +39,7 @@ beforeAll(async () => {
 
 describe("module catalog", () => {
   it("defaults apply when no rows exist, and a module needs its required module", () => {
-    expect([...activeModules([])].sort()).toEqual(["ai_dictation", "business", "clinical", "documents", "finance", "followup"]);
+    expect([...activeModules([])].sort()).toEqual(["ai_dictation", "business", "clinical", "documents", "finance", "followup", "website"]);
     const s = moduleStates([{ module: "clinical", available: true, enabled: false }]);
     expect(s.find((m) => m.module === "ai_dictation")).toMatchObject({ available: true, enabled: true, active: false });
   });
