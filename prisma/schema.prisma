@@ -1240,6 +1240,9 @@ model ClinicSite {
   showPrices        Boolean    @default(false)
   showTeam          Boolean    @default(true)
   showRequestButton Boolean    @default(true)
+  /// Site photos as paths the website serves (e.g. "/sites/<slug>/cover.jpg"). Uploads come later; set by scripts for now.
+  coverPhoto        String?
+  galleryPhotos     String[]   @default([])
   status            SiteStatus @default(draft)
   publishedAt       DateTime?  @db.Timestamptz(3)
   updatedById       String?    @db.Uuid

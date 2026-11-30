@@ -1,0 +1,4 @@
+Local demo photos (not committed; downloaded with the owner's approval, Unsplash License):
+- demo/hero.jpg   — Benyamin Bohlouli, https://unsplash.com/photos/e7MJLM5VGjY
+- demo/room.jpg   — Atikah Akhtar,     https://unsplash.com/photos/XJptUS8nbhs
+- demo/detail.jpg — Caroline LM,       https://unsplash.com/photos/ux18C551ghI

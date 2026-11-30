@@ -140,7 +140,7 @@ async function findLiveSite(slug: string) {
   return isWebsiteActive ? site : null;
 }
 
-type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton">;
+type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton" | "coverPhoto" | "galleryPhotos">;
 
 /** The clinic's public data (contact, hours, price list, dentists): the only clinic data a site ever shows. */
 async function loadPublicSource(tenantId: string, clinicName: string, settings: SiteSettings): Promise<PublicSiteSource> {
@@ -166,6 +166,7 @@ async function loadPublicSource(tenantId: string, clinicName: string, settings: 
 const pickSettings = (site: SiteSettings): SiteSettings => ({
   slug: site.slug, look: site.look, color: site.color, about: site.about, showHours: site.showHours,
   showServices: site.showServices, showPrices: site.showPrices, showTeam: site.showTeam, showRequestButton: site.showRequestButton,
+  coverPhoto: site.coverPhoto, galleryPhotos: site.galleryPhotos,
 });
 
 export async function getPublishedSite(slug: string): Promise<PublicSite | null> {
@@ -183,6 +184,7 @@ export async function getSitePreview(ctx: TenantContext): Promise<PublicSite> {
   const everything: SiteSettings = {
     slug: suggestSiteSlug(ctx.tenantName), look: "svetao", color: "teal", about: null,
     showHours: true, showServices: true, showPrices: true, showTeam: true, showRequestButton: true,
+    coverPhoto: null, galleryPhotos: [],
   };
   return composePublicSite(await loadPublicSource(ctx.tenantId, ctx.tenantName, everything));
 }

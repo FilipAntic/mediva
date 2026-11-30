@@ -1,5 +1,5 @@
 import type { PublicSite } from "@/server/sites-api";
-import { Initials, telHref } from "./site-parts";
+import { Gallery, Initials, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Klasičan": structured and serious; information bar, serif headings, list-style services with prices. */
@@ -30,7 +30,7 @@ export function KlasicanSite({ site }: { site: PublicSite }) {
 
       <section>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/sites/klasican.jpg" alt="" className="block h-[clamp(260px,36vw,480px)] w-full object-cover" />
+        <img src={site.coverPhoto ?? "/sites/klasican.jpg"} alt="" className="block h-[clamp(260px,36vw,480px)] w-full object-cover" />
         <div className="mx-auto max-w-6xl px-5">
           <div className="relative -mt-[clamp(3rem,9vw,8rem)] flex max-w-2xl flex-col gap-4 border-t-4 border-[#b08d57] bg-white p-[clamp(1.4rem,3.5vw,2.5rem)] shadow-[0_18px_40px_-24px_rgba(29,53,87,0.45)]">
             <h1 className="m-0 font-[family-name:var(--font-site-serif)] text-[clamp(1.9rem,3.8vw,2.9rem)] font-bold leading-tight text-balance" style={{ color: accent }}>{site.clinicName}</h1>
@@ -61,6 +61,8 @@ export function KlasicanSite({ site }: { site: PublicSite }) {
           </div>
         </section>
       )}
+
+      <Gallery photos={site.gallery} title="Ordinacija" rounded="" headingClass="font-[family-name:var(--font-site-serif)] text-[2rem] font-bold" />
 
       {site.dentists && site.dentists.length > 0 && (
         <section id="k-tim" className="bg-[#f4f6f9] px-5 py-16">

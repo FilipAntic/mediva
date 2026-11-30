@@ -65,6 +65,8 @@ export interface PublicSiteSource {
   showPrices: boolean;
   showTeam: boolean;
   showRequestButton: boolean;
+  coverPhoto: string | null;
+  galleryPhotos: string[];
   clinicName: string;
   address: string | null;
   phone: string | null;
@@ -85,9 +87,16 @@ export interface PublicSite {
   services: { name: string; price: string | null }[] | null;
   dentists: { name: string }[] | null;
   acceptsRequests: boolean;
+  coverPhoto: string | null;
+  gallery: string[];
 }
 
 export const MAX_PUBLIC_SERVICES = 12;
+export const MAX_GALLERY_PHOTOS = 6;
+
+/** Site photos are files the website serves under /sites/; anything else (external URLs, other paths) is dropped. */
+const SITE_PHOTO_RE = /^\/sites\/[a-z0-9][a-z0-9/_-]*\.(?:jpe?g|png|webp)$/;
+export const isSitePhotoPath = (path: string) => SITE_PHOTO_RE.test(path) && !path.includes("..");
 
 /** Whole dinars, exact (integer division of para; a price list shows "od" amounts without para). */
 const formatPriceRsd = (para: bigint) =>
@@ -112,5 +121,7 @@ export function composePublicSite(src: PublicSiteSource): PublicSite {
       : null,
     dentists: src.showTeam ? src.dentists : null,
     acceptsRequests: src.showRequestButton,
+    coverPhoto: src.coverPhoto && isSitePhotoPath(src.coverPhoto) ? src.coverPhoto : null,
+    gallery: src.galleryPhotos.filter(isSitePhotoPath).slice(0, MAX_GALLERY_PHOTOS),
   };
 }

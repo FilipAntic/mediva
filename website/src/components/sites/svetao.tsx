@@ -1,5 +1,5 @@
 import type { PublicSite } from "@/server/sites-api";
-import { Initials, telHref } from "./site-parts";
+import { Gallery, Initials, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Svetao": airy and modern, white with the clinic colour as accent. */
@@ -30,7 +30,7 @@ export function SvetaoSite({ site }: { site: PublicSite }) {
           {address && <p className="m-0 text-sm text-slate-600">{address}</p>}
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/sites/svetao.jpg" alt="" className="block aspect-[8/5] min-w-0 flex-[1_1_420px] rounded-[28px] object-cover" />
+        <img src={site.coverPhoto ?? "/sites/svetao.jpg"} alt="" className="block aspect-[8/5] min-w-0 flex-[1_1_420px] rounded-[28px] object-cover" />
       </section>
 
       {site.services && site.services.length > 0 && (
@@ -48,6 +48,8 @@ export function SvetaoSite({ site }: { site: PublicSite }) {
           </div>
         </section>
       )}
+
+      <Gallery photos={site.gallery} title="Ordinacija" rounded="rounded-2xl" headingClass="font-[family-name:var(--font-manrope)] text-3xl font-extrabold" />
 
       {site.dentists && site.dentists.length > 0 && (
         <section id="tim" className="px-5 py-16">

@@ -12,6 +12,9 @@ export interface PublicSite {
   services: { name: string; price: string | null }[] | null;
   dentists: { name: string }[] | null;
   acceptsRequests: boolean;
+  /** Paths under /sites/ served by this app; null/empty = the look's own stand-in picture. */
+  coverPhoto: string | null;
+  gallery: string[];
 }
 
 /** Cached for a few minutes; the clinic app refreshes a site right away when it is published or hidden. */

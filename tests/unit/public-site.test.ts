@@ -4,6 +4,7 @@ import { checkSiteSlugFormat, composePublicSite, suggestSiteSlug, summarizeWorki
 const source = (over: Partial<PublicSiteSource> = {}): PublicSiteSource => ({
   slug: "osmeh", look: "svetao", color: "teal", about: "Porodična ordinacija.",
   showHours: true, showServices: true, showPrices: false, showTeam: true, showRequestButton: true,
+  coverPhoto: null, galleryPhotos: [],
   clinicName: "Ordinacija Osmeh", address: "Kralja Petra I 12", phone: "034 123 456", email: null,
   workingHours: { "1": [{ start: "09:00", end: "17:00" }], "2": [{ start: "09:00", end: "17:00" }], "3": [{ start: "09:00", end: "17:00" }], "4": [{ start: "09:00", end: "17:00" }], "5": [{ start: "09:00", end: "17:00" }], "6": [{ start: "08:00", end: "14:00" }], "7": [] },
   services: [{ name: "Pregled", category: null, pricePara: BigInt(250000) }],
@@ -64,5 +65,15 @@ describe("public site", () => {
     const site = composePublicSite(source({ services: many, color: "unknown" }));
     expect(site.services).toHaveLength(MAX_PUBLIC_SERVICES);
     expect(site.colorHex).toBe("#2f7d6d");
+  });
+
+  it("only keeps photos the website serves under /sites/", () => {
+    const site = composePublicSite(source({
+      coverPhoto: "/sites/osmeh/cover.jpg",
+      galleryPhotos: ["/sites/osmeh/1.webp", "https://evil.example/x.jpg", "/sites/../secret.jpg", "/other/a.png", "/sites/osmeh/2.png"],
+    }));
+    expect(site.coverPhoto).toBe("/sites/osmeh/cover.jpg");
+    expect(site.gallery).toEqual(["/sites/osmeh/1.webp", "/sites/osmeh/2.png"]);
+    expect(composePublicSite(source({ coverPhoto: "javascript:alert(1)" })).coverPhoto).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import type { PublicSite } from "@/server/sites-api";
-import { Initials, telHref } from "./site-parts";
+import { Gallery, Initials, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Topao": warm and friendly for families and children; soft ground, rounded shapes. */
@@ -28,7 +28,7 @@ export function TopaoSite({ site }: { site: PublicSite }) {
           </div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/sites/topao.jpg" alt="" className="block aspect-square min-w-0 max-w-full flex-[1_1_400px] object-cover [border-radius:48%_52%_44%_56%/52%_44%_56%_48%]" />
+        <img src={site.coverPhoto ?? "/sites/topao.jpg"} alt="" className="block aspect-square min-w-0 max-w-full flex-[1_1_400px] object-cover [border-radius:48%_52%_44%_56%/52%_44%_56%_48%]" />
       </section>
 
       {site.services && site.services.length > 0 && (
@@ -46,6 +46,8 @@ export function TopaoSite({ site }: { site: PublicSite }) {
           </div>
         </section>
       )}
+
+      <Gallery photos={site.gallery} title="Naša ordinacija" rounded="rounded-[26px]" headingClass="text-[clamp(1.75rem,3.2vw,2.5rem)] font-black" />
 
       {site.dentists && site.dentists.length > 0 && (
         <section id="t-tim" className="bg-[#ffeadf] px-5 py-14">

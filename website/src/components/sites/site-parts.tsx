@@ -19,3 +19,23 @@ export function Initials({ name, colorHex, size = 72 }: { name: string; colorHex
 }
 
 export const telHref = (phone: string) => `tel:${phone.replace(/[^+0-9]/g, "")}`;
+
+/** "Ordinacija": the clinic's photos in a simple grid (only when the clinic has photos). */
+export function Gallery({ photos, title, rounded, headingClass }: { photos: string[]; title: string; rounded: string; headingClass: string }) {
+  if (photos.length === 0) return null;
+  return (
+    <section className="px-5 py-14">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+        <h2 className={`m-0 ${headingClass}`}>{title}</h2>
+        <ul className="m-0 grid list-none gap-4 p-0 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+          {photos.map((src) => (
+            <li key={src}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" loading="lazy" className={`block aspect-[4/3] w-full object-cover ${rounded}`} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
