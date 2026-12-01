@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The public website is a separate app with its own lint config.
     "website/**",
+    // The Instagram reel tooling is a separate package (plain Node scripts).
+    "video/**",
   ]),
 ]);
 

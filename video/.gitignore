@@ -1,0 +1,5 @@
+node_modules/
+# Generated: screens from the local apps, rendered frames, encoded video.
+captures/
+frames/
+out/

@@ -175,10 +175,12 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      - No made-up statistics, no fake testimonials.
      - The dictation shot is a real run if the local AI key works. Otherwise use a real note draft, with the dictation text animated over it.
    - **Build:**
-     - a new `video/` folder with its own `package.json` (Playwright, MIT); the app's dependencies stay untouched;
+     - a new `video/` folder with its own `package.json` (Playwright 1.65, Apache-2.0); the app's dependencies stay untouched;
+     - scripts are plain Node ESM (`.mjs`, `// @ts-check`), tested with `node --test`; `video/` is excluded from the root typecheck and lint;
      - a capture script drives the local apps in Chrome and saves real screens and clicks;
      - an HTML composition is timed frame by frame and rendered to PNG frames, then ffmpeg encodes it (`brew install ffmpeg`, the user installs it);
-     - style: white and teal like the website, Manrope and Inter fonts, quick zooms and slides.
+     - style: white and teal like the website, Manrope and Inter fonts (bundled in `video/fonts`, OFL), quick zooms and slides.
+   - **Progress:** step 1 of 5 done (`video/` package, fonts). Next: capture script. Dictation shot: real run with a macOS `say` clip (voice Lana).
    - **Saving tokens:** a quick low-resolution draft first, about 5 frame checks, then one batch of notes from the user, then the final render.
    - **Storyboard:**
 
@@ -211,4 +213,5 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-11-30: Site photo uploads (cover, gallery, per dentist); Free storage lowered to 250 MB.
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
+- 2026-12-01: Reel step 1: `video/` package (Playwright, bundled fonts, `node --test`), excluded from root lint and typecheck.
 - **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions`.
