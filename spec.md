@@ -233,4 +233,4 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Reel step 3: frame-timed composition of all 10 scenes (real screens, camera moves, count-ups from captured amounts, phone mockup, outro) and `pnpm render` (draft/final PNG frames).
 - 2026-12-01: Reel step 4: `pnpm encode` (ffmpeg, H.264 High, yuv420p, faststart); first full draft rendered for review.
 - 2026-12-01: Reel rebuild step 1: captures at 3×, patient karton screen, `pnpm capture --only=<group>` (merges into the manifest; app screens saved before the rate-limited site request), crop boxes for note fields; storyboard 7–11 s now karton → odontogram; local Osmeh demo data tidied via the app.
-- **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions` (pending: clinic_sites, site_photos, site_photo_uploads, site_price_list, site_premium).
+- 2026-12-01: **Pushed to production** (831c0a8) and all migrations through `20261201100000_site_premium` applied. Clinic-site environment variables still to be set in Vercel (section 6).
