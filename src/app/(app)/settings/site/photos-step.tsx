@@ -9,37 +9,41 @@ import { deleteSitePhotoAction, finalizeSitePhotoAction, initSitePhotoAction } f
 
 export interface StepPhoto {
   id: string;
-  kind: "cover" | "gallery" | "dentist";
+  kind: "logo" | "cover" | "gallery" | "dentist";
   providerId: string | null;
   previewUrl: string | null;
 }
 
-type Target = { kind: "cover" } | { kind: "gallery" } | { kind: "dentist"; providerId: string };
+type Target = { kind: "logo" } | { kind: "cover" } | { kind: "gallery" } | { kind: "dentist"; providerId: string };
 
 const MAX_EDGE_PX = 2000;
+const LOGO_MAX_EDGE_PX = 600;
 const JPEG_QUALITY = 0.85;
 
 /**
  * Resize in the browser before uploading: smaller files, faster sites, and re-encoding drops hidden metadata
  * (camera, GPS location) that phone photos carry.
  */
-async function prepareImage(file: File): Promise<Blob> {
+/** Logos keep transparency (PNG); photos become JPEG. */
+async function prepareImage(file: File, type: "image/jpeg" | "image/png"): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, MAX_EDGE_PX / Math.max(bitmap.width, bitmap.height));
+  const maxEdge = type === "image/png" ? LOGO_MAX_EDGE_PX : MAX_EDGE_PX;
+  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), "image/jpeg", JPEG_QUALITY));
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), type, JPEG_QUALITY));
 }
 
 async function uploadOne(file: File, target: Target): Promise<string | null> {
-  const blob = await prepareImage(file);
-  const init = await initSitePhotoAction({ kind: target.kind, providerId: target.kind === "dentist" ? target.providerId : null, mimeType: "image/jpeg", sizeBytes: blob.size });
+  const mimeType = target.kind === "logo" ? "image/png" : "image/jpeg";
+  const blob = await prepareImage(file, mimeType);
+  const init = await initSitePhotoAction({ kind: target.kind, providerId: target.kind === "dentist" ? target.providerId : null, mimeType, sizeBytes: blob.size });
   if (!init.ok) return init.message;
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await supabase.storage.from(SITE_PHOTO_BUCKET).uploadToSignedUrl(init.storageKey, init.token, blob, { contentType: "image/jpeg" });
+  const { error } = await supabase.storage.from(SITE_PHOTO_BUCKET).uploadToSignedUrl(init.storageKey, init.token, blob, { contentType: mimeType });
   if (error) return "Otpremanje nije uspelo. Proverite vezu i pokušajte ponovo.";
   const fin = await finalizeSitePhotoAction(init.photoId);
   return fin.ok ? null : fin.message;
@@ -55,6 +59,7 @@ export function PhotosStep({ photos, dentists, galleryLimit }: {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const cover = photos.find((p) => p.kind === "cover");
+  const logo = photos.find((p) => p.kind === "logo");
   const gallery = photos.filter((p) => p.kind === "gallery");
   const dentistPhoto = (id: string) => photos.find((p) => p.kind === "dentist" && p.providerId === id);
   const galleryFull = galleryLimit !== null && gallery.length >= galleryLimit;
@@ -90,6 +95,21 @@ export function PhotosStep({ photos, dentists, galleryLimit }: {
           {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}{error ?? busy}
         </p>
       )}
+
+      <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-semibold text-slate-900">Logo</h3>
+        <p className="text-sm text-slate-500">Prikazuje se u zaglavlju sajta, na kartici pregledača i kada neko podeli link. Najbolje PNG sa providnom pozadinom.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          {logo?.previewUrl
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={logo.previewUrl} alt="Logo" className="h-16 w-32 rounded-lg bg-slate-50 object-contain p-2" />
+            : <span className="flex h-16 w-32 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-500">Bez loga: naziv</span>}
+          <div className="flex flex-wrap gap-2">
+            <FilePick label={logo ? "Zameni logo" : "Dodajte logo"} disabled={!!busy} onPick={(f) => upload(f, { kind: "logo" }, "Otpremanje loga")} />
+            {logo && <RemoveButton disabled={!!busy} onClick={() => remove(logo.id)} />}
+          </div>
+        </div>
+      </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h3 className="text-sm font-semibold text-slate-900">Naslovna fotografija</h3>

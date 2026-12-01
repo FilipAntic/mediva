@@ -30,29 +30,19 @@ export function Initials({ name, colorHex, size = 72 }: { name: string; colorHex
 export const telHref = (phone: string) => `tel:${phone.replace(/[^+0-9]/g, "")}`;
 
 /** "Ordinacija": the clinic's photos in a simple grid (only when the clinic has photos). */
-export function Gallery({ photos, title, rounded, headingClass }: { photos: string[]; title: string; rounded: string; headingClass: string }) {
-  if (photos.length === 0) return null;
-  return (
-    <section className="px-5 py-14">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6">
-        <h2 className={`m-0 ${headingClass}`}>{title}</h2>
-        <ul className="m-0 grid list-none gap-4 p-0 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
-          {photos.map((src) => (
-            <li key={src}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" loading="lazy" className={`block aspect-[4/3] w-full object-cover ${rounded}`} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
 /** "3 usluge" / "5 usluga" (Serbian plural). */
 export function servicesCount(n: number): string {
   const lastTwo = n % 100;
   const last = n % 10;
   const isFew = last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14);
   return `${n} ${isFew ? "usluge" : "usluga"}`;
+}
+
+/** The clinic's logo (on a light chip so any logo reads on any background), or its name. */
+export function Brand({ name, logo, className, style }: { name: string; logo: string | null; className: string; style?: React.CSSProperties }) {
+  if (logo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={logo} alt={name} className="block h-11 w-auto max-w-[180px] rounded-lg bg-white/90 object-contain px-2 py-1" />;
+  }
+  return <span className={className} style={style}>{name}</span>;
 }

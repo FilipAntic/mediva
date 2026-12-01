@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkSiteSlugFormat, composePublicSite, groupPriceList, suggestSiteSlug, summarizeWorkingHours, type PublicSiteSource } from "@/server/services/site/public-site";
+import { checkSiteSlugFormat, composePublicSite, groupPriceList, toInternationalDigits, suggestSiteSlug, summarizeWorkingHours, type PublicSiteSource } from "@/server/services/site/public-site";
 
 const source = (over: Partial<PublicSiteSource> = {}): PublicSiteSource => ({
   slug: "osmeh", look: "svetao", color: "teal", about: "Porodična ordinacija.",
   showHours: true, showServices: true, showPrices: false, showTeam: true, showRequestButton: true, hiddenCategories: [],
+  viberPhone: null, whatsappPhone: null, logoPhotoId: null, timezone: "Europe/Belgrade",
   coverPhotoId: null, galleryPhotoIds: [],
   clinicName: "Ordinacija Osmeh", address: "Kralja Petra I 12", phone: "034 123 456", email: null,
   workingHours: { "1": [{ start: "09:00", end: "17:00" }], "2": [{ start: "09:00", end: "17:00" }], "3": [{ start: "09:00", end: "17:00" }], "4": [{ start: "09:00", end: "17:00" }], "5": [{ start: "09:00", end: "17:00" }], "6": [{ start: "08:00", end: "14:00" }], "7": [] },
@@ -102,5 +103,25 @@ describe("price list", () => {
   });
   it("handles an empty price list", () => {
     expect(groupPriceList([], [])).toEqual([]);
+  });
+});
+
+describe("chat numbers", () => {
+  it.each([
+    ["064 123 4567", "381641234567"], ["+381 64 123 4567", "381641234567"], ["00381641234567", "381641234567"],
+    ["021/444-555", "38121444555"], ["+43 660 1234567", "436601234567"],
+  ])("%s → %s", (phone, digits) => {
+    expect(toInternationalDigits(phone)).toBe(digits);
+  });
+  it("rejects empty and implausible numbers", () => {
+    expect(toInternationalDigits(null)).toBeNull();
+    expect(toInternationalDigits("123")).toBeNull();
+  });
+  it("sends chat links, logo and raw hours only when set or switched on", () => {
+    const site = composePublicSite(source({ viberPhone: "064 123 4567", logoPhotoId: "l1" }));
+    expect(site.contact.viber).toBe("381641234567");
+    expect(site.contact.whatsapp).toBeNull();
+    expect(site.logo).toBe("/site-photos/osmeh/l1");
+    expect(composePublicSite(source({ showHours: false })).openingHours).toBeNull();
   });
 });

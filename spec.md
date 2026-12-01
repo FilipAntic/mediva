@@ -124,6 +124,14 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
     - the app calls `POST /api/sites/revalidate` after a publish or photo change;
     - photos are served at `/site-photos/<slug>/<id>` and cached for one day.
   - JSON-LD `Dentist` markup is included.
+  - **Premium package 1 (done 2026-12-01):**
+    - Svetao has a full-screen hero with a slow photo zoom; all three looks reveal the hero text line by line.
+    - Sections and cards reveal on scroll (`RevealOnScroll`, `data-reveal`); a glass header shrinks on scroll.
+    - Gallery is a swipeable strip on phones; a tap opens a full-screen view.
+    - Contact: a bottom bar on phones and a floating bubble on desktop with Call · Viber · WhatsApp · Termin. Plain links only. `ClinicSite.viberPhone`/`whatsappPhone`; numbers are converted to international form (`toInternationalDigits`).
+    - A live "Otvoreno sada" badge (`website/src/lib/open-now.ts`), in the clinic's time zone, worked out in the browser so the cached page is never stale.
+    - Logo upload (`SitePhotoKind.logo`, PNG, up to 600 px): shown in the header, as the favicon and in the Open Graph image.
+    - All motion turns off with `prefers-reduced-motion`.
 
 ## 6. Environment variables (names only)
 
@@ -165,7 +173,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 9. Backlog / next
 
-0. **Instagram reel (next up, approved brief).** 30–60 s vertical promo video for potential clients.
+0. **Instagram reel (parked by the user on 2026-12-01; brief kept).** 30–60 s vertical promo video for potential clients.
    - **Format:**
      - 1080×1920, 30 fps, about 38 s, H.264 MP4, plus a 1:1 cover frame.
      - Serbian captions, no voice; works with the sound off.
@@ -201,37 +209,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      | 31–35 | Montage of all screens, 0.4 s cuts, speeding up | Sve na jednom mestu. |
      | 35–38 | MEDORA logo and call to action | **Besplatno za početak · Zakažite demo** |
 
-0b. **Premium clinic sites, package 1 (approved 2026-12-01; build in a new chat).** Applies to all three looks.
-   - **Cinematic hero:**
-     - full-screen cover photo with a very slow zoom and a soft gradient;
-     - the name and tagline reveal line by line.
-   - **Scroll reveals:**
-     - sections fade and rise in; price-list cards stagger in;
-     - CSS scroll-driven animations or a tiny IntersectionObserver; no animation library.
-   - **Glass header:** sticky and see-through, shrinks on scroll, smooth scrolling to sections.
-   - **Gallery:** full-screen view with swipe; a swipeable strip on phones.
-   - **Contact:**
-     - a floating bubble on desktop and a bottom bar on phones: Call · Viber · WhatsApp · Termin;
-     - plain `tel:`, `viber://chat?number=` and `https://wa.me/<number>` links, no third-party widgets;
-     - new wizard settings: Viber number and WhatsApp number, each optional; "same as the clinic phone" is the default suggestion.
-   - **Open-now badge:** "Otvoreno sada · do 19h" or "Zatvoreno, otvaramo u 9h", worked out from the hours in the clinic's time zone. Pure function plus tests.
-   - **Logo upload:**
-     - a new SitePhoto kind `logo`;
-     - used in the header, as the favicon, and in the Open Graph link-preview image;
-     - shown with initials when there is none.
-   - **Rules:**
-     - `prefers-reduced-motion` turns all motion off;
-     - phone Lighthouse performance stays at 90+;
-     - no external scripts or cookies;
-     - tests for the new pure functions and settings validation.
-   - **Later packages** (not approved yet):
-     - request form as a bottom sheet with a success animation;
-     - static map card with "Otvori u Google mapama";
-     - dentist specialty and bio;
-     - "Dobro je znati" chips (parking, cards, accessibility, languages, kids, emergencies);
-     - an FAQ the clinic edits;
-     - an English version for dental tourism;
-     - online booking of free slots.
+0b. Premium clinic sites: later packages (not approved): request form as a bottom sheet, static map card, dentist specialty and bio, "Dobro je znati" chips, clinic-edited FAQ, English version for dental tourism, online booking of free slots.
 1. **"Naši radovi"** (before/after photos): needs recorded patient consent ("Saglasnost za objavljivanje fotografija"), automatic removal when consent is withdrawn, and a lawyer check of the advertising rules.
 2. Push the local commits and run the production migrations (clinic sites, photos, price list). Set the production environment variables (section 6).
 3. Domain for clinic sites (wildcard) and adding domains through the Vercel API.
@@ -248,10 +226,11 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-11-30: Site photo uploads (cover, gallery, per dentist); Free storage lowered to 250 MB.
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
 - 2026-12-01: Premium clinic-site package 1 approved and specified (section 9, item 0b).
+- 2026-12-01: Premium clinic sites package 1 built (motion, glass header, gallery view, Viber/WhatsApp dock, open-now badge, logo). Migration `20261201100000_site_premium`. Video parked.
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
 - 2026-12-01: Reel step 1: `video/` package (Playwright, bundled fonts, `node --test`), excluded from root lint and typecheck.
 - 2026-12-01: Reel step 2: `video/capture.mjs` captures real screens (incl. a real dictation run and a site request) from the local Osmeh demo; site scene moved from Bela Rada to Osmeh.
 - 2026-12-01: Reel step 3: frame-timed composition of all 10 scenes (real screens, camera moves, count-ups from captured amounts, phone mockup, outro) and `pnpm render` (draft/final PNG frames).
 - 2026-12-01: Reel step 4: `pnpm encode` (ffmpeg, H.264 High, yuv420p, faststart); first full draft rendered for review.
 - 2026-12-01: Reel rebuild step 1: captures at 3×, patient karton screen, `pnpm capture --only=<group>` (merges into the manifest; app screens saved before the rate-limited site request), crop boxes for note fields; storyboard 7–11 s now karton → odontogram; local Osmeh demo data tidied via the app.
-- **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions`.
+- **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions` (pending: clinic_sites, site_photos, site_photo_uploads, site_price_list, site_premium).

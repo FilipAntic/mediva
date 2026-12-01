@@ -154,13 +154,13 @@ export async function findLiveSite(slug: string) {
   return isWebsiteActive ? site : null;
 }
 
-type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton" | "hiddenCategories">;
+type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton" | "hiddenCategories" | "viberPhone" | "whatsappPhone">;
 
 /** The clinic's public data (contact, hours, price list, dentists): the only clinic data a site ever shows. */
 async function loadPublicSource(tenantId: string, clinicName: string, settings: SiteSettings): Promise<PublicSiteSource> {
   const db = tenantDb(tenantId);
   const [clinic, primary, procedures, providers, photos] = await Promise.all([
-    db.tenantSettings.findUnique({ where: { tenantId }, select: { address: true, phone: true, email: true } }),
+    db.tenantSettings.findUnique({ where: { tenantId }, select: { address: true, phone: true, email: true, timezone: true } }),
     db.location.findFirst({ where: { isPrimary: true }, select: { address: true, phone: true, workingHours: true } }),
     db.procedure.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { name: "asc" }], select: { name: true, category: true, defaultPrice: true } }),
     db.provider.findMany({ where: { active: true }, orderBy: { displayName: "asc" }, select: { id: true, displayName: true } }),
@@ -173,6 +173,8 @@ async function loadPublicSource(tenantId: string, clinicName: string, settings: 
     address: primary?.address ?? clinic?.address ?? null,
     phone: primary?.phone ?? clinic?.phone ?? null,
     email: clinic?.email ?? null,
+    timezone: clinic?.timezone ?? "Europe/Belgrade",
+    logoPhotoId: photos.find((p) => p.kind === "logo")?.id ?? null,
     workingHours: (primary?.workingHours as WorkingHours | undefined) ?? null,
     services: procedures.map((p) => ({ name: p.name, category: p.category, pricePara: p.defaultPrice === null ? null : toPara(p.defaultPrice) })),
     dentists: providers.map((p) => ({ name: p.displayName, photoId: dentistPhoto.get(p.id) ?? null })),
@@ -185,6 +187,7 @@ const pickSettings = (site: SiteSettings): SiteSettings => ({
   slug: site.slug, look: site.look, color: site.color, about: site.about, showHours: site.showHours,
   showServices: site.showServices, showPrices: site.showPrices, showTeam: site.showTeam, showRequestButton: site.showRequestButton,
   hiddenCategories: site.hiddenCategories,
+  viberPhone: site.viberPhone, whatsappPhone: site.whatsappPhone,
 });
 
 export async function getPublishedSite(slug: string): Promise<PublicSite | null> {
@@ -202,7 +205,7 @@ export async function getSitePreview(ctx: TenantContext): Promise<PublicSite> {
   const everything: SiteSettings = {
     slug: suggestSiteSlug(ctx.tenantName), look: "svetao", color: "teal", about: null,
     showHours: true, showServices: true, showPrices: true, showTeam: true, showRequestButton: true,
-    hiddenCategories: [],
+    hiddenCategories: [], viberPhone: null, whatsappPhone: null,
   };
   return composePublicSite(await loadPublicSource(ctx.tenantId, ctx.tenantName, everything));
 }

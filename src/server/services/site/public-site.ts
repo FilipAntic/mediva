@@ -66,6 +66,10 @@ export interface PublicSiteSource {
   showTeam: boolean;
   showRequestButton: boolean;
   hiddenCategories: string[];
+  viberPhone: string | null;
+  whatsappPhone: string | null;
+  logoPhotoId: string | null;
+  timezone: string;
   coverPhotoId: string | null;
   galleryPhotoIds: string[];
   clinicName: string;
@@ -83,8 +87,18 @@ export interface PublicSite {
   colorHex: string;
   clinicName: string;
   about: string | null;
-  contact: { address: string | null; phone: string | null; email: string | null };
+  contact: {
+    address: string | null;
+    phone: string | null;
+    email: string | null;
+    /** International digits without "+" (381641234567), for viber:// and wa.me links. */
+    viber: string | null;
+    whatsapp: string | null;
+  };
   hours: HoursLine[] | null;
+  /** Raw weekly hours and the clinic's time zone, so the site can say "Otvoreno sada" live. */
+  openingHours: { weekly: WorkingHours; timezone: string } | null;
+  logo: string | null;
   /** The whole public price list, grouped by category; null when the clinic switched services off. */
   priceList: PriceCategory[] | null;
   dentists: { name: string; photo: string | null }[] | null;
@@ -148,6 +162,22 @@ export function groupPriceList(services: PublicSiteSource["services"], hiddenCat
     });
 }
 
+const SERBIA_COUNTRY_CODE = "381";
+
+/**
+ * A phone number as international digits for chat links: "064 123 4567" → "381641234567",
+ * "+381 64…" / "00381 64…" kept. Null when it is not a plausible number.
+ */
+export function toInternationalDigits(phone: string | null): string | null {
+  if (!phone) return null;
+  const trimmed = phone.trim();
+  let digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+")) { /* already international */ }
+  else if (digits.startsWith("00")) digits = digits.slice(2);
+  else if (digits.startsWith("0")) digits = SERBIA_COUNTRY_CODE + digits.slice(1);
+  return digits.length >= 8 && digits.length <= 15 ? digits : null;
+}
+
 /** What a visitor sees. Anything the clinic switched off is null, never sent. */
 export function composePublicSite(src: PublicSiteSource): PublicSite {
   const colorHex = SITE_COLORS[src.color as SiteColor] ?? SITE_COLORS.teal;
@@ -157,8 +187,13 @@ export function composePublicSite(src: PublicSiteSource): PublicSite {
     colorHex,
     clinicName: src.clinicName,
     about: src.about,
-    contact: { address: src.address, phone: src.phone, email: src.email },
+    contact: {
+      address: src.address, phone: src.phone, email: src.email,
+      viber: toInternationalDigits(src.viberPhone), whatsapp: toInternationalDigits(src.whatsappPhone),
+    },
     hours: src.showHours && src.workingHours ? summarizeWorkingHours(src.workingHours) : null,
+    openingHours: src.showHours && src.workingHours ? { weekly: src.workingHours, timezone: src.timezone } : null,
+    logo: src.logoPhotoId ? sitePhotoPath(src.slug, src.logoPhotoId) : null,
     priceList: src.showServices
       ? groupPriceList(src.showPrices ? src.services : src.services.map((s) => ({ ...s, pricePara: null })), src.hiddenCategories)
       : null,

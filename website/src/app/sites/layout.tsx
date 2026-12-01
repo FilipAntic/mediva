@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { inter, manrope } from "../fonts";
 import { nunito, sourceSans, sourceSerif } from "./fonts";
 import "../globals.css";
+import "./sites.css";
 
 export const metadata: Metadata = { robots: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true" ? undefined : { index: false, follow: false } };
 

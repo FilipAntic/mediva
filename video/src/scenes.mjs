@@ -1,8 +1,9 @@
 // @ts-check
 /** One function per storyboard scene: given the scene-local time, returns the frame's elements. */
 import { countUpPara, formatRsd, parseRsdPara } from "./money.mjs";
+import { dictation } from "./scene-dictation.mjs";
 import {
-  CARD, COLORS, DISPLAY_FONT, PHONE, background, cameraAt, caption, crop, h, logoMark, micIcon, phone, phoneScreenSize,
+  CARD, COLORS, DISPLAY_FONT, PHONE, background, cameraAt, caption, crop, h, logoMark, phone, phoneScreenSize,
   ring, screenCard, shotLayer, shotNamed, transformFor,
 } from "./stage.mjs";
 import { acceleratingCutStarts, cutIndexAt, easeInOutCubic, easeOutCubic, mix, progressBetween, typedText } from "./timeline.mjs";
@@ -11,8 +12,6 @@ import { acceleratingCutStarts, cutIndexAt, easeInOutCubic, easeOutCubic, mix, p
 /** @typedef {{ shots: Shots, localS: number, durationS: number, caption: string }} SceneInput */
 
 const CARD_WINDOW = { width: CARD.width, height: CARD.height };
-const TRANSCRIPT_VISIBLE_CHARACTERS = 72;
-const WAVEFORM_BARS = 26;
 /** The notification's text sits in the left part of its row; the rest is empty. */
 const NOTIFICATION_TEXT_SHARE = 0.6;
 const NOTIFICATION_WIDTH_PX = 860;
@@ -31,39 +30,6 @@ function hook({ localS, caption: text }) {
     position: "absolute", inset: "0", background: "#000", color: COLORS.white, display: "flex", alignItems: "center", justifyContent: "center",
     padding: "0 90px", textAlign: "center", fontFamily: DISPLAY_FONT, fontWeight: "800", fontSize: "88px", lineHeight: "1.12", letterSpacing: "-0.02em",
   }, h("span", {}, typed, h("span", { color: COLORS.teal300, opacity: isCursorOn ? "1" : "0" }, "|")))];
-}
-
-/** Microphone, live waveform and the real transcript typing in. @param {string} transcript @param {number} localS */
-function dictationBubble(transcript, localS) {
-  const opacity = progressBetween(localS, 0, 0.25) * (1 - progressBetween(localS, 2.35, 2.65));
-  const typed = typedText(transcript, progressBetween(localS, 0.25, 2.4));
-  const bars = Array.from({ length: WAVEFORM_BARS }, (_, index) => {
-    const level = Math.abs(Math.sin(localS * 9 + index * 0.7) * Math.sin(localS * 3.1 + index * 1.3));
-    return h("div", { width: "8px", height: `${14 + 70 * level}px`, borderRadius: "4px", background: COLORS.teal300 });
-  });
-  const mic = h("div", { width: "104px", height: "104px", flex: "none", borderRadius: "52px", background: COLORS.teal, display: "flex", alignItems: "center", justifyContent: "center" }, micIcon(54));
-  return h("div", {
-    position: "absolute", left: "90px", right: "90px", top: "1430px", padding: "34px 40px", borderRadius: "40px", background: COLORS.navy, color: COLORS.white,
-    boxShadow: "0 30px 70px rgba(12, 36, 54, 0.35)", opacity: String(opacity), transform: `translateY(${(1 - easeOutCubic(progressBetween(localS, 0, 0.3))) * 60}px)`,
-  },
-  h("div", { display: "flex", alignItems: "center", gap: "28px" }, mic, h("div", { display: "flex", alignItems: "center", gap: "7px", height: "90px" }, ...bars)),
-  h("div", { marginTop: "22px", fontSize: "36px", lineHeight: "1.35", minHeight: "98px" }, typed.length > TRANSCRIPT_VISIBLE_CHARACTERS ? `…${typed.slice(-TRANSCRIPT_VISIBLE_CHARACTERS)}` : typed));
-}
-
-/** @param {SceneInput} input */
-function dictation({ shots, localS, caption: text }) {
-  const empty = shotNamed(shots, "dictation-empty");
-  const filled = shotNamed(shots, "dictation-filled");
-  const fillS = 2.4;
-  const fields = ["complaint", "findings", "diagnosis", "treatment", "recommendations"];
-  const fieldTimesS = [2.7, 3.3, 3.9, 4.4, 4.9];
-  const keyframes = [{ atS: 0, value: { box: "complaint", zoom: 1.12 } }, ...fields.map((box, index) => ({ atS: fieldTimesS[index], value: { box, zoom: 1.7 } })), { atS: 5.2, value: { box: "complaint", zoom: 1 } }];
-  const currentField = fields[Math.max(0, fieldTimesS.findLastIndex((atS) => atS <= localS))];
-  const ringOpacity = localS >= fieldTimesS[0] && localS < 5.2 ? 1 : 0;
-  const fillProgress = progressBetween(localS, fillS, fillS + 0.3);
-  const emptyLayer = shotLayer(empty, cameraAt(empty, CARD_WINDOW, keyframes, localS));
-  const filledLayer = shotLayer(filled, cameraAt(filled, CARD_WINDOW, keyframes, localS), ring(filled.boxes[currentField], ringOpacity));
-  return [background(), caption(text, localS), screenCard(emptyLayer, faded(fillProgress, filledLayer)), dictationBubble(filled.texts.transcript ?? "", localS)];
 }
 
 /** @param {SceneInput} input */

@@ -84,6 +84,7 @@ async function main() {
     slug: SITE_SLUG, look: "svetao" as const, color: "teal",
     about: "Porodična stomatološka ordinacija u centru Novog Sada. Tri stomatologa, savremena oprema i termini do 19h, da ne morate da uzimate slobodan dan.",
     showHours: true, showServices: true, showPrices: true, showTeam: true, showRequestButton: true,
+    viberPhone: "064 444 5555", whatsappPhone: "064 444 5555",
     status: "published" as const, publishedAt: new Date(),
   };
   await db.clinicSite.upsert({ where: { tenantId }, create: { tenantId, ...site }, update: site });

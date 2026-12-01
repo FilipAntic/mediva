@@ -1,13 +1,18 @@
 import "server-only";
 
 /** The public data of a published clinic site, exactly as the clinic app's /api/public/sites/<slug> returns it. */
+/** Monday = "1" … Sunday = "7"; each day a list of HH:mm intervals (empty = closed). */
+export type WeeklyHours = Partial<Record<"1" | "2" | "3" | "4" | "5" | "6" | "7", { start: string; end: string }[]>>;
+
 export interface PublicSite {
   slug: string;
   look: "svetao" | "klasican" | "topao";
   colorHex: string;
   clinicName: string;
   about: string | null;
-  contact: { address: string | null; phone: string | null; email: string | null };
+  contact: { address: string | null; phone: string | null; email: string | null; viber: string | null; whatsapp: string | null };
+  openingHours: { weekly: WeeklyHours; timezone: string } | null;
+  logo: string | null;
   hours: { days: string; time: string }[] | null;
   priceList: { key: string; name: string; anchor: string; fromPrice: string | null; items: { name: string; price: string }[] }[] | null;
   dentists: { name: string; photo: string | null }[] | null;

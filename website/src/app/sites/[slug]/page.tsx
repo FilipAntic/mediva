@@ -6,6 +6,7 @@ import { fetchPublishedSite, type PublicSite } from "@/server/sites-api";
 import { SvetaoSite } from "@/components/sites/svetao";
 import { KlasicanSite } from "@/components/sites/klasican";
 import { TopaoSite } from "@/components/sites/topao";
+import { RevealOnScroll } from "@/components/sites/site-motion";
 
 const LOOKS = { svetao: SvetaoSite, klasican: KlasicanSite, topao: TopaoSite } as const;
 
@@ -19,8 +20,13 @@ async function loadSite(params: Promise<{ slug: string }>): Promise<PublicSite> 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const site = await loadSite(params);
   const city = site.contact.address?.split(",").pop()?.trim();
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  const shareImage = site.coverPhoto ?? site.logo;
   return {
     title: site.clinicName,
+    icons: site.logo ? { icon: site.logo, apple: site.logo } : undefined,
+    openGraph: { title: site.clinicName, type: "website", locale: "sr_RS", ...(shareImage ? { images: [`${origin}${shareImage}`] } : {}) },
     description: site.about ?? `${site.clinicName}${city ? `, ${city}` : ""}. Radno vreme, usluge i zakazivanje termina.`,
   };
 }
@@ -50,6 +56,7 @@ export default async function ClinicSitePage({ params }: { params: Promise<{ slu
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dentistLd(site)).replace(/</g, "\\u003c") }} />
       <Look site={site} priceListHref={priceListHref} />
+      <RevealOnScroll />
     </>
   );
 }

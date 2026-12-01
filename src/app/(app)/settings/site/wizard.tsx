@@ -10,7 +10,7 @@ import type { SlugAvailability } from "@/server/services/site/site";
 import { SitePhonePreview, type PreviewSettings } from "./phone-preview";
 import { PhotosStep, type StepPhoto } from "./photos-step";
 
-export type WizardValues = PreviewSettings & { slug: string; hiddenCategories: string[] };
+export type WizardValues = PreviewSettings & { slug: string; hiddenCategories: string[]; viberPhone: string; whatsappPhone: string };
 
 const STEPS = ["Izgled", "Sadržaj", "Fotografije", "Adresa i objava"] as const;
 const LOOKS = [
@@ -70,6 +70,8 @@ export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, ch
       <input type="hidden" name="look" value={values.look} />
       <input type="hidden" name="color" value={values.color} />
       <input type="hidden" name="about" value={values.about} />
+      <input type="hidden" name="viberPhone" value={values.viberPhone} />
+      <input type="hidden" name="whatsappPhone" value={values.whatsappPhone} />
       {SWITCHES.map((s) => <input key={s.key} type="hidden" name={s.key} value={values[s.key] ? "on" : ""} />)}
       {values.hiddenCategories.map((c) => <input key={c} type="hidden" name="hiddenCategories[]" value={c} />)}
 
@@ -145,6 +147,24 @@ export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, ch
                   className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" placeholder="Npr. Porodična stomatološka ordinacija u centru grada." />
                 <span className="mt-1 block font-normal text-slate-500">Jedna do tri rečenice. Ne navodite podatke o pacijentima.</span>
               </label>
+              <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
+                <legend className="px-1 text-sm font-semibold text-slate-900">Viber i WhatsApp dugmad</legend>
+                <p className="mb-3 text-sm text-slate-500">Pacijent vam piše jednim dodirom. Ostavite prazno ako ne koristite.</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {(["viberPhone", "whatsappPhone"] as const).map((key) => (
+                    <label key={key} className="block text-sm font-medium text-slate-900">
+                      {key === "viberPhone" ? "Viber broj" : "WhatsApp broj"}
+                      <input type="tel" value={values[key]} onChange={(e) => set(key, e.target.value.slice(0, 20))} placeholder="064 123 4567"
+                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+                      {preview.contact.phone && values[key] !== preview.contact.phone && (
+                        <button type="button" onClick={() => set(key, preview.contact.phone ?? "")} className="mt-1 text-xs font-semibold text-teal-700 underline">
+                          Isto kao telefon ordinacije
+                        </button>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </>
           )}
 

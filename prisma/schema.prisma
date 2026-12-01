@@ -1244,6 +1244,9 @@ model ClinicSite {
   showRequestButton Boolean    @default(true)
   /// Price-list categories the clinic does not show on the site (category names from the price list).
   hiddenCategories  String[]   @default([])
+  /// Numbers for the Viber / WhatsApp buttons (as the clinic wrote them); null = no button.
+  viberPhone        String?
+  whatsappPhone     String?
   status            SiteStatus @default(draft)
   publishedAt       DateTime?  @db.Timestamptz(3)
   updatedById       String?    @db.Uuid
@@ -1279,6 +1282,7 @@ model SiteRequest {
 }
 
 enum SitePhotoKind {
+  logo
   cover
   gallery
   dentist

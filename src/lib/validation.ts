@@ -535,6 +535,8 @@ export const siteSettingsSchema = z.object({
   showTeam: checkbox,
   showRequestButton: checkbox,
   hiddenCategories: z.array(z.string().trim().max(120)).max(100).default([]),
+  viberPhone: optPhone,
+  whatsappPhone: optPhone,
 });
 
 export const siteRequestSchema = z.object({
@@ -548,7 +550,7 @@ export const SITE_PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] a
 export const SITE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
 export const sitePhotoInitSchema = z.object({
-  kind: z.enum(["cover", "gallery", "dentist"]),
+  kind: z.enum(["logo", "cover", "gallery", "dentist"]),
   providerId: optUuid,
   mimeType: z.enum(SITE_PHOTO_MIME_TYPES, { error: "Dozvoljene su fotografije JPG, PNG ili WEBP." }),
   sizeBytes: z.coerce.number().int().min(1).max(SITE_PHOTO_MAX_BYTES, "Fotografija je veća od 5 MB."),

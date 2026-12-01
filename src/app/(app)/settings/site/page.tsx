@@ -37,9 +37,10 @@ export default async function SitePage(props: { searchParams: Promise<Record<str
         initial={site ? {
           slug: site.slug, look: site.look, color: site.color, about: site.about ?? "", showHours: site.showHours,
           showServices: site.showServices, showPrices: site.showPrices, showTeam: site.showTeam, showRequestButton: site.showRequestButton, hiddenCategories: site.hiddenCategories,
+          viberPhone: site.viberPhone ?? "", whatsappPhone: site.whatsappPhone ?? "",
         } : {
           slug: suggestedSlug, look: "svetao", color: "teal", about: "", showHours: true, showServices: true,
-          showPrices: false, showTeam: true, showRequestButton: true, hiddenCategories: [],
+          showPrices: false, showTeam: true, showRequestButton: true, hiddenCategories: [], viberPhone: "", whatsappPhone: "",
         }}
         preview={preview}
         colors={SITE_COLORS}
