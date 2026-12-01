@@ -42,7 +42,7 @@ describe("clinic website — setup", () => {
     expect(preview.clinicName).toBe("Ordinacija Pregled");
     expect(preview.hours).not.toBeNull();
     expect(preview.dentists).toHaveLength(2);
-    expect(preview.services?.length).toBeGreaterThan(0);
+    expect(preview.priceList?.length).toBeGreaterThan(0);
     const F = await createFreeClinic();
     await expectAppError(getSitePreview(F.owner), "PLAN_LIMIT");
   });
@@ -85,7 +85,7 @@ describe("clinic website — public site", () => {
     const site = (await getPublishedSite(s.slug as string))!;
     expect(site.clinicName).toBe("Ordinacija Javni Podaci");
     expect(site.hours?.length).toBeGreaterThan(0);
-    expect(site.services?.every((x) => x.price === null)).toBe(true);
+    expect(site.priceList?.flatMap((c) => c.items).every((x) => x.price === "Cena na upit")).toBe(true); // prices switched off
     expect(site.dentists).toBeNull();
     expect(JSON.stringify(site)).not.toContain("Pacijentkinja");
   });

@@ -65,6 +65,7 @@ export interface PublicSiteSource {
   showPrices: boolean;
   showTeam: boolean;
   showRequestButton: boolean;
+  hiddenCategories: string[];
   coverPhotoId: string | null;
   galleryPhotoIds: string[];
   clinicName: string;
@@ -84,7 +85,8 @@ export interface PublicSite {
   about: string | null;
   contact: { address: string | null; phone: string | null; email: string | null };
   hours: HoursLine[] | null;
-  services: { name: string; price: string | null }[] | null;
+  /** The whole public price list, grouped by category; null when the clinic switched services off. */
+  priceList: PriceCategory[] | null;
   dentists: { name: string; photo: string | null }[] | null;
   acceptsRequests: boolean;
   /** Paths on the website (/site-photos/<slug>/<photoId>); null/empty = the look's own picture. */
@@ -92,13 +94,59 @@ export interface PublicSite {
   gallery: string[];
 }
 
-export const MAX_PUBLIC_SERVICES = 12;
 /** Where the website serves an uploaded photo (it fetches the bytes from the app and caches them). */
 export const sitePhotoPath = (slug: string, photoId: string) => `/site-photos/${slug}/${photoId}`;
 
-/** Whole dinars, exact (integer division of para; a price list shows "od" amounts without para). */
-const formatPriceRsd = (para: bigint) =>
-  `od ${new Intl.NumberFormat("sr-Latn-RS").format(para / BigInt(100))} RSD`;
+export interface PriceCategory {
+  /** The category exactly as in the price list (what the clinic hides by). */
+  key: string;
+  name: string;
+  /** In-page anchor on the price-list page. */
+  anchor: string;
+  /** Lowest price in the category ("od 2.500 RSD"), null when no service has a price. */
+  fromPrice: string | null;
+  items: { name: string; price: string }[];
+}
+
+export const UNCATEGORIZED = "Ostale usluge";
+export const PRICE_ON_REQUEST = "Cena na upit";
+
+/** Whole dinars, exact (integer division of para). */
+export const formatRsd = (para: bigint) => `${new Intl.NumberFormat("sr-Latn-RS").format(para / BigInt(100))} RSD`;
+
+/** "1 Pregledi" → "Pregledi": an optional leading number orders categories and is never shown. */
+export const displayCategoryName = (category: string) => category.replace(/^\s*\d+[.)]?\s+/, "").trim() || UNCATEGORIZED;
+
+const toAnchor = (name: string) =>
+  name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "dj").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "usluge";
+
+/**
+ * Services grouped by price-list category (sorted by the category as written, so "1 …", "2 …" order them),
+ * without categories the clinic hid. Prices are exact; a service without a price says so.
+ */
+export function groupPriceList(services: PublicSiteSource["services"], hiddenCategories: string[]): PriceCategory[] {
+  const hidden = new Set(hiddenCategories);
+  const byCategory = new Map<string, PublicSiteSource["services"]>();
+  for (const s of services) {
+    const key = s.category?.trim() || UNCATEGORIZED;
+    if (hidden.has(key)) continue;
+    byCategory.set(key, [...(byCategory.get(key) ?? []), s]);
+  }
+  return [...byCategory.entries()]
+    .sort(([a], [b]) => (a === UNCATEGORIZED ? 1 : b === UNCATEGORIZED ? -1 : a.localeCompare(b, "sr", { numeric: true })))
+    .map(([key, items]) => {
+      const prices = items.map((i) => i.pricePara).filter((p): p is bigint => p !== null);
+      const lowest = prices.length ? prices.reduce((min, p) => (p < min ? p : min)) : null;
+      const name = displayCategoryName(key);
+      return {
+        key,
+        name,
+        anchor: toAnchor(name),
+        fromPrice: lowest === null ? null : `od ${formatRsd(lowest)}`,
+        items: items.map((i) => ({ name: i.name, price: i.pricePara === null ? PRICE_ON_REQUEST : formatRsd(i.pricePara) })),
+      };
+    });
+}
 
 /** What a visitor sees. Anything the clinic switched off is null, never sent. */
 export function composePublicSite(src: PublicSiteSource): PublicSite {
@@ -111,11 +159,8 @@ export function composePublicSite(src: PublicSiteSource): PublicSite {
     about: src.about,
     contact: { address: src.address, phone: src.phone, email: src.email },
     hours: src.showHours && src.workingHours ? summarizeWorkingHours(src.workingHours) : null,
-    services: src.showServices
-      ? src.services.slice(0, MAX_PUBLIC_SERVICES).map((s) => ({
-          name: s.name,
-          price: src.showPrices && s.pricePara !== null ? formatPriceRsd(s.pricePara) : null,
-        }))
+    priceList: src.showServices
+      ? groupPriceList(src.showPrices ? src.services : src.services.map((s) => ({ ...s, pricePara: null })), src.hiddenCategories)
       : null,
     dentists: src.showTeam ? src.dentists.map((d) => ({ name: d.name, photo: d.photoId ? sitePhotoPath(src.slug, d.photoId) : null })) : null,
     acceptsRequests: src.showRequestButton,

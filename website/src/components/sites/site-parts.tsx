@@ -48,3 +48,11 @@ export function Gallery({ photos, title, rounded, headingClass }: { photos: stri
     </section>
   );
 }
+
+/** "3 usluge" / "5 usluga" (Serbian plural). */
+export function servicesCount(n: number): string {
+  const lastTwo = n % 100;
+  const last = n % 10;
+  const isFew = last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14);
+  return `${n} ${isFew ? "usluge" : "usluga"}`;
+}

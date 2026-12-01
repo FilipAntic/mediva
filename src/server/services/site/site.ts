@@ -8,7 +8,7 @@ import { siteRequestSchema, siteSettingsSchema, type WorkingHours } from "@/lib/
 import { moduleStates } from "../../modules";
 import { subscriptionEntitlements } from "../../plans";
 import { toPara } from "@/lib/money";
-import { checkSiteSlugFormat, composePublicSite, suggestSiteSlug, type PublicSite, type PublicSiteSource } from "./public-site";
+import { checkSiteSlugFormat, composePublicSite, displayCategoryName, suggestSiteSlug, UNCATEGORIZED, type PublicSite, type PublicSiteSource } from "./public-site";
 
 /**
  * The clinic's public website. Clinic side: set it up, publish, hide, handle appointment requests.
@@ -45,7 +45,7 @@ export async function getSiteSetup(ctx: TenantContext) {
   const db = tenantDb(ctx.tenantId);
   const [site, services, dentistList, primary, requests] = await Promise.all([
     db.clinicSite.findUnique({ where: { tenantId: ctx.tenantId } }),
-    db.procedure.count({ where: { active: true } }),
+    db.procedure.groupBy({ by: ["category"], where: { active: true }, _count: { _all: true }, orderBy: { category: "asc" } }),
     db.provider.findMany({ where: { active: true }, orderBy: { displayName: "asc" }, select: { id: true, displayName: true } }),
     db.location.findFirst({ where: { isPrimary: true }, select: { address: true, phone: true } }),
     db.siteRequest.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
@@ -54,7 +54,8 @@ export async function getSiteSetup(ctx: TenantContext) {
     site,
     suggestedSlug: suggestSiteSlug(ctx.tenantName),
     dentists: dentistList,
-    filledFromApp: { services, dentists: dentistList.length, hasAddress: !!primary?.address, hasPhone: !!primary?.phone },
+    priceCategories: services.map((c) => ({ key: c.category?.trim() || UNCATEGORIZED, name: displayCategoryName(c.category ?? ""), count: c._count._all })),
+    filledFromApp: { services: services.reduce((n, c) => n + c._count._all, 0), dentists: dentistList.length, hasAddress: !!primary?.address, hasPhone: !!primary?.phone },
     requests,
   };
 }
@@ -153,7 +154,7 @@ export async function findLiveSite(slug: string) {
   return isWebsiteActive ? site : null;
 }
 
-type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton">;
+type SiteSettings = Pick<PublicSiteSource, "slug" | "look" | "color" | "about" | "showHours" | "showServices" | "showPrices" | "showTeam" | "showRequestButton" | "hiddenCategories">;
 
 /** The clinic's public data (contact, hours, price list, dentists): the only clinic data a site ever shows. */
 async function loadPublicSource(tenantId: string, clinicName: string, settings: SiteSettings): Promise<PublicSiteSource> {
@@ -183,6 +184,7 @@ async function loadPublicSource(tenantId: string, clinicName: string, settings: 
 const pickSettings = (site: SiteSettings): SiteSettings => ({
   slug: site.slug, look: site.look, color: site.color, about: site.about, showHours: site.showHours,
   showServices: site.showServices, showPrices: site.showPrices, showTeam: site.showTeam, showRequestButton: site.showRequestButton,
+  hiddenCategories: site.hiddenCategories,
 });
 
 export async function getPublishedSite(slug: string): Promise<PublicSite | null> {
@@ -200,6 +202,7 @@ export async function getSitePreview(ctx: TenantContext): Promise<PublicSite> {
   const everything: SiteSettings = {
     slug: suggestSiteSlug(ctx.tenantName), look: "svetao", color: "teal", about: null,
     showHours: true, showServices: true, showPrices: true, showTeam: true, showRequestButton: true,
+    hiddenCategories: [],
   };
   return composePublicSite(await loadPublicSource(ctx.tenantId, ctx.tenantName, everything));
 }

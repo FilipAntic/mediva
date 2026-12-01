@@ -10,7 +10,7 @@ import type { SlugAvailability } from "@/server/services/site/site";
 import { SitePhonePreview, type PreviewSettings } from "./phone-preview";
 import { PhotosStep, type StepPhoto } from "./photos-step";
 
-export type WizardValues = PreviewSettings & { slug: string };
+export type WizardValues = PreviewSettings & { slug: string; hiddenCategories: string[] };
 
 const STEPS = ["Izgled", "Sadržaj", "Fotografije", "Adresa i objava"] as const;
 const LOOKS = [
@@ -34,11 +34,12 @@ const SLUG_CHECK_DELAY_MS = 350;
 
 type Action = (p: ActionState, fd: FormData) => Promise<ActionState>;
 
-export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, checkSlug, photos, dentists, galleryLimit }: {
+export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, checkSlug, photos, dentists, galleryLimit, priceCategories }: {
   initial: WizardValues;
   photos: StepPhoto[];
   dentists: { id: string; displayName: string }[];
   galleryLimit: number | null;
+  priceCategories: { key: string; name: string; count: number }[];
   preview: PublicSite;
   colors: Record<string, string>;
   /** e.g. ".medora.rs" or " (pregled: …/s/)" */
@@ -70,6 +71,7 @@ export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, ch
       <input type="hidden" name="color" value={values.color} />
       <input type="hidden" name="about" value={values.about} />
       {SWITCHES.map((s) => <input key={s.key} type="hidden" name={s.key} value={values[s.key] ? "on" : ""} />)}
+      {values.hiddenCategories.map((c) => <input key={c} type="hidden" name="hiddenCategories[]" value={c} />)}
 
       <ol className="flex flex-wrap gap-2 text-sm font-semibold" aria-label="Koraci">
         {STEPS.map((label, i) => (
@@ -123,6 +125,20 @@ export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, ch
                   </div>
                 ))}
               </div>
+              {values.showServices && priceCategories.length > 0 && (
+                <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
+                  <legend className="px-1 text-sm font-semibold text-slate-900">Kategorije cenovnika na sajtu</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {priceCategories.map((c) => (
+                      <label key={c.key} className="flex items-center gap-2 text-sm text-slate-800">
+                        <input type="checkbox" checked={!values.hiddenCategories.includes(c.key)}
+                          onChange={(e) => set("hiddenCategories", e.target.checked ? values.hiddenCategories.filter((k) => k !== c.key) : [...values.hiddenCategories, c.key])} />
+                        {c.name} <span className="text-slate-500">({c.count})</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
               <label className="block text-sm font-medium text-slate-900">
                 Nekoliko reči o ordinaciji
                 <textarea value={values.about} onChange={(e) => set("about", e.target.value.slice(0, 400))} rows={3}
@@ -176,7 +192,7 @@ export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, ch
 
         <div className="flex flex-col items-center gap-2">
           <span className="text-xs text-slate-500">Ovako sajt vide pacijenti</span>
-          <SitePhonePreview site={preview} settings={values} colorHex={colors[values.color] ?? Object.values(colors)[0]} coverUrl={photos.find((p) => p.kind === "cover")?.previewUrl ?? null} />
+          <SitePhonePreview site={preview} settings={values} colorHex={colors[values.color] ?? Object.values(colors)[0]} coverUrl={photos.find((p) => p.kind === "cover")?.previewUrl ?? null} hiddenCategories={values.hiddenCategories} />
         </div>
       </div>
     </ActionForm>

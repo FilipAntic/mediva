@@ -9,7 +9,7 @@ export interface PublicSite {
   about: string | null;
   contact: { address: string | null; phone: string | null; email: string | null };
   hours: { days: string; time: string }[] | null;
-  services: { name: string; price: string | null }[] | null;
+  priceList: { key: string; name: string; anchor: string; fromPrice: string | null; items: { name: string; price: string }[] }[] | null;
   dentists: { name: string; photo: string | null }[] | null;
   acceptsRequests: boolean;
   /** Paths under /sites/ served by this app; null/empty = the look's own stand-in picture. */

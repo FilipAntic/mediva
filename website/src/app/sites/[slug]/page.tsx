@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { siteSlugFromHost } from "@/lib/site-host";
 import { fetchPublishedSite, type PublicSite } from "@/server/sites-api";
 import { SvetaoSite } from "@/components/sites/svetao";
 import { KlasicanSite } from "@/components/sites/klasican";
@@ -34,13 +36,20 @@ function dentistLd(site: PublicSite) {
   };
 }
 
+/** On the clinic's own subdomain the list is at /cenovnik; on the preview address at /s/<slug>/cenovnik. */
+async function priceListPath(slug: string): Promise<string> {
+  const host = (await headers()).get("host");
+  return siteSlugFromHost(host, process.env.SITES_ROOT_DOMAIN) ? "/cenovnik" : `/s/${slug.toLowerCase()}/cenovnik`;
+}
+
 export default async function ClinicSitePage({ params }: { params: Promise<{ slug: string }> }) {
   const site = await loadSite(params);
   const Look = LOOKS[site.look] ?? SvetaoSite;
+  const priceListHref = await priceListPath((await params).slug);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dentistLd(site)).replace(/</g, "\\u003c") }} />
-      <Look site={site} />
+      <Look site={site} priceListHref={priceListHref} />
     </>
   );
 }

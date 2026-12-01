@@ -1,9 +1,9 @@
 import type { PublicSite } from "@/server/sites-api";
-import { DentistAvatar, Gallery, telHref } from "./site-parts";
+import { DentistAvatar, Gallery, servicesCount, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Klasičan": structured and serious; information bar, serif headings, list-style services with prices. */
-export function KlasicanSite({ site }: { site: PublicSite }) {
+export function KlasicanSite({ site, priceListHref }: { site: PublicSite; priceListHref: string }) {
   const accent = site.colorHex;
   const { address, phone, email } = site.contact;
   const firstHours = site.hours?.[0];
@@ -20,7 +20,7 @@ export function KlasicanSite({ site }: { site: PublicSite }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-7 gap-y-3 px-5 py-5">
           <span className="font-[family-name:var(--font-site-serif)] text-2xl font-bold" style={{ color: accent }}>{site.clinicName}</span>
           <nav aria-label="Sadržaj sajta" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] font-semibold">
-            {site.services && <a href="#k-usluge" className="text-[#1c2533]">Usluge</a>}
+            {site.priceList && <a href="#k-usluge" className="text-[#1c2533]">Usluge</a>}
             {site.dentists && <a href="#k-tim" className="text-[#1c2533]">Stomatolozi</a>}
             <a href="#k-kontakt" className="text-[#1c2533]">Kontakt</a>
             {site.acceptsRequests && <a href="#k-termin" className="rounded-md px-4 py-2.5 text-white" style={{ background: accent }}>Zatražite termin</a>}
@@ -43,19 +43,20 @@ export function KlasicanSite({ site }: { site: PublicSite }) {
         </div>
       </section>
 
-      {site.services && site.services.length > 0 && (
+      {site.priceList && site.priceList.length > 0 && (
         <section id="k-usluge" className="px-5 pb-14 pt-16">
           <div className="mx-auto flex max-w-6xl flex-wrap gap-x-14 gap-y-8">
             <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-3">
-              <h2 className="m-0 font-[family-name:var(--font-site-serif)] text-[2rem] font-bold" style={{ color: accent }}>Usluge{site.services.some((s) => s.price) ? " i cene" : ""}</h2>
-              {site.services.some((s) => s.price) && <p className="m-0 text-slate-600">Cene su okvirne. Tačan iznos dobijate posle pregleda, pre početka lečenja.</p>}
+              <h2 className="m-0 font-[family-name:var(--font-site-serif)] text-[2rem] font-bold" style={{ color: accent }}>Usluge{site.priceList.some((c) => c.fromPrice) ? " i cene" : ""}</h2>
+              <a href={priceListHref} className="self-start font-semibold underline underline-offset-4" style={{ color: accent }}>Ceo cenovnik →</a>
+              {site.priceList.some((c) => c.fromPrice) && <p className="m-0 text-slate-600">Cene su okvirne. Tačan iznos dobijate posle pregleda, pre početka lečenja.</p>}
             </div>
             <ul className="m-0 flex min-w-0 flex-[2_1_520px] list-none flex-col p-0">
-              {site.services.map((s) => (
-                <li key={s.name} className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-b border-slate-200 py-4">
-                  <span className="font-bold">{s.name}</span>
-                  {s.price && <span className="whitespace-nowrap font-bold tabular-nums" style={{ color: accent }}>{s.price}</span>}
-                </li>
+              {site.priceList.map((c) => (
+                <li key={c.anchor} className="border-b border-slate-200"><a href={`${priceListHref}#${c.anchor}`} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-4 text-inherit no-underline">
+                  <span><span className="font-bold">{c.name}</span> <span className="text-slate-500">· {servicesCount(c.items.length)}</span></span>
+                  {c.fromPrice && <span className="whitespace-nowrap font-bold tabular-nums" style={{ color: accent }}>{c.fromPrice}</span>}
+                </a></li>
               ))}
             </ul>
           </div>

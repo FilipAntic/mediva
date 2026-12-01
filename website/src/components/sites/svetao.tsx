@@ -1,9 +1,9 @@
 import type { PublicSite } from "@/server/sites-api";
-import { DentistAvatar, Gallery, telHref } from "./site-parts";
+import { DentistAvatar, Gallery, servicesCount, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Svetao": airy and modern, white with the clinic colour as accent. */
-export function SvetaoSite({ site }: { site: PublicSite }) {
+export function SvetaoSite({ site, priceListHref }: { site: PublicSite; priceListHref: string }) {
   const accent = site.colorHex;
   const { address, phone, email } = site.contact;
   return (
@@ -11,7 +11,7 @@ export function SvetaoSite({ site }: { site: PublicSite }) {
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
         <span className="font-[family-name:var(--font-manrope)] text-xl font-extrabold" style={{ color: accent }}>{site.clinicName}</span>
         <nav aria-label="Sadržaj sajta" className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] font-medium text-slate-600">
-          {site.services && <a href="#usluge" className="hover:text-slate-900">Usluge</a>}
+          {site.priceList && <a href="#usluge" className="hover:text-slate-900">Usluge</a>}
           {site.dentists && <a href="#tim" className="hover:text-slate-900">Tim</a>}
           {site.hours && <a href="#vreme" className="hover:text-slate-900">Radno vreme</a>}
           <a href="#kontakt" className="hover:text-slate-900">Kontakt</a>
@@ -33,18 +33,20 @@ export function SvetaoSite({ site }: { site: PublicSite }) {
         <img src={site.coverPhoto ?? "/sites/svetao.jpg"} alt="" className="block aspect-[8/5] min-w-0 flex-[1_1_420px] rounded-[28px] object-cover" />
       </section>
 
-      {site.services && site.services.length > 0 && (
+      {site.priceList && site.priceList.length > 0 && (
         <section id="usluge" className="bg-[#f3f8f9] px-5 py-16">
           <div className="mx-auto flex max-w-6xl flex-col gap-7">
             <h2 className="m-0 font-[family-name:var(--font-manrope)] text-3xl font-extrabold">Usluge</h2>
             <ul className="m-0 grid list-none gap-4 p-0 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
-              {site.services.map((s) => (
-                <li key={s.name} className="flex items-baseline justify-between gap-3 rounded-2xl bg-white p-5">
-                  <span className="font-semibold">{s.name}</span>
-                  {s.price && <span className="shrink-0 text-sm font-semibold tabular-nums" style={{ color: accent }}>{s.price}</span>}
-                </li>
+              {site.priceList.map((c) => (
+                <li key={c.anchor}><a href={`${priceListHref}#${c.anchor}`} className="flex h-full flex-col gap-1 rounded-2xl bg-white p-5 text-inherit no-underline hover:shadow-md">
+                  <span className="font-semibold">{c.name}</span>
+                  <span className="text-sm text-slate-500">{servicesCount(c.items.length)}</span>
+                  {c.fromPrice && <span className="text-sm font-semibold tabular-nums" style={{ color: accent }}>{c.fromPrice}</span>}
+                </a></li>
               ))}
             </ul>
+            <a href={priceListHref} className="self-start font-semibold underline underline-offset-4" style={{ color: accent }}>Ceo cenovnik →</a>
           </div>
         </section>
       )}

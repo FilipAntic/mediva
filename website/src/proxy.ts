@@ -16,13 +16,13 @@ export default function proxy(request: NextRequest) {
   const slug = siteSlugFromHost(request.headers.get("host"), process.env.SITES_ROOT_DOMAIN);
   if (slug) {
     const url = request.nextUrl.clone();
-    url.pathname = pathname === "/" ? `/sites/${slug}` : `/sites/${slug}/not-found`;
+    url.pathname = pathname === "/" ? `/sites/${slug}` : pathname === "/cenovnik" ? `/sites/${slug}/cenovnik` : `/sites/${slug}/not-found`;
     return NextResponse.rewrite(url);
   }
-  const preview = pathname.match(/^\/s\/([a-z0-9-]{3,30})\/?$/);
+  const preview = pathname.match(/^\/s\/([a-z0-9-]{3,30})(\/cenovnik)?\/?$/);
   if (preview) {
     const url = request.nextUrl.clone();
-    url.pathname = `/sites/${preview[1]}`;
+    url.pathname = `/sites/${preview[1]}${preview[2] ?? ""}`;
     return NextResponse.rewrite(url);
   }
   if (pathname.startsWith("/sites/")) return NextResponse.rewrite(new URL("/sites/not-found", request.url));

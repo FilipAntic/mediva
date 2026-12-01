@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialsOf } from "@/components/sites/site-parts";
+import { initialsOf, servicesCount } from "@/components/sites/site-parts";
 
 describe("dentist initials", () => {
   it("skips professional titles", () => {
@@ -10,5 +10,11 @@ describe("dentist initials", () => {
   it("uses at most two names and handles a single name", () => {
     expect(initialsOf("Ana Marija Kovač")).toBe("AM");
     expect(initialsOf("Ana")).toBe("A");
+  });
+});
+
+describe("servicesCount", () => {
+  it.each([[1, "1 usluga"], [2, "2 usluge"], [4, "4 usluge"], [5, "5 usluga"], [12, "12 usluga"], [21, "21 usluga"], [22, "22 usluge"]])("%i → %s", (n, text) => {
+    expect(servicesCount(n)).toBe(text);
   });
 });

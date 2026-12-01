@@ -17,10 +17,10 @@ const LOOK_STYLE = {
   topao: { ground: "#fff7f2", heading: "system-ui, sans-serif", radius: "999px", band: false },
 } as const;
 
-const PREVIEW_SERVICES = 4;
+const PREVIEW_CATEGORIES = 5;
 
 /** A small phone showing the clinic's real public data as the chosen look and switches would present it. */
-export function SitePhonePreview({ site, settings, colorHex, coverUrl }: { site: PublicSite; settings: PreviewSettings; colorHex: string; coverUrl: string | null }) {
+export function SitePhonePreview({ site, settings, colorHex, coverUrl, hiddenCategories }: { site: PublicSite; settings: PreviewSettings; colorHex: string; coverUrl: string | null; hiddenCategories: string[] }) {
   const look = LOOK_STYLE[settings.look];
   return (
     <div className="w-[18rem] max-w-full overflow-hidden rounded-[2rem] border-[10px] border-slate-900 text-[12px] leading-snug text-slate-800" style={{ background: look.ground }} aria-label="Pregled sajta na telefonu" role="img">
@@ -46,12 +46,13 @@ export function SitePhonePreview({ site, settings, colorHex, coverUrl }: { site:
           {site.hours.map((h) => <div key={h.days} className="flex justify-between gap-2 text-slate-600"><span>{h.days}</span><span>{h.time}</span></div>)}
         </div>
       )}
-      {settings.showServices && site.services && site.services.length > 0 && (
+      {settings.showServices && site.priceList && site.priceList.length > 0 && (
         <div className="space-y-0.5 border-t border-slate-200 px-3 py-2">
           <strong>Usluge</strong>
-          {site.services.slice(0, PREVIEW_SERVICES).map((s) => (
-            <div key={s.name} className="flex justify-between gap-2 text-slate-600"><span className="truncate">{s.name}</span>{settings.showPrices && s.price && <span className="shrink-0">{s.price}</span>}</div>
+          {site.priceList.filter((c) => !hiddenCategories.includes(c.key)).slice(0, PREVIEW_CATEGORIES).map((c) => (
+            <div key={c.anchor} className="flex justify-between gap-2 text-slate-600"><span className="truncate">{c.name} · {c.items.length}</span>{settings.showPrices && c.fromPrice && <span className="shrink-0">{c.fromPrice}</span>}</div>
           ))}
+          <span className="block pt-0.5 font-semibold" style={{ color: colorHex }}>Ceo cenovnik →</span>
         </div>
       )}
       {settings.showTeam && site.dentists && site.dentists.length > 0 && (

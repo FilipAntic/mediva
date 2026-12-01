@@ -534,6 +534,7 @@ export const siteSettingsSchema = z.object({
   showPrices: checkbox,
   showTeam: checkbox,
   showRequestButton: checkbox,
+  hiddenCategories: z.array(z.string().trim().max(120)).max(100).default([]),
 });
 
 export const siteRequestSchema = z.object({

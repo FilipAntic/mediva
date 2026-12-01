@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { checkSiteSlugFormat, composePublicSite, suggestSiteSlug, summarizeWorkingHours, MAX_PUBLIC_SERVICES, type PublicSiteSource } from "@/server/services/site/public-site";
+import { checkSiteSlugFormat, composePublicSite, groupPriceList, suggestSiteSlug, summarizeWorkingHours, type PublicSiteSource } from "@/server/services/site/public-site";
 
 const source = (over: Partial<PublicSiteSource> = {}): PublicSiteSource => ({
   slug: "osmeh", look: "svetao", color: "teal", about: "Porodična ordinacija.",
-  showHours: true, showServices: true, showPrices: false, showTeam: true, showRequestButton: true,
+  showHours: true, showServices: true, showPrices: false, showTeam: true, showRequestButton: true, hiddenCategories: [],
   coverPhotoId: null, galleryPhotoIds: [],
   clinicName: "Ordinacija Osmeh", address: "Kralja Petra I 12", phone: "034 123 456", email: null,
   workingHours: { "1": [{ start: "09:00", end: "17:00" }], "2": [{ start: "09:00", end: "17:00" }], "3": [{ start: "09:00", end: "17:00" }], "4": [{ start: "09:00", end: "17:00" }], "5": [{ start: "09:00", end: "17:00" }], "6": [{ start: "08:00", end: "14:00" }], "7": [] },
@@ -52,21 +52,17 @@ describe("public site", () => {
   it("never sends sections the clinic switched off", () => {
     const site = composePublicSite(source({ showHours: false, showServices: false, showTeam: false, showRequestButton: false }));
     expect(site.hours).toBeNull();
-    expect(site.services).toBeNull();
+    expect(site.priceList).toBeNull();
     expect(site.dentists).toBeNull();
     expect(site.acceptsRequests).toBe(false);
   });
-  it("shows prices only when switched on, as 'od … RSD'", () => {
-    expect(composePublicSite(source()).services).toEqual([{ name: "Pregled", price: null }]);
-    expect(composePublicSite(source({ showPrices: true })).services).toEqual([{ name: "Pregled", price: "od 2.500 RSD" }]);
+  it("shows exact prices only when prices are switched on", () => {
+    expect(composePublicSite(source({ showPrices: true })).priceList?.[0].items).toEqual([{ name: "Pregled", price: "2.500 RSD" }]);
+    expect(composePublicSite(source()).priceList?.[0].items).toEqual([{ name: "Pregled", price: "Cena na upit" }]);
   });
-  it("limits the service list and falls back to the default colour", () => {
-    const many = Array.from({ length: 20 }, (_, i) => ({ name: `Usluga ${i}`, category: null, pricePara: null }));
-    const site = composePublicSite(source({ services: many, color: "unknown" }));
-    expect(site.services).toHaveLength(MAX_PUBLIC_SERVICES);
-    expect(site.colorHex).toBe("#2f7d6d");
+  it("falls back to the default colour", () => {
+    expect(composePublicSite(source({ color: "unknown" })).colorHex).toBe("#2f7d6d");
   });
-
   it("points photos at the website's /site-photos route; dentists without a photo get none", () => {
     const site = composePublicSite(source({
       coverPhotoId: "c1", galleryPhotoIds: ["g1", "g2"],
@@ -75,5 +71,36 @@ describe("public site", () => {
     expect(site.coverPhoto).toBe("/site-photos/osmeh/c1");
     expect(site.gallery).toEqual(["/site-photos/osmeh/g1", "/site-photos/osmeh/g2"]);
     expect(site.dentists).toEqual([{ name: "dr A", photo: "/site-photos/osmeh/d1" }, { name: "dr B", photo: null }]);
+  });
+});
+
+describe("price list", () => {
+  const p = (name: string, category: string | null, rsd: number | null) => ({ name, category, pricePara: rsd === null ? null : BigInt(rsd * 100) });
+  const services = [
+    p("Krunica", "3 Fiksna protetika", 22000), p("Privremena kruna", "3 Fiksna protetika", 6000),
+    p("Pregled", "1 Pregledi", 2500), p("OPTG snimak", "10 Rentgen", 3000),
+    p("Konsultacija", null, null), p("Plomba", "2 Konzervativa", 4500),
+  ];
+
+  it("keeps every service, grouped by category, ordered by the leading number (shown without it)", () => {
+    const list = groupPriceList(services, []);
+    expect(list.map((c) => c.name)).toEqual(["Pregledi", "Konzervativa", "Fiksna protetika", "Rentgen", "Ostale usluge"]);
+    expect(list.flatMap((c) => c.items)).toHaveLength(services.length);
+  });
+  it("gives each category its lowest price and an anchor", () => {
+    const fiksna = groupPriceList(services, []).find((c) => c.name === "Fiksna protetika")!;
+    expect(fiksna.fromPrice).toBe("od 6.000 RSD");
+    expect(fiksna.anchor).toBe("fiksna-protetika");
+    expect(fiksna.items).toEqual([{ name: "Krunica", price: "22.000 RSD" }, { name: "Privremena kruna", price: "6.000 RSD" }]);
+  });
+  it("leaves out hidden categories; services without a price or category still appear", () => {
+    const list = groupPriceList(services, ["10 Rentgen"]);
+    expect(list.some((c) => c.name === "Rentgen")).toBe(false);
+    const other = list.find((c) => c.name === "Ostale usluge")!;
+    expect(other.fromPrice).toBeNull();
+    expect(other.items).toEqual([{ name: "Konsultacija", price: "Cena na upit" }]);
+  });
+  it("handles an empty price list", () => {
+    expect(groupPriceList([], [])).toEqual([]);
   });
 });

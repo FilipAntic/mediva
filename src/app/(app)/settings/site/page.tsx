@@ -28,7 +28,7 @@ export default async function SitePage(props: { searchParams: Promise<Record<str
   if (!ctx.modules.has("website")) return <NoPermission message="Sajt ordinacije je isključen u Podešavanja → Moduli." />;
 
   const { edit } = await props.searchParams;
-  const [{ site, suggestedSlug, filledFromApp, requests, dentists }, preview] = await Promise.all([getSiteSetup(ctx), getSitePreview(ctx)]);
+  const [{ site, suggestedSlug, filledFromApp, requests, dentists, priceCategories }, preview] = await Promise.all([getSiteSetup(ctx), getSitePreview(ctx)]);
 
   if (edit === "1") {
     const photos = await listSitePhotos(ctx, sitePhotoStorage);
@@ -36,10 +36,10 @@ export default async function SitePage(props: { searchParams: Promise<Record<str
       <SiteWizard
         initial={site ? {
           slug: site.slug, look: site.look, color: site.color, about: site.about ?? "", showHours: site.showHours,
-          showServices: site.showServices, showPrices: site.showPrices, showTeam: site.showTeam, showRequestButton: site.showRequestButton,
+          showServices: site.showServices, showPrices: site.showPrices, showTeam: site.showTeam, showRequestButton: site.showRequestButton, hiddenCategories: site.hiddenCategories,
         } : {
           slug: suggestedSlug, look: "svetao", color: "teal", about: "", showHours: true, showServices: true,
-          showPrices: false, showTeam: true, showRequestButton: true,
+          showPrices: false, showTeam: true, showRequestButton: true, hiddenCategories: [],
         }}
         preview={preview}
         colors={SITE_COLORS}
@@ -49,6 +49,7 @@ export default async function SitePage(props: { searchParams: Promise<Record<str
         photos={photos}
         dentists={dentists}
         galleryLimit={ctx.limits.sitePhotos}
+        priceCategories={priceCategories}
       />
     );
   }

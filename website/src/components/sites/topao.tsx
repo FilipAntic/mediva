@@ -1,9 +1,9 @@
 import type { PublicSite } from "@/server/sites-api";
-import { DentistAvatar, Gallery, telHref } from "./site-parts";
+import { DentistAvatar, Gallery, servicesCount, telHref } from "./site-parts";
 import { RequestForm } from "./request-form";
 
 /** Look "Topao": warm and friendly for families and children; soft ground, rounded shapes. */
-export function TopaoSite({ site }: { site: PublicSite }) {
+export function TopaoSite({ site, priceListHref }: { site: PublicSite; priceListHref: string }) {
   const accent = site.colorHex;
   const { address, phone, email } = site.contact;
   return (
@@ -11,7 +11,7 @@ export function TopaoSite({ site }: { site: PublicSite }) {
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5">
         <span className="text-[22px] font-black" style={{ color: accent }}>{site.clinicName}</span>
         <nav aria-label="Sadržaj sajta" className="flex flex-wrap gap-x-6 gap-y-1 font-bold">
-          {site.services && <a href="#t-usluge" className="text-[#3a2a24]">Šta radimo</a>}
+          {site.priceList && <a href="#t-usluge" className="text-[#3a2a24]">Šta radimo</a>}
           {site.dentists && <a href="#t-tim" className="text-[#3a2a24]">Ko smo</a>}
           <a href="#t-kontakt" className="text-[#3a2a24]">Kako do nas</a>
         </nav>
@@ -31,18 +31,20 @@ export function TopaoSite({ site }: { site: PublicSite }) {
         <img src={site.coverPhoto ?? "/sites/topao.jpg"} alt="" className="block aspect-square min-w-0 max-w-full flex-[1_1_400px] object-cover [border-radius:48%_52%_44%_56%/52%_44%_56%_48%]" />
       </section>
 
-      {site.services && site.services.length > 0 && (
+      {site.priceList && site.priceList.length > 0 && (
         <section id="t-usluge" className="px-5 py-14">
           <div className="mx-auto flex max-w-6xl flex-col gap-6">
             <h2 className="m-0 text-[clamp(1.75rem,3.2vw,2.5rem)] font-black">Šta radimo</h2>
             <ul className="m-0 grid list-none gap-4 p-0 [grid-template-columns:repeat(auto-fit,minmax(230px,1fr))]">
-              {site.services.map((s, i) => (
-                <li key={s.name} className={`flex flex-col gap-1 rounded-[26px] p-6 ${["bg-white", "bg-[#ffeadf]", "bg-[#fff1d9]"][i % 3]}`}>
-                  <span className="text-[19px] font-extrabold">{s.name}</span>
-                  {s.price && <span className="font-bold text-[#6b5249]">{s.price}</span>}
-                </li>
+              {site.priceList.map((c, i) => (
+                <li key={c.anchor}><a href={`${priceListHref}#${c.anchor}`} className={`flex h-full flex-col gap-1 rounded-[26px] p-6 text-inherit no-underline ${["bg-white", "bg-[#ffeadf]", "bg-[#fff1d9]"][i % 3]}`}>
+                  <span className="text-[19px] font-extrabold">{c.name}</span>
+                  <span className="text-[#6b5249]">{servicesCount(c.items.length)}</span>
+                  {c.fromPrice && <span className="font-bold text-[#6b5249]">{c.fromPrice}</span>}
+                </a></li>
               ))}
             </ul>
+            <a href={priceListHref} className="self-start font-semibold underline underline-offset-4" style={{ color: accent }}>Ceo cenovnik →</a>
           </div>
         </section>
       )}
