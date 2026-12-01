@@ -180,7 +180,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      - a capture script drives the local apps in Chrome and saves real screens and clicks;
      - an HTML composition is timed frame by frame and rendered to PNG frames, then ffmpeg encodes it (`brew install ffmpeg`, the user installs it);
      - style: white and teal like the website, Manrope and Inter fonts (bundled in `video/fonts`, OFL), quick zooms and slides.
-   - **Progress:** steps 1–2 of 5 done (`video/` package and fonts; `pnpm capture` saves 17 real screens + `manifest.json`, see `video/README.md`). Next: composition and render. Dictation shot: real run with a macOS `say` clip (voice Lana), works locally.
+   - **Progress:** steps 1–3 of 5 done (`video/` package and fonts; `pnpm capture` saves 17 real screens + `manifest.json`; `pnpm render` draws every storyboard scene to PNG frames, see `video/README.md`). Next: ffmpeg draft video and review (needs `brew install ffmpeg`). Dictation shot: real run with a macOS `say` clip (voice Lana), works locally.
    - **Capture env:** `SEED_DEFAULT_PASSWORD` (local demo password). Uses the installed Google Chrome.
    - **Saving tokens:** a quick low-resolution draft first, about 5 frame checks, then one batch of notes from the user, then the final render.
    - **Storyboard:**
@@ -216,4 +216,5 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
 - 2026-12-01: Reel step 1: `video/` package (Playwright, bundled fonts, `node --test`), excluded from root lint and typecheck.
 - 2026-12-01: Reel step 2: `video/capture.mjs` captures real screens (incl. a real dictation run and a site request) from the local Osmeh demo; site scene moved from Bela Rada to Osmeh.
+- 2026-12-01: Reel step 3: frame-timed composition of all 10 scenes (real screens, camera moves, count-ups from captured amounts, phone mockup, outro) and `pnpm render` (draft/final PNG frames).
 - **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions`.

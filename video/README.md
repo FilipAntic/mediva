@@ -38,9 +38,13 @@ Each run has side effects on the **local** demo data only (it refuses non-local 
 ## Pipeline
 
 1. **Capture:** see above.
-2. **Compose:** `composition.html` draws any single frame from a frame number (no timers), so every frame is
-   reproducible.
-3. **Render:** frames are written as PNGs to `frames/`, then ffmpeg encodes `out/reel.mp4` and the cover.
+2. **Compose:** `composition.html` (+ `src/composition.mjs`, `src/scenes.mjs`, `src/stage.mjs`) draws the reel at any
+   time with `window.renderFrame(timeS)`, with no timers, so every frame is reproducible. Scene timing and captions
+   live in `src/timeline.mjs` (the storyboard); camera moves in `src/camera.mjs`; RSD count-ups in `src/money.mjs`
+   (integer para, amounts read from the captured screens).
+3. **Render:** `pnpm render` (draft, 540×960, 15 fps → `frames/draft/`), `pnpm render final` (1080×1920, 30 fps →
+   `frames/final/`), or `pnpm render draft --frames=0,45,90` for spot checks (`frames/draft-check/`). The page is served
+   from `video/` on a loopback port. Then ffmpeg encodes `out/reel.mp4` and the cover.
 
 `captures/`, `frames/` and `out/` are generated and not committed.
 

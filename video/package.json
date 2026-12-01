@@ -9,6 +9,7 @@
   },
   "scripts": {
     "capture": "node capture.mjs",
+    "render": "node render.mjs",
     "test": "node --test",
     "check": "pnpm test"
   },
