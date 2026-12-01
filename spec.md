@@ -165,6 +165,36 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 9. Backlog / next
 
+0. **Instagram reel (next up, approved brief).** 30–60 s vertical promo video for potential clients.
+   - **Format:**
+     - 1080×1920, 30 fps, about 38 s, H.264 MP4, plus a 1:1 cover frame.
+     - Serbian captions, no voice; works with the sound off.
+     - The user adds music in Instagram.
+   - **Hook:** for dentists, about paperwork: AI dictation in the first seconds.
+   - **Data:** local demo clinics only (Bela Rada, Osmeh), fictional.
+     - No made-up statistics, no fake testimonials.
+     - The dictation shot is a real run if the local AI key works. Otherwise use a real note draft, with the dictation text animated over it.
+   - **Build:**
+     - a new `video/` folder with its own `package.json` (Playwright, MIT); the app's dependencies stay untouched;
+     - a capture script drives the local apps in Chrome and saves real screens and clicks;
+     - an HTML composition is timed frame by frame and rendered to PNG frames, then ffmpeg encodes it (`brew install ffmpeg`, the user installs it);
+     - style: white and teal like the website, Manrope and Inter fonts, quick zooms and slides.
+   - **Saving tokens:** a quick low-resolution draft first, about 5 frame checks, then one batch of notes from the user, then the final render.
+   - **Storyboard:**
+
+     | Time | Scene | On-screen text |
+     |---|---|---|
+     | 0.0–1.5 | Black screen, line types out, hard cut | „Još pišete kartone posle radnog vremena?“ |
+     | 1.5–7 | Mic waveform, Serbian dictation scrolls, real note draft fills in, zoom on fields | **Vi pričate. MEDORA piše.** |
+     | 7–11 | Odontogram, teeth marked, fast zoom-ins | Ceo zubni status, u par klikova |
+     | 11–14 | Treatment plan, prices add up | Plan terapije sa cenom, odmah |
+     | 14–17 | Team calendar, swipe between days | Kalendar za ceo tim |
+     | 17–21 | Follow-up inbox, "pozovite pacijenta" tasks pop in | Pacijenti se vraćaju. Sami od sebe. |
+     | 21–24 | Finance and business reports, numbers count up | Prihodi, troškovi, izveštaj za knjigovođu |
+     | 24–31 | Phone mockup: Bela Rada site, price list, request sent, notification in the app | Sajt ordinacije za 10 minuta |
+     | 31–35 | Montage of all screens, 0.4 s cuts, speeding up | Sve na jednom mestu. |
+     | 35–38 | MEDORA logo and call to action | **Besplatno za početak · Zakažite demo** |
+
 1. **"Naši radovi"** (before/after photos): needs recorded patient consent ("Saglasnost za objavljivanje fotografija"), automatic removal when consent is withdrawn, and a lawyer check of the advertising rules.
 2. Push the local commits and run the production migrations (clinic sites, photos, price list). Set the production environment variables (section 6).
 3. Domain for clinic sites (wildcard) and adding domains through the Vercel API.
@@ -180,4 +210,5 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-11-30: Clinic website (wizard, 3 looks, requests, subdomains), local demo clinic, readable request form.
 - 2026-11-30: Site photo uploads (cover, gallery, per dentist); Free storage lowered to 250 MB.
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
+- 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
 - **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions`.
