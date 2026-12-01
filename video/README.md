@@ -44,7 +44,11 @@ Each run has side effects on the **local** demo data only (it refuses non-local 
    (integer para, amounts read from the captured screens).
 3. **Render:** `pnpm render` (draft, 540×960, 15 fps → `frames/draft/`), `pnpm render final` (1080×1920, 30 fps →
    `frames/final/`), or `pnpm render draft --frames=0,45,90` for spot checks (`frames/draft-check/`). The page is served
-   from `video/` on a loopback port. Then ffmpeg encodes `out/reel.mp4` and the cover.
+   from `video/` on a loopback port.
+4. **Encode:** `pnpm encode` (draft → `out/reel-draft.mp4`) or `pnpm encode final` (→ `out/reel.mp4`): H.264 High,
+   yuv420p, `+faststart`, no audio track (music is added in Instagram).
+
+Full draft: `pnpm render && pnpm encode` (about 30 s).
 
 `captures/`, `frames/` and `out/` are generated and not committed.
 

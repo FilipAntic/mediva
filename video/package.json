@@ -10,6 +10,7 @@
   "scripts": {
     "capture": "node capture.mjs",
     "render": "node render.mjs",
+    "encode": "node encode.mjs",
     "test": "node --test",
     "check": "pnpm test"
   },
