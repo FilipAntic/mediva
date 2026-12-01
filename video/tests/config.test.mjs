@@ -1,7 +1,7 @@
 // @ts-check
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { APP_URL, SITE_URL, assertLocalUrl, readDemoPassword } from "../src/config.mjs";
+import { APP_URL, CAPTURE_GROUPS, SITE_URL, assertLocalUrl, parseCaptureArgs, readDemoPassword } from "../src/config.mjs";
 
 test("accepts the configured app and site addresses", () => {
   assert.doesNotThrow(() => assertLocalUrl(APP_URL));
@@ -33,4 +33,18 @@ test("reads the demo password from the environment", () => {
 test("fails fast when the demo password is missing or empty", () => {
   assert.throws(() => readDemoPassword({}), /Set SEED_DEFAULT_PASSWORD/);
   assert.throws(() => readDemoPassword({ SEED_DEFAULT_PASSWORD: "" }), /Set SEED_DEFAULT_PASSWORD/);
+});
+
+test("captures every group when no option is given", () => {
+  assert.deepEqual(parseCaptureArgs([]), [...CAPTURE_GROUPS]);
+});
+
+test("captures only the requested groups, in capture order", () => {
+  assert.deepEqual(parseCaptureArgs(["--only=site, karton"]), ["karton", "site"]);
+});
+
+test("refuses unknown groups, empty lists and unknown options", () => {
+  assert.throws(() => parseCaptureArgs(["--only=dictaton"]), /Unknown capture group "dictaton"/);
+  assert.throws(() => parseCaptureArgs(["--only="]), /Unknown capture group/);
+  assert.throws(() => parseCaptureArgs(["--all"]), /Unknown option "--all"/);
 });

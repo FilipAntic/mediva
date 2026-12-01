@@ -1,7 +1,7 @@
 // @ts-check
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addShot, createManifest, toBox } from "../src/manifest.mjs";
+import { addShot, createManifest, mergeManifests, toBox } from "../src/manifest.mjs";
 
 const SHOT = { file: "chart.png", scale: 2, width: 720, height: 1280, boxes: {}, texts: {} };
 
@@ -32,4 +32,20 @@ test("refuses to add the same shot twice", () => {
   const manifest = addShot(createManifest(new Date(0)), "chart", SHOT);
 
   assert.throws(() => addShot(manifest, "chart", SHOT), /Shot "chart" was captured twice/);
+});
+
+test("a partial capture replaces its screens and keeps the others", () => {
+  const previous = { capturedAtUtc: "2026-12-01T20:00:00.000Z", shots: { chart: SHOT, plan: SHOT } };
+  const newerChart = { ...SHOT, scale: 3 };
+  const fresh = { capturedAtUtc: "2026-12-01T22:00:00.000Z", shots: { chart: newerChart } };
+
+  const merged = mergeManifests(previous, fresh);
+
+  assert.deepEqual(merged, { capturedAtUtc: "2026-12-01T22:00:00.000Z", shots: { chart: newerChart, plan: SHOT } });
+});
+
+test("without a previous manifest the fresh one is used as is", () => {
+  const fresh = { capturedAtUtc: "2026-12-01T22:00:00.000Z", shots: { chart: SHOT } };
+
+  assert.deepEqual(mergeManifests(null, fresh), fresh);
 });

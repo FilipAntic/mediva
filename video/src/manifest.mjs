@@ -37,3 +37,14 @@ export function addShot(manifest, name, shot) {
   if (name in manifest.shots) throw new Error(`Shot "${name}" was captured twice.`);
   return { ...manifest, shots: { ...manifest.shots, [name]: shot } };
 }
+
+/**
+ * Combines a partial capture with the previous manifest: freshly captured screens replace older ones of the same
+ * name, the rest are kept.
+ * @param {Manifest | null} previous
+ * @param {Manifest} fresh
+ * @returns {Manifest}
+ */
+export function mergeManifests(previous, fresh) {
+  return { capturedAtUtc: fresh.capturedAtUtc, shots: { ...(previous?.shots ?? {}), ...fresh.shots } };
+}

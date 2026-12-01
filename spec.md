@@ -172,6 +172,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      - The user adds music in Instagram.
    - **Hook:** for dentists, about paperwork: AI dictation in the first seconds.
    - **Data:** local demo clinic Osmeh only (app and its site `osmeh-demo`), fictional. Bela Rada was dropped: its owner has no login, so the request notification could not be shown.
+     - Local Osmeh data tidied through the app's own forms (2026-12-01): name without "(DEMO)", no `.local` e-mail, a clean site intro, prices shown on the site (wizard switch "Cene uz usluge"), site republished. The phone stays `021 000 000` (a made-up but real-looking number could belong to someone).
      - No made-up statistics, no fake testimonials.
      - The dictation shot is a real run if the local AI key works. Otherwise use a real note draft, with the dictation text animated over it.
    - **Build:**
@@ -180,7 +181,9 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      - a capture script drives the local apps in Chrome and saves real screens and clicks;
      - an HTML composition is timed frame by frame and rendered to PNG frames, then ffmpeg encodes it (`brew install ffmpeg`, the user installs it);
      - style: white and teal like the website, Manrope and Inter fonts (bundled in `video/fonts`, OFL), quick zooms and slides.
-   - **Progress:** steps 1–4 of 5 done (`video/` package and fonts; `pnpm capture` saves 17 real screens + `manifest.json`; `pnpm render` draws every storyboard scene to PNG frames; `pnpm encode` makes the MP4, see `video/README.md`). Draft `video/out/reel-draft.mp4` (540×960, 15 fps, 38.0 s) is waiting for the user's batch of notes. Next: final render and cover. Dictation shot: real run with a macOS `say` clip (voice Lana), works locally.
+   - **Progress:** pipeline done (`pnpm capture`, `pnpm render`, `pnpm encode`, see `video/README.md`). The first draft was rejected as hard to read (whole pages in a card). **Rebuild in progress** in the bold style: one real element per moment, cropped from 3× captures, white and teal, kinetic captions, final quality only.
+     - Rebuild step 1 done: 3× captures, karton screen, `--only=<group>` partial capture, crop boxes for the note fields.
+     - Next: Batch A (hook + dictation), B (karton/odontogram, plan), C (calendar, follow-up, finance), D (site, montage, outro), then final render + 1:1 cover. Each batch is shown to the user as a short clip plus stills. Dictation shot: real run with a macOS `say` clip (voice Lana), works locally.
    - **Capture env:** `SEED_DEFAULT_PASSWORD` (local demo password). Uses the installed Google Chrome.
    - **Saving tokens:** a quick low-resolution draft first, about 5 frame checks, then one batch of notes from the user, then the final render.
    - **Storyboard:**
@@ -189,7 +192,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      |---|---|---|
      | 0.0–1.5 | Black screen, line types out, hard cut | „Još pišete kartone posle radnog vremena?“ |
      | 1.5–7 | Mic waveform, Serbian dictation scrolls, real note draft fills in, zoom on fields | **Vi pričate. MEDORA piše.** |
-     | 7–11 | Odontogram, teeth marked, fast zoom-ins | Ceo zubni status, u par klikova |
+     | 7–11 | Patient karton, then the odontogram, teeth marked, fast zoom-ins | Ceo zubni status, u par klikova |
      | 11–14 | Treatment plan, prices add up | Plan terapije sa cenom, odmah |
      | 14–17 | Team calendar, swipe between days | Kalendar za ceo tim |
      | 17–21 | Follow-up inbox, "pozovite pacijenta" tasks pop in | Pacijenti se vraćaju. Sami od sebe. |
@@ -218,4 +221,5 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Reel step 2: `video/capture.mjs` captures real screens (incl. a real dictation run and a site request) from the local Osmeh demo; site scene moved from Bela Rada to Osmeh.
 - 2026-12-01: Reel step 3: frame-timed composition of all 10 scenes (real screens, camera moves, count-ups from captured amounts, phone mockup, outro) and `pnpm render` (draft/final PNG frames).
 - 2026-12-01: Reel step 4: `pnpm encode` (ffmpeg, H.264 High, yuv420p, faststart); first full draft rendered for review.
+- 2026-12-01: Reel rebuild step 1: captures at 3×, patient karton screen, `pnpm capture --only=<group>` (merges into the manifest; app screens saved before the rate-limited site request), crop boxes for note fields; storyboard 7–11 s now karton → odontogram; local Osmeh demo data tidied via the app.
 - **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions`.

@@ -23,17 +23,23 @@ pnpm install
 
 ```sh
 SEED_DEFAULT_PASSWORD=<local demo password> pnpm capture
+SEED_DEFAULT_PASSWORD=<local demo password> pnpm capture --only=karton,plan   # just these groups
 ```
 
+Groups: `home`, `dictation`, `karton`, `odontogram`, `plan`, `calendar`, `followUp`, `finance`, `site`. A partial run
+merges into the existing `captures/manifest.json`; app screens are saved before the site group runs.
+
 Drives the installed Google Chrome (`channel: "chrome"`, no browser download), logs in as the Osmeh demo owner and
-saves 17 screens plus `captures/manifest.json` (file, size, scale, boxes of key elements, the dictation transcript).
-App screens are 720×1280 CSS px at 2×; the Osmeh site is 390×844 at 3× (shown in a phone mockup).
+saves 18 screens plus `captures/manifest.json` (file, size, scale, boxes of key elements, texts such as the
+dictation transcript, the AI-filled note values and the RSD amounts). App screens are 720×1280 CSS px at 3×
+(2160×3840 PNGs, so crops of single elements stay sharp); the Osmeh site is 390×844 at 3×.
 
-Each run has side effects on the **local** demo data only (it refuses non-local addresses):
+Only two groups change the **local** demo data (the capture refuses non-local addresses):
 
-- one real AI dictation: a `say -v Lana` clip is uploaded to an open visit of Marko Nikolić (paid ElevenLabs +
+- `dictation`: one real AI dictation: a `say -v Lana` clip is uploaded to an open visit of Marko Nikolić (paid ElevenLabs +
   Anthropic calls; the note is not saved);
-- one appointment request on the Osmeh site (limit 5 per hour), which adds an in-app notification.
+- `site`: one appointment request on the Osmeh site, which adds an in-app notification. The site accepts 5 requests per
+  hour per visitor; when it refuses, capture the site group again later.
 
 ## Pipeline
 

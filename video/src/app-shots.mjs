@@ -16,6 +16,7 @@ const NOTE_FIELD_LABELS = {
   treatment: "Urađeno",
   recommendations: "Preporuke i uputstva",
 };
+const FOLLOW_UP_DATE_LABEL = "Kontrola zakazati do";
 const HIGHLIGHTED_TEETH = ["46", "47", "16", "18"];
 const FOLLOW_UP_ROWS_SHOWN = 3;
 /** Report cards whose amounts count up in the reel. */
@@ -88,9 +89,16 @@ async function scrollNoteCardToTop(page) {
   await waitForSettle(page);
 }
 
-/** @param {Page} page */
+/**
+ * The inputs of the note fields, and each field's whole block (label, input and the AI hint under it) for crops.
+ * @param {Page} page
+ */
 function noteFieldBoxes(page) {
-  return Object.fromEntries(Object.entries(NOTE_FIELD_LABELS).map(([key, label]) => [key, page.getByLabel(label, { exact: true })]));
+  return Object.fromEntries(Object.entries(NOTE_FIELD_LABELS).flatMap(([key, label]) => {
+    const input = page.getByLabel(label, { exact: true });
+    const block = page.locator("div").filter({ has: input }).filter({ has: page.getByText(label, { exact: true }) }).last();
+    return [[key, input], [`${key}Block`, block]];
+  }));
 }
 
 /**
@@ -110,8 +118,31 @@ async function captureDictation(capture, { patientPath, audioPath }) {
   }, NOTE_FIELD_LABELS.complaint, { timeout: DICTATION_TIMEOUT_MS });
   await scrollNoteCardToTop(page);
   const transcript = (await page.getByText("Transkript diktata").locator("xpath=..").locator("p").textContent()) ?? "";
-  const filled = await shoot(capture, "dictation-filled", { boxes: noteFieldBoxes(page), texts: { transcript: transcript.trim() } });
+  /** @type {Record<string, string>} */
+  const texts = { transcript: transcript.trim() };
+  for (const [key, label] of Object.entries({ ...NOTE_FIELD_LABELS, followUpDate: FOLLOW_UP_DATE_LABEL })) {
+    texts[key] = (await page.getByLabel(label, { exact: true }).inputValue()).trim();
+  }
+  const filled = await shoot(capture, "dictation-filled", { boxes: noteFieldBoxes(page), texts });
   return [empty, filled];
+}
+
+/**
+ * The patient's karton: header with name and chart number, the allergy warning and the section tabs.
+ * @param {AppCapture} capture
+ * @param {string} patientPath
+ * @returns {Promise<NamedShot[]>}
+ */
+async function captureKarton(capture, patientPath) {
+  const { page } = capture;
+  await goToSettled(page, `${capture.appUrl}${patientPath}`);
+  const heading = page.getByRole("heading", { level: 1 }).first();
+  const boxes = {
+    header: heading.locator("xpath=.."),
+    allergy: page.getByText("Alergije:").first().locator("xpath=.."),
+    tabs: page.getByRole("link", { name: "Zubni status" }).first().locator("xpath=.."),
+  };
+  return [await shoot(capture, "karton", { boxes, texts: { patientName: (await heading.innerText()).trim() } })];
 }
 
 /**
@@ -202,23 +233,40 @@ async function captureFollowUp(capture) {
   return shoot(capture, "follow-up", { boxes });
 }
 
+/** @typedef {(capture: AppCapture, context: { patientPath: () => Promise<string>, audioPath: string }) => Promise<NamedShot[]>} GroupCapture */
+
+/** @type {Record<string, GroupCapture>} */
+const APP_GROUP_CAPTURES = {
+  home: async (capture) => {
+    await goToSettled(capture.page, `${capture.appUrl}/`);
+    return [await shoot(capture, "home")];
+  },
+  dictation: async (capture, { patientPath, audioPath }) => captureDictation(capture, { patientPath: await patientPath(), audioPath }),
+  karton: async (capture, { patientPath }) => captureKarton(capture, await patientPath()),
+  odontogram: async (capture, { patientPath }) => captureOdontogram(capture, await patientPath()),
+  plan: async (capture, { patientPath }) => captureTreatmentPlan(capture, await patientPath()),
+  calendar: (capture) => captureCalendar(capture),
+  followUp: async (capture) => [await captureFollowUp(capture)],
+  finance: async (capture, { patientPath }) => captureFinance(capture, await patientPath()),
+};
+
 /**
- * Every app screen except the site request notification (captured after the request is sent).
+ * The app screens of the requested groups (the "site" group is captured separately, on a phone).
  * @param {AppCapture} capture
- * @param {{ audioPath: string }} input
+ * @param {{ audioPath: string, groups: readonly string[] }} input
  * @returns {Promise<NamedShot[]>}
  */
-export async function captureAppScreens(capture, { audioPath }) {
-  const patientPath = await openDemoPatient(capture);
-  await goToSettled(capture.page, `${capture.appUrl}/`);
-  const home = await shoot(capture, "home");
-  const dictation = await captureDictation(capture, { patientPath, audioPath });
-  const odontogram = await captureOdontogram(capture, patientPath);
-  const plan = await captureTreatmentPlan(capture, patientPath);
-  const calendar = await captureCalendar(capture);
-  const followUp = await captureFollowUp(capture);
-  const finance = await captureFinance(capture, patientPath);
-  return [home, ...dictation, ...odontogram, ...plan, ...calendar, followUp, ...finance];
+export async function captureAppScreens(capture, { audioPath, groups }) {
+  /** @type {string | null} */
+  let cachedPatientPath = null;
+  const patientPath = async () => (cachedPatientPath ??= await openDemoPatient(capture));
+  /** @type {NamedShot[]} */
+  const shots = [];
+  for (const group of groups) {
+    const captureGroup = APP_GROUP_CAPTURES[group];
+    if (captureGroup) shots.push(...(await captureGroup(capture, { patientPath, audioPath })));
+  }
+  return shots;
 }
 
 /**
