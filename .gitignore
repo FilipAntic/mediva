@@ -51,3 +51,4 @@ next-env.d.ts
 /website/next-env.d.ts
 /website/tsconfig.tsbuildinfo
 /website/test-results/
+scripts/ai-eval/results/
