@@ -1,0 +1,183 @@
+# MEDORA: product spec and project state
+
+> **Living document.** Read this first in every new chat. Update it in the same commit as any feature, plan,
+> limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
+> No secrets in this file: environment variables are listed by name only.
+
+_Last updated: 2026-12-01_
+
+## 1. Product
+
+MEDORA is a multi-tenant SaaS for Serbian dental clinics. Its UI is in Serbian (Latin script). An early spec called it MEDFLOW; the product name is **MEDORA**.
+
+The app covers:
+- patients;
+- calendar;
+- visits;
+- odontogram;
+- treatment plans;
+- signed notes;
+- documents;
+- finance;
+- patient follow-up;
+- business reporting;
+- AI dictation;
+- a public website for each clinic.
+
+## 2. Apps and hosting
+
+| | Clinic app | Marketing website + clinic sites |
+|---|---|---|
+| Code | repo root | `website/` |
+| Stack | Next.js 16 (Turbopack), Prisma, Supabase (Postgres, Auth, Storage) | Next.js 16, next-intl (sr/en) |
+| Vercel | https://medora-five-chi.vercel.app (region **fra1**) | https://medora-z8bt.vercel.app |
+| Local port | 3100 (use `127.0.0.1:3100` in Chrome) | 3200 |
+
+- **Repo:** git@github.com:FilipAntic/medora.git, branch `main`.
+- **Local Supabase** uses ports 553xx (mail UI at 55324).
+- **Authorization** is checked on the server. Every tenant table is accessed through `tenantDb(tenantId)`, which uses the `TENANT_MODELS` guard.
+- **RLS:** every migration ends with the RLS-hardening block.
+- **Audit log** is append-only. A database trigger blocks DELETE.
+
+## 3. Plans and limits
+
+Source of truth: `src/server/plans.ts`. Platform admins can override limits per clinic.
+
+| | Free | Pro (€12/mo, VAT TBC) | Business (on request) |
+|---|---|---|---|
+| Modules | clinical, documents | + finance, followup, business, ai_dictation, website | all |
+| Users | 2 | 10 | ∞ |
+| Patients | 100 | ∞ | ∞ |
+| Locations | 1 | 1 | ∞ |
+| Storage | 250 MB | 10 GB | 50 GB |
+| AI minutes/month | 0 | 300 | 1000 |
+| Site gallery photos | 0 | 12 | 30 |
+
+- Limits are enforced with `assertWithinLimit(tx, ctx, limit, amount)` under an advisory lock.
+- A locked module shows `UpgradePrompt`.
+- Self-registration is built but **off in production** (`PUBLIC_SIGNUP_ENABLED`).
+- Payments are not built yet.
+
+## 4. Modules (`src/server/modules.ts`)
+
+| Key | Label |
+|---|---|
+| `clinical` | Karton i terapije |
+| `documents` | Dokumenti i snimci |
+| `finance` | Finansije pacijenata |
+| `followup` | Praćenje pacijenata |
+| `business` | Poslovanje |
+| `website` | Sajt ordinacije |
+| `ai_dictation` | AI diktiranje |
+
+## 5. Features built
+
+- **Foundation:**
+  - tenants, roles and permissions, staff, several locations per clinic;
+  - audit log;
+  - platform admin panel (`/platform`, `scripts/platform-admin.ts`). A platform admin without a clinic is redirected to /platform.
+- **Clinical:**
+  - patients, calendar and appointments, visits, odontogram;
+  - treatment plans, signed notes;
+  - documents in a private bucket, uploaded with signed URLs and checked by magic bytes.
+- **Finance and business:**
+  - patient finance;
+  - expenses, reports, accountant export, fiscal receipt numbers.
+- **Follow-up:**
+  - rules engine, task inbox, contacts, notifications.
+- **AI dictation:**
+  - Serbian dictation becomes a draft clinical note.
+  - Enable it under Podešavanja → Ordinacija.
+- **Freemium:**
+  - plans, quotas, upgrade flow, funnel events.
+- **Performance:**
+  - Prisma `relationJoins`;
+  - request context carries the admin flag, clinic count and tenant origin;
+  - a cached count of open tasks.
+  - A dashboard request went from about 3.0 s to about 1.1 s.
+- **Marketing website (`website/`):**
+  - sr/en pages, interactive demo with fictional data, lead forms (demo, contact, early access), articles, pricing;
+  - leads go to the app through `/api/public/leads` (Bearer secret).
+- **Clinic website (Pro and Business):**
+  - Setup at Podešavanja → Sajt ordinacije: a wizard with Izgled → Sadržaj → Fotografije → Adresa i objava, a live phone preview, draft, publish and hide.
+  - Three looks: Svetao, Klasičan, Topao. Five colours.
+  - Content is assembled live from app data: name, address, phone, working hours of the primary location, price list, dentists. Switches control each section.
+  - **Price list:**
+    - every active service, grouped by `Procedure.category`;
+    - an optional leading number orders the categories ("1 Pregledi") and is not shown;
+    - exact RSD prices, or "Cena na upit" when a service has no price;
+    - the clinic can hide categories (`ClinicSite.hiddenCategories`).
+    - The home page shows the categories with their lowest price. `/cenovnik` has the full list with folding sections.
+  - **Photos:**
+    - cover, gallery (up to the plan limit) and one photo per dentist;
+    - private bucket `site-photos`;
+    - the browser resizes to about 2000 px and re-encodes, which strips EXIF and GPS data;
+    - the server checks the real file type and a 5 MB maximum;
+    - photo sizes count toward storage.
+  - **Appointment requests:**
+    - a public form with name, phone and preferred time, rate-limited to 5 per hour per IP hash;
+    - stored as `SiteRequest`, with notifications to the owner and receptionist;
+    - the clinic marks each request as handled.
+  - **Addresses:** each site is served at `<slug>.<SITES_ROOT_DOMAIN>` or `/s/<slug>` by `website/src/proxy.ts`.
+  - **Caching:**
+    - pages are cached for 300 s with tag `site:<slug>`;
+    - the app calls `POST /api/sites/revalidate` after a publish or photo change;
+    - photos are served at `/site-photos/<slug>/<id>` and cached for one day.
+  - JSON-LD `Dentist` markup is included.
+
+## 6. Environment variables (names only)
+
+- **App:**
+  - `DATABASE_URL`, `DIRECT_URL`;
+  - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`;
+  - `SEED_DEFAULT_PASSWORD`, `PUBLIC_SIGNUP_ENABLED`;
+  - `SITES_ROOT_DOMAIN`, `WEBSITE_URL`, `SITES_API_SECRET` (at least 32 characters, the same value in both apps).
+- **Website:**
+  - `SITES_API_URL` (`<app>/api/public/sites`), `SITES_API_SECRET`, `SITES_ROOT_DOMAIN`;
+  - plus the lead API settings.
+- **Production still needs:**
+  - app: `SITES_API_SECRET`, `WEBSITE_URL`;
+  - website: `SITES_API_URL`, `SITES_API_SECRET`;
+  - both: `SITES_ROOT_DOMAIN` once a domain exists. A wildcard domain on Vercel needs Vercel nameservers.
+
+## 7. Commands and gotchas
+
+- **Checks:** run `pnpm check` (typecheck, lint, tests) in both the root and `website/`.
+  - For app tests, run `env -u DATABASE_URL -u DIRECT_URL pnpm check`. A sourced `.env` would otherwise override `.env.test`.
+- **Migrations:**
+  - `prisma migrate diff`, then `migrate deploy` on the local and test databases;
+  - the production migration only after asking.
+- **Stale Prisma client in the dev server** after `prisma generate`: stop it, `rm -rf .next/dev`, restart.
+- **Local demo site:** `pnpm exec dotenv -e .env -- tsx scripts/seed-site-demo.ts` publishes http://belarada.localhost:3200. It refuses to run against a non-local database.
+- **Production demo:** the demo clinic is on Business. The owner is `vlasnik@demo.medora.local`. Patient #1 has odontogram data.
+
+## 8. Working rules (summary; full rules in `~/.claude/CLAUDE.md`)
+
+- Workflow and quality:
+  - Plan before code and wait for approval.
+  - Small steps, tests for every change; report as Changed / Why / Tested / Open.
+  - Ask before adding dependencies.
+  - Money as integer minor units (`pricePara` bigint), never floats.
+- Approval and data:
+  - Ask before any push, production migration, external setting or account creation.
+  - Never print secrets.
+  - Synthetic data only; no fake reviews or testimonials.
+
+## 9. Backlog / next
+
+1. **"Naši radovi"** (before/after photos): needs recorded patient consent ("Saglasnost za objavljivanje fotografija"), automatic removal when consent is withdrawn, and a lawyer check of the advertising rules.
+2. Push the local commits and run the production migrations (clinic sites, photos, price list). Set the production environment variables (section 6).
+3. Domain for clinic sites (wildcard) and adding domains through the Vercel API.
+4. Fill the production demo data (waiting for OK).
+5. Payments; data export; Turnstile on public forms; Supabase email template.
+6. English article versions; legal texts reviewed by a lawyer.
+7. Possible later: EUR column on the price list, promo prices, a page per service.
+
+## 10. Changelog
+
+- 2026-11-28: Phases 1–5 (foundation, dental MVP, AI dictation, follow-up, locations, business), platform admin.
+- 2026-11-29: Marketing website phases 1–5 and redesign; freemium plans; app moved to fra1; speed work.
+- 2026-11-30: Clinic website (wizard, 3 looks, requests, subdomains), local demo clinic, readable request form.
+- 2026-11-30: Site photo uploads (cover, gallery, per dentist); Free storage lowered to 250 MB.
+- 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
+- **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions`.
