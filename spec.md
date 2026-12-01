@@ -210,6 +210,10 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      | 35–38 | MEDORA logo and call to action | **Besplatno za početak · Zakažite demo** |
 
 0b. Premium clinic sites: later packages (not approved): request form as a bottom sheet, static map card, dentist specialty and bio, "Dobro je znati" chips, clinic-edited FAQ, English version for dental tourism, online booking of free slots.
+0c. **Open question from the user (answer later):** how MEDORA can help dental technicians (zubni tehničari / zubotehničke laboratorije).
+   - Starting idea: a clinic↔lab link. The dentist sends a lab order from the patient's record; the lab gets a free or cheap account for orders, phases, deadlines and invoicing the clinic.
+   - Regional lab software found: alpinLab (€18–31), IS Tehnika, Moj laboratorij; Odontoa has a lab module.
+   - Other markets researched 2026-12-02: aesthetic clinics and private specialists fit best (about 80% reuse); vets and physio are possible; medical labs (LIS) are not a fit.
 1. **"Naši radovi"** (before/after photos): needs recorded patient consent ("Saglasnost za objavljivanje fotografija"), automatic removal when consent is withdrawn, and a lawyer check of the advertising rules.
 2. Push the local commits and run the production migrations (clinic sites, photos, price list). Set the production environment variables (section 6).
 3. Domain for clinic sites (wildcard) and adding domains through the Vercel API.
@@ -227,6 +231,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
 - 2026-12-01: Premium clinic-site package 1 approved and specified (section 9, item 0b).
 - 2026-12-01: Premium clinic sites package 1 built (motion, glass header, gallery view, Viber/WhatsApp dock, open-now badge, logo). Migration `20261201100000_site_premium`. Video parked.
+- 2026-12-02: AI eval: Haiku 5.5 got 100/100 synthetic Serbian dictations right after the field-rule prompt fix; the production model switch is pending the user's decision. Market research on adjacent verticals noted in backlog item 0c.
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
 - 2026-12-01: Reel step 1: `video/` package (Playwright, bundled fonts, `node --test`), excluded from root lint and typecheck.
 - 2026-12-01: Reel step 2: `video/capture.mjs` captures real screens (incl. a real dictation run and a site request) from the local Osmeh demo; site scene moved from Bela Rada to Osmeh.
