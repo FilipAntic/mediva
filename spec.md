@@ -201,6 +201,37 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      | 31–35 | Montage of all screens, 0.4 s cuts, speeding up | Sve na jednom mestu. |
      | 35–38 | MEDORA logo and call to action | **Besplatno za početak · Zakažite demo** |
 
+0b. **Premium clinic sites, package 1 (approved 2026-12-01; build in a new chat).** Applies to all three looks.
+   - **Cinematic hero:**
+     - full-screen cover photo with a very slow zoom and a soft gradient;
+     - the name and tagline reveal line by line.
+   - **Scroll reveals:**
+     - sections fade and rise in; price-list cards stagger in;
+     - CSS scroll-driven animations or a tiny IntersectionObserver; no animation library.
+   - **Glass header:** sticky and see-through, shrinks on scroll, smooth scrolling to sections.
+   - **Gallery:** full-screen view with swipe; a swipeable strip on phones.
+   - **Contact:**
+     - a floating bubble on desktop and a bottom bar on phones: Call · Viber · WhatsApp · Termin;
+     - plain `tel:`, `viber://chat?number=` and `https://wa.me/<number>` links, no third-party widgets;
+     - new wizard settings: Viber number and WhatsApp number, each optional; "same as the clinic phone" is the default suggestion.
+   - **Open-now badge:** "Otvoreno sada · do 19h" or "Zatvoreno, otvaramo u 9h", worked out from the hours in the clinic's time zone. Pure function plus tests.
+   - **Logo upload:**
+     - a new SitePhoto kind `logo`;
+     - used in the header, as the favicon, and in the Open Graph link-preview image;
+     - shown with initials when there is none.
+   - **Rules:**
+     - `prefers-reduced-motion` turns all motion off;
+     - phone Lighthouse performance stays at 90+;
+     - no external scripts or cookies;
+     - tests for the new pure functions and settings validation.
+   - **Later packages** (not approved yet):
+     - request form as a bottom sheet with a success animation;
+     - static map card with "Otvori u Google mapama";
+     - dentist specialty and bio;
+     - "Dobro je znati" chips (parking, cards, accessibility, languages, kids, emergencies);
+     - an FAQ the clinic edits;
+     - an English version for dental tourism;
+     - online booking of free slots.
 1. **"Naši radovi"** (before/after photos): needs recorded patient consent ("Saglasnost za objavljivanje fotografija"), automatic removal when consent is withdrawn, and a lawyer check of the advertising rules.
 2. Push the local commits and run the production migrations (clinic sites, photos, price list). Set the production environment variables (section 6).
 3. Domain for clinic sites (wildcard) and adding domains through the Vercel API.
@@ -216,6 +247,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-11-30: Clinic website (wizard, 3 looks, requests, subdomains), local demo clinic, readable request form.
 - 2026-11-30: Site photo uploads (cover, gallery, per dentist); Free storage lowered to 250 MB.
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
+- 2026-12-01: Premium clinic-site package 1 approved and specified (section 9, item 0b).
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
 - 2026-12-01: Reel step 1: `video/` package (Playwright, bundled fonts, `node --test`), excluded from root lint and typecheck.
 - 2026-12-01: Reel step 2: `video/capture.mjs` captures real screens (incl. a real dictation run and a site request) from the local Osmeh demo; site scene moved from Bela Rada to Osmeh.
