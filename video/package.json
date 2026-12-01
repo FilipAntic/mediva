@@ -8,6 +8,7 @@
     "node": ">=20.19"
   },
   "scripts": {
+    "capture": "node capture.mjs",
     "test": "node --test",
     "check": "pnpm test"
   },

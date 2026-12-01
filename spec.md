@@ -171,7 +171,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      - Serbian captions, no voice; works with the sound off.
      - The user adds music in Instagram.
    - **Hook:** for dentists, about paperwork: AI dictation in the first seconds.
-   - **Data:** local demo clinics only (Bela Rada, Osmeh), fictional.
+   - **Data:** local demo clinic Osmeh only (app and its site `osmeh-demo`), fictional. Bela Rada was dropped: its owner has no login, so the request notification could not be shown.
      - No made-up statistics, no fake testimonials.
      - The dictation shot is a real run if the local AI key works. Otherwise use a real note draft, with the dictation text animated over it.
    - **Build:**
@@ -180,7 +180,8 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      - a capture script drives the local apps in Chrome and saves real screens and clicks;
      - an HTML composition is timed frame by frame and rendered to PNG frames, then ffmpeg encodes it (`brew install ffmpeg`, the user installs it);
      - style: white and teal like the website, Manrope and Inter fonts (bundled in `video/fonts`, OFL), quick zooms and slides.
-   - **Progress:** step 1 of 5 done (`video/` package, fonts). Next: capture script. Dictation shot: real run with a macOS `say` clip (voice Lana).
+   - **Progress:** steps 1–2 of 5 done (`video/` package and fonts; `pnpm capture` saves 17 real screens + `manifest.json`, see `video/README.md`). Next: composition and render. Dictation shot: real run with a macOS `say` clip (voice Lana), works locally.
+   - **Capture env:** `SEED_DEFAULT_PASSWORD` (local demo password). Uses the installed Google Chrome.
    - **Saving tokens:** a quick low-resolution draft first, about 5 frame checks, then one batch of notes from the user, then the final render.
    - **Storyboard:**
 
@@ -193,7 +194,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      | 14–17 | Team calendar, swipe between days | Kalendar za ceo tim |
      | 17–21 | Follow-up inbox, "pozovite pacijenta" tasks pop in | Pacijenti se vraćaju. Sami od sebe. |
      | 21–24 | Finance and business reports, numbers count up | Prihodi, troškovi, izveštaj za knjigovođu |
-     | 24–31 | Phone mockup: Bela Rada site, price list, request sent, notification in the app | Sajt ordinacije za 10 minuta |
+     | 24–31 | Phone mockup: Osmeh site, price list, request sent, notification in the app | Sajt ordinacije za 10 minuta |
      | 31–35 | Montage of all screens, 0.4 s cuts, speeding up | Sve na jednom mestu. |
      | 35–38 | MEDORA logo and call to action | **Besplatno za početak · Zakažite demo** |
 
@@ -214,4 +215,5 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
 - 2026-12-01: Reel step 1: `video/` package (Playwright, bundled fonts, `node --test`), excluded from root lint and typecheck.
+- 2026-12-01: Reel step 2: `video/capture.mjs` captures real screens (incl. a real dictation run and a site request) from the local Osmeh demo; site scene moved from Bela Rada to Osmeh.
 - **Not pushed yet:** all commits since `86547f6`. Production has not run any migration after `20261129150000_subscriptions`.
