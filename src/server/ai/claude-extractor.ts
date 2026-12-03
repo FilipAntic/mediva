@@ -1,14 +1,15 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { extractionModel, fallbackOptions } from "./extraction-model";
 import { AIProviderError, extractionOutputSchema, type ClinicalExtractionProvider } from "./types";
 
 /**
  * Clinical extraction with Claude (structured outputs). Config (env):
  *  ANTHROPIC_API_KEY                required
- *  CLAUDE_EXTRACTION_MODEL          default "claude-opus-5-5"
+ *  CLAUDE_EXTRACTION_MODEL          default "claude-haiku-5-5" (see extraction-model.ts)
  *  CLAUDE_EXTRACTION_EFFORT         default "medium" (low | medium | high)
- * Server-side refusal fallbacks are enabled ("default" routing).
+ * Server-side refusal fallbacks are enabled ("default" routing) on models that support them.
  */
 export const EXTRACTION_SYSTEM_PROMPT = `You are a clinical scribe for a dental practice in Serbia. You receive the transcript of a dentist's spoken dictation (Serbian, already normalized: numbers are digits, Latin script). Fill the structured note fields.
 
@@ -32,7 +33,7 @@ Strict rules:
 export function claudeExtractor(client?: Anthropic): ClinicalExtractionProvider {
   if (!client && !process.env.ANTHROPIC_API_KEY) throw new AIProviderError("not_configured", "ANTHROPIC_API_KEY is not set");
   const anthropic = client ?? new Anthropic({ timeout: 90_000, maxRetries: 2 });
-  const model = process.env.CLAUDE_EXTRACTION_MODEL || "claude-opus-5-5";
+  const model = extractionModel(process.env.CLAUDE_EXTRACTION_MODEL);
   const effort = (process.env.CLAUDE_EXTRACTION_EFFORT || "medium") as "low" | "medium" | "high";
 
   return {
@@ -43,8 +44,7 @@ export function claudeExtractor(client?: Anthropic): ClinicalExtractionProvider 
         response = await anthropic.beta.messages.parse({
           model,
           max_tokens: 8000,
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
+          ...fallbackOptions(model),
           system: EXTRACTION_SYSTEM_PROMPT,
           output_config: { effort, format: betaZodOutputFormat(extractionOutputSchema) },
           messages: [{ role: "user", content: `<transcript>\n${normalizedTranscript}\n</transcript>` }],

@@ -12,13 +12,13 @@ import { extractionOutputSchema, type ExtractionOutput } from "../../src/server/
 import { normalizeTranscript } from "../../src/lib/ai/normalize";
 import { validateExtraction } from "../../src/server/ai/validate-extraction";
 import { buildCases, type EvalCase } from "./cases";
+import { fallbackOptions } from "../../src/server/ai/extraction-model";
 
 const PRICES_PER_MTOK: Record<string, { input: number; output: number }> = {
   "claude-opus-5-5": { input: 4, output: 20 },
   "claude-sonnet-5-5": { input: 2, output: 10 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
 };
-const MODELS_WITH_SERVER_FALLBACK = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 const CONCURRENCY = 5;
 const VISIT_DATE = "2026-12-02";
 /** Tooth-like numbers, excluding amounts with a unit ("24 sata", "400 miligrama", "7 dana"). */
@@ -64,7 +64,7 @@ async function runCase(client: Anthropic, model: string, effort: "low" | "medium
     const response = await client.beta.messages.parse({
       model,
       max_tokens: 8000,
-      ...(MODELS_WITH_SERVER_FALLBACK.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+      ...fallbackOptions(model),
       system: EXTRACTION_SYSTEM_PROMPT,
       output_config: { effort, format: betaZodOutputFormat(extractionOutputSchema) },
       messages: [{ role: "user", content: `<transcript>\n${transcript}\n</transcript>` }],

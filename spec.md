@@ -88,6 +88,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - **AI dictation:**
   - Serbian dictation becomes a draft clinical note.
   - Enable it under Podešavanja → Ordinacija.
+  - Note writer: **Claude Haiku 5.5** by default (`src/server/ai/extraction-model.ts`; override with `CLAUDE_EXTRACTION_MODEL`). Eval: `scripts/ai-eval` (100 synthetic Serbian dictations, 100/100). About $0.00075 per note; speech-to-text (ElevenLabs Scribe) about $0.0037 per minute.
 - **Freemium:**
   - plans, quotas, upgrade flow, funnel events.
 - **Performance:**
@@ -231,7 +232,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
 - 2026-12-01: Premium clinic-site package 1 approved and specified (section 9, item 0b).
 - 2026-12-01: Premium clinic sites package 1 built (motion, glass header, gallery view, Viber/WhatsApp dock, open-now badge, logo). Migration `20261201100000_site_premium`. Video parked.
-- 2026-12-02: AI eval: Haiku 5.5 got 100/100 synthetic Serbian dictations right after the field-rule prompt fix; the production model switch is pending the user's decision. Market research on adjacent verticals noted in backlog item 0c.
+- 2026-12-02: AI eval: Haiku 5.5 got 100/100 synthetic Serbian dictations right after the field-rule prompt fix; switched the default to Haiku 5.5 on 2026-12-03. Market research on adjacent verticals noted in backlog item 0c.
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
 - 2026-12-01: Reel step 1: `video/` package (Playwright, bundled fonts, `node --test`), excluded from root lint and typecheck.
 - 2026-12-01: Reel step 2: `video/capture.mjs` captures real screens (incl. a real dictation run and a site request) from the local Osmeh demo; site scene moved from Bela Rada to Osmeh.
