@@ -10,6 +10,8 @@ export const routing = defineRouting({
   locales: ["sr", "en"],
   defaultLocale: "sr",
   localePrefix: "always",
+  // Serbian is the main market: the bare domain always opens /sr; English only via the language switch or /en links.
+  localeDetection: false,
   // hreflang alternates are emitted per page in metadata (absolute URLs from SITE_URL), not as Link headers.
   alternateLinks: false,
   pathnames: {

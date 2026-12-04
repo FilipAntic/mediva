@@ -13,7 +13,7 @@ export function NavLink({ href, children, className, onNavigate }: { href: AppPa
       href={href as never}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={cn("relative rounded-full px-3.5 py-2 text-[0.9375rem] font-medium text-muted transition-colors hover:text-ink aria-[current=page]:text-navy", className)}
+      className={cn("relative whitespace-nowrap rounded-full px-2.5 py-2 text-[0.875rem] font-medium xl:px-3.5 xl:text-[0.9375rem] text-muted transition-colors hover:text-ink aria-[current=page]:text-navy", className)}
     >
       {children}
       {active && <span aria-hidden className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-teal" />}
