@@ -2,7 +2,8 @@
  * Plans shown on the public pricing page. Numbers MUST match the app's plan catalog (../src/server/plans.ts),
  * which is what is actually enforced. Change both together. Texts live in messages/*.json → pricing.plans.
  *
- * Commercial terms are hypotheses (owner decision pending): VAT treatment, billing, annual price, final limits.
+ * Commercial terms (owner decision 2026-12-04): Free + Pro €20/month or €220/year, price final (not in the VAT system),
+ * up to 3 dentists in Pro; larger practices on request.
  */
 export type PlanKey = "free" | "pro" | "business";
 
@@ -10,12 +11,14 @@ export interface PublicPlan {
   key: PlanKey;
   /** EUR per clinic per month; null = custom. */
   priceMonthlyEur: number | null;
+  /** EUR per clinic per year when paid yearly (one month free), if offered. */
+  priceYearlyEur?: number;
   highlighted?: boolean;
 }
 
 export const PUBLIC_PLANS: PublicPlan[] = [
   { key: "free", priceMonthlyEur: 0 },
-  { key: "pro", priceMonthlyEur: 12, highlighted: true },
+  { key: "pro", priceMonthlyEur: 20, priceYearlyEur: 220, highlighted: true },
   { key: "business", priceMonthlyEur: null },
 ];
 

@@ -6,6 +6,7 @@ import { createAppointment } from "@/server/services/scheduling/appointments";
 import { startVisit } from "@/server/services/clinical/visits";
 import { recordPayment } from "@/server/services/finance";
 import { saveLocation } from "@/server/services/locations";
+import { saveProvider } from "@/server/services/settings";
 import { inviteStaff } from "@/server/services/staff";
 import { dictateNote } from "@/server/services/clinical/dictation";
 import { getUsage } from "@/server/services/usage";
@@ -39,7 +40,7 @@ describe("plan catalog", () => {
     expect(PLANS.free.limits).toMatchObject({ patients: 100, users: 2, locations: 1, aiMinutesPerMonth: 0 });
     expect(PLANS.free.modules).toContain("clinical");
     expect(PLANS.free.modules).not.toContain("finance");
-    expect(PLANS.pro.priceMonthlyEur).toBe(12);
+    expect(PLANS.pro.priceMonthlyEur).toBe(20);
   });
 
   it("cancelled keeps the plan until the period ends, past_due until the grace period ends", () => {
@@ -246,5 +247,27 @@ describe("self-registration", () => {
     expect(await startSignup({ fullName: "Bot", email: `bot@test.medora.local`, website: "http://spam" }, { idp: i, appUrl: "", enabled: true, ip })).toEqual({ sent: false });
     for (let n = 0; n < 5; n++) await startSignup({ fullName: "X", email: `r${n}-${randomUUID().slice(0, 6)}@test.medora.local` }, { idp: i, appUrl: "", enabled: true, ip });
     await expectAppError(startSignup({ fullName: "X", email: `r6-${randomUUID().slice(0, 6)}@test.medora.local` }, { idp: i, appUrl: "", enabled: true, ip }), "CONFLICT");
+  });
+});
+
+describe("dentist limit", () => {
+  it("Free allows one active dentist; another one is refused, an inactive one is fine", async () => {
+    const F = await createFreeClinic();
+    await expectAppError(saveProvider(F.owner, null, { displayName: "dr Drugi", color: "#0b6b5c", active: "on" }), "PLAN_LIMIT");
+    const inactive = await saveProvider(F.owner, null, { displayName: "dr Neaktivni", color: "#0b6b5c", active: "" });
+    expect(inactive.active).toBe(false);
+    await expectAppError(saveProvider(F.owner, inactive.id, { displayName: "dr Neaktivni", color: "#0b6b5c", active: "on" }), "PLAN_LIMIT");
+  });
+
+  it("Pro allows up to 3 active dentists; deactivating one frees a place", async () => {
+    const C = await createFreeClinic("Pro ordinacija");
+    await setTenantPlan(P, C.tenantId, { plan: "pro", status: "active", modules: ["clinical", "documents"] });
+    const owner = await ctxFor(C.owner.userId, C.tenantId);
+    const second = await saveProvider(owner, null, { displayName: "dr Dva", color: "#0b6b5c", active: "on" });
+    await saveProvider(owner, null, { displayName: "dr Tri", color: "#0b6b5c", active: "on" });
+    await expectAppError(saveProvider(owner, null, { displayName: "dr Četiri", color: "#0b6b5c", active: "on" }), "PLAN_LIMIT");
+    await saveProvider(owner, second.id, { displayName: "dr Dva", color: "#0b6b5c", active: "" });
+    const fourth = await saveProvider(owner, null, { displayName: "dr Četiri", color: "#0b6b5c", active: "on" });
+    expect(fourth.active).toBe(true);
   });
 });

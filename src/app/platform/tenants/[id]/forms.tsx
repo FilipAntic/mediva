@@ -17,6 +17,7 @@ export interface PlanFormValues {
 
 const LIMIT_FIELDS: { key: string; label: string }[] = [
   { key: "users", label: "Članovi tima" },
+  { key: "dentists", label: "Stomatolozi" },
   { key: "patients", label: "Aktivni pacijenti" },
   { key: "locations", label: "Lokacije" },
   { key: "storageMb", label: "Prostor (MB)" },

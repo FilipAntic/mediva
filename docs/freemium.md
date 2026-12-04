@@ -11,7 +11,7 @@ The website keeps its own copy in `website/src/content/plans.ts` plus the pricin
 
 | | Free | Pro | Business |
 |---|---|---|---|
-| Price (indicative) | €0 | €12 / month per clinic | custom |
+| Price | €0 | €20 / month per clinic, or €220 / year (one month free); final, not in the VAT system | custom ("Klinika") |
 | Team members (active + invited) | 2 | 10 | no limit |
 | Active patients (not archived) | 100 | no limit | no limit |
 | Locations | 1 | 1 | no limit |
@@ -51,7 +51,7 @@ Protection: rate limiting per IP, a honeypot field, and no way to tell from the 
 **Analytics.** Events are stored in the `ProductEvent` table: names and small counters only, never patient data. The funnel is shown at `/platform/growth`.
 
 ## Decisions for the product owner
-1. Is €12 with or without VAT (PDV)? Should prices be shown in EUR or RSD? How will clinics pay (invoice or card), and from when?
+1. ~~VAT and currency~~ decided 2026-12-04: EUR, final price (not in the VAT system). Still open: how clinics pay (invoice or card), and from when.
 2. Is 300 AI minutes a month for Pro sustainable? This must be checked against ElevenLabs and Anthropic costs.
 3. Limits: Free storage (500 MB), Pro team size (10), and whether Pro should allow a second location.
 4. The terms of use and the **data processing agreement** must be written and reviewed by a lawyer before `PUBLIC_SIGNUP_ENABLED=true`. Then set `TERMS_VERSION`, `TERMS_URL` and `DPA_URL`.

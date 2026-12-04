@@ -91,6 +91,7 @@ export async function inviteStaff(ctx: TenantContext, raw: unknown, idp: Identit
     });
     await tx.membershipRole.createMany({ data: input.roleIds.map((roleId) => ({ tenantId: ctx.tenantId, membershipId: m.id, roleId })) });
     if (input.isProvider) {
+      await assertWithinLimit(tx, ctx, "dentists");
       await tx.provider.create({
         data: { tenantId: ctx.tenantId, membershipId: m.id, displayName: [input.title, input.fullName].filter(Boolean).join(" ") },
       });
@@ -128,8 +129,10 @@ export async function updateStaff(ctx: TenantContext, membershipId: string, raw:
 
     const displayName = [input.title, input.fullName].filter(Boolean).join(" ");
     if (input.isProvider && !m.provider) {
+      await assertWithinLimit(tx, ctx, "dentists");
       await tx.provider.create({ data: { tenantId: ctx.tenantId, membershipId, displayName } });
     } else if (m.provider && m.provider.active !== input.isProvider) {
+      if (input.isProvider) await assertWithinLimit(tx, ctx, "dentists");
       // Providers are deactivated rather than deleted: historical appointments reference them.
       await tx.provider.update({ where: { id: m.provider.id }, data: { active: input.isProvider } });
     }

@@ -4,6 +4,7 @@ import { assertPermission, type TenantContext } from "../auth/context";
 import { audit, changedFields } from "../audit";
 import { notFound, validationError } from "../errors";
 import { parseInput } from "../validate";
+import { assertWithinLimit } from "./usage";
 import {
   appointmentTypeSchema,
   clinicSettingsSchema,
@@ -61,12 +62,16 @@ export async function saveProvider(ctx: TenantContext, id: string | null, raw: u
   assertPermission(ctx, "schedule.configure");
   const input = parseInput(providerSchema, raw);
   const db = tenantDb(ctx.tenantId);
-  const provider = id
-    ? await db.provider.update({ where: { id }, data: input }).catch((e) => {
-        if ((e as { code?: string }).code === "P2025") throw notFound();
-        throw e;
-      })
-    : await db.provider.create({ data: { ...input, tenantId: ctx.tenantId } });
+  const provider = await db.$transaction(async (tx) => {
+    if (!id) {
+      if (input.active !== false) await assertWithinLimit(tx, ctx, "dentists");
+      return tx.provider.create({ data: { ...input, tenantId: ctx.tenantId } });
+    }
+    const current = await tx.provider.findUnique({ where: { id }, select: { active: true } });
+    if (!current) throw notFound();
+    if (input.active === true && !current.active) await assertWithinLimit(tx, ctx, "dentists");
+    return tx.provider.update({ where: { id }, data: input });
+  });
   await audit(ctx, { action: "schedule.provider_saved", entityType: "Provider", entityId: provider.id });
   return provider;
 }

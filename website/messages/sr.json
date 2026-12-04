@@ -1249,7 +1249,7 @@
   "pricing": {
     "meta": {
       "title": "Cene: Free, Pro i Business paket",
-      "description": "Počnite besplatno sa Free paketom za stomatološke ordinacije. Pro je okvirno 12 € mesečno po ordinaciji, Business po dogovoru. Bez platne kartice za početak."
+      "description": "Počnite besplatno sa Free paketom za stomatološke ordinacije. Pro je 20 € mesečno po ordinaciji (220 € godišnje), za veće klinike cena po dogovoru. Bez platne kartice za početak."
     },
     "hero": {
       "eyebrow": "Cene",
@@ -1260,7 +1260,7 @@
     "forever": "zauvek, bez kartice",
     "custom": "Po dogovoru",
     "recommended": "Za ordinacije u punom radu",
-    "priceNote": "Okvirna cena. PDV i način plaćanja još nisu utvrđeni.",
+    "priceNote": "Cena je konačna, nismo u sistemu PDV-a.",
     "plans": {
       "free": {
         "name": "Free",
@@ -1275,10 +1275,10 @@
         ],
         "limits": [
           "Do 100 aktivnih pacijenata",
-          "Do 2 člana tima",
+          "1 stomatolog, do 2 člana tima",
           "Jedna lokacija",
           "250 MB za dokumente",
-          "Bez AI diktiranja"
+          "Bez AI diktiranja i sajta"
         ],
         "cta": "Počnite besplatno"
       },
@@ -1288,13 +1288,14 @@
         "audience": "Za ordinacije koje svakodnevno rade sa timom i žele kompletnu evidenciju.",
         "features": [
           "Sve iz Free paketa",
+          "Do 3 stomatologa i 10 članova tima, sa ulogama i dozvolama",
           "Bez ograničenja broja pacijenata",
-          "Do 10 članova tima, sa ulogama i dozvolama",
-          "Naplata, uplate i saldo pacijenata",
-          "Praćenje pacijenata — automatski zadaci",
-          "Izveštaji, troškovi i izvoz za knjigovođu",
           "AI diktiranje — do 300 minuta mesečno",
-          "10 GB za dokumente"
+          "Sajt ordinacije sa cenovnikom i zahtevima za termin",
+          "Praćenje pacijenata — automatski zadaci",
+          "Naplata, izveštaji i izvoz za knjigovođu",
+          "10 GB za dokumente",
+          "Besplatan prenos podataka iz vašeg starog programa"
         ],
         "limits": [
           "Jedna lokacija"
@@ -1302,13 +1303,13 @@
         "cta": "Počnite besplatno, pređite kad zatreba"
       },
       "business": {
-        "name": "Business",
-        "tagline": "Napredna kontrola i organizacija poslovanja za veće ordinacije i više lokacija.",
+        "name": "Klinika",
+        "tagline": "Za ordinacije sa više od 3 stomatologa ili na više lokacija.",
         "audience": "Za veće timove i ordinacije na više adresa.",
         "features": [
           "Sve iz Pro paketa",
+          "Više od 3 stomatologa, bez ograničenja tima",
           "Više lokacija sa zajedničkim kartonima",
-          "Bez ograničenja broja članova tima",
           "50 GB za dokumente i 1.000 AI minuta mesečno",
           "Uvođenje i prenos podataka uz naš tim"
         ],
@@ -1352,7 +1353,7 @@
       },
       {
         "q": "Da li cena uključuje PDV?",
-        "a": "To još nije utvrđeno. 12 € mesečno je okvirna cena po ordinaciji; PDV, način plaćanja i eventualni godišnji obračun objavićemo pre početka naplate."
+        "a": "Nismo u sistemu PDV-a, pa je cena konačna: 20 € mesečno po ordinaciji, ili 220 € godišnje (jedan mesec gratis)."
       },
       {
         "q": "Šta ako pređem sa Pro na Free?",
@@ -1370,7 +1371,8 @@
     "cta": {
       "title": "Počnite besplatno.",
       "lead": "Free paket je dovoljan da isprobate ceo osnovni tok rada sa stvarnim pacijentima. Kada vam zatreba više, prelazak je jedan zahtev."
-    }
+    },
+    "yearly": "ili {price} godišnje, jedan mesec gratis"
   },
   "about": {
     "meta": {

@@ -445,6 +445,7 @@ export const tenantPlanSchema = z.object({
   graceUntil: optIsoDate,
   note: optText(200),
   limit_users: optLimit,
+  limit_dentists: optLimit,
   limit_patients: optLimit,
   limit_locations: optLimit,
   limit_storageMb: optLimit,

@@ -19,6 +19,7 @@ import type { TenantTx } from "../db/tenant-db";
  */
 export interface Usage {
   users: number;
+  dentists: number;
   patients: number;
   locations: number;
   storageMb: number;
@@ -38,6 +39,8 @@ async function count(db: Db, tenantId: string, key: LimitKey, now: Date): Promis
   switch (key) {
     case "users":
       return db.membership.count({ where: { tenantId, status: { in: ["active", "invited"] } } });
+    case "dentists":
+      return db.provider.count({ where: { tenantId, active: true } });
     case "patients":
       return db.patient.count({ where: { tenantId, archivedAt: null } });
     case "locations":
@@ -64,10 +67,10 @@ async function count(db: Db, tenantId: string, key: LimitKey, now: Date): Promis
 }
 
 export async function getUsage(tenantId: string, now = new Date()): Promise<Usage> {
-  const [users, patients, locations, storageMb, aiMinutesPerMonth, sitePhotos] = await Promise.all(
-    (["users", "patients", "locations", "storageMb", "aiMinutesPerMonth", "sitePhotos"] as const).map((k) => count(prisma, tenantId, k, now)),
+  const [users, dentists, patients, locations, storageMb, aiMinutesPerMonth, sitePhotos] = await Promise.all(
+    (["users", "dentists", "patients", "locations", "storageMb", "aiMinutesPerMonth", "sitePhotos"] as const).map((k) => count(prisma, tenantId, k, now)),
   );
-  return { users, patients, locations, storageMb, aiMinutesPerMonth, sitePhotos };
+  return { users, dentists, patients, locations, storageMb, aiMinutesPerMonth, sitePhotos };
 }
 
 export function planLimitError(limit: LimitKey, max: number, plan?: string) {

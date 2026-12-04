@@ -43,10 +43,11 @@ The app covers:
 
 Source of truth: `src/server/plans.ts`. Platform admins can override limits per clinic.
 
-| | Free | Pro (€12/mo, VAT TBC) | Business (on request) |
+| | Free | Pro (€20/mo or €220/yr, final price, no VAT) | Business, shown as "Klinika" (on request) |
 |---|---|---|---|
 | Modules | clinical, documents | + finance, followup, business, ai_dictation, website | all |
 | Users | 2 | 10 | ∞ |
+| Dentists (active) | 1 | 3 | ∞ |
 | Patients | 100 | ∞ | ∞ |
 | Locations | 1 | 1 | ∞ |
 | Storage | 250 MB | 10 GB | 50 GB |
@@ -236,6 +237,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
 - 2026-12-01: Premium clinic-site package 1 approved and specified (section 9, item 0b).
 - 2026-12-01: Premium clinic sites package 1 built (motion, glass header, gallery view, Viber/WhatsApp dock, open-now badge, logo). Migration `20261201100000_site_premium`. Video parked.
+- 2026-12-04: Pricing decided: Free + Pro €20/month (€220/year), up to 3 dentists in Pro (new `dentists` limit, enforced when a dentist is added or re-activated), free data migration; larger practices "Klinika, po dogovoru".
 - 2026-12-04: **Live on mediva.rs.** `www.mediva.rs` (main; `mediva.rs` redirects) = website, `app.mediva.rs` = app, `*.mediva.rs` = clinic sites; Resend domain verified (EU) with DKIM/SPF/DMARC in Vercel DNS. Tested in production: pages, clinic-subdomain routing, website → app leads, Serbian password-reset e-mail delivered.
 - 2026-12-04: Renamed MEDORA → **Mediva** across the app, website, emails and docs (technical identifiers kept).
 - 2026-12-02: AI eval: Haiku 5.5 got 100/100 synthetic Serbian dictations right after the field-rule prompt fix; switched the default to Haiku 5.5 on 2026-12-03. Market research on adjacent verticals noted in backlog item 0c.

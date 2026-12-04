@@ -66,6 +66,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
                   <span className="font-display text-4xl font-extrabold tracking-tight">{p.priceMonthlyEur === null ? t("custom") : fmt.format(p.priceMonthlyEur)}</span>
                   {p.priceMonthlyEur !== null && <span className="text-sm text-muted">{p.priceMonthlyEur === 0 ? t("forever") : t("perMonth")}</span>}
                 </p>
+                {p.priceYearlyEur !== undefined && <p className="mt-1 text-sm font-medium text-ink">{t("yearly", { price: fmt.format(p.priceYearlyEur) })}</p>}
                 {p.priceMonthlyEur !== null && p.priceMonthlyEur > 0 && <p className="mt-1 text-xs text-muted">{t("priceNote")}</p>}
                 <p className="mt-4 text-[0.9375rem] font-medium leading-relaxed text-ink">{c.tagline}</p>
                 <div className="mt-6">{cta(p.key, c.cta, p.highlighted)}</div>
