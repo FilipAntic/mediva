@@ -131,7 +131,7 @@ export async function onboardTenant(p: PlatformContext, raw: unknown, idp: Ident
   let user = await prisma.user.findUnique({ where: { email: input.ownerEmail } });
   const invited = !user;
   if (!user) {
-    const { userId } = await idp.inviteUser(input.ownerEmail, `${appUrl}/auth/callback?next=/auth/set-password`);
+    const { userId } = await idp.inviteUser(input.ownerEmail, `${appUrl}/auth/callback?next=/auth/set-password`, { full_name: input.ownerName });
     user = await prisma.user.upsert({
       where: { id: userId },
       create: { id: userId, email: input.ownerEmail, fullName: input.ownerName },

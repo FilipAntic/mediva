@@ -1,5 +1,7 @@
 "use server";
 
+import { mayRequestPasswordReset } from "@/server/services/password-reset";
+import { sendPasswordResetEmail } from "@/server/auth/supabase-admin";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -74,11 +76,17 @@ export async function logoutAction(): Promise<void> {
 export async function forgotPasswordAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const parsed = z.object({ email: z.string().trim().toLowerCase().pipe(z.email({ error: "Unesite ispravnu e-mail adresu." })) }).safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { status: "error", message: "Proverite unete podatke.", fieldErrors: toFieldErrors(parsed.error) };
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${env.appUrl}/auth/callback?next=/auth/set-password`,
-  });
-  if (error?.status === 429) return { status: "error", message: "Previše zahteva. Pokušajte ponovo za nekoliko minuta." };
+  const hash = emailHash(parsed.data.email);
+  if (await mayRequestPasswordReset(hash)) {
+    const sentOurOwn = await sendPasswordResetEmail(parsed.data.email);
+    if (!sentOurOwn) {
+      const supabase = await createSupabaseServerClient();
+      const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+        redirectTo: `${env.appUrl}/auth/callback?next=/auth/set-password`,
+      });
+      if (error?.status === 429) return { status: "error", message: "Previše zahteva. Pokušajte ponovo za nekoliko minuta." };
+    }
+  }
   await auditSystem({ action: "auth.password_reset_requested", metadata: { emailHash: emailHash(parsed.data.email) }, ...(await requestMeta()) });
   // Same response whether or not the account exists (no account enumeration).
   return { status: "success", message: "Ako nalog postoji, poslali smo vam e-mail sa linkom za postavljanje nove lozinke." };

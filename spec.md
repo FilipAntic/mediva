@@ -176,7 +176,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 00. **Rebrand to Mediva (in progress, 2026-12-04).** Code and texts renamed. Still to do:
    - **The user:** rename the GitHub repo to `mediva`; point the `mediva.rs` nameservers to Vercel; add domains in Vercel (`mediva.rs` and `www` → website, `app.mediva.rs` → app, `*.mediva.rs` → website for clinic sites); create a Resend account, verify the domain and set `RESEND_API_KEY`; in Supabase set Site URL and redirects to `https://app.mediva.rs`; claim social handles.
-   - **Code:** app-sent Serbian emails through Resend (`EMAIL_FROM` = `Mediva <office@mediva.rs>`): invitation, password reset, welcome, website-request notification. Then the new environment values (`APP_URL`, `WEBSITE_URL`, `SITES_ROOT_DOMAIN=mediva.rs`) and updating the git remote after the GitHub rename.
+   - **Code, done 2026-12-04:** our own Serbian e-mails through Resend (`src/server/email/`): invitation (staff, clinic owner, self-registration) and password reset, with links to `/auth/confirm`; at most 3 reset e-mails per address per 15 minutes; without `RESEND_API_KEY`, Supabase's e-mails are used as before. Still to do in code: a notification e-mail for website requests, the production environment values for the domain, and the git remote after the GitHub rename.
    - **Known flaky test:** `subscriptions.test.ts` "patient limit" sometimes fails, because `free_limit_reached` is tracked fire-and-forget; it passes when rerun.
 0. **Instagram reel (parked by the user on 2026-12-01; brief kept).** 30–60 s vertical promo video for potential clients.
    - **Format:**
