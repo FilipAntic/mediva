@@ -30,10 +30,10 @@ The app covers:
 |---|---|---|
 | Code | repo root | `website/` |
 | Stack | Next.js 16 (Turbopack), Prisma, Supabase (Postgres, Auth, Storage) | Next.js 16, next-intl (sr/en) |
-| Vercel | https://medora-five-chi.vercel.app (region **fra1**) | https://medora-z8bt.vercel.app |
+| Vercel | https://app.mediva.rs (project `medora`, region **fra1**) | https://www.mediva.rs (project `medora-z8bt`) |
 | Local port | 3100 (use `127.0.0.1:3100` in Chrome) | 3200 |
 
-- **Repo:** git@github.com:FilipAntic/medora.git, branch `main`.
+- **Repo:** git@github.com:FilipAntic/mediva.git, branch `main`.
 - **Local Supabase** uses ports 553xx (mail UI at 55324).
 - **Authorization** is checked on the server. Every tenant table is accessed through `tenantDb(tenantId)`, which uses the `TENANT_MODELS` guard.
 - **RLS:** every migration ends with the RLS-hardening block.
@@ -236,6 +236,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
 - 2026-12-01: Premium clinic-site package 1 approved and specified (section 9, item 0b).
 - 2026-12-01: Premium clinic sites package 1 built (motion, glass header, gallery view, Viber/WhatsApp dock, open-now badge, logo). Migration `20261201100000_site_premium`. Video parked.
+- 2026-12-04: **Live on mediva.rs.** `www.mediva.rs` (main; `mediva.rs` redirects) = website, `app.mediva.rs` = app, `*.mediva.rs` = clinic sites; Resend domain verified (EU) with DKIM/SPF/DMARC in Vercel DNS. Tested in production: pages, clinic-subdomain routing, website → app leads, Serbian password-reset e-mail delivered.
 - 2026-12-04: Renamed MEDORA → **Mediva** across the app, website, emails and docs (technical identifiers kept).
 - 2026-12-02: AI eval: Haiku 5.5 got 100/100 synthetic Serbian dictations right after the field-rule prompt fix; switched the default to Haiku 5.5 on 2026-12-03. Market research on adjacent verticals noted in backlog item 0c.
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
