@@ -1447,7 +1447,7 @@
         },
         {
           "title": "Cookies",
-          "body": "The website uses only a functional cookie that remembers your language. We do not use analytics or advertising cookies. If that changes, we will ask for your consent first."
+          "body": "The website uses only a functional cookie that remembers your language. We do not use analytics or advertising cookies. If that changes, we will ask for your consent first. For anonymous visit statistics (which pages are opened and where visitors come from) we use Vercel Web Analytics, which uses no cookies and does not track you across other websites."
         },
         {
           "title": "Your rights",

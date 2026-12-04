@@ -1447,7 +1447,7 @@
         },
         {
           "title": "Kolačići",
-          "body": "Sajt koristi samo funkcionalni kolačić koji pamti izabrani jezik. Ne koristimo kolačiće za analitiku ni oglašavanje. Ako to promenimo, prethodno ćemo zatražiti vašu saglasnost."
+          "body": "Sajt koristi samo funkcionalni kolačić koji pamti izabrani jezik. Ne koristimo kolačiće za analitiku ni oglašavanje. Ako to promenimo, prethodno ćemo zatražiti vašu saglasnost. Za anonimnu statistiku poseta (koje stranice se otvaraju i odakle posetioci dolaze) koristimo Vercel Web Analytics, koji ne koristi kolačiće i ne prati vas na drugim sajtovima."
         },
         {
           "title": "Vaša prava",
