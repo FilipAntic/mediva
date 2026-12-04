@@ -4,6 +4,7 @@ import { GlassHeader } from "./site-motion";
 import { Gallery } from "./gallery";
 import { OpenNowBadge } from "./open-now-badge";
 import { ContactDock } from "./contact-dock";
+import { MADE_WITH_MEDIVA_URL } from "@/lib/site-seo";
 
 import { RequestForm } from "./request-form";
 
@@ -109,7 +110,7 @@ export function SvetaoSite({ site, priceListHref }: { site: PublicSite; priceLis
       <footer className="border-t border-slate-100 px-5 py-7">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 text-sm text-slate-600">
           <span>© {site.clinicName}</span>
-          <span>Sajt napravljen u Medivi</span>
+          <a href={MADE_WITH_MEDIVA_URL} className="text-inherit underline-offset-4 hover:underline">Sajt napravljen u Medivi</a>
         </div>
       </footer>
       <ContactDock phone={phone} viber={site.contact.viber} whatsapp={site.contact.whatsapp} requestHref={site.acceptsRequests ? "#termin" : null} accent={accent} />

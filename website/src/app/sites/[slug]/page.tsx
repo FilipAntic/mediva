@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { siteSlugFromHost } from "@/lib/site-host";
+import { isHiddenFromSearch } from "@/lib/site-seo";
 import { fetchPublishedSite, type PublicSite } from "@/server/sites-api";
 import { SvetaoSite } from "@/components/sites/svetao";
 import { KlasicanSite } from "@/components/sites/klasican";
@@ -25,6 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const shareImage = site.coverPhoto ?? site.logo;
   return {
     title: site.clinicName,
+    alternates: { canonical: `${origin}/` },
+    ...(isHiddenFromSearch(site.slug) ? { robots: { index: false, follow: false } } : {}),
     icons: site.logo ? { icon: site.logo, apple: site.logo } : undefined,
     openGraph: { title: site.clinicName, type: "website", locale: "sr_RS", ...(shareImage ? { images: [`${origin}${shareImage}`] } : {}) },
     description: site.about ?? `${site.clinicName}${city ? `, ${city}` : ""}. Radno vreme, usluge i zakazivanje termina.`,

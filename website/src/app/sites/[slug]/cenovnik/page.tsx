@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { fetchPublishedSite } from "@/server/sites-api";
 import { siteSlugFromHost } from "@/lib/site-host";
 import { telHref } from "@/components/sites/site-parts";
+import { isHiddenFromSearch } from "@/lib/site-seo";
 
 async function loadSite(params: Promise<{ slug: string }>) {
   const { slug } = await params;
@@ -14,7 +15,11 @@ async function loadSite(params: Promise<{ slug: string }>) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { site } = await loadSite(params);
-  return { title: `Cenovnik · ${site.clinicName}`, description: `Usluge i cene: ${site.clinicName}.` };
+  return {
+    title: `Cenovnik · ${site.clinicName}`,
+    description: `Usluge i cene: ${site.clinicName}.`,
+    ...(isHiddenFromSearch(site.slug) ? { robots: { index: false, follow: false } } : {}),
+  };
 }
 
 /** The clinic's full price list: one folding section per category (a long list stays short on a phone). */
