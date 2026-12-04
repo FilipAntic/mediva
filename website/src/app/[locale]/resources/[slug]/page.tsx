@@ -46,6 +46,38 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           case "p": return <p key={i} className="mt-5 text-lg leading-[1.75] text-ink/85">{b.text}</p>;
           case "ul": return <ul key={i} className="mt-5 list-disc space-y-2 pl-6 text-lg leading-relaxed text-ink/85 marker:text-teal">{b.items.map((x) => <li key={x}>{x}</li>)}</ul>;
           case "ol": return <ol key={i} className="mt-5 list-decimal space-y-2 pl-6 text-lg leading-relaxed text-ink/85 marker:text-teal-ink">{b.items.map((x) => <li key={x}>{x}</li>)}</ol>;
+          case "h3": return <h3 key={i} className="mt-8 text-xl font-bold">{b.text}</h3>;
+          case "table":
+            return (
+              <figure key={i} className="mt-8 xl:-mx-40 lg:-mx-24">
+                <div className="overflow-x-auto rounded-card border border-line">
+                  <table className="w-full min-w-[880px] border-collapse text-left text-sm">
+                    <thead className="bg-clinical/60">
+                      <tr>{b.head.map((h) => <th key={h} scope="col" className="px-3 py-2.5 align-bottom font-semibold text-ink">{h}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {b.rows.map((r) => (
+                        <tr key={r[0]} className={`border-t border-line align-top ${r[0] === "Mediva" ? "bg-teal/5" : ""}`}>
+                          {r.map((c, ci) => ci === 0
+                            ? <th key={ci} scope="row" className="px-3 py-2.5 font-semibold text-ink">{c}</th>
+                            : <td key={ci} className="px-3 py-2.5 text-ink/85">{c}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {b.caption && <figcaption className="mt-2 text-sm text-muted">{b.caption}</figcaption>}
+              </figure>
+            );
+          case "links":
+            return (
+              <nav key={i} aria-label={b.title} className="mt-10 rounded-card border border-line p-5">
+                <h2 className="text-lg font-bold">{b.title}</h2>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {b.items.map((l) => <li key={l.href}><Link href={l.href} className="text-teal-ink underline-offset-4 hover:underline">{l.label} →</Link></li>)}
+                </ul>
+              </nav>
+            );
           case "note": return <aside key={i} className="mt-10 flex gap-3 rounded-card border border-line bg-clinical/60 p-5 text-[0.9375rem] leading-relaxed text-ink"><Info className="mt-0.5 size-5 shrink-0 text-teal-ink" aria-hidden />{b.text}</aside>;
         }
       })}

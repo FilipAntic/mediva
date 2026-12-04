@@ -8,7 +8,13 @@ export type Block =
   | { type: "h2"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
-  | { type: "note"; text: string };
+  | { type: "note"; text: string }
+  | { type: "h3"; text: string }
+  | { type: "table"; head: string[]; rows: string[][]; caption?: string }
+  /** Internal links to Mediva pages (paths from the i18n routing table). */
+  | { type: "links"; title: string; items: { label: string; href: "/pricing" | "/solutions/dental-clinics" | "/demo" | "/contact" | "/features" }[] };
+
+import { COMPARISON_ARTICLE_SR } from "./article-comparison-sr";
 
 export interface Article {
   translationKey: string;
@@ -243,6 +249,7 @@ export const ARTICLES: Article[] = [
       { type: "note", text: "Mediva ne izdaje fiskalne račune. Program beleži usluge, uplate, dugovanja i troškove, omogućava upis broja fiskalnog računa i izvoz uplata i troškova za knjigovođu." },
     ],
   },
+  COMPARISON_ARTICLE_SR,
 ];
 
 export const publishedArticles = (locale: "sr" | "en") => ARTICLES.filter((a) => a.locale === locale && a.status === "published");
