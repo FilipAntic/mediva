@@ -109,7 +109,7 @@ export function SvetaoSite({ site, priceListHref }: { site: PublicSite; priceLis
       <footer className="border-t border-slate-100 px-5 py-7">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 text-sm text-slate-600">
           <span>© {site.clinicName}</span>
-          <span>Sajt napravljen u MEDORA-i</span>
+          <span>Sajt napravljen u Medivi</span>
         </div>
       </footer>
       <ContactDock phone={phone} viber={site.contact.viber} whatsapp={site.contact.whatsapp} requestHref={site.acceptsRequests ? "#termin" : null} accent={accent} />

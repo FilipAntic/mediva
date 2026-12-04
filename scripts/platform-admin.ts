@@ -1,5 +1,5 @@
 /**
- * Grant or revoke the MEDORA platform-admin role (platform operator task).
+ * Grant or revoke the Mediva platform-admin role (platform operator task).
  *
  *   pnpm platform:admin --email ti@primer.rs --name "Ime Prezime"     # grant (invites by e-mail if no account yet)
  *   pnpm platform:admin --email ti@primer.rs --revoke                  # revoke

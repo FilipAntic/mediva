@@ -41,7 +41,7 @@ export function NewTenantForm({ modules }: { modules: React.ReactNode }) {
           <TextField name="ownerTitle" label="Titula" maxLength={40} placeholder="dr stom." />
         </div>
         <CheckboxField name="ownerIsProvider" label="Vlasnik radi sa pacijentima (doktor u kalendaru)" defaultChecked />
-        <p className="text-xs text-slate-500">Ako osoba već ima MEDORA nalog, samo dobija pristup. U suprotnom dobija e-mail pozivnicu za postavljanje lozinke.</p>
+        <p className="text-xs text-slate-500">Ako osoba već ima Mediva nalog, samo dobija pristup. U suprotnom dobija e-mail pozivnicu za postavljanje lozinke.</p>
       </section>
       {modules}
       <FormMessage />

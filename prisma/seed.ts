@@ -14,7 +14,7 @@ import { tenantDb } from "../src/server/db/tenant-db";
 import { addDays, todayIn, isoWeekday } from "../src/lib/dates";
 import { foldForSearch } from "../src/lib/text";
 
-const PASSWORD = process.env.SEED_DEFAULT_PASSWORD ?? "Medora2026!";
+const PASSWORD = process.env.SEED_DEFAULT_PASSWORD ?? "MEDORA2026!";
 const SLUG = "demo-osmeh";
 
 if (process.env.NODE_ENV === "production" || /supabase\.co/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")) {

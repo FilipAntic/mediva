@@ -44,7 +44,7 @@ export function pageMetadata(opts: {
       url: canonical,
       title: opts.title,
       description: opts.description,
-      siteName: "MEDORA",
+      siteName: "Mediva",
       locale: opts.locale === "sr" ? "sr_RS" : "en_US",
       alternateLocale: opts.locale === "sr" ? ["en_US"] : ["sr_RS"],
     },

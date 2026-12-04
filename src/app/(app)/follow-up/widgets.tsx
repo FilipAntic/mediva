@@ -100,7 +100,7 @@ export function MessageDraft({ text, warnings }: { text: string; warnings: strin
       >
         {copied ? <Check aria-hidden /> : <Copy aria-hidden />}{copied ? "Kopirano" : "Kopiraj poruku"}
       </Button>
-      <p className="text-xs text-slate-500">MEDORA ne šalje poruke automatski. Pošaljite je iz svog telefona/naloga i evidentirajte kontakt.</p>
+      <p className="text-xs text-slate-500">Mediva ne šalje poruke automatski. Pošaljite je iz svog telefona/naloga i evidentirajte kontakt.</p>
     </div>
   );
 }

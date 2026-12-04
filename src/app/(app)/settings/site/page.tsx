@@ -58,7 +58,7 @@ export default async function SitePage(props: { searchParams: Promise<Record<str
   if (!site) {
     return (
       <Card className="max-w-3xl">
-        <CardHeader title="Ordinacija još nema sajt" description="Napravićemo ga od podataka koje već imate u MEDORA-i. Vi birate izgled, proveravate tekst i objavljujete. Za ovo vam ne treba niko tehnički." />
+        <CardHeader title="Ordinacija još nema sajt" description="Napravićemo ga od podataka koje već imate u Medivi. Vi birate izgled, proveravate tekst i objavljujete. Za ovo vam ne treba niko tehnički." />
         <CardBody className="space-y-4">
           <ul className="space-y-1.5 text-sm text-slate-700">
             <li>✓ Naziv ordinacije{filledFromApp.hasAddress ? ", adresa" : ""}{filledFromApp.hasPhone ? " i telefon" : ""}</li>

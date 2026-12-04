@@ -57,4 +57,4 @@ Protection: rate limiting per IP, a honeypot field, and no way to tell from the 
 4. The terms of use and the **data processing agreement** must be written and reviewed by a lawyer before `PUBLIC_SIGNUP_ENABLED=true`. Then set `TERMS_VERSION`, `TERMS_URL` and `DPA_URL`.
 5. Bot protection (Turnstile or hCaptcha) before public sign-up. This needs keys, which you would create.
 6. Before sign-up goes live, paste `supabase/templates/invite.html` into Supabase → Email Templates → Invite. It now has a sign-up variant.
-7. A full data export for a clinic (for leaving MEDORA or for audits) doesn't exist yet. It's recommended before charging for plans.
+7. A full data export for a clinic (for leaving Mediva or for audits) doesn't exist yet. It's recommended before charging for plans.

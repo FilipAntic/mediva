@@ -1,4 +1,4 @@
-// MEDORA data model — Phase 1 (foundation).
+// Mediva data model — Phase 1 (foundation).
 //
 // Conventions
 // - All tables live in the `app` Postgres schema (set via `?schema=app` in the URL). Supabase's
@@ -805,7 +805,7 @@ model Payment {
 
 // ─────────────────────────────────────────────────────────────── AI dictation (Phase 3)
 //
-// Retention: MEDORA never stores dictation audio (processed in memory, sent to the speech-to-text
+// Retention: Mediva never stores dictation audio (processed in memory, sent to the speech-to-text
 // provider, discarded). The raw transcript is kept as part of the clinical record's provenance.
 
 enum AIJobStatus {
@@ -1232,7 +1232,7 @@ enum SiteStatus {
 /// the price list reach the site by themselves.
 model ClinicSite {
   tenantId          String     @id @db.Uuid
-  /// Address name: <slug>.<sites root domain>. Lower-case letters, digits and hyphens; unique across MEDORA.
+  /// Address name: <slug>.<sites root domain>. Lower-case letters, digits and hyphens; unique across Mediva.
   slug              String     @unique
   look              SiteLook   @default(svetao)
   color             String     @default("teal")

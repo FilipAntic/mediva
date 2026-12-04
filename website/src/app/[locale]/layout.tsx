@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     metadataBase: new URL(SITE_URL),
     title: { default: t("defaultTitle"), template: t("titleTemplate") },
     description: t("defaultDescription"),
-    applicationName: "MEDORA",
+    applicationName: "Mediva",
     formatDetection: { telephone: false, email: false, address: false },
     verification: {
       google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,

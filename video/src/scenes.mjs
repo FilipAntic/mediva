@@ -166,7 +166,7 @@ function outro({ localS, caption: text }) {
   const offerIn = easeOutCubic(progressBetween(localS, 0.45, 0.8));
   const actionIn = easeOutCubic(progressBetween(localS, 0.75, 1.1));
   const brand = h("div", { display: "flex", alignItems: "center", gap: "34px", opacity: String(logoIn), transform: `scale(${mix(0.85, 1, logoIn)})` },
-    logoMark(170), h("span", { fontFamily: DISPLAY_FONT, fontWeight: "800", fontSize: "112px", letterSpacing: "0.14em", color: COLORS.navy }, "MEDORA"));
+    logoMark(170), h("span", { fontFamily: DISPLAY_FONT, fontWeight: "800", fontSize: "112px", letterSpacing: "0.14em", color: COLORS.navy }, "Mediva"));
   const offerLine = h("div", { marginTop: "110px", fontFamily: DISPLAY_FONT, fontWeight: "800", fontSize: "74px", color: COLORS.ink, opacity: String(offerIn), transform: `translateY(${(1 - offerIn) * 30}px)` }, offer);
   const button = h("div", { marginTop: "56px", padding: "34px 80px", borderRadius: "999px", background: COLORS.tealInk, color: COLORS.white, fontFamily: DISPLAY_FONT, fontWeight: "800", fontSize: "64px", opacity: String(actionIn), transform: `translateY(${(1 - actionIn) * 30}px)`, boxShadow: "0 24px 60px rgba(29, 116, 106, 0.35)" }, action);
   return [background(), h("div", { position: "absolute", inset: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }, brand, offerLine, button)];

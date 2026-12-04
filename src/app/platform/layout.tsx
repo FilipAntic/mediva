@@ -5,7 +5,7 @@ import { requirePlatformAdmin } from "@/server/auth/session";
 import { prisma } from "@/server/db/client";
 import { logoutAction } from "../(auth)/actions";
 
-export const metadata: Metadata = { title: { template: "%s · MEDORA Platforma", default: "MEDORA Platforma" }, robots: { index: false } };
+export const metadata: Metadata = { title: { template: "%s · Mediva Platforma", default: "Mediva Platforma" }, robots: { index: false } };
 
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   const p = await requirePlatformAdmin({ allowAal1: true });
@@ -16,7 +16,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 lg:px-8">
           <Link href="/platform" className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center rounded-lg bg-teal-600 text-sm font-bold">M</span>
-            <span className="text-sm font-semibold">MEDORA <span className="font-normal text-slate-300">Platforma</span></span>
+            <span className="text-sm font-semibold">Mediva <span className="font-normal text-slate-300">Platforma</span></span>
           </Link>
           <span className="hidden items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300 sm:flex">
             <ShieldCheck className="size-3.5" aria-hidden /> Bez pristupa podacima pacijenata

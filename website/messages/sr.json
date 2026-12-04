@@ -1,9 +1,9 @@
 {
   "meta": {
-    "siteName": "MEDORA",
-    "defaultTitle": "MEDORA — softver za stomatološke ordinacije",
-    "titleTemplate": "%s | MEDORA",
-    "defaultDescription": "MEDORA povezuje svakodnevni rad stomatološke ordinacije — od zakazivanja i kartona do AI dokumentacije, praćenja pacijenata i finansija."
+    "siteName": "Mediva",
+    "defaultTitle": "Mediva — softver za stomatološke ordinacije",
+    "titleTemplate": "%s | Mediva",
+    "defaultDescription": "Mediva povezuje svakodnevni rad stomatološke ordinacije — od zakazivanja i kartona do AI dokumentacije, praćenja pacijenata i finansija."
   },
   "nav": {
     "platform": "Platforma",
@@ -20,7 +20,7 @@
     "closeMenu": "Zatvori meni",
     "mainNav": "Glavna navigacija",
     "skip": "Preskoči na sadržaj",
-    "home": "MEDORA — početna",
+    "home": "Mediva — početna",
     "solutions": "Rešenja"
   },
   "language": {
@@ -55,7 +55,7 @@
     "contact": "Kontakt",
     "dentalClinics": "Za stomatologe",
     "otherPractices": "Druge oblasti (u planu)",
-    "copyright": "© {year} MEDORA. Sva prava zadržana.",
+    "copyright": "© {year} Mediva. Sva prava zadržana.",
     "noPatientData": "Javni sajt ne obrađuje podatke o pacijentima."
   },
   "notFound": {
@@ -87,7 +87,7 @@
     },
     "voice": {
       "name": "AI glasovno diktiranje",
-      "description": "Izdiktirajte posetu na srpskom; MEDORA pravi strukturisan nacrt beleške koji doktor proverava i potpisuje.",
+      "description": "Izdiktirajte posetu na srpskom; Mediva pravi strukturisan nacrt beleške koji doktor proverava i potpisuje.",
       "benefit": "Manje kucanja posle svakog pacijenta."
     },
     "followup": {
@@ -108,7 +108,7 @@
     "communication": {
       "name": "Automatske poruke pacijentima",
       "description": "Slanje podsetnika i poruka putem SMS-a, Vibera i e-maila, uz saglasnost pacijenta.",
-      "benefit": "Danas MEDORA priprema nacrt poruke, a slanje je ručno."
+      "benefit": "Danas Mediva priprema nacrt poruke, a slanje je ručno."
     },
     "insightsAi": {
       "name": "AI poslovni asistent",
@@ -132,19 +132,19 @@
     },
     "websiteBuilder": {
       "name": "Sajt za ordinaciju",
-      "description": "Jednostavan sajt ordinacije sa uslugama, timom i online zahtevom za termin, iz podataka u MEDORA‑i.",
+      "description": "Jednostavan sajt ordinacije sa uslugama, timom i online zahtevom za termin, iz podataka u Mediva‑i.",
       "benefit": "Prisustvo na internetu bez posebnog projekta."
     }
   },
   "home": {
     "meta": {
-      "title": "MEDORA — softver za stomatološke ordinacije",
+      "title": "Mediva — softver za stomatološke ordinacije",
       "description": "Softver za stomatološke ordinacije: zakazivanje, digitalna kartoteka pacijenata i odontogram, AI diktiranje, praćenje pacijenata i naplata — povezano u jednom sistemu."
     },
     "hero": {
       "title": "Vodite ordinaciju. Ne dozvolite da administracija vodi vas.",
-      "lead": "Pacijenti, termini, dokumentacija, naplata i praćenje terapija — povezani u jednom sistemu. MEDORA pomaže vašem timu da smanji ponavljajuću administraciju i ima jasniji pregled svakodnevnog rada ordinacije.",
-      "visualLabel": "MEDORA aplikacija: dnevni kalendar ordinacije i karton pacijenta sa izmišljenim podacima"
+      "lead": "Pacijenti, termini, dokumentacija, naplata i praćenje terapija — povezani u jednom sistemu. Mediva pomaže vašem timu da smanji ponavljajuću administraciju i ima jasniji pregled svakodnevnog rada ordinacije.",
+      "visualLabel": "Mediva aplikacija: dnevni kalendar ordinacije i karton pacijenta sa izmišljenim podacima"
     },
     "showcase": {
       "eyebrow": "Povezan tok rada",
@@ -189,7 +189,7 @@
     "voice": {
       "eyebrow": "AI glasovno diktiranje",
       "title": "Od govora do strukturisane dokumentacije.",
-      "lead": "Posle intervencije stomatolog izgovori šta je urađeno. MEDORA pravi transkript i od njega strukturisan nacrt beleške. Nacrt ne postaje deo kartona dok ga stomatolog ne proveri, ispravi i potpiše.",
+      "lead": "Posle intervencije stomatolog izgovori šta je urađeno. Mediva pravi transkript i od njega strukturisan nacrt beleške. Nacrt ne postaje deo kartona dok ga stomatolog ne proveri, ispravi i potpiše.",
       "stages": [
         {
           "label": "Govor",
@@ -217,7 +217,7 @@
       "signed": "Potpisana beleška nosi oznaku da je nastala uz pomoć AI.",
       "notes": [
         "AI može pogrešno da prepozna reč ili broj zuba. Zato svako polje prikazuje deo diktata iz kog je nastalo, a polje bez osnova u diktatu ostaje prazno.",
-        "MEDORA ne čuva audio snimak. Snimak obrađuje spoljni servis za prepoznavanje govora, prema svojim uslovima korišćenja."
+        "Mediva ne čuva audio snimak. Snimak obrađuje spoljni servis za prepoznavanje govora, prema svojim uslovima korišćenja."
       ],
       "simulation": "Primer na ovoj stranici je unapred pripremljen. U demou je diktiranje simulirano — mikrofon se ne koristi.",
       "cta": "Isprobajte simulaciju diktiranja",
@@ -226,8 +226,8 @@
     "followup": {
       "eyebrow": "Praćenje pacijenata",
       "title": "Nijedna terapija ne treba da se izgubi iz vida.",
-      "lead": "MEDORA svakog dana proverava termine, planove terapije i kontrole i pravi listu pacijenata kojima treba da se javite. Recepcija ne mora da vodi posebnu svesku niti da pamti ko je otkazao.",
-      "reasonsTitle": "Koga MEDORA stavlja na listu",
+      "lead": "Mediva svakog dana proverava termine, planove terapije i kontrole i pravi listu pacijenata kojima treba da se javite. Recepcija ne mora da vodi posebnu svesku niti da pamti ko je otkazao.",
+      "reasonsTitle": "Koga Mediva stavlja na listu",
       "reasons": [
         "Pacijente koji nisu došli na termin, a nemaju novi",
         "Pacijente koji su otkazali i nisu ponovo zakazali",
@@ -238,8 +238,8 @@
       ],
       "how": [
         {
-          "title": "Automatski, u MEDORA‑i",
-          "body": "Jednom dnevno, i kada zaposleni osveži listu, MEDORA pravi interne zadatke sa razlogom i prioritetom. Sistemski zadatak se sam zatvara kada razlog prestane: pacijent zakaže termin ili dođe, plan više nema otvorenih stavki ili je dug izmiren."
+          "title": "Automatski, u Mediva‑i",
+          "body": "Jednom dnevno, i kada zaposleni osveži listu, Mediva pravi interne zadatke sa razlogom i prioritetom. Sistemski zadatak se sam zatvara kada razlog prestane: pacijent zakaže termin ili dođe, plan više nema otvorenih stavki ili je dug izmiren."
         },
         {
           "title": "Posao tima",
@@ -247,7 +247,7 @@
         },
         {
           "title": "Šta se ne dešava automatski",
-          "body": "MEDORA ne šalje poruke pacijentima. Priprema nacrt poruke bez medicinskih detalja, a zaposleni ga proverava i šalje. Automatsko slanje SMS, Viber i e-mail poruka je u razvoju."
+          "body": "Mediva ne šalje poruke pacijentima. Priprema nacrt poruke bez medicinskih detalja, a zaposleni ga proverava i šalje. Automatsko slanje SMS, Viber i e-mail poruka je u razvoju."
         }
       ],
       "board": {
@@ -320,7 +320,7 @@
           "low": "Nizak prioritet"
         },
         "unassigned": "nedodeljeno",
-        "note": "Izmišljeni podaci. Datum kontrole određuje stomatolog; MEDORA ga samo pretvara u zadatak. Kome se i kako javiti, odlučuje tim."
+        "note": "Izmišljeni podaci. Datum kontrole određuje stomatolog; Mediva ga samo pretvara u zadatak. Kome se i kako javiti, odlučuje tim."
       },
       "cta": "Kako radi praćenje pacijenata",
       "visualLabel": "Lista zadataka praćenja: pacijent, razlog, sledeći korak, odgovorna osoba i status"
@@ -397,7 +397,7 @@
       ]
     },
     "early": {
-      "title": "Upoznajte MEDORA‑u kroz rani pristup.",
+      "title": "Upoznajte Mediva‑u kroz rani pristup.",
       "lead": "Trenutno uključujemo privatne stomatološke ordinacije pojedinačno. Zajedno podešavamo sistem, prenosimo podatke kada je moguće i prolazimo kroz svakodnevne procese vaše ordinacije."
     },
     "faq": {
@@ -405,9 +405,9 @@
     },
     "problems": {
       "eyebrow": "Svakodnevica ordinacije",
-      "title": "Gde se u ordinaciji gubi vreme — i šta MEDORA menja.",
+      "title": "Gde se u ordinaciji gubi vreme — i šta Mediva menja.",
       "before": "Danas",
-      "after": "Sa MEDORA‑om",
+      "after": "Sa Mediva‑om",
       "items": [
         {
           "problem": "Termini su u jednom programu, karton u drugom, a dugovanja u svesci.",
@@ -419,7 +419,7 @@
         },
         {
           "problem": "Beleška posle pregleda piše se na brzinu, na kraju dana.",
-          "solution": "Stomatolog diktira posetu, a MEDORA priprema strukturisan nacrt koji on proverava i potpisuje."
+          "solution": "Stomatolog diktira posetu, a Mediva priprema strukturisan nacrt koji on proverava i potpisuje."
         },
         {
           "problem": "Za odgovor na pitanje „ko nam još duguje“ treba proći kroz tabele.",
@@ -431,7 +431,7 @@
   "faq": {
     "items": [
       {
-        "q": "Kome je MEDORA namenjena?",
+        "q": "Kome je Mediva namenjena?",
         "a": "Privatnim stomatološkim ordinacijama u Srbiji — samostalnim stomatolozima, ordinacijama sa više stomatologa i ordinacijama sa više lokacija. Druge oblasti zdravstva planiramo kasnije."
       },
       {
@@ -440,31 +440,31 @@
       },
       {
         "q": "Kako funkcioniše AI diktiranje?",
-        "a": "Na stranici posete stomatolog izgovori šta je urađeno. MEDORA napravi transkript i nacrt beleške sa poljima kao što su zub, postupak, terapija i kontrola, uz citat iz diktata za svako polje. Diktiranje uključuje vlasnik ordinacije, a snimak glasa se ne čuva."
+        "a": "Na stranici posete stomatolog izgovori šta je urađeno. Mediva napravi transkript i nacrt beleške sa poljima kao što su zub, postupak, terapija i kontrola, uz citat iz diktata za svako polje. Diktiranje uključuje vlasnik ordinacije, a snimak glasa se ne čuva."
       },
       {
         "q": "Da li AI donosi kliničke odluke?",
         "a": "Ne. AI samo organizuje ono što je stomatolog izgovorio. Dijagnozu i terapiju određuje stomatolog, koji proverava nacrt i potpisom potvrđuje belešku."
       },
       {
-        "q": "Da li MEDORA šalje SMS podsetnike?",
-        "a": "Još ne. Automatsko slanje SMS, Viber i e-mail poruka je u razvoju. Danas MEDORA pravi zadatke i nacrt poruke, a poruku šalje zaposleni."
+        "q": "Da li Mediva šalje SMS podsetnike?",
+        "a": "Još ne. Automatsko slanje SMS, Viber i e-mail poruka je u razvoju. Danas Mediva pravi zadatke i nacrt poruke, a poruku šalje zaposleni."
       },
       {
         "q": "Da li mogu preneti podatke iz postojećeg programa?",
         "a": "Često da, ali zavisi od programa i formata u kome se podaci mogu izvesti. Pre početka proveravamo izvor i zajedno dogovaramo šta se prenosi."
       },
       {
-        "q": "Da li MEDORA radi na telefonu i tabletu?",
-        "a": "MEDORA radi u veb pregledaču, bez instalacije, i prilagođena je računaru, tabletu i telefonu. Za rad recepcije i duže unose preporučujemo računar."
+        "q": "Da li Mediva radi na telefonu i tabletu?",
+        "a": "Mediva radi u veb pregledaču, bez instalacije, i prilagođena je računaru, tabletu i telefonu. Za rad recepcije i duže unose preporučujemo računar."
       },
       {
         "q": "Kako se kontroliše pristup podacima?",
         "a": "Svaki zaposleni ima lični nalog, a vlasnik određuje dozvole po ulozi. Uvidi u osetljive podatke i izmene se beleže, a podaci svake ordinacije su odvojeni."
       },
       {
-        "q": "Da li MEDORA izdaje fiskalne račune?",
-        "a": "Ne. Fiskalni račun izdaje fiskalna kasa ili ESIR ordinacije. MEDORA uz uplatu čuva broj fiskalnog računa i upozorava na uplate gotovinom ili karticom bez njega."
+        "q": "Da li Mediva izdaje fiskalne račune?",
+        "a": "Ne. Fiskalni račun izdaje fiskalna kasa ili ESIR ordinacije. Mediva uz uplatu čuva broj fiskalnog računa i upozorava na uplate gotovinom ili karticom bez njega."
       },
       {
         "q": "Kako mogu da započnem korišćenje?",
@@ -475,7 +475,7 @@
   "features": {
     "meta": {
       "title": "Funkcije za stomatološke ordinacije",
-      "description": "Pacijenti i zakazivanje, stomatološki karton i AI diktiranje, praćenje pacijenata, naplata i izveštaji — funkcije MEDORA‑e po delovima posla, sa jasnim statusom."
+      "description": "Pacijenti i zakazivanje, stomatološki karton i AI diktiranje, praćenje pacijenata, naplata i izveštaji — funkcije Mediva‑e po delovima posla, sa jasnim statusom."
     },
     "hero": {
       "eyebrow": "Funkcije",
@@ -604,7 +604,7 @@
     ],
     "details": "Detalji",
     "roadmapTitle": "U razvoju i planirano",
-    "roadmapLead": "Ove funkcije još nisu dostupne. Prikazujemo ih da bi bilo jasno kuda MEDORA ide — rokove ne obećavamo dok funkcija nije spremna.",
+    "roadmapLead": "Ove funkcije još nisu dostupne. Prikazujemo ih da bi bilo jasno kuda Mediva ide — rokove ne obećavamo dok funkcija nije spremna.",
     "items": {
       "patientRecords": {
         "meta": {
@@ -685,15 +685,15 @@
             "body": "Otkazani i propušteni termini bez novog zakazivanja postaju zadaci praćenja."
           }
         ],
-        "useCase": "Ordinacija sa dve stolice i tri stomatologa. Recepcija zakazuje uklanjanje kamenca kod stomatologa koji radi popodne; MEDORA nudi samo termine u kojima su slobodni i stomatolog i stolica, a upozorava ako je termin van radnog vremena lokacije.",
+        "useCase": "Ordinacija sa dve stolice i tri stomatologa. Recepcija zakazuje uklanjanje kamenca kod stomatologa koji radi popodne; Mediva nudi samo termine u kojima su slobodni i stomatolog i stolica, a upozorava ako je termin van radnog vremena lokacije.",
         "limitations": [
-          "Automatski SMS i Viber podsetnici su u razvoju. Danas MEDORA priprema nacrt poruke, a šalje ga zaposleni.",
+          "Automatski SMS i Viber podsetnici su u razvoju. Danas Mediva priprema nacrt poruke, a šalje ga zaposleni.",
           "Pacijenti još ne mogu sami da zakazuju online; to je planirano uz portal za pacijente."
         ],
         "faq": [
           {
-            "q": "Da li MEDORA šalje SMS podsetnike?",
-            "a": "Još ne. Automatsko slanje je u razvoju; danas zaposleni šalje poruku koju MEDORA pripremi."
+            "q": "Da li Mediva šalje SMS podsetnike?",
+            "a": "Još ne. Automatsko slanje je u razvoju; danas zaposleni šalje poruku koju Mediva pripremi."
           },
           {
             "q": "Da li podržava više lokacija?",
@@ -739,7 +739,7 @@
         ],
         "useCase": "Pacijent dolazi posle šest meseci zbog bola. Stomatolog na odontogramu vidi da je zub 36 ranije plombiran, otvara snimak sa prethodne posete i u planu terapije vidi da krunica na zubu 37 još nije urađena.",
         "limitations": [
-          "MEDORA ne tumači snimke — čuva ih i prikazuje, a nalaz unosi stomatolog.",
+          "Mediva ne tumači snimke — čuva ih i prikazuje, a nalaz unosi stomatolog.",
           "Papirni kartoni se ne prenose automatski; skenirani dokumenti se mogu dodati uz karton."
         ],
         "faq": [
@@ -765,11 +765,11 @@
       "voiceDocumentation": {
         "meta": {
           "title": "AI glasovno diktiranje za stomatologe",
-          "description": "Diktirajte posetu na srpskom: MEDORA priprema strukturisan nacrt beleške sa izvorom za svako polje. Stomatolog proverava i potpisuje. MEDORA ne čuva audio snimak."
+          "description": "Diktirajte posetu na srpskom: Mediva priprema strukturisan nacrt beleške sa izvorom za svako polje. Stomatolog proverava i potpisuje. Mediva ne čuva audio snimak."
         },
         "name": "AI glasovno diktiranje",
         "h1": "Od izgovorene beleške do strukturisane dokumentacije.",
-        "intro": "Diktirajte posetu na srpskom. MEDORA priprema nacrt beleške i prikazuje na osnovu kojih delova diktata je popunjeno svako polje.",
+        "intro": "Diktirajte posetu na srpskom. Mediva priprema nacrt beleške i prikazuje na osnovu kojih delova diktata je popunjeno svako polje.",
         "screen": "voice",
         "how": [
           {
@@ -792,7 +792,7 @@
         "useCase": "Posle lečenja kanala stomatolog za pola minuta izgovori šta je urađeno i kada je kontrola. Dok asistent priprema sledećeg pacijenta, nacrt čeka proveru, a datum kontrole kasnije postaje zadatak za recepciju.",
         "limitations": [
           "Diktiranje je podrazumevano isključeno; uključuje ga vlasnik ordinacije posle potvrde ugovora o obradi podataka.",
-          "Snimak obrađuju spoljni pružaoci usluga prepoznavanja govora i obrade jezika; MEDORA ga ne čuva.",
+          "Snimak obrađuju spoljni pružaoci usluga prepoznavanja govora i obrade jezika; Mediva ga ne čuva.",
           "Za sada radi na srpskom jeziku.",
           "Kvalitet prepoznavanja zavisi od buke i jasnoće govora — zato nacrt uvek proverava stomatolog."
         ],
@@ -807,7 +807,7 @@
           },
           {
             "q": "Da li se čuva snimak glasa?",
-            "a": "MEDORA ne čuva snimak: obrađuje se u memoriji i prosleđuje spoljnom servisu za prepoznavanje govora, koji ga obrađuje prema svojim uslovima korišćenja. Čuva se samo transkript i nacrt beleške."
+            "a": "Mediva ne čuva snimak: obrađuje se u memoriji i prosleđuje spoljnom servisu za prepoznavanje govora, koji ga obrađuje prema svojim uslovima korišćenja. Čuva se samo transkript i nacrt beleške."
           }
         ],
         "cta": {
@@ -828,7 +828,7 @@
         "how": [
           {
             "title": "Zadaci nastaju automatski",
-            "body": "MEDORA svakog dana proverava termine, beleške, planove i salda i pravi zadatke sa razlogom i rokom: propušten ili otkazan termin, kontrola, nezavršen plan, dugovanje i redovna kontrola."
+            "body": "Mediva svakog dana proverava termine, beleške, planove i salda i pravi zadatke sa razlogom i rokom: propušten ili otkazan termin, kontrola, nezavršen plan, dugovanje i redovna kontrola."
           },
           {
             "title": "Datum stomatologa ima prednost",
@@ -845,13 +845,13 @@
         ],
         "useCase": "Pacijent nije došao na drugu fazu lečenja kanala. Sledećeg jutra recepcija vidi zadatak sa visokim prioritetom, poziva pacijenta i beleži ishod. Kada pacijent zakaže novi termin, zadatak se zatvara.",
         "limitations": [
-          "Automatsko slanje SMS, Viber i e-mail poruka je u razvoju. Danas MEDORA priprema kratak nacrt poruke bez medicinskih detalja, a šalje ga zaposleni.",
+          "Automatsko slanje SMS, Viber i e-mail poruka je u razvoju. Danas Mediva priprema kratak nacrt poruke bez medicinskih detalja, a šalje ga zaposleni.",
           "Zadatke o dugovanjima vide samo uloge sa pristupom finansijama."
         ],
         "faq": [
           {
-            "q": "Da li MEDORA sama šalje poruke pacijentima?",
-            "a": "Ne. Danas MEDORA priprema nacrt poruke, a šalje ga zaposleni. Automatsko slanje je u razvoju."
+            "q": "Da li Mediva sama šalje poruke pacijentima?",
+            "a": "Ne. Danas Mediva priprema nacrt poruke, a šalje ga zaposleni. Automatsko slanje je u razvoju."
           },
           {
             "q": "Ko vidi zadatke o dugovanjima?",
@@ -898,13 +898,13 @@
         "useCase": "Na kraju meseca vlasnik vidi koliko je naplaćeno i koliko je ostalo otvoreno, proverava uplate gotovinom bez upisanog broja fiskalnog računa i šalje knjigovođi izvoz uplata i troškova.",
         "limitations": [
           "Izveštaji su operativni pregled poslovanja, a ne zvanično knjigovodstvo niti poreski izveštaji.",
-          "MEDORA ne izdaje fiskalne račune; fiskalni račun izdaje kasa ili ESIR ordinacije.",
+          "Mediva ne izdaje fiskalne račune; fiskalni račun izdaje kasa ili ESIR ordinacije.",
           "Izveštaje vide vlasnik, administrator i knjigovođa."
         ],
         "faq": [
           {
-            "q": "Da li MEDORA zamenjuje fiskalnu kasu?",
-            "a": "Ne. Fiskalni račun izdaje kasa ili ESIR. MEDORA čuva broj računa uz uplatu radi evidencije i usklađivanja."
+            "q": "Da li Mediva zamenjuje fiskalnu kasu?",
+            "a": "Ne. Fiskalni račun izdaje kasa ili ESIR. Mediva čuva broj računa uz uplatu radi evidencije i usklađivanja."
           },
           {
             "q": "Da li je ovo knjigovodstvo?",
@@ -989,12 +989,12 @@
   "platform": {
     "meta": {
       "title": "Platforma: jedan tok rada za celu ordinaciju",
-      "description": "MEDORA je stomatološki informacioni sistem koji povezuje recepciju, stomatologa i vlasnika: od zakazivanja i kartona do naplate, zadataka praćenja i pregleda poslovanja."
+      "description": "Mediva je stomatološki informacioni sistem koji povezuje recepciju, stomatologa i vlasnika: od zakazivanja i kartona do naplate, zadataka praćenja i pregleda poslovanja."
     },
     "hero": {
       "eyebrow": "Platforma",
       "title": "Jedan tok rada za celu ordinaciju.",
-      "lead": "MEDORA povezuje pacijente, termine, kliničku dokumentaciju, naplatu i zadatke u jedinstveno radno okruženje. Svaki član tima vidi informacije koje su mu potrebne."
+      "lead": "Mediva povezuje pacijente, termine, kliničku dokumentaciju, naplatu i zadatke u jedinstveno radno okruženje. Svaki član tima vidi informacije koje su mu potrebne."
     },
     "flow": {
       "title": "Kako se kreće jedan pacijent kroz ordinaciju",
@@ -1067,7 +1067,7 @@
       "items": [
         {
           "title": "Bez instalacije",
-          "body": "MEDORA radi u veb pregledaču na računaru, tabletu i telefonu; ažuriranja stižu automatski."
+          "body": "Mediva radi u veb pregledaču na računaru, tabletu i telefonu; ažuriranja stižu automatski."
         },
         {
           "title": "Moduli po meri ordinacije",
@@ -1087,12 +1087,12 @@
   "solutions": {
     "meta": {
       "title": "Rešenja: stomatologija danas, druge oblasti kasnije",
-      "description": "MEDORA je danas namenjena privatnim stomatološkim ordinacijama. Opšte i specijalističke ordinacije, fizikalna terapija i laboratorije su u planu."
+      "description": "Mediva je danas namenjena privatnim stomatološkim ordinacijama. Opšte i specijalističke ordinacije, fizikalna terapija i laboratorije su u planu."
     },
     "hero": {
       "eyebrow": "Rešenja",
       "title": "Počinjemo sa stomatologijom",
-      "lead": "MEDORA je danas namenjena privatnim stomatološkim ordinacijama. Platformu gradimo tako da kasnije može da služi i drugim privatnim zdravstvenim delatnostima."
+      "lead": "Mediva je danas namenjena privatnim stomatološkim ordinacijama. Platformu gradimo tako da kasnije može da služi i drugim privatnim zdravstvenim delatnostima."
     },
     "dental": {
       "title": "Stomatološke ordinacije",
@@ -1126,12 +1126,12 @@
   "dentalPage": {
     "meta": {
       "title": "Softver za stomatološke ordinacije",
-      "description": "MEDORA povezuje termine, stomatološki karton, planove lečenja, naplatu i naredne korake — za samostalne stomatologe, ordinacije sa više stomatologa i više lokacija."
+      "description": "Mediva povezuje termine, stomatološki karton, planove lečenja, naplatu i naredne korake — za samostalne stomatologe, ordinacije sa više stomatologa i više lokacija."
     },
     "hero": {
       "eyebrow": "Za stomatologe",
       "title": "Softver koji prati stvarni rad stomatološke ordinacije.",
-      "lead": "Od prvog kontakta sa pacijentom do završetka terapije — MEDORA povezuje termine, stomatološki karton, planove lečenja, naplatu i naredne korake."
+      "lead": "Od prvog kontakta sa pacijentom do završetka terapije — Mediva povezuje termine, stomatološki karton, planove lečenja, naplatu i naredne korake."
     },
     "types": {
       "title": "Za koju ordinaciju",
@@ -1233,11 +1233,11 @@
         "a": "Zavisi od veličine ordinacije i podataka koje prenosite. Osnovno podešavanje (tim, radno vreme, cenovnik) obično je pitanje jednog sastanka."
       },
       {
-        "q": "Da li MEDORA radi na tabletu?",
-        "a": "Da. MEDORA radi u veb pregledaču na računaru, tabletu i telefonu."
+        "q": "Da li Mediva radi na tabletu?",
+        "a": "Da. Mediva radi u veb pregledaču na računaru, tabletu i telefonu."
       },
       {
-        "q": "Šta je sa podacima ako prestanemo da koristimo MEDORA‑u?",
+        "q": "Šta je sa podacima ako prestanemo da koristimo Mediva‑u?",
         "a": "Podaci pripadaju ordinaciji. Uslove izvoza i predaje podataka definišemo ugovorom pre početka rada."
       }
     ],
@@ -1253,8 +1253,8 @@
     },
     "hero": {
       "eyebrow": "Cene",
-      "title": "Počnite besplatno. Rastite uz MEDORA‑u.",
-      "lead": "Upoznajte MEDORA‑u kroz svakodnevni rad svoje ordinacije. Počnite bez plaćanja i pređite na napredne mogućnosti kada vam zatrebaju."
+      "title": "Počnite besplatno. Rastite uz Mediva‑u.",
+      "lead": "Upoznajte Mediva‑u kroz svakodnevni rad svoje ordinacije. Počnite bez plaćanja i pređite na napredne mogućnosti kada vam zatrebaju."
     },
     "perMonth": "mesečno po ordinaciji",
     "forever": "zauvek, bez kartice",
@@ -1264,7 +1264,7 @@
     "plans": {
       "free": {
         "name": "Free",
-        "tagline": "Počnite da vodite ordinaciju kroz MEDORA‑u, bez početnih troškova.",
+        "tagline": "Počnite da vodite ordinaciju kroz Mediva‑u, bez početnih troškova.",
         "audience": "Za stomatologe koji rade sami, manje ordinacije i one koje prelaze sa tabela.",
         "features": [
           "Kalendar i zakazivanje",
@@ -1363,7 +1363,7 @@
         "a": "Da. Lični nalozi, dozvole po ulozi, evidencija aktivnosti i odvajanje podataka ordinacija isti su u svakom paketu."
       },
       {
-        "q": "Mogu li da vidim MEDORA‑u pre registracije?",
+        "q": "Mogu li da vidim Mediva‑u pre registracije?",
         "a": "Da. Interaktivni demo je dostupan bez registracije, sa izmišljenim podacima."
       }
     ],
@@ -1375,12 +1375,12 @@
   "about": {
     "meta": {
       "title": "O nama",
-      "description": "MEDORA gradi softver oko stvarnih potreba privatnih stomatoloških ordinacija: povezan rad, AI koji pomaže stomatologu i odgovoran odnos prema podacima pacijenata."
+      "description": "Mediva gradi softver oko stvarnih potreba privatnih stomatoloških ordinacija: povezan rad, AI koji pomaže stomatologu i odgovoran odnos prema podacima pacijenata."
     },
     "hero": {
       "eyebrow": "O nama",
-      "title": "Gradimo MEDORA‑u oko stvarnih potreba privatnih ordinacija.",
-      "lead": "MEDORA je nastala sa jednostavnim ciljem: da svakodnevni rad privatne ordinacije bude organizovaniji, povezaniji i lakši za vođenje."
+      "title": "Gradimo Mediva‑u oko stvarnih potreba privatnih ordinacija.",
+      "lead": "Mediva je nastala sa jednostavnim ciljem: da svakodnevni rad privatne ordinacije bude organizovaniji, povezaniji i lakši za vođenje."
     },
     "sections": [
       {
@@ -1393,7 +1393,7 @@
       },
       {
         "title": "AI koji pomaže, a ne odlučuje",
-        "body": "AI u MEDORA‑i služi da smanji kucanje i ponavljanje. Dijagnoza, terapija i potpis ostaju na stomatologu, a svaki predlog pokazuje iz kog dela diktata je nastao."
+        "body": "AI u Mediva‑i služi da smanji kucanje i ponavljanje. Dijagnoza, terapija i potpis ostaju na stomatologu, a svaki predlog pokazuje iz kog dela diktata je nastao."
       },
       {
         "title": "Otvoreno o mogućnostima i podacima",
@@ -1401,11 +1401,11 @@
       },
       {
         "title": "Gde smo danas",
-        "body": "MEDORA je u ranoj fazi. Aplikacija pokriva svakodnevni rad stomatološke ordinacije, a sledeći korak su prve ordinacije sa kojima ćemo raditi kroz program ranog pristupa."
+        "body": "Mediva je u ranoj fazi. Aplikacija pokriva svakodnevni rad stomatološke ordinacije, a sledeći korak su prve ordinacije sa kojima ćemo raditi kroz program ranog pristupa."
       }
     ],
     "cta": {
-      "title": "Vodite ordinaciju i zanima vas kako bi MEDORA radila kod vas?",
+      "title": "Vodite ordinaciju i zanima vas kako bi Mediva radila kod vas?",
       "lead": "Javite nam se — rado ćemo razgovarati o vašem načinu rada."
     }
   },
@@ -1423,10 +1423,10 @@
     "privacy": {
       "meta": {
         "title": "Politika privatnosti",
-        "description": "Kako MEDORA sajt obrađuje podatke koje ostavite kroz formulare i koje kolačiće koristi."
+        "description": "Kako Mediva sajt obrađuje podatke koje ostavite kroz formulare i koje kolačiće koristi."
       },
       "title": "Politika privatnosti",
-      "lead": "Ova politika se odnosi na javni sajt MEDORA. Ne odnosi se na obradu podataka pacijenata u aplikaciji — ona se uređuje ugovorom o obradi podataka sa svakom ordinacijom.",
+      "lead": "Ova politika se odnosi na javni sajt Mediva. Ne odnosi se na obradu podataka pacijenata u aplikaciji — ona se uređuje ugovorom o obradi podataka sa svakom ordinacijom.",
       "sections": [
         {
           "title": "Koje podatke prikupljamo",
@@ -1446,7 +1446,7 @@
         },
         {
           "title": "Ko ima pristup",
-          "body": "Pristup imaju samo članovi MEDORA tima zaduženi za komunikaciju sa ordinacijama. Podatke po našem nalogu obrađuju: Vercel Inc. (SAD), koji hostuje sajt i aplikaciju, i Supabase, čija se baza podataka za MEDORA nalazi u data centru u Frankfurtu (Nemačka, EU). Pošto je Vercel kompanija iz SAD, podaci iz formulara mogu biti obrađeni i van Srbije i Evropske unije dok se prosleđuju sa sajta do baze."
+          "body": "Pristup imaju samo članovi Mediva tima zaduženi za komunikaciju sa ordinacijama. Podatke po našem nalogu obrađuju: Vercel Inc. (SAD), koji hostuje sajt i aplikaciju, i Supabase, čija se baza podataka za Mediva nalazi u data centru u Frankfurtu (Nemačka, EU). Pošto je Vercel kompanija iz SAD, podaci iz formulara mogu biti obrađeni i van Srbije i Evropske unije dok se prosleđuju sa sajta do baze."
         },
         {
           "title": "Kolačići",
@@ -1465,14 +1465,14 @@
     "terms": {
       "meta": {
         "title": "Uslovi korišćenja",
-        "description": "Uslovi korišćenja javnog sajta MEDORA i interaktivnog demoa."
+        "description": "Uslovi korišćenja javnog sajta Mediva i interaktivnog demoa."
       },
       "title": "Uslovi korišćenja",
-      "lead": "Ovi uslovi važe za korišćenje javnog sajta MEDORA. Korišćenje aplikacije MEDORA uređuje se posebnim ugovorom sa ordinacijom.",
+      "lead": "Ovi uslovi važe za korišćenje javnog sajta Mediva. Korišćenje aplikacije Mediva uređuje se posebnim ugovorom sa ordinacijom.",
       "sections": [
         {
           "title": "Namena sajta",
-          "body": "Sajt informiše o platformi MEDORA, njenim funkcijama i statusu razvoja. Funkcije označene kao „U razvoju“ ili „Planirano“ nisu dostupne i mogu se promeniti."
+          "body": "Sajt informiše o platformi Mediva, njenim funkcijama i statusu razvoja. Funkcije označene kao „U razvoju“ ili „Planirano“ nisu dostupne i mogu se promeniti."
         },
         {
           "title": "Interaktivni demo",
@@ -1484,7 +1484,7 @@
         },
         {
           "title": "Intelektualna svojina",
-          "body": "Naziv MEDORA, logo, tekstovi i prikazi aplikacije zaštićeni su. Nije dozvoljeno njihovo kopiranje ili korišćenje bez saglasnosti."
+          "body": "Naziv Mediva, logo, tekstovi i prikazi aplikacije zaštićeni su. Nije dozvoljeno njihovo kopiranje ili korišćenje bez saglasnosti."
         },
         {
           "title": "Odgovornost",
@@ -1519,11 +1519,11 @@
   "demo": {
     "meta": {
       "title": "Interaktivni demo",
-      "description": "Upoznajte MEDORA‑u na primeru jedne stomatološke ordinacije: zakazivanje, karton pacijenta, odontogram, plan terapije i pregled poslovanja — bez registracije."
+      "description": "Upoznajte Mediva‑u na primeru jedne stomatološke ordinacije: zakazivanje, karton pacijenta, odontogram, plan terapije i pregled poslovanja — bez registracije."
     },
     "hero": {
       "eyebrow": "Interaktivni demo",
-      "title": "Upoznajte MEDORA‑u kroz primer rada jedne stomatološke ordinacije.",
+      "title": "Upoznajte Mediva‑u kroz primer rada jedne stomatološke ordinacije.",
       "lead": "Istražite kako izgledaju zakazivanje, pacijentski karton, odontogram, plan terapije i pregled poslovanja — bez registracije.",
       "badge": "Interaktivna demonstracija — izmišljeni podaci",
       "notes": [
@@ -1843,7 +1843,7 @@
       "screens": "Pogledaj ekrane aplikacije"
     },
     "contextCta": {
-      "title": "Želite da vidite kako bi MEDORA izgledala u vašoj ordinaciji?",
+      "title": "Želite da vidite kako bi Mediva izgledala u vašoj ordinaciji?",
       "button": "Zakažite prezentaciju"
     }
   },
@@ -1857,7 +1857,7 @@
       "requestType": "Vrsta zahteva",
       "message": "Poruka (opciono)",
       "messageRequired": "Poruka",
-      "consent": "Saglasan/na sam da MEDORA obradi unete podatke kako bi odgovorila na ovaj zahtev, u skladu sa <policy>politikom privatnosti</policy>.",
+      "consent": "Saglasan/na sam da Mediva obradi unete podatke kako bi odgovorila na ovaj zahtev, u skladu sa <policy>politikom privatnosti</policy>.",
       "website": "Ne popunjavajte ovo polje"
     },
     "requestTypes": {
@@ -1908,7 +1908,7 @@
     },
     "success": {
       "title": "Hvala na interesovanju!",
-      "body": "Vaš zahtev je uspešno poslat. MEDORA tim će pregledati informacije i javiti vam se putem e-maila."
+      "body": "Vaš zahtev je uspešno poslat. Mediva tim će pregledati informacije i javiti vam se putem e-maila."
     },
     "devMode": {
       "title": "Razvojni režim — zahtev NIJE poslat",
@@ -1924,7 +1924,7 @@
     "hero": {
       "eyebrow": "Kontakt",
       "title": "Razgovarajmo o načinu rada vaše ordinacije.",
-      "lead": "Recite nam nekoliko osnovnih informacija. Javićemo vam se kako bismo razumeli vaše potrebe i pokazali kako MEDORA može da se uklopi u vaš rad."
+      "lead": "Recite nam nekoliko osnovnih informacija. Javićemo vam se kako bismo razumeli vaše potrebe i pokazali kako Mediva može da se uklopi u vaš rad."
     },
     "aside": {
       "title": "Šta možete da očekujete",
@@ -1941,7 +1941,7 @@
   "register": {
     "meta": {
       "title": "Rani pristup za stomatološke ordinacije",
-      "description": "Prijavite ordinaciju u MEDORA program ranog pristupa: individualno uvođenje, podešavanje i procena prenosa podataka."
+      "description": "Prijavite ordinaciju u Mediva program ranog pristupa: individualno uvođenje, podešavanje i procena prenosa podataka."
     },
     "hero": {
       "eyebrow": "Rani pristup",
@@ -1966,14 +1966,14 @@
       ]
     },
     "existing": {
-      "title": "Već koristite MEDORA‑u?",
+      "title": "Već koristite Mediva‑u?",
       "body": "Prijavite se u aplikaciju.",
       "cta": "Prijava"
     }
   },
   "brand": {
     "tagline": "Zdravstvo, pametno povezano.",
-    "description": "MEDORA povezuje svakodnevni rad stomatološke ordinacije — od zakazivanja i kartona do AI dokumentacije, praćenja pacijenata i finansija.",
+    "description": "Mediva povezuje svakodnevni rad stomatološke ordinacije — od zakazivanja i kartona do AI dokumentacije, praćenja pacijenata i finansija.",
     "promise": "Manje administracije. Više vremena za pacijente.",
     "audience": "Za privatne stomatološke ordinacije u Srbiji.",
     "aiDisclaimer": "AI ne postavlja dijagnozu i ne odlučuje o terapiji. Konačnu kliničku belešku potvrđuje stomatolog.",
@@ -1982,11 +1982,11 @@
     "cta": {
       "presentation": "Zakažite prezentaciju",
       "demo": "Interaktivni demo",
-      "howItWorks": "Pogledajte kako MEDORA radi",
+      "howItWorks": "Pogledajte kako Mediva radi",
       "early": "Prijavite se za rani pristup",
-      "talk": "Razgovarajte sa MEDORA timom",
+      "talk": "Razgovarajte sa Mediva timom",
       "tryDemo": "Isprobajte interaktivni demo",
-      "meet": "Upoznajte MEDORA‑u",
+      "meet": "Upoznajte Mediva‑u",
       "startFree": "Počnite besplatno"
     },
     "earlyBadge": "Rani pristup za privatne stomatološke ordinacije u Srbiji"

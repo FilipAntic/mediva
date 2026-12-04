@@ -136,7 +136,7 @@ describe("platform operator", () => {
     expect(idp.invited).toHaveLength(1); // no invitation for a rejected clinic
   });
 
-  it("an existing MEDORA user becomes owner of the new clinic without a new invitation", async () => {
+  it("an existing Mediva user becomes owner of the new clinic without a new invitation", async () => {
     const existing = await createUser("Postojeći Doktor");
     const idp = fakeIdp();
     const { tenant, invited } = await onboardTenant(P, {

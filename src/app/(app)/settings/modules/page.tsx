@@ -57,7 +57,7 @@ export default async function ModulesPage() {
             </div>
           </div>
         </ModulesForm>
-        <p className="mt-4 text-xs text-slate-500">Uvek uključeno: pacijenti i anamneza, kalendar, zaposleni i uloge, cenovnik, dnevnik aktivnosti. Za module koji nisu u paketu obratite se MEDORA podršci.</p>
+        <p className="mt-4 text-xs text-slate-500">Uvek uključeno: pacijenti i anamneza, kalendar, zaposleni i uloge, cenovnik, dnevnik aktivnosti. Za module koji nisu u paketu obratite se Mediva podršci.</p>
       </CardBody>
     </Card>
   );

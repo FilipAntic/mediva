@@ -13,7 +13,7 @@ export const env = {
   get signupEnabled() { return process.env.PUBLIC_SIGNUP_ENABLED === "true"; },
   /** Version of the terms + data processing agreement shown at clinic registration. */
   get termsVersion() { return process.env.TERMS_VERSION ?? "nacrt-2026-11"; },
-  /** Clinic sites live at <slug>.<root>, e.g. "medora.rs" (or "localhost:3200" locally). Unset: path previews only. */
+  /** Clinic sites live at <slug>.<root>, e.g. "mediva.rs" (or "localhost:3200" locally). Unset: path previews only. */
   get sitesRootDomain() { return process.env.SITES_ROOT_DOMAIN?.trim() || null; },
   /** The public website app (serves clinic sites; /s/<slug> works before a sites domain exists). */
   get websiteUrl() { return process.env.WEBSITE_URL?.trim().replace(/\/$/, "") || null; },

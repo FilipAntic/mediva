@@ -83,7 +83,7 @@ export async function voidPayment(ctx: TenantContext, paymentId: string, raw: un
 
 /**
  * Record the fiscal receipt number issued for a payment by the clinic's fiscal device / ESIR.
- * MEDORA does not issue fiscal receipts itself; this links the payment to the receipt for reconciliation.
+ * Mediva does not issue fiscal receipts itself; this links the payment to the receipt for reconciliation.
  */
 export async function setPaymentFiscalReceipt(ctx: TenantContext, paymentId: string, raw: unknown, now = new Date()) {
   assertPermission(ctx, "finance.write");

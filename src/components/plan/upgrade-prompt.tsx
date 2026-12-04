@@ -55,7 +55,7 @@ function copyFor(trigger: UpgradeTrigger, plan: string | undefined): Copy {
       };
     case "finance":
       return {
-        title: "Vodite naplatu i saldo pacijenata u MEDORA-i.",
+        title: "Vodite naplatu i saldo pacijenata u Medivi.",
         body: "Usluge, uplate i dugovanja pacijenata deo su Pro paketa.",
         note: "Ranije unete uplate i usluge ostaju vidljive.",
         cta: "Pogledajte Pro paket",
@@ -70,7 +70,7 @@ function copyFor(trigger: UpgradeTrigger, plan: string | undefined): Copy {
     case "website":
       return {
         title: "Sajt ordinacije za deset minuta.",
-        body: "Napravite sajt od podataka koje već imate u MEDORA-i: radno vreme, usluge i tim. Pacijenti preko njega mogu da zatraže termin.",
+        body: "Napravite sajt od podataka koje već imate u Medivi: radno vreme, usluge i tim. Pacijenti preko njega mogu da zatraže termin.",
         cta: "Pogledajte Pro paket",
       };
     default:

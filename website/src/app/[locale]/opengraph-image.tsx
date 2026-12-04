@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "MEDORA";
+export const alt = "Mediva";
 
 // Copy without diacritics on purpose: the default OG font renders plain Latin reliably.
 const COPY = {
@@ -18,7 +18,7 @@ export default async function OgImage({ params }: { params: Promise<{ locale: st
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#153B53", color: "#FFFFFF" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <div style={{ width: 64, height: 64, borderRadius: 18, background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", color: "#153B53", fontSize: 40, fontWeight: 800 }}>M</div>
-          <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: 8 }}>MEDORA</div>
+          <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: 8 }}>Mediva</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, maxWidth: 980 }}>{c.tagline}</div>

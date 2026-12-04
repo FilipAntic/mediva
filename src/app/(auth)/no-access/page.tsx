@@ -17,7 +17,7 @@ export default async function NoAccessPage() {
       <h1 className="mb-1 text-lg font-semibold">{suspended ? "Pristup ordinaciji je privremeno obustavljen" : "Nemate aktivan pristup"}</h1>
       <p className="mb-5 text-sm text-slate-500">
         {suspended
-          ? "Nalog ordinacije je trenutno suspendovan. Podaci su sačuvani. Vlasnik ordinacije može kontaktirati MEDORA podršku."
+          ? "Nalog ordinacije je trenutno suspendovan. Podaci su sačuvani. Vlasnik ordinacije može kontaktirati Mediva podršku."
           : "Vaš nalog trenutno nije aktivan ni u jednoj ordinaciji. Ako mislite da je ovo greška, obratite se vlasniku ordinacije."}
       </p>
       {user?.isPlatformAdmin && (

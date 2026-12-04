@@ -112,7 +112,7 @@ export default async function PlanPage(props: { searchParams: Promise<Record<str
         <Card>
           <CardHeader
             title={`Prelazak na ${PLANS[next].name}`}
-            description="Automatsko plaćanje još nije povezano. Pošaljite zahtev — MEDORA tim će vam se javiti e-mailom, dogovoriti uslove i aktivirati paket. Ništa se ne naplaćuje automatski."
+            description="Automatsko plaćanje još nije povezano. Pošaljite zahtev — Mediva tim će vam se javiti e-mailom, dogovoriti uslove i aktivirati paket. Ništa se ne naplaćuje automatski."
           />
           <CardBody>
             {o.openRequest ? (

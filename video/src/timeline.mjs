@@ -10,7 +10,7 @@ export const DURATION_S = 38;
 /** @type {readonly Scene[]} */
 export const SCENES = Object.freeze([
   { id: "hook", startS: 0, endS: 1.5, caption: "„Još pišete kartone posle radnog vremena?“" },
-  { id: "dictation", startS: 1.5, endS: 7, caption: "Vi pričate. MEDORA piše." },
+  { id: "dictation", startS: 1.5, endS: 7, caption: "Vi pričate. Mediva piše." },
   { id: "odontogram", startS: 7, endS: 11, caption: "Ceo zubni status, u par klikova" },
   { id: "plan", startS: 11, endS: 14, caption: "Plan terapije sa cenom, odmah" },
   { id: "calendar", startS: 14, endS: 17, caption: "Kalendar za ceo tim" },

@@ -10,7 +10,7 @@ import { safeNextPath } from "@/lib/safe-redirect";
 /**
  * Landing page for e-mail links that use Supabase's default templates: the session arrives in the URL
  * fragment (#access_token=…), which never reaches the server. We store it as the normal auth cookie and continue.
- * Links from MEDORA's own templates (token_hash) and PKCE codes are forwarded to /auth/confirm.
+ * Links from Mediva's own templates (token_hash) and PKCE codes are forwarded to /auth/confirm.
  */
 export default function AuthCallbackPage() {
   const [error, setError] = useState<string | null>(null);

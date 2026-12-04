@@ -11,7 +11,7 @@ import { trackEvent } from "../analytics";
 
 /**
  * Clinic side of subscriptions: see the plan, usage and limits; ask for an upgrade.
- * Payments are NOT integrated — an upgrade request is handled by the MEDORA team, who activate the plan
+ * Payments are NOT integrated — an upgrade request is handled by the Mediva team, who activate the plan
  * in the platform panel. Nothing here pretends a payment happened.
  */
 export async function getPlanOverview(ctx: TenantContext) {
@@ -37,14 +37,14 @@ export async function getPlanOverview(ctx: TenantContext) {
   };
 }
 
-/** "Pređite na Pro": records the request for the MEDORA team. Only people who manage the clinic can ask. */
+/** "Pređite na Pro": records the request for the Mediva team. Only people who manage the clinic can ask. */
 export async function requestUpgrade(ctx: TenantContext, raw: unknown) {
   assertPermission(ctx, "clinic.settings.manage");
   const input = parseInput(upgradeRequestSchema, raw);
   if (PLAN_KEYS.indexOf(input.plan) <= PLAN_KEYS.indexOf(ctx.plan)) throw conflict("Vaša ordinacija već koristi ovaj ili viši paket.");
   const db = tenantDb(ctx.tenantId);
   const open = await db.upgradeRequest.findFirst({ where: { status: "open" }, select: { id: true } });
-  if (open) throw conflict("Zahtev je već poslat. MEDORA tim će vam se javiti.");
+  if (open) throw conflict("Zahtev je već poslat. Mediva tim će vam se javiti.");
   const r = await db.$transaction(async (tx) => {
     const created = await tx.upgradeRequest.create({
       data: { tenantId: ctx.tenantId, plan: input.plan, trigger: input.trigger, message: input.message, requestedById: ctx.userId },
@@ -63,7 +63,7 @@ export async function requestUpgrade(ctx: TenantContext, raw: unknown) {
 export async function getOnboardingChecklist(ctx: TenantContext, now = new Date()) {
   if (!ctx.permissions.has("clinic.settings.manage") || ctx.tenantOrigin !== "self_signup") return null;
   const tenant = await prisma.tenant.findUnique({ where: { id: ctx.tenantId }, select: { createdAt: true, origin: true } });
-  // Platform-onboarded clinics are set up together with the MEDORA team; the checklist is for self-registration.
+  // Platform-onboarded clinics are set up together with the Mediva team; the checklist is for self-registration.
   if (!tenant || tenant.origin !== "self_signup" || now.getTime() - tenant.createdAt.getTime() > 60 * 86_400_000) return null;
   const db = tenantDb(ctx.tenantId);
   const [setup, patients, appointments, members] = await Promise.all([

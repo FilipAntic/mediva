@@ -34,7 +34,7 @@ describe("translations", () => {
 
   it("Serbian uses Latin script with diacritics (no Cyrillic mixed in) and keeps the brand name untranslated", () => {
     expect(Object.entries(a).filter(([, v]) => typeof v === "string" && /[Ѐ-ӿ]/.test(v)).map(([k]) => k)).toEqual([]);
-    const brandKeys = Object.keys(b).filter((k) => typeof b[k] === "string" && (b[k] as string).includes("MEDORA"));
-    expect(brandKeys.filter((k) => typeof a[k] === "string" && !(a[k] as string).includes("MEDORA"))).toEqual([]);
+    const brandKeys = Object.keys(b).filter((k) => typeof b[k] === "string" && (b[k] as string).includes("Mediva"));
+    expect(brandKeys.filter((k) => typeof a[k] === "string" && !(a[k] as string).includes("Mediva"))).toEqual([]);
   });
 });

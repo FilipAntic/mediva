@@ -106,7 +106,7 @@ describe("CSV export", () => {
     await recordExpense(C.accountant, { category: "other", description: "=HYPERLINK(\"x\")", amount: "10,50", method: "cash", paidOn: today });
     const { body, filename } = await exportCsv(C.accountant, "expenses", range);
     expect(body.startsWith("﻿")).toBe(true);
-    expect(filename).toMatch(/^medora-troskovi-/);
+    expect(filename).toMatch(/^mediva-troskovi-/);
     expect(body).toContain(";10,50;");
     expect(body).toContain(";2000,00;");
     expect(body).toContain(`"'=HYPERLINK(""x"")"`);

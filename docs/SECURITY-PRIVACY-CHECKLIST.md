@@ -1,6 +1,6 @@
-# MEDORA — Security & Privacy Review Checklist
+# Mediva — Security & Privacy Review Checklist
 
-MEDORA processes **health data** (a special category of personal data). This checklist must be completed
+Mediva processes **health data** (a special category of personal data). This checklist must be completed
 and signed off before any real patient data is entered. It is a working engineering checklist, not legal advice —
 items marked ⚖️ need review by a qualified lawyer / data-protection officer.
 
@@ -8,15 +8,15 @@ Legend: ✅ implemented in code · 🔶 partially / needs configuration · ⬜ o
 
 ## 1. Legal & contractual ⚖️
 - ⬜ Legal basis for processing health data under the Serbian Law on Personal Data Protection (ZZPL) and healthcare documentation rules
-- ⬜ Clinic ↔ MEDORA data processing agreement (MEDORA is a processor for each clinic)
+- ⬜ Clinic ↔ Mediva data processing agreement (Mediva is a processor for each clinic)
 - ⬜ DPAs with sub-processors: Supabase, Vercel, e-mail/SMTP provider; record data locations (EU region) and transfer basis
-- ⬜ Retention periods for medical documentation and audit logs (MEDORA never hard-deletes patients from the UI; archive only)
+- ⬜ Retention periods for medical documentation and audit logs (Mediva never hard-deletes patients from the UI; archive only)
 - ⬜ Procedure for data-subject requests (access, rectification, restriction) consistent with medical-record retention duties
 - ⬜ Records of processing activities; DPIA for health-data processing
 - ⬜ Privacy notice for patients and staff; consent wording for reminders (consents are recorded with history ✅)
 - ⬜ AI dictation (Phase 3): DPAs with ElevenLabs (speech-to-text) and Anthropic (extraction); transfer basis; zero-retention / EU residency where available
 - ✅ AI dictation is off by default per clinic; enabling requires an owner/admin confirmation (audited)
-- ✅ Dictation audio is never stored by MEDORA; no patient identifiers are sent to AI providers (staff instructed not to say names)
+- ✅ Dictation audio is never stored by Mediva; no patient identifiers are sent to AI providers (staff instructed not to say names)
 - ✅ AI output validated server-side: verbatim evidence required per field, FDI tooth checks, no model-computed dates; dentist signs every note
 - ✅ AI provenance kept: transcript, extraction, model, and `aiAssisted` flag on note versions; audit logs contain metadata only
 

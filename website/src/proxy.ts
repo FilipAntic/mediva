@@ -7,7 +7,7 @@ const intl = createMiddleware(routing);
 
 /**
  * Clinic sites: "<slug>.<SITES_ROOT_DOMAIN>/" and the preview path "/s/<slug>" are served by /sites/<slug>
- * (no locale prefix, no MEDORA chrome). Everything else is the marketing site with locale routing.
+ * (no locale prefix, no Mediva chrome). Everything else is the marketing site with locale routing.
  */
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

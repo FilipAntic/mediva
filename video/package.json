@@ -1,8 +1,8 @@
 {
-  "name": "medora-reel",
+  "name": "mediva-reel",
   "version": "0.1.0",
   "private": true,
-  "description": "MEDORA Instagram reel: captures real screens from the local apps and renders a frame-timed video. Separate from the clinic app.",
+  "description": "Mediva Instagram reel: captures real screens from the local apps and renders a frame-timed video. Separate from the clinic app.",
   "type": "module",
   "engines": {
     "node": ">=20.19"

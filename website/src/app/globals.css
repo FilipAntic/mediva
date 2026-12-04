@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * MEDORA design tokens.
+ * Mediva design tokens.
  * Brand palette (given): navy #153B53, clinical blue #E8F1F4, teal #38A69A, text #18313F, muted #647985,
  * border #DFE8EC, background #F6F9FA. Accessibility adjustments (WCAG AA, measured):
  *  - teal #38A69A is 2.96:1 on white → used for decoration/graphics only; readable teal text uses teal-ink.

@@ -284,11 +284,11 @@
 
       "template": {
         "invite": {
-          "subject": "Poziv u MEDORA",
+          "subject": "Poziv u Mediva",
           "content_path": "./supabase/templates/invite.html"
         },
         "recovery": {
-          "subject": "MEDORA — postavljanje nove lozinke",
+          "subject": "Mediva — postavljanje nove lozinke",
           "content_path": "./supabase/templates/recovery.html"
         }
       },

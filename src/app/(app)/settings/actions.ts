@@ -95,7 +95,7 @@ export async function inviteStaffAction(_prev: ActionState, fd: FormData): Promi
       status: "success",
       message: invitationSent
         ? "Pozivnica je poslata e-mailom. Zaposleni postaje aktivan kada postavi lozinku."
-        : "Korisnik već ima MEDORA nalog i sada ima pristup ovoj ordinaciji.",
+        : "Korisnik već ima Mediva nalog i sada ima pristup ovoj ordinaciji.",
     };
   } catch (e) {
     return toActionError(e);

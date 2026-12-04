@@ -15,7 +15,7 @@ import { getUsage } from "./usage";
 import { trackEvent } from "../analytics";
 
 /**
- * Platform operator (MEDORA staff) operations. A platform admin manages clinics — onboarding, status,
+ * Platform operator (Mediva staff) operations. A platform admin manages clinics — onboarding, status,
  * plan and module availability — but gets NO access to clinic data: everything here reads only clinic
  * metadata and aggregate counts, never patient records.
  */
@@ -120,7 +120,7 @@ function cleanModules(list: string[]): ModuleKey[] {
 
 /**
  * Onboard a clinic: create it with defaults, set plan + available modules, and give the owner access.
- * A new owner gets an invitation e-mail (sets a password); an existing MEDORA user simply gets access.
+ * A new owner gets an invitation e-mail (sets a password); an existing Mediva user simply gets access.
  */
 export async function onboardTenant(p: PlatformContext, raw: unknown, idp: IdentityAdmin, appUrl: string) {
   const input = parseInput(onboardTenantSchema, raw);

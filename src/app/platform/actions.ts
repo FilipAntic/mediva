@@ -59,7 +59,7 @@ export async function startMfaEnrollAction(_prev: ActionState): Promise<ActionSt
     const { data: factors } = await supabase.auth.mfa.listFactors();
     if (factors?.totp.length) return { status: "error", message: "Dvofaktorska prijava je već podešena. Unesite kod iz aplikacije." };
     for (const f of factors?.all ?? []) if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `MEDORA ${new Date().toISOString().slice(0, 16)}` });
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Mediva ${new Date().toISOString().slice(0, 16)}` });
     if (error || !data) {
       console.error("[mfa] enroll failed", { code: error?.code, status: error?.status });
       return { status: "error", message: "Podešavanje nije uspelo. Proverite da je TOTP uključen u Supabase Auth podešavanjima." };

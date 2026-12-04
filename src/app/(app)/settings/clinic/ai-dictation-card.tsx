@@ -23,7 +23,7 @@ export function AiDictationCard({
       <CardBody className="space-y-4 text-sm text-slate-700">
         <ul className="list-disc space-y-1 pl-5">
           <li>Snimak se šalje servisu za prepoznavanje govora (ElevenLabs), a tekst diktata AI servisu (Anthropic) radi strukturisanja.</li>
-          <li>MEDORA ne čuva audio snimke. Čuva se tekst diktata (transkript) kao deo istorije beleške.</li>
+          <li>Mediva ne čuva audio snimke. Čuva se tekst diktata (transkript) kao deo istorije beleške.</li>
           <li>AI ne upisuje ništa u karton samostalno — svaki nacrt pregleda i potpisuje stomatolog.</li>
           <li>Ime, JMBG i drugi lični podaci pacijenta se ne šalju AI servisima. Ne izgovarajte ime pacijenta tokom diktiranja.</li>
         </ul>

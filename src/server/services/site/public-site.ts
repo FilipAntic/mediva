@@ -6,9 +6,9 @@ import type { WorkingHours } from "@/lib/validation";
  * No I/O here: the service passes the data in.
  */
 
-/** Names that would collide with MEDORA's own addresses or mislead visitors. */
+/** Names that would collide with Mediva's own addresses or mislead visitors. */
 export const RESERVED_SITE_SLUGS = new Set([
-  "www", "app", "api", "admin", "mail", "email", "smtp", "medora", "status", "blog", "help", "podrska", "support",
+  "www", "app", "api", "admin", "mail", "email", "smtp", "medora", "mediva", "status", "blog", "help", "podrska", "support",
   "docs", "static", "assets", "cdn", "dev", "staging", "test", "demo", "login", "prijava", "platform", "sajt",
 ]);
 

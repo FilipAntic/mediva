@@ -165,7 +165,7 @@ export function ring(box, opacity, grow = 6) {
   });
 }
 
-/** The MEDORA mark (same drawing as website/src/components/layout/logo.tsx). @param {number} sizePx */
+/** The Mediva mark (same drawing as website/src/components/layout/logo.tsx). @param {number} sizePx */
 export function logoMark(sizePx) {
   const holder = h("div", { width: `${sizePx}px`, height: `${sizePx}px` });
   holder.innerHTML = `<svg viewBox="0 0 32 32" width="${sizePx}" height="${sizePx}"><rect width="32" height="32" rx="9" fill="${COLORS.navy}"/><path d="M8.5 22.5V10.5L16 17.5L23.5 10.5V22.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="10.5" r="2.1" fill="${COLORS.teal}"/><circle cx="23.5" cy="10.5" r="2.1" fill="${COLORS.teal}"/><circle cx="16" cy="17.5" r="2.1" fill="${COLORS.teal300}"/></svg>`;

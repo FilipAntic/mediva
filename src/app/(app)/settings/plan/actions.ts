@@ -12,7 +12,7 @@ export async function requestUpgradeAction(_prev: ActionState, fd: FormData): Pr
     const ctx = await getActionContext();
     await requestUpgrade(ctx, formToObject(fd));
     revalidatePath("/settings/plan");
-    return { status: "success", message: "Zahtev je poslat. MEDORA tim će vam se javiti e-mailom da dogovorite prelazak." };
+    return { status: "success", message: "Zahtev je poslat. Mediva tim će vam se javiti e-mailom da dogovorite prelazak." };
   } catch (e) {
     return toActionError(e);
   }

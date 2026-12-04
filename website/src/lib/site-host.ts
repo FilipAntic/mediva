@@ -1,10 +1,10 @@
 /**
- * Which clinic site a request is for, from its Host header: "osmeh.medora.rs" → "osmeh" when the sites root
- * domain is "medora.rs" ("osmeh.localhost:3200" locally). Only one level below the root counts; reserved names
+ * Which clinic site a request is for, from its Host header: "osmeh.mediva.rs" → "osmeh" when the sites root
+ * domain is "mediva.rs" ("osmeh.localhost:3200" locally). Only one level below the root counts; reserved names
  * (www, app…) and malformed labels are never a clinic site.
  */
 const SITE_SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/;
-const NOT_A_SITE = new Set(["www", "app", "api", "admin", "mail", "status", "medora"]);
+const NOT_A_SITE = new Set(["www", "app", "api", "admin", "mail", "status", "medora", "mediva"]);
 
 export function siteSlugFromHost(host: string | null, rootDomain: string | null | undefined): string | null {
   if (!host || !rootDomain) return null;

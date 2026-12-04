@@ -1,4 +1,4 @@
-# MEDORA — public website
+# Mediva — public website
 
 Marketing site, interactive demo and early-access forms. A **separate Next.js app** from the clinic application
 (no shared runtime, database credentials or sessions). Plan and audit: `../docs/website/01-audit-and-plan.md`,

@@ -45,7 +45,7 @@ const PROVIDER_MESSAGES: Record<string, string> = {
 /**
  * Dictation → transcript → structured DRAFT. Never writes to the clinical note itself:
  * the dentist reviews the draft in the editor, saves it, and signs.
- * Audio is processed in memory only and never stored by MEDORA.
+ * Audio is processed in memory only and never stored by Mediva.
  */
 export async function dictateNote(
   ctx: TenantContext,

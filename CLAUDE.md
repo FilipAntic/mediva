@@ -1,4 +1,4 @@
-# MEDORA project instructions
+# Mediva project instructions
 
 @AGENTS.md
 

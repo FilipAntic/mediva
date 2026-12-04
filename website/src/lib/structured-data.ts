@@ -6,18 +6,18 @@ import type { Locale } from "@/i18n/routing";
  * Organization/WebSite are site-wide; SoftwareApplication describes the product without an offer.
  */
 export function organizationLd(description: string) {
-  return { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "MEDORA", url: SITE_URL, description };
+  return { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Mediva", url: SITE_URL, description };
 }
 
 export function websiteLd(locale: Locale) {
-  return { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "MEDORA", url: `${SITE_URL}/${locale}`, inLanguage: locale === "sr" ? "sr-Latn" : "en", publisher: { "@id": `${SITE_URL}/#organization` } };
+  return { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "Mediva", url: `${SITE_URL}/${locale}`, inLanguage: locale === "sr" ? "sr-Latn" : "en", publisher: { "@id": `${SITE_URL}/#organization` } };
 }
 
 export function softwareLd(locale: Locale, description: string) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "MEDORA",
+    name: "Mediva",
     applicationCategory: "BusinessApplication",
     applicationSubCategory: locale === "sr" ? "Softver za stomatološke ordinacije" : "Dental practice management software",
     operatingSystem: "Web",

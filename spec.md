@@ -1,14 +1,14 @@
-# MEDORA: product spec and project state
+# Mediva: product spec and project state
 
 > **Living document.** Read this first in every new chat. Update it in the same commit as any feature, plan,
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-04_
 
 ## 1. Product
 
-MEDORA is a multi-tenant SaaS for Serbian dental clinics. Its UI is in Serbian (Latin script). An early spec called it MEDFLOW; the product name is **MEDORA**.
+Mediva is a multi-tenant SaaS for Serbian dental clinics. Its UI is in Serbian (Latin script). An early spec called it MEDFLOW and it was later called MEDORA; since 2026-12-04 the product name is **Mediva** (domain `mediva.rs`, email `office@mediva.rs`). Internal technical names still say `medora` on purpose: the test database `medora_test`, the auth cookie, the local Supabase project id, `@demo.medora.local` demo logins, the current Vercel addresses and the git remote.
 
 The app covers:
 - patients;
@@ -174,6 +174,10 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 9. Backlog / next
 
+00. **Rebrand to Mediva (in progress, 2026-12-04).** Code and texts renamed. Still to do:
+   - **The user:** rename the GitHub repo to `mediva`; point the `mediva.rs` nameservers to Vercel; add domains in Vercel (`mediva.rs` and `www` → website, `app.mediva.rs` → app, `*.mediva.rs` → website for clinic sites); create a Resend account, verify the domain and set `RESEND_API_KEY`; in Supabase set Site URL and redirects to `https://app.mediva.rs`; claim social handles.
+   - **Code:** app-sent Serbian emails through Resend (`EMAIL_FROM` = `Mediva <office@mediva.rs>`): invitation, password reset, welcome, website-request notification. Then the new environment values (`APP_URL`, `WEBSITE_URL`, `SITES_ROOT_DOMAIN=mediva.rs`) and updating the git remote after the GitHub rename.
+   - **Known flaky test:** `subscriptions.test.ts` "patient limit" sometimes fails, because `free_limit_reached` is tracked fire-and-forget; it passes when rerun.
 0. **Instagram reel (parked by the user on 2026-12-01; brief kept).** 30–60 s vertical promo video for potential clients.
    - **Format:**
      - 1080×1920, 30 fps, about 38 s, H.264 MP4, plus a 1:1 cover frame.
@@ -200,7 +204,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      | Time | Scene | On-screen text |
      |---|---|---|
      | 0.0–1.5 | Black screen, line types out, hard cut | „Još pišete kartone posle radnog vremena?“ |
-     | 1.5–7 | Mic waveform, Serbian dictation scrolls, real note draft fills in, zoom on fields | **Vi pričate. MEDORA piše.** |
+     | 1.5–7 | Mic waveform, Serbian dictation scrolls, real note draft fills in, zoom on fields | **Vi pričate. Mediva piše.** |
      | 7–11 | Patient karton, then the odontogram, teeth marked, fast zoom-ins | Ceo zubni status, u par klikova |
      | 11–14 | Treatment plan, prices add up | Plan terapije sa cenom, odmah |
      | 14–17 | Team calendar, swipe between days | Kalendar za ceo tim |
@@ -208,10 +212,10 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      | 21–24 | Finance and business reports, numbers count up | Prihodi, troškovi, izveštaj za knjigovođu |
      | 24–31 | Phone mockup: Osmeh site, price list, request sent, notification in the app | Sajt ordinacije za 10 minuta |
      | 31–35 | Montage of all screens, 0.4 s cuts, speeding up | Sve na jednom mestu. |
-     | 35–38 | MEDORA logo and call to action | **Besplatno za početak · Zakažite demo** |
+     | 35–38 | Mediva logo and call to action | **Besplatno za početak · Zakažite demo** |
 
 0b. Premium clinic sites: later packages (not approved): request form as a bottom sheet, static map card, dentist specialty and bio, "Dobro je znati" chips, clinic-edited FAQ, English version for dental tourism, online booking of free slots.
-0c. **Open question from the user (answer later):** how MEDORA can help dental technicians (zubni tehničari / zubotehničke laboratorije).
+0c. **Open question from the user (answer later):** how Mediva can help dental technicians (zubni tehničari / zubotehničke laboratorije).
    - Starting idea: a clinic↔lab link. The dentist sends a lab order from the patient's record; the lab gets a free or cheap account for orders, phases, deadlines and invoicing the clinic.
    - Regional lab software found: alpinLab (€18–31), IS Tehnika, Moj laboratorij; Odontoa has a lab module.
    - Other markets researched 2026-12-02: aesthetic clinics and private specialists fit best (about 80% reuse); vets and physio are possible; medical labs (LIS) are not a fit.
@@ -232,6 +236,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - 2026-12-01: Full price list grouped by category, `/cenovnik` page, hideable categories. This spec file added.
 - 2026-12-01: Premium clinic-site package 1 approved and specified (section 9, item 0b).
 - 2026-12-01: Premium clinic sites package 1 built (motion, glass header, gallery view, Viber/WhatsApp dock, open-now badge, logo). Migration `20261201100000_site_premium`. Video parked.
+- 2026-12-04: Renamed MEDORA → **Mediva** across the app, website, emails and docs (technical identifiers kept).
 - 2026-12-02: AI eval: Haiku 5.5 got 100/100 synthetic Serbian dictations right after the field-rule prompt fix; switched the default to Haiku 5.5 on 2026-12-03. Market research on adjacent verticals noted in backlog item 0c.
 - 2026-12-01: Instagram reel brief and storyboard added to the backlog (section 9, item 0).
 - 2026-12-01: Reel step 1: `video/` package (Playwright, bundled fonts, `node --test`), excluded from root lint and typecheck.

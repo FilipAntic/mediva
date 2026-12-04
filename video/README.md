@@ -1,4 +1,4 @@
-# MEDORA Instagram reel
+# Mediva Instagram reel
 
 A ~38 s vertical promo video (1080×1920, 30 fps, H.264 MP4, plus a 1:1 cover frame). The brief and
 storyboard are in `spec.md`, section 9, item 0. Serbian captions, no voice; music is added in Instagram.

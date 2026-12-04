@@ -27,7 +27,7 @@ export function OnboardingChecklist({ tenantId, steps, welcome }: { tenantId: st
       >
         <X className="size-4" aria-hidden />
       </button>
-      <p className="text-sm font-semibold text-slate-900">{welcome ? "Ordinacija je spremna. Sledeći koraci:" : "Početak rada sa MEDORA-om"}</p>
+      <p className="text-sm font-semibold text-slate-900">{welcome ? "Ordinacija je spremna. Sledeći koraci:" : "Početak rada sa Medivom"}</p>
       <p className="text-xs text-slate-500">{done} od {steps.length} završeno · redosled nije bitan, sve se može menjati kasnije</p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden>
         <div className="h-full rounded-full bg-teal-600" style={{ width: `${Math.round((done / steps.length) * 100)}%` }} />

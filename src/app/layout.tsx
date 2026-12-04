@@ -6,7 +6,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "lat
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
-  title: { default: "MEDORA", template: "%s · MEDORA" },
+  title: { default: "Mediva", template: "%s · Mediva" },
   description: "Softver za privatne stomatološke ordinacije",
   robots: { index: false, follow: false },
 };

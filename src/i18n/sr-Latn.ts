@@ -4,7 +4,7 @@
  * with the same shape (`Messages` type enforces completeness).
  */
 export const srLatn = {
-  app: { name: "MEDORA", tagline: "Softver za stomatološke ordinacije" },
+  app: { name: "Mediva", tagline: "Softver za stomatološke ordinacije" },
   nav: {
     dashboard: "Početna",
     calendar: "Kalendar",

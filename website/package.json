@@ -1,8 +1,8 @@
 {
-  "name": "medora-website",
+  "name": "mediva-website",
   "version": "0.1.0",
   "private": true,
-  "description": "MEDORA public website (marketing, interactive demo, early access). Separate from the clinic app.",
+  "description": "Mediva public website (marketing, interactive demo, early access). Separate from the clinic app.",
   "engines": {
     "node": ">=22.12 <23 || >=24"
   },

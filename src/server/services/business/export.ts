@@ -68,5 +68,5 @@ export async function exportCsv(ctx: TenantContext, kind: "payments" | "expenses
     );
   }
   await audit(ctx, { action: "report.exported", entityType: "Tenant", entityId: ctx.tenantId, metadata: { kind, from: q.from, to: q.to, rows: count } });
-  return { body, filename: `medora-${kind === "payments" ? "uplate" : "troskovi"}-${q.from}-${q.to}.csv` };
+  return { body, filename: `mediva-${kind === "payments" ? "uplate" : "troskovi"}-${q.from}-${q.to}.csv` };
 }

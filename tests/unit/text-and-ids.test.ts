@@ -21,7 +21,7 @@ describe("latinToCyrillic", () => {
   it("derives a complete Cyrillic dictionary but keeps the brand in Latin", () => {
     const cyr = getMessages("sr-Cyrl");
     expect(cyr.nav.patients).toBe("Пацијенти");
-    expect(cyr.app.name).toBe("MEDORA");
+    expect(cyr.app.name).toBe("Mediva");
   });
 });
 

@@ -42,7 +42,7 @@ export function SiteWizard({ initial, preview, colors, rootLabel, saveAction, ch
   priceCategories: { key: string; name: string; count: number }[];
   preview: PublicSite;
   colors: Record<string, string>;
-  /** e.g. ".medora.rs" or " (pregled: …/s/)" */
+  /** e.g. ".mediva.rs" or " (pregled: …/s/)" */
   rootLabel: string;
   saveAction: Action;
   checkSlug: (slug: string) => Promise<SlugAvailability>;

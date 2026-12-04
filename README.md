@@ -1,4 +1,4 @@
-# MEDORA
+# Mediva
 
 Softver za privatne zdravstvene ordinacije — prva verzija za **stomatološke ordinacije u Srbiji**.
 Modularni monolit, multi-tenant od prvog dana: svaka ordinacija je zaseban tenant sa strogom izolacijom podataka.
@@ -83,7 +83,7 @@ pnpm db:seed                  # demo ordinacija — SINTETIČKI podaci
 pnpm dev                      # http://127.0.0.1:3100
 ```
 
-Demo nalozi (lozinka za sve: `Medora2026!`): `vlasnik@`, `doktor@`, `sestra@`, `recepcija@`, `knjigovodja@` + `demo.medora.local`.
+Demo nalozi (lozinka za sve: `MEDORA2026!`): `vlasnik@`, `doktor@`, `sestra@`, `recepcija@`, `knjigovodja@` + `demo.medora.local`.
 
 Lokalni servisi: Supabase Studio http://127.0.0.1:55323 · Mailpit (lokalni e-mail, pozivnice) http://127.0.0.1:55324
 

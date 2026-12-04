@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * MEDORA mark: four nodes joined into an "M" — clinic, patient, care, insight — "connected intelligently".
+ * Mediva mark: four nodes joined into an "M" — clinic, patient, care, insight — "connected intelligently".
  * Wordmark in Manrope. Pure SVG/CSS (no image request, crisp at any size).
  */
 export function LogoMark({ className, onDark }: { className?: string; onDark?: boolean }) {
@@ -20,7 +20,7 @@ export function Logo({ onDark, className }: { onDark?: boolean; className?: stri
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark onDark={onDark} />
-      <span className={cn("font-display text-[1.05rem] font-extrabold tracking-[0.14em]", onDark ? "text-white" : "text-navy")}>MEDORA</span>
+      <span className={cn("font-display text-[1.05rem] font-extrabold tracking-[0.14em]", onDark ? "text-white" : "text-navy")}>Mediva</span>
     </span>
   );
 }

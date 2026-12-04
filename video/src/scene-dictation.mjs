@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Scene "Vi pričate. MEDORA piše." in the bold style: one big thing per moment.
+ * Scene "Vi pričate. Mediva piše." in the bold style: one big thing per moment.
  * Part 1 (navy): a large mic, a full-width waveform and the real transcript typing in large text.
  * Part 2 (white, revealed by a circle growing from the mic): the real AI-filled note values, one field at a time.
  * All text comes from the captured dictation run (captures/manifest.json).
@@ -27,7 +27,7 @@ const FIELD_STEP_S = 0.55;
 const FIELD_TYPING_S = 0.4;
 
 /**
- * Splits the caption into its two sentences: "Vi pričate." and "MEDORA piše.".
+ * Splits the caption into its two sentences: "Vi pričate." and "Mediva piše.".
  * @param {string} caption
  * @returns {[string, string]}
  */

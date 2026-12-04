@@ -7,7 +7,7 @@ export default function GlobalNotFound() {
       <body style={{ fontFamily: "system-ui, sans-serif", display: "grid", placeItems: "center", minHeight: "100vh", margin: 0, color: "#18313F" }}>
         <div style={{ textAlign: "center" }}>
           <h1>404</h1>
-          <p><Link href="/sr">MEDORA — početna</Link> · <Link href="/en">MEDORA — home</Link></p>
+          <p><Link href="/sr">Mediva — početna</Link> · <Link href="/en">Mediva — home</Link></p>
         </div>
       </body>
     </html>

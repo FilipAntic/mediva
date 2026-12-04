@@ -5,7 +5,7 @@
  *     --owner-email vlasnik@primer.rs --owner-name "Ime Prezime" [--title "dr stom."] [--provider]
  *
  * Creates the clinic with default roles, working hours and appointment types, and invites the owner
- * by e-mail (Supabase Auth). If the owner already has a MEDORA account, they simply get access.
+ * by e-mail (Supabase Auth). If the owner already has a Mediva account, they simply get access.
  * Uses the env file passed by the npm script (.env). For production, run with production env vars.
  */
 import { parseArgs } from "node:util";
