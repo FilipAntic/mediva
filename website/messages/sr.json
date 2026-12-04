@@ -1260,7 +1260,6 @@
     "forever": "zauvek, bez kartice",
     "custom": "Po dogovoru",
     "recommended": "Za ordinacije u punom radu",
-    "priceNote": "Cena je konačna, nismo u sistemu PDV-a.",
     "plans": {
       "free": {
         "name": "Free",
@@ -1339,7 +1338,7 @@
     "security": "Bezbednost je ista u svakom paketu: lični nalozi, dozvole po ulozi, evidencija aktivnosti i odvojeni podaci svake ordinacije.",
     "open": {
       "title": "Šta još nije konačno",
-      "body": "Iznos PDV-a, način plaćanja, godišnji obračun i konačna ograničenja paketa. Objavićemo ih pre početka naplate. Cene i ograničenja na ovoj stranici su okvirni."
+      "body": "Način plaćanja (po fakturi ili karticom) objavićemo pre početka naplate."
     },
     "signupSoon": "Samostalna registracija se uskoro otvara. Do tada nam ostavite podatke i otvorićemo vam Free nalog.",
     "faq": [
@@ -1350,10 +1349,6 @@
       {
         "q": "Šta se dešava kada dostignem 100 pacijenata?",
         "a": "Postojeći pacijenti i njihovi kartoni ostaju potpuno dostupni. Novog pacijenta možete dodati kada arhivirate pacijente koji više ne dolaze ili kada pređete na Pro."
-      },
-      {
-        "q": "Da li cena uključuje PDV?",
-        "a": "Nismo u sistemu PDV-a, pa je cena konačna: 20 € mesečno po ordinaciji, ili 220 € godišnje (jedan mesec gratis)."
       },
       {
         "q": "Šta ako pređem sa Pro na Free?",

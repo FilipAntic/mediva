@@ -2,7 +2,7 @@
  * Plans shown on the public pricing page. Numbers MUST match the app's plan catalog (../src/server/plans.ts),
  * which is what is actually enforced. Change both together. Texts live in messages/*.json → pricing.plans.
  *
- * Commercial terms (owner decision 2026-12-04): Free + Pro €20/month or €220/year, price final (not in the VAT system),
+ * Commercial terms (owner decision 2026-12-04): Free + Pro €20/month or €220/year,
  * up to 3 dentists in Pro; larger practices on request.
  */
 export type PlanKey = "free" | "pro" | "business";

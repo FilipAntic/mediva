@@ -1260,7 +1260,6 @@
     "forever": "forever, no card",
     "custom": "Custom",
     "recommended": "For practices in full operation",
-    "priceNote": "Final price, no VAT added.",
     "plans": {
       "free": {
         "name": "Free",
@@ -1339,7 +1338,7 @@
     "security": "Security is the same on every plan: personal accounts, role-based permissions, activity records and each practice's data kept separate.",
     "open": {
       "title": "Not final yet",
-      "body": "VAT, payment method, annual billing and final plan limits. We'll publish them before billing starts. Prices and limits on this page are indicative."
+      "body": "We'll publish the payment method (invoice or card) before billing starts."
     },
     "signupSoon": "Self-registration opens soon. Until then, leave your details and we'll open a Free account for you.",
     "faq": [
@@ -1350,10 +1349,6 @@
       {
         "q": "What happens when I reach 100 patients?",
         "a": "Existing patients and their records stay fully available. You can add a new patient after archiving patients who no longer come, or by moving to Pro."
-      },
-      {
-        "q": "Does the price include VAT?",
-        "a": "We are not in the VAT system, so the price is final: €20 per practice per month, or €220 per year (one month free)."
       },
       {
         "q": "What if I move from Pro to Free?",
