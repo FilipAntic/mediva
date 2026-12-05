@@ -1336,10 +1336,6 @@
       ]
     },
     "security": "Bezbednost je ista u svakom paketu: lični nalozi, dozvole po ulozi, evidencija aktivnosti i odvojeni podaci svake ordinacije.",
-    "open": {
-      "title": "Šta još nije konačno",
-      "body": "Način plaćanja (po fakturi ili karticom) objavićemo pre početka naplate."
-    },
     "signupSoon": "Samostalna registracija se uskoro otvara. Do tada nam ostavite podatke i otvorićemo vam Free nalog.",
     "faq": [
       {

@@ -52,3 +52,6 @@ next-env.d.ts
 /website/tsconfig.tsbuildinfo
 /website/test-results/
 scripts/ai-eval/results/
+
+# Outreach contact lists (business contacts from public directories) stay local
+marketing/outreach/

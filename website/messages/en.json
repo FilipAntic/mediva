@@ -1336,10 +1336,6 @@
       ]
     },
     "security": "Security is the same on every plan: personal accounts, role-based permissions, activity records and each practice's data kept separate.",
-    "open": {
-      "title": "Not final yet",
-      "body": "We'll publish the payment method (invoice or card) before billing starts."
-    },
     "signupSoon": "Self-registration opens soon. Until then, leave your details and we'll open a Free account for you.",
     "faq": [
       {

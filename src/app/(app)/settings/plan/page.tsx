@@ -76,7 +76,7 @@ export default async function PlanPage(props: { searchParams: Promise<Record<str
       </Card>
 
       <Card>
-        <CardHeader title="Paketi" description="Cene su okvirne i važe za jednu ordinaciju. PDV i način plaćanja još nisu konačno utvrđeni." />
+        <CardHeader title="Paketi" description="Cene važe za jednu ordinaciju." />
         <CardBody>
           <div className="grid gap-4 lg:grid-cols-3">
             {o.plans.map((p) => (

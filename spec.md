@@ -4,7 +4,7 @@
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 ## 1. Product
 
@@ -230,6 +230,8 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-05: Pricing page: removed the "Šta još nije konačno" note (payment method); app plan settings no longer say prices/VAT/payment are not final. Instagram `mediva_rs` live (Business, linked to the Facebook page); first 3 posts and the 10-slide feature carousel published, posts 3, 5, 6, 7 scheduled 7–10 Dec.
+- 2026-12-05: **Mailbox `office@mediva.rs` on Zoho Mail** (Forever Free, EU data centre; admin login is office@mediva.rs). Vercel DNS: Zoho verification TXT, MX `mx.zoho.eu`/`mx2`/`mx3` (10/20/50), root SPF `include:zohomail.eu`, DKIM `zmail._domainkey`. Resend sending (subdomain `send`, `resend._domainkey`) unchanged. Social: 30 posts for Instagram/Facebook drafted (`marketing/social/`, review page shared), outreach list of Belgrade clinics kept local only (`marketing/outreach/`, gitignored).
 - 2026-11-28: Phases 1–5 (foundation, dental MVP, AI dictation, follow-up, locations, business), platform admin.
 - 2026-11-29: Marketing website phases 1–5 and redesign; freemium plans; app moved to fra1; speed work.
 - 2026-11-30: Clinic website (wizard, 3 looks, requests, subdomains), local demo clinic, readable request form.

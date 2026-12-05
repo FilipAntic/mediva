@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, Check, Info, Minus, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Minus, ShieldCheck } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
@@ -85,13 +85,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
             );
           })}
         </ul>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <p className="flex gap-2.5 rounded-card bg-clinical p-4 text-sm leading-relaxed text-ink"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-ink" aria-hidden />{t("security")}</p>
-          <div className="flex gap-2.5 rounded-card border border-amber-200/70 bg-amber-soft p-4 text-sm leading-relaxed text-amber-ink">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <p><strong className="font-semibold">{t("open.title")}:</strong> {t("open.body")}</p>
-          </div>
-        </div>
+        <p className="mt-8 flex gap-2.5 rounded-card bg-clinical p-4 text-sm leading-relaxed text-ink"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-ink" aria-hidden />{t("security")}</p>
         {!SIGNUP_URL && <p className="mt-4 text-sm text-muted">{t("signupSoon")}</p>}
       </Section>
 
