@@ -43,6 +43,10 @@ export function ToothGlyph({ tooth, marks, selected }: { tooth: number; marks: T
   const whole = marks.filter((m) => m.surfaces.length === 0);
   const has = (code: string) => whole.some((m) => m.finding === code);
   const missing = has("missing");
+  const pontic = has("bridge_pontic");
+  const denture = has("denture_complete") || has("denture_partial");
+  // Missing teeth, bridge pontics and denture teeth have no natural tooth: the diagram is faded.
+  const faded = missing || pontic || denture;
   // Any planned work outlines the tooth, so it stays visible even when a finding colors the same surface.
   const plannedWhole = marks.some((m) => m.layer === "planned");
   const completedWhole = whole.some((m) => m.layer === "completed");
@@ -51,7 +55,7 @@ export function ToothGlyph({ tooth, marks, selected }: { tooth: number; marks: T
 
   return (
     <svg viewBox="0 0 46 46" className="size-full" aria-hidden>
-      <g opacity={missing ? 0.35 : 1}>
+      <g opacity={faded ? 0.35 : 1}>
         <polygon points="2,2 44,2 32,14 14,14" fill={fill("top")} stroke={stroke} strokeWidth="1" />
         <polygon points="2,44 44,44 32,32 14,32" fill={fill("bottom")} stroke={stroke} strokeWidth="1" />
         <polygon points="2,2 14,14 14,32 2,44" fill={fill("left")} stroke={stroke} strokeWidth="1" />
@@ -60,8 +64,9 @@ export function ToothGlyph({ tooth, marks, selected }: { tooth: number; marks: T
       </g>
       {(has("crown") || has("bridge")) && <circle cx="23" cy="23" r="20" fill="none" stroke={CHART_COLORS.existing} strokeWidth="3" />}
       {/* A bar across the full width: neighbouring abutments and pontics join into one line, so the bridge reads as one piece. */}
-      {has("bridge") && <line data-marker="bridge" x1="0" y1="2" x2="46" y2="2" stroke={CHART_COLORS.existing} strokeWidth="4" />}
+      {(has("bridge") || pontic) && <line data-marker="bridge" x1="0" y1="2" x2="46" y2="2" stroke={CHART_COLORS.existing} strokeWidth="4" />}
       {has("root_canal") && <line x1="23" y1="6" x2="23" y2="40" stroke={CHART_COLORS.existing} strokeWidth="3" />}
+      {denture && <text data-marker="denture" x="23" y="29" textAnchor="middle" fontSize="16" fontWeight="700" fill={CHART_COLORS.existing}>P</text>}
       {has("implant") && <text x="23" y="29" textAnchor="middle" fontSize="16" fontWeight="700" fill={CHART_COLORS.existing}>I</text>}
       {missing && <path d="M6 6 L40 40 M40 6 L6 40" stroke="#64748b" strokeWidth="3" />}
       {has("extraction_indicated") && <path d="M6 6 L40 40 M40 6 L6 40" stroke={CHART_COLORS.condition} strokeWidth="3" />}

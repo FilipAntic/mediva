@@ -77,7 +77,7 @@ export interface FindingDef {
   /** Whether surfaces make sense for this finding. */
   surfaces: boolean;
   /** Visual marker on the chart. */
-  marker: "fill" | "cross" | "ring" | "line" | "dot" | "implant";
+  marker: "fill" | "cross" | "ring" | "line" | "dot" | "implant" | "pontic" | "denture";
 }
 
 export const FINDINGS: FindingDef[] = [
@@ -92,7 +92,11 @@ export const FINDINGS: FindingDef[] = [
   { code: "sealant", label: "Zalivena fisura", category: "existing", surfaces: true, marker: "fill" },
   { code: "crown", label: "Krunica", category: "existing", surfaces: false, marker: "ring" },
   { code: "root_canal", label: "Lečen kanal korena", category: "existing", surfaces: false, marker: "line" },
-  { code: "bridge", label: "Most (nosač/član)", category: "existing", surfaces: false, marker: "ring" },
+  // "bridge" is the abutment (code kept for existing records); the pontic has no root, so it is drawn faded.
+  { code: "bridge", label: "Most – nosač", category: "existing", surfaces: false, marker: "ring" },
+  { code: "bridge_pontic", label: "Most – član", category: "existing", surfaces: false, marker: "pontic" },
+  { code: "denture_complete", label: "Totalna proteza", category: "existing", surfaces: false, marker: "denture" },
+  { code: "denture_partial", label: "Parcijalna proteza", category: "existing", surfaces: false, marker: "denture" },
   { code: "implant", label: "Implantat", category: "existing", surfaces: false, marker: "implant" },
   { code: "missing", label: "Nedostaje", category: "existing", surfaces: false, marker: "cross" },
   { code: "other_existing", label: "Drugo (u napomeni)", category: "existing", surfaces: true, marker: "dot" },
