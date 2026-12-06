@@ -12,10 +12,9 @@ export const SCENE_FADE_S = 0.5;
 export const END_CARD_S = 4;
 /** How long the cursor and the camera take to reach a new target. */
 const MOVE_S = 0.45;
-const CAMERA_S = 0.7;
-/** Zoom while working in a form, and on a highlighted detail. */
-const WORK_ZOOM = 1.45;
-const DETAIL_ZOOM = 1.55;
+const CAMERA_S = 1.1;
+/** The camera stays on the whole screen while working; it moves in only on a few highlighted details. */
+const DETAIL_ZOOM = 1.35;
 /** Zoomed views keep this share of the screen around their focus, so a target near an edge still shows its context. */
 const EDGE_MARGIN = 0.3;
 
@@ -45,7 +44,7 @@ export function easeInOut(x) {
  */
 
 /**
- * Where the camera looks for a step: a highlighted detail, the cursor while working, or the whole screen.
+ * Where the camera looks for a step: a highlighted detail, otherwise the whole screen (no zoom while working).
  * @param {Step} step @param {{width:number,height:number}} viewport
  * @returns {Camera}
  */
@@ -58,7 +57,6 @@ export function cameraFor(step, viewport) {
     s,
   });
   if (step.cameraOn) return clamp(step.cameraOn, DETAIL_ZOOM);
-  if (step.cursor) return clamp(step.cursor, WORK_ZOOM);
   return whole;
 }
 

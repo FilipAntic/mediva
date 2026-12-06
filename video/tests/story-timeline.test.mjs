@@ -28,11 +28,11 @@ test("a click ripples only at the end of its step", () => {
   assert.ok(storyFrame(timeline, 1.99).click > 0.9);
 });
 
-test("the camera zooms in on work, closer on details, and never on the phone", () => {
+test("the camera stays on the whole screen while working and zooms only on details", () => {
   assert.equal(cameraFor({ file: "", scene: "chart", hold: 1 }, VIEW).s, 1);
-  assert.ok(cameraFor({ file: "", scene: "chart", hold: 1, cursor: { x: 1, y: 1 } }, VIEW).s > 1);
-  assert.ok(cameraFor({ file: "", scene: "chart", hold: 1, cameraOn: { x: 1, y: 1 } }, VIEW).s > cameraFor({ file: "", scene: "chart", hold: 1, cursor: { x: 1, y: 1 } }, VIEW).s);
-  assert.equal(cameraFor({ file: "", scene: "site", device: "phone", hold: 1, cursor: { x: 1, y: 1 } }, VIEW).s, 1);
+  assert.equal(cameraFor({ file: "", scene: "chart", hold: 1, cursor: { x: 1, y: 1 } }, VIEW).s, 1);
+  assert.ok(cameraFor({ file: "", scene: "chart", hold: 1, cameraOn: { x: 800, y: 500 } }, VIEW).s > 1);
+  assert.equal(cameraFor({ file: "", scene: "site", device: "phone", hold: 1, cameraOn: { x: 1, y: 1 } }, VIEW).s, 1);
 });
 
 test("the closing card fades in after the last step", () => {
@@ -41,8 +41,8 @@ test("the closing card fades in after the last step", () => {
   assert.equal(storyFrame(timeline, timeline.duration - 0.01).endCard, 1);
 });
 
-test("after a click the camera shows the whole screen, and zooms stay clear of the edges", () => {
-  assert.equal(cameraFor({ file: "", scene: "chart", hold: 1, cursor: { x: 1, y: 1 }, result: true }, VIEW).s, 1);
-  const corner = cameraFor({ file: "", scene: "chart", hold: 1, cursor: { x: 1590, y: 10 } }, VIEW);
+test("after a click the camera shows the whole screen, and detail zooms stay clear of the edges", () => {
+  assert.equal(cameraFor({ file: "", scene: "chart", hold: 1, cameraOn: { x: 1, y: 1 }, result: true }, VIEW).s, 1);
+  const corner = cameraFor({ file: "", scene: "chart", hold: 1, cameraOn: { x: 1590, y: 10 } }, VIEW);
   assert.ok(corner.x <= 1600 * 0.7 && corner.y >= 1000 * 0.3);
 });
