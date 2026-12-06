@@ -77,3 +77,20 @@ pnpm hero         # all 450 frames → out/hero-loop.mp4 (H.264, CRF 16) + out/h
 
 Timing lives in `src/hero-timeline.mjs` (pure; the last frame equals the first so the loop has no jump), the layout
 in `hero.html`.
+
+## "Jedan pacijent, jedan dan" (product video)
+
+A ~52 s, 1920×1080 video that shows real work in the app, with a cursor, camera moves, a clock and Serbian captions:
+a request on the Osmeh site at night, reception books it in the morning, the dentist opens the chart (allergy), charts
+two teeth, dictates the note (a real dictation run), adds a plan item, checks the balance, then follow-up and the end card.
+
+```sh
+pnpm story:record                    # really does every step in the LOCAL demo (logins from ../.env.local)
+node story/record-story.mjs --only=reception   # re-record one scene, keep the others
+node story/record-story.mjs --from=plan        # re-record from a scene to the end
+pnpm story:check                     # ten moments → frames/story-check/
+pnpm story                           # → out/mediva-jedan-dan.mp4
+```
+
+Recording changes the local demo data (a site request, an appointment, two chart entries, a dictation, a plan item);
+`dictation` makes one paid ElevenLabs + Anthropic call. Timing: `src/story-timeline.mjs`; layout: `story.html`.

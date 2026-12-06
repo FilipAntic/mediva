@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <title>Mediva: jedan pacijent, jedan dan</title>
+  <style>
+    @font-face { font-family: Manrope; font-weight: 200 800; src: url("fonts/manrope-latin.woff2") format("woff2"); }
+    @font-face { font-family: Manrope; font-weight: 200 800; src: url("fonts/manrope-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: Manrope, sans-serif; }
+    #bg { position: absolute; inset: 0; background: radial-gradient(1200px 700px at 15% 0%, #e3f3ef 0%, rgba(227,243,239,0) 60%), radial-gradient(900px 700px at 100% 100%, #e6eef6 0%, rgba(230,238,246,0) 60%), #f5f8f8; }
+    #night { position: absolute; inset: 0; background: radial-gradient(900px 600px at 70% 30%, #1e4d69 0%, rgba(30,77,105,0) 70%), #0b1c27; opacity: 0; }
+    #stage { position: absolute; inset: 0; }
+    .window { position: absolute; left: 240px; top: 70px; width: 1440px; height: 944px; border-radius: 22px; background: #fff; overflow: hidden; box-shadow: 0 40px 90px rgba(13,40,52,.18), 0 8px 24px rgba(13,40,52,.08); border: 1px solid #e3ebe9; }
+    .bar { height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 18px; background: #f2f5f6; border-bottom: 1px solid #e3ebe9; }
+    .dot { width: 12px; height: 12px; border-radius: 6px; background: #dfe5e8; }
+    .url { margin-left: 16px; font-size: 15px; font-weight: 600; color: #647985; background: #fff; border-radius: 8px; padding: 5px 14px; }
+    .viewport { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+    #camera { position: absolute; inset: 0; }
+    #screen { width: 1440px; height: 900px; display: block; }
+    .phone { position: absolute; left: 1120px; top: 60px; padding: 16px; border-radius: 62px; background: #0b2232; box-shadow: 0 50px 90px rgba(0,0,0,.45); }
+    .phone .wrap { position: relative; width: 400px; height: 866px; border-radius: 50px; overflow: hidden; background: #fff; }
+    #phoneScreen { position: absolute; top: 0; left: 0; width: 400px; }
+    .notch { position: absolute; top: 12px; left: 145px; width: 110px; height: 30px; border-radius: 15px; background: #0b2232; }
+    .headline { position: absolute; left: 150px; top: 330px; width: 820px; color: #fff; font-size: 80px; font-weight: 800; line-height: 1.08; }
+    .sub { position: absolute; left: 150px; top: 570px; width: 760px; color: #a9c3ce; font-size: 34px; font-weight: 600; line-height: 1.4; }
+    .clock { position: absolute; left: 56px; top: 44px; display: flex; align-items: center; gap: 14px; padding: 14px 28px 14px 18px; border-radius: 999px; background: #fff; box-shadow: 0 14px 34px rgba(13,40,52,.16); }
+    .clock .t { font-size: 44px; font-weight: 800; color: #153b53; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+    .clock.dark { background: #153b53; } .clock.dark .t { color: #fff; }
+    .caption { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 18px 34px; border-radius: 999px; background: #153b53; color: #fff; font-size: 36px; font-weight: 800; white-space: nowrap; box-shadow: 0 18px 40px rgba(13,40,52,.25); }
+    #cursor { position: absolute; width: 40px; height: 40px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+    #tap { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,.55); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+    #ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 4px solid #38a69a; }
+    #wave { position: absolute; display: flex; align-items: center; gap: 7px; padding: 16px 26px; border-radius: 999px; background: #0e8a7a; box-shadow: 0 18px 40px rgba(14,138,122,.4); }
+    #wave i { display: block; width: 7px; border-radius: 4px; background: #fff; }
+    #wave span { color: #fff; font-size: 26px; font-weight: 800; margin-left: 10px; }
+    #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: linear-gradient(160deg, #153b53 0%, #0b6b5c 100%); opacity: 0; }
+    #end .brand { display: flex; align-items: center; gap: 24px; color: #fff; font-size: 96px; font-weight: 800; letter-spacing: 3px; }
+    #end .line { color: #e8f1f4; font-size: 46px; font-weight: 700; }
+    #end .cta { margin-top: 10px; padding: 20px 46px; border-radius: 999px; background: #fff; color: #0b6b5c; font-size: 38px; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div id="bg"></div><div id="night"></div>
+  <div id="stage">
+    <div id="desktop" class="window"><div class="bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url">app.mediva.rs</div></div>
+      <div class="viewport" id="viewport"><div id="camera"><img id="screen" alt=""></div></div></div>
+    <div id="phoneScene"><div class="headline">Pacijent zakazuje<br>dok vi spavate.</div><div class="sub">Forma „Zatražite termin“ na sajtu ordinacije, u bilo koje doba.</div>
+      <div class="phone"><div class="wrap"><img id="phoneScreen" alt=""><div class="notch"></div></div></div></div>
+    <div id="clock" class="clock"><svg width="40" height="40" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#38a69a" stroke-width="2.4"/><path d="M12 6.5 V12 L15.5 14" fill="none" stroke="#38a69a" stroke-width="2.4" stroke-linecap="round"/></svg><div class="t" id="clockText"></div></div>
+    <div id="caption" class="caption"></div>
+    <div id="wave"></div>
+    <div id="ripple"></div>
+    <svg id="cursor" viewBox="0 0 24 24"><path d="M3 2 L3 20 L8 15 L11.5 22 L14.5 20.5 L11 13.5 L18 13.5 Z" fill="#fff" stroke="#0b2232" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <div id="tap"></div>
+  </div>
+  <div id="end"><div class="brand"><svg width="110" height="110" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M8.5 22.5V10.5L16 17.5L23.5 10.5V22.5" fill="none" stroke="#153b53" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="10.5" r="2.1" fill="#38a69a"/><circle cx="23.5" cy="10.5" r="2.1" fill="#38a69a"/><circle cx="16" cy="17.5" r="2.1" fill="#5fc4b8"/></svg>Mediva</div>
+    <div class="line">Od prvog klika do kontrole.</div><div class="cta">Počnite besplatno · mediva.rs</div></div>
+  <script type="module">
+    import { SCENES, buildTimeline, storyFrame } from "./src/story-timeline.mjs";
+    const $ = (id) => document.getElementById(id);
+    const data = await (await fetch("captures/story-run/steps.json")).json();
+    const timeline = buildTimeline(data.steps, data.desktop.viewport);
+    const K = 1440 / data.desktop.viewport.width;
+    const PHONE_K = 400 / data.phone.viewport.width;
+    const cache = new Map();
+    async function show(img, file) {
+      const src = `captures/story-run/${file}`;
+      if (img.dataset.src === src) return;
+      if (!cache.has(src)) { const pre = new Image(); pre.src = src; cache.set(src, pre.decode().then(() => pre)); if (cache.size > 6) cache.delete(cache.keys().next().value); }
+      await cache.get(src);
+      img.src = src; img.dataset.src = src; await img.decode();
+    }
+    window.storyDuration = timeline.duration;
+    window.renderFrame = async (t) => {
+      const f = storyFrame(timeline, t);
+      const { step } = f.segment;
+      const meta = SCENES[step.scene];
+      const phone = step.device === "phone";
+      $("end").style.opacity = String(f.endCard);
+      $("stage").style.opacity = String(f.sceneOpacity);
+      $("night").style.opacity = meta.night ? String(f.endCard ? 1 - f.endCard : 1) : "0";
+      $("desktop").style.display = phone ? "none" : "block";
+      $("phoneScene").style.display = phone ? "block" : "none";
+      $("clock").className = meta.night ? "clock dark" : "clock";
+      $("clockText").textContent = step.clockOverride ?? meta.clock ?? data.steps.find((s) => s.clockOverride)?.clockOverride ?? "";
+      $("caption").style.display = phone ? "none" : "block";
+      $("caption").textContent = meta.caption;
+      let cx = null, cy = null;
+      if (phone) {
+        await show($("phoneScreen"), step.file);
+        if (f.cursor) { cx = 1136 + f.cursor.x * PHONE_K; cy = 76 + f.cursor.y * PHONE_K; }
+      } else {
+        await show($("screen"), step.file);
+        const cam = f.camera;
+        const fx = cam.x * K, fy = cam.y * K;
+        $("camera").style.transformOrigin = `${fx}px ${fy}px`;
+        $("camera").style.transform = `scale(${cam.s})`;
+        if (f.cursor) { cx = 240 + fx + (f.cursor.x * K - fx) * cam.s; cy = 70 + 44 + fy + (f.cursor.y * K - fy) * cam.s; }
+      }
+      const visible = cx !== null && cx > 240 && cx < 1680 && cy > 114 && cy < 1014;
+      $("cursor").style.display = visible && !phone ? "block" : "none";
+      $("tap").style.display = visible && phone ? "block" : "none";
+      if (visible) { $("cursor").style.left = `${cx - 6}px`; $("cursor").style.top = `${cy - 4}px`; $("tap").style.left = `${cx}px`; $("tap").style.top = `${cy}px`; }
+      if (phone && cx !== null) { $("tap").style.display = "block"; $("tap").style.left = `${cx}px`; $("tap").style.top = `${cy}px`; }
+      $("ripple").style.display = f.click > 0 && cx !== null ? "block" : "none";
+      if (f.click > 0 && cx !== null) { $("ripple").style.left = `${cx}px`; $("ripple").style.top = `${cy}px`; $("ripple").style.opacity = String(1 - f.click * 0.6); $("ripple").style.transform = `scale(${0.5 + f.click})`; }
+      const rec = step.overlay === "recording";
+      $("wave").style.display = rec ? "flex" : "none";
+      if (rec) {
+        const bars = Array.from({ length: 16 }, (_, i) => 14 + Math.abs(Math.sin(t * 7 + i * 0.9)) * 46);
+        $("wave").innerHTML = bars.map((h) => `<i style="height:${h.toFixed(1)}px"></i>`).join("") + "<span>Diktiranje…</span>";
+        $("wave").style.left = `${(cx ?? 900) + 40}px`; $("wave").style.top = `${(cy ?? 300) - 40}px`;
+      }
+    };
+    await document.fonts.ready;
+    await window.renderFrame(0);
+    window.storyReady = true;
+  </script>
+</body>
+</html>

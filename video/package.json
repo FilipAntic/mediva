@@ -14,7 +14,10 @@
     "test": "node --test",
     "check": "pnpm test",
     "hero": "node render-hero.mjs",
-    "hero:check": "node render-hero.mjs --check"
+    "hero:check": "node render-hero.mjs --check",
+    "story:record": "node story/record-story.mjs",
+    "story:check": "node render-story.mjs --check",
+    "story": "node render-story.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.2"
