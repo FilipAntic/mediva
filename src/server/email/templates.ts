@@ -82,6 +82,25 @@ export function inviteEmail(input: { kind: InviteKind; url: string; fullName?: s
   };
 }
 
+/**
+ * A visitor asked for an appointment on the clinic's website. Deliberately without the visitor's name or phone:
+ * those stay in the app, the e-mail only says that a request is waiting.
+ */
+export function siteRequestEmail(input: { clinicName: string; url: string }): EmailContent {
+  const heading = "Novi zahtev za termin sa sajta";
+  const paragraphs = [
+    `Pacijent je preko sajta ordinacije ${input.clinicName} zatražio termin.`,
+    "Ime i broj telefona su u Medivi. Pozovite pacijenta i dogovorite termin.",
+  ];
+  const footnote = "Ovaj mejl dobijaju vlasnik i recepcija ordinacije. Podaci pacijenta nisu u mejlu, nalaze se samo u Medivi.";
+  const button = { label: "Otvorite zahteve", url: input.url };
+  return {
+    subject: heading,
+    html: layout({ preheader: paragraphs[0], heading, paragraphs, button, footnote }),
+    text: plainText(heading, paragraphs, button.label, input.url, footnote),
+  };
+}
+
 export function passwordResetEmail(input: { url: string }): EmailContent {
   const heading = "Postavljanje nove lozinke";
   const paragraphs = ["Primili smo zahtev za novu lozinku za vaš Mediva nalog.", "Kliknite na dugme i izaberite novu lozinku."];

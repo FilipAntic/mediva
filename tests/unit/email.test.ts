@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inviteEmail, passwordResetEmail } from "@/server/email/templates";
+import { inviteEmail, passwordResetEmail, siteRequestEmail } from "@/server/email/templates";
 import { confirmLink, nextPathFrom } from "@/server/email/links";
 import { createResendMailer, DEFAULT_EMAIL_FROM, EmailSendError, mailerConfigFromEnv, RESEND_ENDPOINT } from "@/server/email/mailer";
 
@@ -27,6 +27,16 @@ describe("e-mail templates", () => {
     const mail = passwordResetEmail({ url: "https://app.mediva.rs/auth/confirm?token_hash=x&type=recovery" });
     expect(mail.subject).toBe("Mediva: postavljanje nove lozinke");
     expect(mail.text).toContain("Ako niste tražili novu lozinku");
+  });
+  it("tells the clinic a website request is waiting, links to the requests and names the clinic", () => {
+    const mail = siteRequestEmail({ clinicName: "Osmeh", url: "https://app.mediva.rs/settings/site" });
+    expect(mail.subject).toBe("Novi zahtev za termin sa sajta");
+    expect(mail.text).toContain("sajta ordinacije Osmeh");
+    expect(mail.html).toContain('href="https://app.mediva.rs/settings/site"');
+  });
+  it("escapes the clinic name in the website-request e-mail", () => {
+    const mail = siteRequestEmail({ clinicName: "<b>X</b>", url: "https://app.mediva.rs/settings/site" });
+    expect(mail.html).not.toContain("<b>X</b>");
   });
 });
 

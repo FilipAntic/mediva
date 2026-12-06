@@ -6,6 +6,8 @@ import {
   publishSite, saveSiteSettings, SITE_REQUEST_LIMITS,
 } from "@/server/services/site/site";
 import { createPatient } from "@/server/services/patients";
+import type { Mailer } from "@/server/email/mailer";
+import type { EmailContent } from "@/server/email/templates";
 import { createFreeClinic, createTestClinic, ctxFor, expectAppError, patientInput } from "../helpers";
 
 const settings = (over: Record<string, unknown> = {}) => ({
@@ -13,6 +15,25 @@ const settings = (over: Record<string, unknown> = {}) => ({
   showHours: "on", showServices: "on", showTeam: "on", showRequestButton: "on", ...over,
 });
 const refreshed: string[] = [];
+const fakeMailer = (behavior: "ok" | "fail" | "off" = "ok") => {
+  const sent: { to: string; content: EmailContent }[] = [];
+  const mailer: Mailer = {
+    isConfigured: () => behavior !== "off",
+    send: async (to, content) => {
+      if (behavior === "fail") throw new Error("smtp down");
+      sent.push({ to, content });
+    },
+  };
+  return { mailer, sent };
+};
+const publishedSite = async () => {
+  const C = await createTestClinic();
+  const s = settings();
+  await saveSiteSettings(C.owner, s);
+  await publishSite(C.owner, refresh);
+  return { C, slug: s.slug as string };
+};
+const emailOf = async (userId: string) => (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).email;
 const refresh = async (slug: string) => { refreshed.push(slug); };
 
 describe("clinic website — setup", () => {
@@ -125,6 +146,28 @@ describe("clinic website — appointment requests", () => {
     await expectAppError(markSiteRequestHandled(C.owner, id), "CONFLICT");
     const other = await createTestClinic();
     await expectAppError(markSiteRequestHandled(other.owner, id), "NOT_FOUND");
+  });
+
+  it("e-mails the owner and reception, not dentists, without the visitor's name or phone", async () => {
+    const { C, slug } = await publishedSite();
+    const { mailer, sent } = fakeMailer();
+    await createSiteRequest(slug, { name: "Petar Petrović", phone: "064 111 2233" }, { ipHash: null, mailer });
+    expect(sent.map((m) => m.to).sort()).toEqual([await emailOf(C.owner.userId), await emailOf(C.receptionist.userId)].sort());
+    expect(sent[0].content.subject).toBe("Novi zahtev za termin sa sajta");
+    expect(JSON.stringify(sent)).not.toMatch(/Petar|064 111 2233/);
+  });
+
+  it("keeps the request when the e-mail cannot be sent", async () => {
+    const { C, slug } = await publishedSite();
+    const { id } = await createSiteRequest(slug, { name: "Ana", phone: "064 222 3344" }, { ipHash: null, mailer: fakeMailer("fail").mailer });
+    expect(await prisma.siteRequest.count({ where: { id, tenantId: C.tenantId } })).toBe(1);
+  });
+
+  it("sends no e-mail when e-mail is not configured", async () => {
+    const { slug } = await publishedSite();
+    const { mailer, sent } = fakeMailer("off");
+    await createSiteRequest(slug, { name: "Ana", phone: "064 222 3344" }, { ipHash: null, mailer });
+    expect(sent).toHaveLength(0);
   });
 
   it("validates input, refuses when the button is off, and limits requests per visitor", async () => {

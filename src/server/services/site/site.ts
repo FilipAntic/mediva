@@ -8,6 +8,9 @@ import { siteRequestSchema, siteSettingsSchema, type WorkingHours } from "@/lib/
 import { moduleStates } from "../../modules";
 import { subscriptionEntitlements } from "../../plans";
 import { toPara } from "@/lib/money";
+import { env } from "../../env";
+import { createResendMailer, mailerConfigFromEnv, type Mailer } from "../../email/mailer";
+import { siteRequestEmail } from "../../email/templates";
 import { checkSiteSlugFormat, composePublicSite, displayCategoryName, suggestSiteSlug, UNCATEGORIZED, type PublicSite, type PublicSiteSource } from "./public-site";
 
 /**
@@ -210,8 +213,22 @@ export async function getSitePreview(ctx: TenantContext): Promise<PublicSite> {
   return composePublicSite(await loadPublicSource(ctx.tenantId, ctx.tenantName, everything));
 }
 
-/** "Zatražite termin": stores the request and notifies the owner and reception. Rate limited per visitor IP hash. */
-export async function createSiteRequest(slug: string, raw: unknown, visitor: { ipHash: string | null; now?: Date }) {
+/** Where the clinic sees and handles website requests. */
+const SITE_REQUESTS_PATH = "/settings/site";
+
+export interface SiteRequestOptions {
+  /** SHA-256 of the visitor IP (rate limiting); null when unknown. */
+  ipHash: string | null;
+  now?: Date;
+  /** Sends the "new request" e-mail; defaults to Resend from the environment (not configured = no e-mail). */
+  mailer?: Mailer;
+}
+
+/**
+ * "Zatražite termin": stores the request, notifies the owner and reception in the app and by e-mail.
+ * Rate limited per visitor IP hash. The e-mail carries no patient data and never fails the request.
+ */
+export async function createSiteRequest(slug: string, raw: unknown, visitor: SiteRequestOptions) {
   const site = await findLiveSite(slug);
   if (!site || !site.showRequestButton) throw notFound("Sajt nije pronađen.");
   const input = parseInput(siteRequestSchema, raw);
@@ -223,7 +240,7 @@ export async function createSiteRequest(slug: string, raw: unknown, visitor: { i
   const db = tenantDb(site.tenantId);
   const recipients = await db.membership.findMany({
     where: { status: "active", roles: { some: { role: { key: { in: ["owner", "receptionist"] } } } } },
-    select: { id: true },
+    select: { id: true, user: { select: { email: true } } },
   });
   const request = await db.$transaction(async (tx) => {
     const created = await tx.siteRequest.create({ data: { tenantId: site.tenantId, ...input, ipHash: visitor.ipHash } });
@@ -231,7 +248,7 @@ export async function createSiteRequest(slug: string, raw: unknown, visitor: { i
       await tx.notification.createMany({
         data: recipients.map((r) => ({
           tenantId: site.tenantId, recipientMembershipId: r.id, kind: "site.request",
-          title: "Novi zahtev za termin sa sajta", body: "Pozovite pacijenta i dogovorite termin.", link: "/settings/site",
+          title: "Novi zahtev za termin sa sajta", body: "Pozovite pacijenta i dogovorite termin.", link: SITE_REQUESTS_PATH,
         })),
       });
     }
@@ -239,5 +256,17 @@ export async function createSiteRequest(slug: string, raw: unknown, visitor: { i
   });
   // No personal data in the audit log.
   await auditSystem({ action: "site.request_received", tenantId: site.tenantId, entityType: "SiteRequest", entityId: request.id });
+  await emailSiteRequest(visitor.mailer ?? createResendMailer(mailerConfigFromEnv()), {
+    recipients: recipients.map((r) => r.user.email), clinicName: site.tenant.name, requestId: request.id,
+  });
   return { id: request.id };
+}
+
+/** Best effort: the request is already saved and shown in the app, so a failed e-mail is logged, not thrown. */
+async function emailSiteRequest(mailer: Mailer, input: { recipients: string[]; clinicName: string; requestId: string }) {
+  if (!mailer.isConfigured() || input.recipients.length === 0) return;
+  const content = siteRequestEmail({ clinicName: input.clinicName, url: `${env.appUrl}${SITE_REQUESTS_PATH}` });
+  const results = await Promise.allSettled(input.recipients.map((to) => mailer.send(to, content)));
+  const failed = results.filter((r) => r.status === "rejected").length;
+  if (failed > 0) console.error("[email] site request e-mail failed", { requestId: input.requestId, failed, total: results.length });
 }

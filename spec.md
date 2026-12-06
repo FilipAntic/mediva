@@ -4,7 +4,7 @@
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-06_
 
 ## 1. Product
 
@@ -177,7 +177,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 00. **Rebrand to Mediva (in progress, 2026-12-04).** Code and texts renamed. Still to do:
    - **The user:** rename the GitHub repo to `mediva`; point the `mediva.rs` nameservers to Vercel; add domains in Vercel (`mediva.rs` and `www` → website, `app.mediva.rs` → app, `*.mediva.rs` → website for clinic sites); create a Resend account, verify the domain and set `RESEND_API_KEY`; in Supabase set Site URL and redirects to `https://app.mediva.rs`; claim social handles.
-   - **Code, done 2026-12-04:** our own Serbian e-mails through Resend (`src/server/email/`): invitation (staff, clinic owner, self-registration) and password reset, with links to `/auth/confirm`; at most 3 reset e-mails per address per 15 minutes; without `RESEND_API_KEY`, Supabase's e-mails are used as before. Still to do in code: a notification e-mail for website requests, the production environment values for the domain, and the git remote after the GitHub rename.
+   - **Code, done 2026-12-04:** our own Serbian e-mails through Resend (`src/server/email/`): invitation (staff, clinic owner, self-registration) and password reset, with links to `/auth/confirm`; at most 3 reset e-mails per address per 15 minutes; without `RESEND_API_KEY`, Supabase's e-mails are used as before. Done 2026-12-06: a website request also e-mails the owner and reception (no patient data in the e-mail, link to the requests; best effort, never fails the request). Still to do in code: the production environment values for the domain, and the git remote after the GitHub rename.
    - **Known flaky test:** `subscriptions.test.ts` "patient limit" sometimes fails, because `free_limit_reached` is tracked fire-and-forget; it passes when rerun.
 0. **Instagram reel (parked by the user on 2026-12-01; brief kept).** 30–60 s vertical promo video for potential clients.
    - **Format:**
@@ -230,6 +230,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-06: **E-mail for website requests:** owner and reception get "Novi zahtev za termin sa sajta" (no patient name or phone; button to /settings/site). Sent after the request is saved; failures are logged, the request stays. Tests never send real e-mail (`RESEND_API_KEY` cleared in `tests/setup.ts`). Tests: 255.
 - 2026-12-05: Pricing page: removed the "Šta još nije konačno" note (payment method); app plan settings no longer say prices/VAT/payment are not final. Instagram `mediva_rs` live (Business, linked to the Facebook page); first 3 posts and the 10-slide feature carousel published, posts 3, 5, 6, 7 scheduled 7–10 Dec.
 - 2026-12-05: **Mailbox `office@mediva.rs` on Zoho Mail** (Forever Free, EU data centre; admin login is office@mediva.rs). Vercel DNS: Zoho verification TXT, MX `mx.zoho.eu`/`mx2`/`mx3` (10/20/50), root SPF `include:zohomail.eu`, DKIM `zmail._domainkey`. Resend sending (subdomain `send`, `resend._domainkey`) unchanged. Social: 30 posts for Instagram/Facebook drafted (`marketing/social/`, review page shared), outreach list of Belgrade clinics kept local only (`marketing/outreach/`, gitignored).
 - 2026-11-28: Phases 1–5 (foundation, dental MVP, AI dictation, follow-up, locations, business), platform admin.
