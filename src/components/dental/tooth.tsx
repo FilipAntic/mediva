@@ -59,6 +59,8 @@ export function ToothGlyph({ tooth, marks, selected }: { tooth: number; marks: T
         <rect x="14" y="14" width="18" height="18" fill={fill("center")} stroke={stroke} strokeWidth="1" />
       </g>
       {(has("crown") || has("bridge")) && <circle cx="23" cy="23" r="20" fill="none" stroke={CHART_COLORS.existing} strokeWidth="3" />}
+      {/* A bar across the full width: neighbouring abutments and pontics join into one line, so the bridge reads as one piece. */}
+      {has("bridge") && <line data-marker="bridge" x1="0" y1="2" x2="46" y2="2" stroke={CHART_COLORS.existing} strokeWidth="4" />}
       {has("root_canal") && <line x1="23" y1="6" x2="23" y2="40" stroke={CHART_COLORS.existing} strokeWidth="3" />}
       {has("implant") && <text x="23" y="29" textAnchor="middle" fontSize="16" fontWeight="700" fill={CHART_COLORS.existing}>I</text>}
       {missing && <path d="M6 6 L40 40 M40 6 L6 40" stroke="#64748b" strokeWidth="3" />}

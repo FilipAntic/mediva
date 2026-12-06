@@ -230,6 +230,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-06: Odontogram: a bridge now has its own marker (ring plus a bar across the top, so neighbouring abutments and pontics read as one piece); a crown stays a ring. Unit tests for the tooth glyph. Tests: 258.
 - 2026-12-06: **E-mail for website requests:** owner and reception get "Novi zahtev za termin sa sajta" (no patient name or phone; button to /settings/site). Sent after the request is saved; failures are logged, the request stays. Tests never send real e-mail (`RESEND_API_KEY` cleared in `tests/setup.ts`). Tests: 255.
 - 2026-12-05: Pricing page: removed the "Šta još nije konačno" note (payment method); app plan settings no longer say prices/VAT/payment are not final. Instagram `mediva_rs` live (Business, linked to the Facebook page); first 3 posts and the 10-slide feature carousel published, posts 3, 5, 6, 7 scheduled 7–10 Dec.
 - 2026-12-05: **Mailbox `office@mediva.rs` on Zoho Mail** (Forever Free, EU data centre; admin login is office@mediva.rs). Vercel DNS: Zoho verification TXT, MX `mx.zoho.eu`/`mx2`/`mx3` (10/20/50), root SPF `include:zohomail.eu`, DKIM `zmail._domainkey`. Resend sending (subdomain `send`, `resend._domainkey`) unchanged. Social: 30 posts for Instagram/Facebook drafted (`marketing/social/`, review page shared), outreach list of Belgrade clinics kept local only (`marketing/outreach/`, gitignored).
