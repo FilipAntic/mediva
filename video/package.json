@@ -12,7 +12,9 @@
     "render": "node render.mjs",
     "encode": "node encode.mjs",
     "test": "node --test",
-    "check": "pnpm test"
+    "check": "pnpm test",
+    "hero": "node render-hero.mjs",
+    "hero:check": "node render-hero.mjs --check"
   },
   "devDependencies": {
     "playwright": "1.65.2"

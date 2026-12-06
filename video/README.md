@@ -63,3 +63,17 @@ Full draft: `pnpm render && pnpm encode` (about 30 s).
 ```sh
 pnpm check
 ```
+
+## Website hero loop
+
+A 15 s, 1920×1080 loop for the website's first screen (no captions; the page has its own headline): week and
+day calendar, the chart with the odontogram, the AI dictation card, then the clinic site on a phone with a request
+notification, and back. Built from desktop screens of the local demo (1600×1000 at 2×) in `captures/hero/`.
+
+```sh
+pnpm hero:check   # five key moments → frames/hero-check/
+pnpm hero         # all 450 frames → out/hero-loop.mp4 (H.264, CRF 16) + out/hero-poster.png
+```
+
+Timing lives in `src/hero-timeline.mjs` (pure; the last frame equals the first so the loop has no jump), the layout
+in `hero.html`.

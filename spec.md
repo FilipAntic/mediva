@@ -230,6 +230,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-06: Website hero video: `video/` can render a 15 s 1920×1080 loop (`pnpm hero`, real screens from the local demo, no captions). Not yet placed on the website. Local demo dentist login has a local-only password in `.env.local` (`LOCAL_DEMO_DOCTOR_PASSWORD`) for captures.
 - 2026-12-06: Odontogram prosthetics (option A, no migration): new findings "Most – član" (pontic: faded tooth + bridge bar, no ring), "Totalna proteza" and "Parcijalna proteza" (faded tooth + P); "bridge" is now labelled "Most – nosač" (code unchanged). Material and shade go in the note. Option B (bridge/denture as one grouped record with material and shade fields) deferred until clinics ask. Tests: 261.
 - 2026-12-06: Odontogram: a bridge now has its own marker (ring plus a bar across the top, so neighbouring abutments and pontics read as one piece); a crown stays a ring. Unit tests for the tooth glyph. Tests: 258.
 - 2026-12-06: **E-mail for website requests:** owner and reception get "Novi zahtev za termin sa sajta" (no patient name or phone; button to /settings/site). Sent after the request is saved; failures are logged, the request stays. Tests never send real e-mail (`RESEND_API_KEY` cleared in `tests/setup.ts`). Tests: 255.

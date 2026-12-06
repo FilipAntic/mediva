@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <title>Mediva hero loop</title>
+  <style>
+    @font-face { font-family: Manrope; font-weight: 200 800; src: url("fonts/manrope-latin.woff2") format("woff2"); }
+    @font-face { font-family: Manrope; font-weight: 200 800; src: url("fonts/manrope-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+    body { font-family: Manrope, sans-serif; background: radial-gradient(1200px 700px at 15% 0%, #e3f3ef 0%, rgba(227,243,239,0) 60%), radial-gradient(900px 700px at 100% 100%, #e6eef6 0%, rgba(230,238,246,0) 60%), #f5f8f8; }
+    .window { position: absolute; left: 240px; top: 70px; width: 1440px; height: 944px; border-radius: 22px; background: #fff; overflow: hidden;
+      box-shadow: 0 40px 90px rgba(13, 40, 52, 0.18), 0 8px 24px rgba(13, 40, 52, 0.08); border: 1px solid #e3ebe9; }
+    .bar { height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 18px; background: #f2f5f6; border-bottom: 1px solid #e3ebe9; }
+    .dot { width: 12px; height: 12px; border-radius: 6px; background: #dfe5e8; }
+    .url { margin-left: 16px; font-size: 15px; font-weight: 600; color: #647985; background: #fff; border-radius: 8px; padding: 5px 14px; }
+    .viewport { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+    .camera { position: absolute; inset: 0; will-change: transform; }
+    .screen { position: absolute; inset: 0; width: 1440px; height: 900px; }
+    .card { position: absolute; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 30px 70px rgba(13, 40, 52, 0.22), 0 6px 18px rgba(13, 40, 52, 0.10); border: 1px solid #e3ebe9; }
+    .dictation { left: 1080px; top: 520px; width: 780px; }
+    .dictation img { display: block; width: 780px; }
+    .notification { left: 900px; top: 112px; width: 640px; border-radius: 16px; }
+    .notification img { display: block; width: 640px; }
+    .phone { position: absolute; left: 1520px; top: 150px; padding: 14px; border-radius: 56px; background: #0b2232; box-shadow: 0 40px 80px rgba(4, 18, 28, 0.35); }
+    .phone .screen-wrap { position: relative; width: 330px; height: 652px; border-radius: 44px; overflow: hidden; background: #3d4d57; }
+    .phone img { position: absolute; top: 34px; left: 0; width: 330px; }
+    .phone .notch { position: absolute; top: 10px; left: 115px; width: 100px; height: 26px; border-radius: 13px; background: #0b2232; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url">app.mediva.rs</div></div>
+    <div class="viewport"><div class="camera" id="camera">
+      <img class="screen" id="calendarDay" src="captures/hero/calendar-day.png" alt="">
+      <img class="screen" id="chart" src="captures/hero/chart.png" alt="">
+      <img class="screen" id="calendarWeek" src="captures/hero/calendar-week.png" alt="">
+    </div></div>
+  </div>
+  <div class="card dictation" id="dictation"><img src="captures/hero/dictation-card.png" alt=""></div>
+  <div class="phone" id="phone"><div class="screen-wrap"><img src="captures/hero/site-phone.png" alt=""><div class="notch"></div></div></div>
+  <div class="card notification" id="notification"><img src="captures/hero/notification.png" alt=""></div>
+  <script type="module">
+    import { heroState } from "./src/hero-timeline.mjs";
+    const $ = (id) => document.getElementById(id);
+    window.renderFrame = (timeS) => {
+      const { screens, camera, overlays } = heroState(timeS);
+      for (const [id, opacity] of Object.entries(screens)) $(id).style.opacity = String(opacity);
+      const cam = $("camera");
+      cam.style.transformOrigin = `${camera.focusX * 100}% ${camera.focusY * 100}%`;
+      cam.style.transform = `scale(${camera.scale})`;
+      const d = overlays.dictation;
+      $("dictation").style.opacity = String(d);
+      $("dictation").style.transform = `translateY(${(1 - d) * 50}px) scale(${0.96 + 0.04 * d})`;
+      const p = overlays.phone;
+      $("phone").style.opacity = String(p);
+      $("phone").style.transform = `translateX(${(1 - p) * 140}px)`;
+      const n = overlays.notification;
+      $("notification").style.opacity = String(n);
+      $("notification").style.transform = `translateY(${(n - 1) * 30}px)`;
+    };
+    window.heroReady = Promise.all([document.fonts.ready, ...[...document.images].map((img) => img.decode())]).then(() => window.renderFrame(0));
+  </script>
+</body>
+</html>
