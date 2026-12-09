@@ -10,6 +10,7 @@ import {
   patientCreateSchema,
   patientInputSchema,
   patientListQuerySchema,
+  quickPatientSchema,
 } from "@/lib/validation";
 import { buildSearchName, foldForSearch, phoneToDigits } from "@/lib/text";
 import { jmbgBirthDate } from "@/lib/jmbg";
@@ -204,6 +205,40 @@ export async function createPatient(ctx: TenantContext, raw: unknown) {
     if (isUniqueViolation(e, "nationalId")) throw validationError({ nationalId: "Pacijent sa ovim JMBG-om već postoji." });
     throw e;
   }
+}
+
+/** Same name, or the same phone number, as an existing (not archived) patient. */
+export async function findPossibleDuplicates(ctx: TenantContext, input: { firstName: string; lastName: string; phone: string | null }) {
+  assertPermission(ctx, "patients.read");
+  const digits = phoneToDigits(input.phone);
+  const or: Prisma.PatientWhereInput[] = [{ searchName: buildSearchName(input.firstName, input.lastName) }];
+  if (digits && digits.length >= 6) or.push({ phoneDigits: digits });
+  return tenantDb(ctx.tenantId).patient.findMany({
+    where: { archivedAt: null, OR: or },
+    select: { id: true, patientNumber: true, firstName: true, lastName: true, dateOfBirth: true, phone: true },
+    orderBy: { patientNumber: "asc" },
+    take: 5,
+  });
+}
+
+export type QuickAddResult =
+  | { outcome: "created"; patient: { id: string; patientNumber: number; firstName: string; lastName: string; phone: string | null } }
+  | { outcome: "possible_duplicates"; candidates: Awaited<ReturnType<typeof findPossibleDuplicates>> };
+
+/**
+ * Adds a patient with just a name and phone while booking an appointment. Possible duplicates are returned first
+ * so the front desk can pick the existing patient; adding anyway is an explicit choice (`ignoreDuplicates`).
+ * Same permission, plan limit and audit entry as the full patient form.
+ */
+export async function quickAddPatient(ctx: TenantContext, raw: unknown): Promise<QuickAddResult> {
+  assertPermission(ctx, "patients.write");
+  const { ignoreDuplicates, ...input } = parseInput(quickPatientSchema, raw);
+  if (!ignoreDuplicates) {
+    const candidates = await findPossibleDuplicates(ctx, input);
+    if (candidates.length) return { outcome: "possible_duplicates", candidates };
+  }
+  const patient = await createPatient(ctx, input);
+  return { outcome: "created", patient: { id: patient.id, patientNumber: patient.patientNumber, firstName: patient.firstName, lastName: patient.lastName, phone: patient.phone } };
 }
 
 export async function updatePatient(ctx: TenantContext, patientId: string, raw: unknown) {

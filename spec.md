@@ -81,6 +81,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
   - patients, calendar and appointments, visits, odontogram;
   - treatment plans, signed notes;
   - documents in a private bucket, uploaded with signed URLs and checked by magic bytes.
+  - **Quick add while booking:** in Novi termin, "Dodaj novog pacijenta" adds a patient with just name and phone (prefilled from the search) and selects them; same name or same phone shows "Možda je ovo već vaš pacijent" first. Same permission, plan limit and audit as the full form. Patients without a date of birth or phone show "Nepotpun karton" (list and record header, link "Dopuni podatke").
 - **Finance and business:**
   - patient finance;
   - expenses, reports, accountant export, fiscal receipt numbers.
@@ -230,6 +231,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-09: **Quick add of a patient while booking** (name + phone, duplicate check by name and phone, inline in the appointment form) and the **"Nepotpun karton"** badge (no date of birth or phone). Tests: 280.
 - 2026-12-09: **Resend an invitation:** "Pošalji pozivnicu ponovo" for invited clinic owners (platform → clinic page) and invited staff (Podešavanja → Tim → zaposleni). Sends a fresh link in our Serbian e-mail; if the person already opened an earlier link (address confirmed, no password yet), a set-password (recovery) link is sent instead (checked on local Supabase). Only for invited members, at most 3 per person per 15 minutes, audited (`staff.invite_resent`, `platform.owner_invite_resent`), never deletes the login on failure. Tests: 267.
 - 2026-12-06: Product video "Jedan pacijent, jedan dan" (~52 s, 1920×1080): `video/story/record-story.mjs` really performs the story in the local demo (site request, booking, chart, odontogram, dictation, plan, balance, follow-up) and `render-story.mjs` composes it with cursor, camera, clock and captions → `video/out/mediva-jedan-dan.mp4`. Local demo reception login also has a local-only password in `.env.local`.
 - 2026-12-06: Website hero video: `video/` can render a 15 s 1920×1080 loop (`pnpm hero`, real screens from the local demo, no captions). Not yet placed on the website. Local demo dentist login has a local-only password in `.env.local` (`LOCAL_DEMO_DOCTOR_PASSWORD`) for captures.

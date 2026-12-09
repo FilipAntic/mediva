@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { SubNav } from "@/components/shell/sub-nav";
 import { t } from "@/i18n";
 import { ageInYears, todayIn } from "@/lib/dates";
+import { BASIC_FIELD_LABELS, missingBasics } from "@/lib/quick-patient";
 import { StartVisitButton } from "./start-visit-button";
 import { startVisitAction } from "./visits/actions";
 
@@ -25,6 +26,8 @@ export default async function PatientLayout({ children, params }: LayoutProps<"/
   const { patient, medicalProfile } = await loadOrNotFound(getPatient(ctx, id));
   const today = todayIn(ctx.timezone);
   const base = `/patients/${id}`;
+  const missing = missingBasics(patient);
+  const missingText = missing.map((f) => BASIC_FIELD_LABELS[f]).join(", ");
 
   const tabs = [{ href: base, label: "Pregled", exact: true }];
   if (can(ctx, "clinical.read")) {
@@ -53,6 +56,14 @@ export default async function PatientLayout({ children, params }: LayoutProps<"/
           <span className="flex flex-wrap items-center gap-3">
             {patient.firstName} {patient.lastName}
             {patient.archivedAt && <Badge tone="neutral">Arhiviran</Badge>}
+            {!patient.archivedAt && missing.length > 0 && (
+              <span className="flex items-center gap-2 text-sm font-normal">
+                <Badge tone="amber" title={`Nedostaje: ${missingText}`}>Nepotpun karton</Badge>
+                {can(ctx, "patients.write") && (
+                  <Link href={`${base}/edit`} className="text-teal-700 hover:underline">Dopuni podatke ({missingText})</Link>
+                )}
+              </span>
+            )}
           </span>
         }
         description={[

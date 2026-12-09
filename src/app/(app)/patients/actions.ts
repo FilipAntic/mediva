@@ -7,6 +7,7 @@ import { formToObject, toActionError } from "@/server/action";
 import {
   createPatient,
   recordConsent,
+  quickAddPatient,
   searchPatients,
   setPatientArchived,
   updateMedicalProfile,
@@ -74,12 +75,33 @@ export async function searchPatientsAction(q: string) {
   try {
     const ctx = await getActionContext();
     const rows = await searchPatients(ctx, String(q ?? ""));
-    return rows.map((p) => ({
-      id: p.id,
-      label: `${p.firstName} ${p.lastName}`,
-      sub: [`br. ${p.patientNumber}`, p.dateOfBirth ? p.dateOfBirth.toISOString().slice(0, 4) : null, p.phone].filter(Boolean).join(" · "),
-    }));
+    return rows.map(toPatientOption);
   } catch {
     return [];
+  }
+}
+
+type PickerRow = { id: string; patientNumber: number; firstName: string; lastName: string; dateOfBirth?: Date | null; phone: string | null };
+const toPatientOption = (p: PickerRow) => ({
+  id: p.id,
+  label: `${p.firstName} ${p.lastName}`,
+  sub: [`br. ${p.patientNumber}`, p.dateOfBirth ? p.dateOfBirth.toISOString().slice(0, 4) : null, p.phone].filter(Boolean).join(" · "),
+});
+
+export type QuickAddState =
+  | { status: "created"; patient: ReturnType<typeof toPatientOption> }
+  | { status: "duplicates"; candidates: ReturnType<typeof toPatientOption>[] }
+  | ActionState;
+
+/** Quick add from the appointment form (name + phone); the full record is filled in later. */
+export async function quickAddPatientAction(input: { firstName: string; lastName: string; phone: string; ignoreDuplicates: boolean }): Promise<QuickAddState> {
+  try {
+    const ctx = await getActionContext();
+    const result = await quickAddPatient(ctx, input);
+    if (result.outcome === "possible_duplicates") return { status: "duplicates", candidates: result.candidates.map(toPatientOption) };
+    revalidatePath("/patients");
+    return { status: "created", patient: toPatientOption(result.patient) };
+  } catch (e) {
+    return toActionError(e);
   }
 }

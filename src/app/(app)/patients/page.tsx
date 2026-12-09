@@ -11,6 +11,8 @@ import { LinkButton } from "@/components/ui/button";
 import { inputBase } from "@/components/form";
 import { ageInYears, formatDate, formatDateTime, todayIn } from "@/lib/dates";
 import { getUsage } from "@/server/services/usage";
+import { Badge } from "@/components/ui/badge";
+import { missingBasics } from "@/lib/quick-patient";
 
 export const metadata: Metadata = { title: "Pacijenti" };
 
@@ -101,6 +103,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
                       <Link href={`/patients/${p.id}`} className="font-medium text-slate-900 group-hover:text-teal-700 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
                         {p.lastName} {p.firstName}
                       </Link>
+                      {missingBasics(p).length > 0 && <Badge tone="amber" className="ml-2">Nepotpun karton</Badge>}
                       {p.city && <span className="block text-xs text-slate-500">{p.city}</span>}
                     </td>
                     <td className="px-4 py-3 tabular-nums text-slate-600">

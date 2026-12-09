@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import Link from "next/link";
-import { Clock, Loader2, Search, X } from "lucide-react";
+import { Clock, Loader2, Search, UserPlus, X } from "lucide-react";
 import {
   ActionForm, CheckboxField, FieldShell, FormMessage, SelectField, SubmitButton, TextAreaField, inputBase, useFormCtx,
 } from "@/components/form";
@@ -13,6 +12,7 @@ import type { ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/utils";
 import { searchPatientsAction } from "../patients/actions";
 import { findSlotsAction } from "./actions";
+import { QuickAddPatient } from "./quick-add-patient";
 
 type Option = { id: string; name: string; active: boolean };
 export type PatientOption = { id: string; label: string; sub?: string };
@@ -49,8 +49,13 @@ function PatientPicker({ initial, locked }: { initial: PatientOption | null; loc
   const [q, setQ] = useState("");
   const [results, setResults] = useState<PatientOption[]>([]);
   const [open, setOpen] = useState(false);
+  const [quickAdd, setQuickAdd] = useState(false);
   const [pending, startTransition] = useTransition();
   const reqId = useRef(0);
+  const startQuickAdd = () => {
+    setQuickAdd(true);
+    setOpen(false);
+  };
 
   useEffect(() => {
     if (q.trim().length < 2) return;
@@ -79,6 +84,16 @@ function PatientPicker({ initial, locked }: { initial: PatientOption | null; loc
             </button>
           )}
         </div>
+      ) : quickAdd ? (
+        <QuickAddPatient
+          query={q}
+          onAdded={(p) => {
+            setSelected(p);
+            setQuickAdd(false);
+            setQ("");
+          }}
+          onCancel={() => setQuickAdd(false)}
+        />
       ) : (
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
@@ -103,11 +118,7 @@ function PatientPicker({ initial, locked }: { initial: PatientOption | null; loc
           {pending && <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-slate-400" aria-hidden />}
           {open && q.trim().length >= 2 && (
             <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
-              {results.length === 0 && !pending && (
-                <li className="px-3 py-2 text-sm text-slate-500">
-                  Nema rezultata. <Link href="/patients/new" className="text-teal-700 hover:underline">Novi pacijent</Link>
-                </li>
-              )}
+              {results.length === 0 && !pending && <li className="px-3 py-2 text-sm text-slate-500">Nema pacijenta sa tim podacima.</li>}
               {results.map((r) => (
                 <li key={r.id} role="option" aria-selected={false}>
                   <button
@@ -125,6 +136,18 @@ function PatientPicker({ initial, locked }: { initial: PatientOption | null; loc
                   </button>
                 </li>
               ))}
+              {!pending && (
+                <li className="border-t border-slate-100">
+                  <button
+                    type="button"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-teal-700 hover:bg-teal-50"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={startQuickAdd}
+                  >
+                    <UserPlus className="size-4" aria-hidden /> Dodaj novog pacijenta
+                  </button>
+                </li>
+              )}
             </ul>
           )}
         </div>

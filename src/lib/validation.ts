@@ -80,6 +80,15 @@ export const patientCreateSchema = patientInputSchema.extend({
 });
 export type PatientCreateInput = z.infer<typeof patientCreateSchema>;
 
+/** Quick add while booking: only the name and (optionally) a phone; the rest is filled in later. */
+export const quickPatientSchema = z.object({
+  firstName: reqText(80),
+  lastName: reqText(80),
+  phone: optPhone,
+  ignoreDuplicates: checkbox,
+});
+export type QuickPatientInput = z.infer<typeof quickPatientSchema>;
+
 export const medicalProfileSchema = z.object({
   allergies: optText(2000),
   chronicConditions: optText(2000),
