@@ -2,10 +2,11 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { env } from "../env";
 import type { IdentityAdmin } from "../services/staff";
+import type { InviteResender } from "../services/invitations";
 import { AppError } from "../errors";
 import { createResendMailer, mailerConfigFromEnv } from "../email/mailer";
 import { inviteEmail, passwordResetEmail } from "../email/templates";
-import { confirmLink, nextPathFrom } from "../email/links";
+import { confirmLink, nextPathFrom, type EmailLinkType } from "../email/links";
 
 const INVITE_FAILED = "Slanje pozivnice nije uspelo. Pokušajte ponovo ili proverite e-mail adresu.";
 const mailer = () => createResendMailer(mailerConfigFromEnv());
@@ -48,6 +49,46 @@ export const supabaseIdentityAdmin: IdentityAdmin = {
       throw new AppError("CONFLICT", INVITE_FAILED);
     }
     return { userId: data.user.id };
+  },
+};
+
+/**
+ * A new invitation link for a login that exists but was never activated. Never deletes the login (unlike a first
+ * invitation, whose cleanup on failure is safe because the login was just created). Someone who already opened an
+ * earlier link has a confirmed address, so an invite link is refused; a recovery link then leads to the same
+ * set-password page.
+ */
+export const supabaseInviteResender: InviteResender = {
+  async resendInvite(email, redirectTo, metadata) {
+    const sender = mailer();
+    const admin = adminClient().auth.admin;
+    if (!sender.isConfigured()) {
+      const { error } = await admin.inviteUserByEmail(email, { redirectTo, data: metadata });
+      if (error) {
+        console.error("[auth] repeat invite failed", { status: error.status, code: error.code });
+        throw new AppError("CONFLICT", INVITE_FAILED);
+      }
+      return;
+    }
+    let type: EmailLinkType = "invite";
+    const invite = await admin.generateLink({ type: "invite", email, options: { data: metadata, redirectTo } });
+    let tokenHash = invite.data?.properties?.hashed_token;
+    if (invite.error || !tokenHash) {
+      const recovery = await admin.generateLink({ type: "recovery", email, options: { redirectTo } });
+      tokenHash = recovery.data?.properties?.hashed_token;
+      type = "recovery";
+      if (recovery.error || !tokenHash) {
+        console.error("[auth] repeat invite link failed", { status: recovery.error?.status, code: recovery.error?.code });
+        throw new AppError("CONFLICT", INVITE_FAILED);
+      }
+    }
+    try {
+      const url = confirmLink(env.appUrl, tokenHash, type, nextPathFrom(redirectTo));
+      await sender.send(email, inviteEmail({ kind: "staff", url, fullName: metadata?.full_name ?? null }));
+    } catch (e) {
+      console.error("[email] repeat invite e-mail failed", { status: (e as { status?: number }).status ?? null });
+      throw new AppError("CONFLICT", INVITE_FAILED);
+    }
   },
 };
 

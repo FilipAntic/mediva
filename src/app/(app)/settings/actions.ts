@@ -5,8 +5,8 @@ import { revalidatePath } from "next/cache";
 import { getActionContext } from "@/server/auth/session";
 import { formToObject, toActionError } from "@/server/action";
 import { updateClinicSettings, saveAppointmentType, saveProvider, saveResource } from "@/server/services/settings";
-import { createRole, deleteRole, inviteStaff, setStaffStatus, updateRole, updateStaff } from "@/server/services/staff";
-import { supabaseIdentityAdmin } from "@/server/auth/supabase-admin";
+import { createRole, deleteRole, inviteStaff, resendStaffInvitation, setStaffStatus, updateRole, updateStaff } from "@/server/services/staff";
+import { supabaseIdentityAdmin, supabaseInviteResender } from "@/server/auth/supabase-admin";
 import { env } from "@/server/env";
 import type { ActionState } from "@/lib/action-state";
 import { saveProcedure } from "@/server/services/catalog";
@@ -111,6 +111,17 @@ export async function updateStaffAction(membershipId: string, _prev: ActionState
     return toActionError(e);
   }
   redirect("/settings/staff?saved=1");
+}
+
+export async function resendStaffInviteAction(membershipId: string, _prev: ActionState): Promise<ActionState> {
+  try {
+    const ctx = await getActionContext();
+    await resendStaffInvitation(ctx, membershipId, supabaseInviteResender, env.appUrl);
+    revalidatePath(`/settings/staff/${membershipId}`);
+    return { status: "success", message: "Nova pozivnica je poslata e-mailom." };
+  } catch (e) {
+    return toActionError(e);
+  }
 }
 
 export async function setStaffStatusAction(membershipId: string, status: "active" | "disabled", _prev: ActionState): Promise<ActionState> {

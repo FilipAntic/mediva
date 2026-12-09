@@ -10,7 +10,8 @@ import { NoPermission } from "@/components/ui/page";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/i18n";
 import { EditStaffForm, StatusToggle } from "../staff-forms";
-import { setStaffStatusAction, updateStaffAction } from "../../actions";
+import { resendStaffInviteAction, setStaffStatusAction, updateStaffAction } from "../../actions";
+import { ResendInviteButton } from "@/components/resend-invite-button";
 
 export const metadata: Metadata = { title: "Zaposleni" };
 
@@ -57,7 +58,12 @@ export default async function StaffMemberPage({ params }: PageProps<"/settings/s
         </Card>
       )}
       {m.status === "invited" && (
-        <p className="text-sm text-slate-500">Pozivnica je poslata. Nalog postaje aktivan kada zaposleni postavi lozinku.</p>
+        <Card>
+          <CardHeader title="Pozivnica" description="Pozivnica je poslata. Nalog postaje aktivan kada zaposleni postavi lozinku. Ako mejl nije stigao ili je link istekao, pošaljite novi." />
+          <CardBody>
+            <ResendInviteButton action={resendStaffInviteAction.bind(null, id)} />
+          </CardBody>
+        </Card>
       )}
     </div>
   );

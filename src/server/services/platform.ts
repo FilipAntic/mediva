@@ -5,6 +5,7 @@ import { AppError, conflict, forbidden, notFound } from "../errors";
 import { parseInput } from "../validate";
 import { createTenant } from "./tenants";
 import type { IdentityAdmin } from "./staff";
+import { sendPendingInvitation, type InviteResender } from "./invitations";
 import { MODULES, MODULE_KEYS, isModuleKey, moduleStates, type ModuleKey } from "../modules";
 import { onboardTenantSchema, tenantPlanSchema, tenantStatusSchema } from "@/lib/validation";
 import type { TenantContext } from "../auth/context";
@@ -86,7 +87,7 @@ export async function getTenantForPlatform(_p: PlatformContext, tenantId: string
   // Owners only (contact person for the clinic) — names/e-mails of staff, never patients.
   const owners = await prisma.membership.findMany({
     where: { tenantId, roles: { some: { role: { key: "owner" } } } },
-    select: { status: true, user: { select: { fullName: true, email: true, lastLoginAt: true } } },
+    select: { id: true, status: true, user: { select: { fullName: true, email: true, lastLoginAt: true } } },
   });
   const staff = await prisma.membership.groupBy({ by: ["status"], where: { tenantId }, _count: { _all: true } });
   const history = await prisma.auditLog.findMany({
@@ -161,6 +162,17 @@ export async function onboardTenant(p: PlatformContext, raw: unknown, idp: Ident
     metadata: { plan: input.plan, modules: available, ownerInvited: invited },
   });
   return { tenant, invited };
+}
+
+/** Sends a new invitation link to a clinic owner who has not set a password yet. */
+export async function resendOwnerInvitation(p: PlatformContext, tenantId: string, membershipId: string, sender: InviteResender, appUrl: string) {
+  const member = await prisma.membership.findFirst({
+    where: { id: membershipId, tenantId, roles: { some: { role: { key: "owner" } } } },
+    select: { id: true, tenantId: true, status: true, user: { select: { email: true, fullName: true } } },
+  });
+  if (!member) throw notFound("Vlasnik nije pronađen.");
+  await sendPendingInvitation(member, sender, appUrl);
+  await pAudit(p, { action: "platform.owner_invite_resent", tenantId, entityType: "Membership", entityId: member.id });
 }
 
 export async function setTenantStatus(p: PlatformContext, tenantId: string, raw: unknown) {

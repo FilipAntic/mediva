@@ -4,7 +4,8 @@ import { requirePlatformAdmin } from "@/server/auth/session";
 import { getTenantForPlatform } from "@/server/services/platform";
 import { MODULES, isModuleKey } from "@/server/modules";
 import { LIMIT_KEYS, LIMIT_LABELS, PLANS, type PlanKey } from "@/server/plans";
-import { setTenantPlanAction, setTenantStatusAction } from "../../actions";
+import { resendOwnerInviteAction, setTenantPlanAction, setTenantStatusAction } from "../../actions";
+import { ResendInviteButton } from "@/components/resend-invite-button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
@@ -124,6 +125,7 @@ export default async function PlatformTenantPage(props: PageProps<"/platform/ten
                     <span key={o.user.email} className="block">
                       {o.user.fullName} <span className="text-slate-500">({o.user.email})</span>
                       {o.status === "invited" && <Badge tone="amber" className="ml-1">Pozvan</Badge>}
+                      {o.status === "invited" && <ResendInviteButton action={resendOwnerInviteAction.bind(null, id, o.id)} />}
                       {o.status === "disabled" && <Badge tone="neutral" className="ml-1">Deaktiviran</Badge>}
                     </span>
                   )) : "—" },

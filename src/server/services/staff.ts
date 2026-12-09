@@ -7,6 +7,7 @@ import { AppError, conflict, forbidden, notFound, validationError } from "../err
 import { parseInput } from "../validate";
 import { inviteStaffSchema, roleSchema, updateStaffSchema } from "@/lib/validation";
 import { assertWithinLimit } from "./usage";
+import { sendPendingInvitation, type InviteResender } from "./invitations";
 
 /**
  * Identity provider operations needed by staff management. Implemented with the Supabase
@@ -100,6 +101,19 @@ export async function inviteStaff(ctx: TenantContext, raw: unknown, idp: Identit
     return m;
   });
   return { membership, invitationSent: isNewIdentity };
+}
+
+/** Sends a new invitation link to a staff member who has not set a password yet. */
+export async function resendStaffInvitation(ctx: TenantContext, membershipId: string, sender: InviteResender, appUrl: string) {
+  assertPermission(ctx, "staff.manage");
+  const db = tenantDb(ctx.tenantId);
+  const member = await db.membership.findUnique({
+    where: { id: membershipId },
+    select: { id: true, tenantId: true, status: true, user: { select: { email: true, fullName: true } } },
+  });
+  if (!member) throw notFound("Zaposleni nije pronađen.");
+  await sendPendingInvitation(member, sender, appUrl);
+  await audit(ctx, { action: "staff.invite_resent", entityType: "Membership", entityId: member.id });
 }
 
 export async function updateStaff(ctx: TenantContext, membershipId: string, raw: unknown) {

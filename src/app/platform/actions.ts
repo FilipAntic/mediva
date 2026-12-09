@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getPlatformActionContext } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/auth/supabase-server";
-import { supabaseIdentityAdmin } from "@/server/auth/supabase-admin";
+import { supabaseIdentityAdmin, supabaseInviteResender } from "@/server/auth/supabase-admin";
 import { toActionError, formToObject } from "@/server/action";
-import { onboardTenant, setTenantPlan, setUpgradeRequestStatus, setTenantStatus } from "@/server/services/platform";
+import { onboardTenant, resendOwnerInvitation, setTenantPlan, setUpgradeRequestStatus, setTenantStatus } from "@/server/services/platform";
 import { setLeadStatus } from "@/server/services/leads";
 import { auditSystem } from "@/server/audit";
 import { env } from "@/server/env";
@@ -23,6 +23,17 @@ export async function onboardTenantAction(_prev: ActionState, fd: FormData): Pro
   }
   revalidatePath("/platform");
   redirect(`/platform/tenants/${id}?created=1`);
+}
+
+export async function resendOwnerInviteAction(tenantId: string, membershipId: string, _prev: ActionState): Promise<ActionState> {
+  try {
+    const p = await getPlatformActionContext();
+    await resendOwnerInvitation(p, tenantId, membershipId, supabaseInviteResender, env.appUrl);
+    revalidatePath(`/platform/tenants/${tenantId}`);
+    return { status: "success", message: "Nova pozivnica je poslata vlasniku." };
+  } catch (e) {
+    return toActionError(e);
+  }
 }
 
 export async function setTenantStatusAction(tenantId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
