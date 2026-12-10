@@ -235,6 +235,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-11: **New article** `/sr/resursi/plan-terapije-za-pacijenta-sablon` ("Plan terapije za pacijenta: šta treba da sadrži (sa šablonom)"): what a patient-facing plan should contain, plus a copyable template; no clinical advice. Three meta descriptions shortened to at most 160 characters; new content test (unique slugs, related articles exist, meta length). Website tests: 46.
 - 2026-12-11: **SEO: company data for search engines.** The home page's Organization markup now has the Mediva logo (`/mediva-logo.png`), `sameAs` links to the LinkedIn, Instagram and Facebook profiles, the founder (Filip Antić, LinkedIn) and the contact e-mail when `NEXT_PUBLIC_CONTACT_EMAIL` is set. Goal: Google ties the profiles and the brand to mediva.rs (the query "mediva" ranked about 40th). Website tests: 42.
 - 2026-12-10: The patient version of a treatment plan (print / PDF) shows the clinic's logo next to its name when the clinic has uploaded one (same logo and members-only route as the menu).
 - 2026-12-10: **AI dictation feels faster:** dictation is now two steps (transcript shown first, then the note fields), and the audit log records how long each step took. Eval (100 dictations, same run): Haiku 5.5 at effort `medium` 100/100, median 4.7 s; at `low` 100/100, median 2.2 s (on one long real dictation: about 11 s → 8 s). Default effort is now `low`. Tests: 297.
