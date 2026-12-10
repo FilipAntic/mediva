@@ -6,6 +6,7 @@ import { getPlan } from "@/server/services/clinical/plans";
 import { getPatient } from "@/server/services/patients";
 import { loadOrNotFound, uuidParam } from "@/server/page-helpers";
 import { prisma } from "@/server/db/client";
+import { findClinicLogoId } from "@/server/services/site/site-photos";
 import { NoPermission } from "@/components/ui/page";
 import { PrintButton } from "@/components/print-button";
 import { formatDate, todayIn, formatIsoDate } from "@/lib/dates";
@@ -24,15 +25,24 @@ export default async function PlanPrintPage({ params }: PageProps<"/patients/[id
   const plan = await loadOrNotFound(getPlan(ctx, uuidParam(rawPlan)));
   if (plan.patientId !== id) notFound();
   const { patient } = await getPatient(ctx, id, { audit: false });
-  const tenant = await prisma.tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, include: { settings: true } });
+  const [tenant, clinicLogoId] = await Promise.all([
+    prisma.tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, include: { settings: true } }),
+    findClinicLogoId(ctx),
+  ]);
   const items = plan.items.filter((i) => i.status !== "cancelled");
 
   return (
     <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm print:border-0 print:p-0 print:shadow-none">
       <div className="mb-6 flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <p className="text-lg font-semibold">{tenant.name}</p>
-          <p className="text-sm text-slate-500">{[tenant.settings?.address, tenant.settings?.phone, tenant.settings?.email].filter(Boolean).join(" · ")}</p>
+        <div className="flex items-center gap-4">
+          {clinicLogoId && (
+            // eslint-disable-next-line @next/next/no-img-element -- private, session-checked route; next/image would proxy it
+            <img src={`/clinic-logo/${clinicLogoId}`} alt={`Logo: ${tenant.name}`} className="max-h-14 max-w-40 object-contain" />
+          )}
+          <div>
+            <p className="text-lg font-semibold">{tenant.name}</p>
+            <p className="text-sm text-slate-500">{[tenant.settings?.address, tenant.settings?.phone, tenant.settings?.email].filter(Boolean).join(" · ")}</p>
+          </div>
         </div>
         <PrintButton />
       </div>
