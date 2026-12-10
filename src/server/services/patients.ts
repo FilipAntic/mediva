@@ -142,7 +142,7 @@ export async function getPatient(ctx: TenantContext, patientId: string, opts: { 
 async function nextPatientNumber(tx: TenantTx, tenantId: string): Promise<number> {
   // Atomic increment (raw SQL is not tenant-scoped automatically: tenantId passed explicitly).
   const rows = await tx.$queryRaw<{ value: number }[]>`
-    INSERT INTO "TenantCounter" ("tenantId", "key", "value") VALUES (${tenantId}::uuid, 'patient_number', 1)
+    INSERT INTO app."TenantCounter" ("tenantId", "key", "value") VALUES (${tenantId}::uuid, 'patient_number', 1)
     ON CONFLICT ("tenantId", "key") DO UPDATE SET "value" = "TenantCounter"."value" + 1
     RETURNING "value"`;
   return rows[0].value;

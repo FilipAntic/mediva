@@ -36,6 +36,7 @@ The app covers:
 - **Repo:** git@github.com:FilipAntic/mediva.git, branch `main`.
 - **Local Supabase** uses ports 553xx (mail UI at 55324).
 - **Authorization** is checked on the server. Every tenant table is accessed through `tenantDb(tenantId)`, which uses the `TENANT_MODELS` guard.
+- **Hand-written SQL** (`$queryRaw`/`$executeRaw`) names the schema itself (`app."Table"`): the production connection pooler does not guarantee the `?schema=app` search_path. A unit test (`tests/unit/raw-sql-schema.test.ts`) rejects unqualified tables.
 - **RLS:** every migration ends with the RLS-hardening block.
 - **Audit log** is append-only. A database trigger blocks DELETE.
 
@@ -232,6 +233,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-10: **Fix (production):** the home page (dashboard counts) and adding a patient (patient number) failed with `relation "Appointment"/"TenantCounter" does not exist` because hand-written SQL relied on the pooler's search_path; all raw SQL now names the `app` schema. Tests: 284.
 - 2026-12-10: **Branding in the app:** Mediva mark in the menu, sign-in pages, platform, browser and home-screen icons (Next default favicon removed); the clinic's logo in the menu (members only). Tests: 283.
 - 2026-12-09: **Quick add of a patient while booking** (name + phone, duplicate check by name and phone, inline in the appointment form) and the **"Nepotpun karton"** badge (no date of birth or phone). Tests: 280.
 - 2026-12-09: **Resend an invitation:** "Pošalji pozivnicu ponovo" for invited clinic owners (platform → clinic page) and invited staff (Podešavanja → Tim → zaposleni). Sends a fresh link in our Serbian e-mail; if the person already opened an earlier link (address confirmed, no password yet), a set-password (recovery) link is sent instead (checked on local Supabase). Only for invited members, at most 3 per person per 15 minutes, audited (`staff.invite_resent`, `platform.owner_invite_resent`), never deletes the login on failure. Tests: 267.

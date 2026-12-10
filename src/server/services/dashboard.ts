@@ -42,7 +42,7 @@ export async function getDashboard(ctx: TenantContext, now = new Date()) {
           count(*) FILTER (WHERE "startsAt" >= ${week.start} AND "startsAt" < ${week.end} AND "status"::text NOT IN ('cancelled', 'no_show')) AS week,
           count(*) FILTER (WHERE "startsAt" >= ${last30.start} AND "startsAt" < ${last30.end} AND "status"::text = 'no_show') AS no_show,
           count(*) FILTER (WHERE "startsAt" >= ${last30.start} AND "startsAt" < ${last30.end} AND "status"::text = 'cancelled') AS cancelled
-        FROM "Appointment"
+        FROM app."Appointment"
         WHERE "tenantId" = ${ctx.tenantId}::uuid AND "startsAt" >= ${from} AND "startsAt" < ${to}`,
     ]);
     const weekCount = Number(counts.week);
@@ -89,7 +89,7 @@ export async function getDashboard(ctx: TenantContext, now = new Date()) {
       SELECT
         count(*) FILTER (WHERE "createdAt" >= ${monthStart} AND "createdAt" < ${monthEnd}) AS new_patients,
         count(*) FILTER (WHERE "archivedAt" IS NULL) AS active
-      FROM "Patient" WHERE "tenantId" = ${ctx.tenantId}::uuid`;
+      FROM app."Patient" WHERE "tenantId" = ${ctx.tenantId}::uuid`;
     const newPatients = Number(p.new_patients);
     const totalPatients = Number(p.active);
     metrics.push(
