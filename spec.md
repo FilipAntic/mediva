@@ -92,7 +92,9 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 - **AI dictation:**
   - Serbian dictation becomes a draft clinical note.
   - Enable it under Podešavanja → Ordinacija.
-  - Note writer: **Claude Haiku 5.5** by default (`src/server/ai/extraction-model.ts`; override with `CLAUDE_EXTRACTION_MODEL`). Eval: `scripts/ai-eval` (100 synthetic Serbian dictations, 100/100). About $0.00075 per note; speech-to-text (ElevenLabs Scribe) about $0.0037 per minute.
+  - Note writer: **Claude Haiku 5.5** by default (`src/server/ai/extraction-model.ts`; override with `CLAUDE_EXTRACTION_MODEL`), effort `low` by default (override with `CLAUDE_EXTRACTION_EFFORT`). Eval: `scripts/ai-eval` (100 synthetic Serbian dictations, 100/100). About $0.00075 per note; speech-to-text (ElevenLabs Scribe) about $0.0037 per minute.
+  - Two steps: the transcript is shown as soon as speech-to-text finishes ("AI popunjava polja beleške…"), then the note fields fill in. Each step's duration is in the audit log (`durationMs` on `ai.transcribed`, `ai.extracted`, `ai.extraction_failed`, `ai.transcription_failed`), never the text.
+  - Every AI field needs a quote from the dictation, or it is dropped. The quote's words must match consecutive dictated words; word endings may differ (Serbian cases, e.g. "bol" ↔ "bola"), but numbers and short words must match exactly. The dictation's own words are kept as the quote (`src/lib/ai/evidence.ts`).
 - **Freemium:**
   - plans, quotas, upgrade flow, funnel events.
 - **Performance:**
@@ -233,6 +235,8 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-10: **AI dictation feels faster:** dictation is now two steps (transcript shown first, then the note fields), and the audit log records how long each step took. Eval (100 dictations, same run): Haiku 5.5 at effort `medium` 100/100, median 4.7 s; at `low` 100/100, median 2.2 s (on one long real dictation: about 11 s → 8 s). Default effort is now `low`. Tests: 297.
+- 2026-12-10: **Fix (AI dictation):** "Razlog dolaska" was dropped when the AI changed a word ending in its quote ("bol" for dictated "bola"). Quote matching now accepts different Serbian word endings (numbers and short words still exact) and keeps the dictation's own words; the prompt also asks for exact endings. Tests: 294.
 - 2026-12-10: **Fix (production):** the home page (dashboard counts) and adding a patient (patient number) failed with `relation "Appointment"/"TenantCounter" does not exist` because hand-written SQL relied on the pooler's search_path; all raw SQL now names the `app` schema. Tests: 284.
 - 2026-12-10: **Branding in the app:** Mediva mark in the menu, sign-in pages, platform, browser and home-screen icons (Next default favicon removed); the clinic's logo in the menu (members only). Tests: 283.
 - 2026-12-09: **Quick add of a patient while booking** (name + phone, duplicate check by name and phone, inline in the appointment form) and the **"Nepotpun karton"** badge (no date of birth or phone). Tests: 280.

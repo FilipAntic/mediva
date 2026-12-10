@@ -65,6 +65,15 @@ describe("validateExtraction (anti-hallucination)", () => {
     expect(v.fields.findings).toBeUndefined();
     expect(v.warnings).toHaveLength(2);
   });
+  it("keeps a value whose evidence changed a word ending and stores the transcript's own words as evidence", () => {
+    const t = "Pacijent se javlja zbog bola u donjoj vilici koji traje oko 5 dana.";
+    const v = validateExtraction(base({
+      chiefComplaint: { value: "Bol u donjoj vilici, oko 5 dana.", evidence: "bol u donjoj vilici koji traje oko 5 dana", uncertain: false },
+    }), t, "2026-11-28");
+    expect(v.fields.chiefComplaint?.value).toBe("Bol u donjoj vilici, oko 5 dana.");
+    expect(v.fields.chiefComplaint?.evidence).toBe("bola u donjoj vilici koji traje oko 5 dana");
+    expect(v.warnings).toEqual([]);
+  });
   it("matches evidence on whole words only", () => {
     const v = validateExtraction(base({ findings: { value: "x", evidence: "anala, isp", uncertain: false } }), T, "2026-11-28");
     expect(v.fields.findings).toBeUndefined();

@@ -25,14 +25,20 @@ export function detectAudioMime(b: Uint8Array): string | null {
   return null;
 }
 
-export interface DictationResult {
+export interface DictationTranscript {
   transcriptionId: string;
-  extractionId: string | null;
   transcript: string;
   normalizedTranscript: string;
+}
+
+export interface DictationDraft {
+  extractionId: string | null;
   draft: ValidatedExtraction | null;
   error: string | null;
 }
+
+/** Current time in milliseconds; injected so tests control the measured step durations. */
+type ClockMs = () => number;
 
 const PROVIDER_MESSAGES: Record<string, string> = {
   not_configured: "AI diktiranje nije podešeno na serveru.",
@@ -42,48 +48,56 @@ const PROVIDER_MESSAGES: Record<string, string> = {
   refusal: "AI servis je odbio obradu ovog diktata.",
 };
 
-/**
- * Dictation → transcript → structured DRAFT. Never writes to the clinical note itself:
- * the dentist reviews the draft in the editor, saves it, and signs.
- * Audio is processed in memory only and never stored by Mediva.
- */
-export async function dictateNote(
-  ctx: TenantContext,
-  visitId: string,
-  audio: { bytes: Uint8Array; mimeType: string },
-  deps: { stt: SpeechToTextProvider; extractor: ClinicalExtractionProvider },
-): Promise<DictationResult> {
+async function assertDictationAllowed(ctx: TenantContext): Promise<void> {
   assertPermission(ctx, "clinical.write");
   if (ctx.lockedModules.has("ai_dictation")) throw planFeatureLocked("ai_dictation", ctx.plan);
   if (!hasModule(ctx, "ai_dictation")) throw new AppError("FORBIDDEN", "AI diktiranje nije uključeno u paket ove ordinacije.");
-  // Monthly allowance: blocks a new dictation once the month's minutes are used (one recording may run over).
-  await assertWithinLimit(prisma, ctx, "aiMinutesPerMonth", 0.01);
-  const db = tenantDb(ctx.tenantId);
-  const settings = await db.tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { aiDictationEnabled: true } });
+  const settings = await tenantDb(ctx.tenantId).tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { aiDictationEnabled: true } });
   if (!settings?.aiDictationEnabled) throw new AppError("FORBIDDEN", "AI diktiranje nije uključeno za ovu ordinaciju.");
+}
 
-  const visit = await db.visit.findUnique({ where: { id: visitId } });
+async function getOpenVisit(ctx: TenantContext, visitId: string) {
+  const visit = await tenantDb(ctx.tenantId).visit.findUnique({ where: { id: visitId } });
   if (!visit) throw notFound("Poseta nije pronađena.");
   if (visit.status !== "open") throw conflict("Poseta je zatvorena.");
+  return visit;
+}
+
+/**
+ * Step 1 of dictation: audio → saved transcript. Returned as soon as it exists, so the dentist can read it
+ * while step 2 (extractDictation) fills the note fields.
+ * Audio is processed in memory only and never stored by Mediva.
+ */
+export async function transcribeDictation(
+  ctx: TenantContext,
+  visitId: string,
+  audio: { bytes: Uint8Array; mimeType: string },
+  deps: { stt: SpeechToTextProvider; nowMs?: ClockMs },
+): Promise<DictationTranscript> {
+  const nowMs = deps.nowMs ?? Date.now;
+  await assertDictationAllowed(ctx);
+  await assertWithinLimit(prisma, ctx, "aiMinutesPerMonth", 0.01);
+  const visit = await getOpenVisit(ctx, visitId);
 
   if (audio.bytes.byteLength < 1000) throw new AppError("VALIDATION", "Snimak je prekratak.");
   const mime = detectAudioMime(audio.bytes.subarray(0, 16));
   if (!mime) throw new AppError("VALIDATION", "Nepodržan format snimka (podržano: WebM, OGG, M4A/MP4, WAV, MP3, FLAC).");
   if (audio.bytes.byteLength > DICTATION_MAX_BYTES) throw new AppError("VALIDATION", "Snimak je predugačak (najviše oko 4 minuta).");
 
-  // 1) Transcription
+  const startedAtMs = nowMs();
   let tr;
   try {
     tr = await deps.stt.transcribe(audio.bytes, mime);
   } catch (e) {
     const code = e instanceof AIProviderError ? e.code : "unknown";
-    await audit(ctx, { action: "ai.transcription_failed", entityType: "Visit", entityId: visitId, metadata: { provider: deps.stt.name, code } });
+    await audit(ctx, { action: "ai.transcription_failed", entityType: "Visit", entityId: visitId, metadata: { provider: deps.stt.name, code, durationMs: nowMs() - startedAtMs } });
     throw new AppError("CONFLICT", PROVIDER_MESSAGES[code] ?? "Transkripcija nije uspela. Pokušajte ponovo.");
   }
+  const durationMs = nowMs() - startedAtMs;
   if (!tr.text) throw new AppError("VALIDATION", "Govor nije prepoznat. Pokušajte ponovo, bliže mikrofonu.");
 
   const normalized = normalizeTranscript(tr.text);
-  const transcription = await db.$transaction(async (tx) => {
+  const transcription = await tenantDb(ctx.tenantId).$transaction(async (tx) => {
     const t = await tx.aITranscription.create({
       data: {
         tenantId: ctx.tenantId, patientId: visit.patientId, visitId, provider: deps.stt.name, model: tr.model, status: "completed",
@@ -91,19 +105,40 @@ export async function dictateNote(
       },
     });
     // Audit: metadata only — never the transcript text.
-    await audit(ctx, { action: "ai.transcribed", entityType: "Visit", entityId: visitId, metadata: { transcriptionId: t.id, provider: deps.stt.name, model: tr.model, durationSec: tr.durationSec } }, tx);
+    await audit(ctx, { action: "ai.transcribed", entityType: "Visit", entityId: visitId, metadata: { transcriptionId: t.id, provider: deps.stt.name, model: tr.model, durationSec: tr.durationSec, durationMs } }, tx);
     return t;
   });
+  return { transcriptionId: transcription.id, transcript: tr.text, normalizedTranscript: normalized };
+}
 
-  // 2) Extraction (a failure keeps the transcript usable)
+/**
+ * Step 2 of dictation: saved transcript → validated DRAFT. Never writes to the clinical note itself:
+ * the dentist reviews the draft in the editor, saves it, and signs. A failure keeps the transcript usable.
+ */
+export async function extractDictation(
+  ctx: TenantContext,
+  transcriptionId: string,
+  deps: { extractor: ClinicalExtractionProvider; nowMs?: ClockMs },
+): Promise<DictationDraft> {
+  const nowMs = deps.nowMs ?? Date.now;
+  await assertDictationAllowed(ctx);
+  const db = tenantDb(ctx.tenantId);
+  const transcription = await db.aITranscription.findUnique({ where: { id: transcriptionId } });
+  if (!transcription) throw notFound("Transkript nije pronađen.");
+  const visitId = transcription.visitId;
+  const visit = await getOpenVisit(ctx, visitId);
+  const normalized = transcription.normalizedTranscript;
   const visitDate = utcToZoned(visit.startedAt, ctx.timezone).date;
+
+  const startedAtMs = nowMs();
   try {
     const ex = await deps.extractor.extract(normalized);
+    const durationMs = nowMs() - startedAtMs;
     const validated = validateExtraction(ex.output, normalized, visitDate);
     const extraction = await db.$transaction(async (tx) => {
       const x = await tx.aIExtraction.create({
         data: {
-          tenantId: ctx.tenantId, transcriptionId: transcription.id, provider: deps.extractor.name, model: ex.model, status: "completed",
+          tenantId: ctx.tenantId, transcriptionId, provider: deps.extractor.name, model: ex.model, status: "completed",
           output: JSON.parse(JSON.stringify(validated)), warnings: validated.warnings, inputTokens: ex.inputTokens, outputTokens: ex.outputTokens,
           createdById: ctx.userId,
         },
@@ -112,23 +147,21 @@ export async function dictateNote(
         action: "ai.extracted",
         entityType: "Visit",
         entityId: visitId,
-        metadata: { extractionId: x.id, provider: deps.extractor.name, model: ex.model, fields: Object.keys(validated.fields), warnings: validated.warnings.length },
+        metadata: { extractionId: x.id, provider: deps.extractor.name, model: ex.model, fields: Object.keys(validated.fields), warnings: validated.warnings.length, durationMs },
       }, tx);
       return x;
     });
-    return { transcriptionId: transcription.id, extractionId: extraction.id, transcript: tr.text, normalizedTranscript: normalized, draft: validated, error: null };
+    return { extractionId: extraction.id, draft: validated, error: null };
   } catch (e) {
+    const durationMs = nowMs() - startedAtMs;
     const code = e instanceof AIProviderError ? e.code : "unknown";
     await db.$transaction(async (tx) => {
       await tx.aIExtraction.create({
-        data: { tenantId: ctx.tenantId, transcriptionId: transcription.id, provider: deps.extractor.name, model: "-", status: "failed", errorCode: code, createdById: ctx.userId },
+        data: { tenantId: ctx.tenantId, transcriptionId, provider: deps.extractor.name, model: "-", status: "failed", errorCode: code, createdById: ctx.userId },
       });
-      await audit(ctx, { action: "ai.extraction_failed", entityType: "Visit", entityId: visitId, metadata: { transcriptionId: transcription.id, code } }, tx);
+      await audit(ctx, { action: "ai.extraction_failed", entityType: "Visit", entityId: visitId, metadata: { transcriptionId, code, durationMs } }, tx);
     });
-    return {
-      transcriptionId: transcription.id, extractionId: null, transcript: tr.text, normalizedTranscript: normalized, draft: null,
-      error: `${PROVIDER_MESSAGES[code] ?? "AI obrada nije uspela."} Transkript je sačuvan — možete ga koristiti ručno.`,
-    };
+    return { extractionId: null, draft: null, error: `${PROVIDER_MESSAGES[code] ?? "AI obrada nije uspela."} Transkript je sačuvan — možete ga koristiti ručno.` };
   }
 }
 

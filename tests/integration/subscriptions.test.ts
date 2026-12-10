@@ -8,13 +8,13 @@ import { recordPayment } from "@/server/services/finance";
 import { saveLocation } from "@/server/services/locations";
 import { saveProvider } from "@/server/services/settings";
 import { inviteStaff } from "@/server/services/staff";
-import { dictateNote } from "@/server/services/clinical/dictation";
+import { transcribeDictation } from "@/server/services/clinical/dictation";
 import { getUsage } from "@/server/services/usage";
 import { getPlanOverview, requestUpgrade } from "@/server/services/subscription";
 import { registerClinic, saveOnboardingSetup, startSignup } from "@/server/services/signup";
 import { listUpgradeRequests, platformContextFor, setTenantPlan } from "@/server/services/platform";
 import { PLANS, effectivePlan, entitlementsFor } from "@/server/plans";
-import { fakeExtractor, fakeStt } from "@/server/ai/fake-providers";
+import { fakeStt } from "@/server/ai/fake-providers";
 import type { IdentityAdmin } from "@/server/services/staff";
 import type { TenantContext } from "@/server/auth/context";
 import { createFreeClinic, createTestClinic, createUser, ctxFor, expectAppError, patientInput } from "../helpers";
@@ -102,7 +102,7 @@ describe("Free plan", () => {
     let sttCalled = false;
     const stt = { ...fakeStt(), async transcribe(...a: Parameters<ReturnType<typeof fakeStt>["transcribe"]>) { sttCalled = true; return fakeStt().transcribe(...a); } };
     const err = await expectAppError(
-      dictateNote(F.owner, visit.id, { bytes: new Uint8Array(2000), mimeType: "audio/webm" }, { stt, extractor: fakeExtractor() }),
+      transcribeDictation(F.owner, visit.id, { bytes: new Uint8Array(2000), mimeType: "audio/webm" }, { stt }),
       "PLAN_LIMIT",
     );
     expect(err.details).toMatchObject({ feature: "ai_dictation" });

@@ -8,14 +8,14 @@ import { AIProviderError, extractionOutputSchema, type ClinicalExtractionProvide
  * Clinical extraction with Claude (structured outputs). Config (env):
  *  ANTHROPIC_API_KEY                required
  *  CLAUDE_EXTRACTION_MODEL          default "claude-haiku-5-5" (see extraction-model.ts)
- *  CLAUDE_EXTRACTION_EFFORT         default "medium" (low | medium | high)
+ *  CLAUDE_EXTRACTION_EFFORT         default "low" (low | medium | high); eval 2026-12-10: same accuracy as medium, about 2x faster
  * Server-side refusal fallbacks are enabled ("default" routing) on models that support them.
  */
 export const EXTRACTION_SYSTEM_PROMPT = `You are a clinical scribe for a dental practice in Serbia. You receive the transcript of a dentist's spoken dictation (Serbian, already normalized: numbers are digits, Latin script). Fill the structured note fields.
 
 Strict rules:
 - Use ONLY information explicitly stated in the transcript. Never add findings, diagnoses, materials, medications, tooth numbers, surfaces or instructions that were not said.
-- For every non-null value, "evidence" must be words copied EXACTLY from the transcript (a contiguous phrase, same spelling) that support it. If you cannot quote supporting words, the value must be null.
+- For every non-null value, "evidence" must be words copied EXACTLY from the transcript (a contiguous phrase, same spelling) that support it. Copy it character by character: keep every word ending exactly as in the transcript (if the transcript says "zbog bola u donjoj vilici", quote "bola", not "bol"); do not fix grammar, shorten words or skip words inside the quote. If you cannot quote supporting words, the value must be null.
 - If a field was not dictated, its value is null. Empty is better than a guess.
 - If the speech is unclear, ambiguous or possibly mis-transcribed, still fill the value but set "uncertain": true.
 - diagnosisText: only a diagnosis the dentist actually stated. Do not turn findings or suspicions into a definitive diagnosis.
@@ -34,7 +34,7 @@ export function claudeExtractor(client?: Anthropic): ClinicalExtractionProvider 
   if (!client && !process.env.ANTHROPIC_API_KEY) throw new AIProviderError("not_configured", "ANTHROPIC_API_KEY is not set");
   const anthropic = client ?? new Anthropic({ timeout: 90_000, maxRetries: 2 });
   const model = extractionModel(process.env.CLAUDE_EXTRACTION_MODEL);
-  const effort = (process.env.CLAUDE_EXTRACTION_EFFORT || "medium") as "low" | "medium" | "high";
+  const effort = (process.env.CLAUDE_EXTRACTION_EFFORT || "low") as "low" | "medium" | "high";
 
   return {
     name: "anthropic",

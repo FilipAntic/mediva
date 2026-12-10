@@ -6,12 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import type { ActionState } from "@/lib/action-state";
 import { NoteEditor, type AiFieldMeta, type NoteValues } from "./visit-forms";
-import { dictateAction, type DictationActionResult } from "../dictation-actions";
+import { extractAction, transcribeAction } from "../dictation-actions";
+import type { DictationDraft, DictationTranscript } from "@/server/services/clinical/dictation";
 
 const MAX_SECONDS = 240;
 const LONG_TEXT: (keyof NoteValues)[] = ["chiefComplaint", "findings", "treatmentText", "recommendations"];
 
-type Phase = { kind: "idle" } | { kind: "recording"; seconds: number } | { kind: "processing" } | { kind: "error"; message: string };
+type Phase =
+  | { kind: "idle" }
+  | { kind: "recording"; seconds: number }
+  | { kind: "transcribing" }
+  | { kind: "extracting" }
+  | { kind: "error"; message: string };
 
 function pickMimeType(): string {
   for (const t of ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"]) {
@@ -24,7 +30,7 @@ function pickMimeType(): string {
  * AI fills only EMPTY fields; text the dentist already wrote is kept and AI text is appended to long fields.
  * Nothing is saved until the dentist clicks save/sign in the editor.
  */
-function merge(base: NoteValues, ai: Extract<DictationActionResult, { ok: true }>) {
+function merge(base: NoteValues, ai: DictationDraft) {
   const values: NoteValues = { ...base };
   const meta: AiFieldMeta = {};
   const kept: string[] = [];
@@ -54,7 +60,8 @@ export function NoteComposer({
 }) {
   const base: NoteValues = initial ?? { chiefComplaint: null, findings: null, diagnosisCode: null, diagnosisText: null, treatmentText: null, recommendations: null, followUpDate: null };
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
-  const [result, setResult] = useState<Extract<DictationActionResult, { ok: true }> | null>(null);
+  const [transcript, setTranscript] = useState<DictationTranscript | null>(null);
+  const [draft, setDraft] = useState<DictationDraft | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const cancelled = useRef(false);
@@ -67,13 +74,20 @@ export function NoteComposer({
   }, []);
 
   async function send(blob: Blob, name: string) {
-    setPhase({ kind: "processing" });
+    setPhase({ kind: "transcribing" });
+    setTranscript(null);
+    setDraft(null);
     const fd = new FormData();
     fd.append("audio", blob, name);
-    const r = await dictateAction(visitId, fd);
-    if (!r.ok) return setPhase({ kind: "error", message: r.message });
-    setResult(r);
-    setPhase(r.error ? { kind: "error", message: r.error } : { kind: "idle" });
+    const transcribed = await transcribeAction(visitId, fd);
+    if (!transcribed.ok) return setPhase({ kind: "error", message: transcribed.message });
+    // Show the transcript right away; the note fields follow when extraction finishes.
+    setTranscript(transcribed);
+    setPhase({ kind: "extracting" });
+    const extracted = await extractAction(transcribed.transcriptionId);
+    if (!extracted.ok) return setPhase({ kind: "error", message: extracted.message });
+    setDraft(extracted);
+    setPhase(extracted.error ? { kind: "error", message: extracted.error } : { kind: "idle" });
   }
 
   async function start() {
@@ -112,7 +126,7 @@ export function NoteComposer({
     if (recorder.current?.state === "recording") recorder.current.stop();
   }
 
-  const merged = result ? merge(base, result) : null;
+  const merged = draft ? merge(base, draft) : null;
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
   return (
@@ -128,8 +142,11 @@ export function NoteComposer({
                 <Button size="sm" onClick={() => stop(false)}><Square aria-hidden />Završi i obradi</Button>
                 <Button size="sm" variant="ghost" onClick={() => stop(true)}><X aria-hidden />Odbaci</Button>
               </>
-            ) : phase.kind === "processing" ? (
-              <span className="flex items-center gap-2 text-sm text-teal-800"><Loader2 className="size-4 animate-spin" aria-hidden /> Transkripcija i obrada diktata…</span>
+            ) : phase.kind === "transcribing" || phase.kind === "extracting" ? (
+              <span className="flex items-center gap-2 text-sm text-teal-800" role="status">
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+                {phase.kind === "transcribing" ? "Transkripcija diktata…" : "AI popunjava polja beleške…"}
+              </span>
             ) : (
               <>
                 <Button size="sm" onClick={start}><Mic aria-hidden />Diktiraj</Button>
@@ -151,32 +168,32 @@ export function NoteComposer({
             )}
           </div>
           {phase.kind === "error" && <Alert tone="error" className="mt-3">{phase.message}</Alert>}
-          {result && (
+          {transcript && (
             <div className="mt-3 space-y-2">
-              {result.draft && result.draft.warnings.length > 0 && (
+              {draft?.draft && draft.draft.warnings.length > 0 && (
                 <Alert tone="warning" title="Proverite">
-                  <ul className="list-disc pl-4">{result.draft.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+                  <ul className="list-disc pl-4">{draft.draft.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
                 </Alert>
               )}
               {merged && merged.kept.length > 0 && (
                 <p className="text-xs text-slate-600">Postojeće vrednosti su zadržane, AI predlog nije primenjen na: {merged.kept.join(", ")}.</p>
               )}
-              {result.draft?.unassigned && <p className="text-xs text-slate-600"><strong>Nerazvrstano iz diktata:</strong> {result.draft.unassigned}</p>}
-              <details className="text-sm">
+              {draft?.draft?.unassigned && <p className="text-xs text-slate-600"><strong>Nerazvrstano iz diktata:</strong> {draft.draft.unassigned}</p>}
+              <details className="text-sm" open={phase.kind === "extracting" || undefined}>
                 <summary className="cursor-pointer text-xs font-medium text-teal-800">Transkript diktata</summary>
-                <p className="mt-2 whitespace-pre-line rounded-md bg-white p-3 text-slate-800">{result.transcript}</p>
+                <p className="mt-2 whitespace-pre-line rounded-md bg-white p-3 text-slate-800">{transcript.transcript}</p>
               </details>
             </div>
           )}
         </div>
       )}
       <NoteEditor
-        key={result?.extractionId ?? result?.transcriptionId ?? "base"}
+        key={draft?.extractionId ?? "base"}
         action={action}
         initial={merged?.values ?? base}
         canSign={canSign}
         ai={merged?.meta}
-        aiExtractionId={result?.extractionId ?? null}
+        aiExtractionId={draft?.extractionId ?? null}
       />
     </div>
   );

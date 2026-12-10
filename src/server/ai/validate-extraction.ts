@@ -1,4 +1,4 @@
-import { foldForMatch } from "@/lib/ai/normalize";
+import { locateEvidence } from "@/lib/ai/evidence";
 import { addDays, addMonthsKeepDay, isIsoDate } from "@/lib/dates";
 import { isFdiTooth } from "@/lib/dental";
 import type { ExtractionOutput } from "./types";
@@ -29,18 +29,13 @@ const LABEL: Record<NoteField, string> = {
 
 /**
  * Server-side safety net around AI output. Nothing reaches the draft unless it can be traced to the transcript:
- * - every value needs an evidence quote that literally appears in the (normalized) transcript → otherwise dropped
+ * - every value needs an evidence quote that can be found in the (normalized) transcript → otherwise dropped;
+ *   word endings may differ (Serbian cases), and the stored evidence is the transcript's own words
  * - tooth numbers in a value must be valid FDI numbers and must appear in the transcript → otherwise flagged
  * - diagnosis codes only in ICD-10 shape; follow-up computed deterministically from the visit date
  */
 export function validateExtraction(out: ExtractionOutput, normalizedTranscript: string, visitDate: string): ValidatedExtraction {
-  const haystack = ` ${foldForMatch(normalizedTranscript)} `;
   const transcriptNumbers = new Set(normalizedTranscript.match(/\b\d{1,3}\b/g) ?? []);
-  // Whole-word match of the folded quote inside the folded transcript.
-  const inTranscript = (quote: string | null) => {
-    const q = quote ? foldForMatch(quote) : "";
-    return q.length >= 2 && haystack.includes(` ${q} `);
-  };
   const fields: ValidatedExtraction["fields"] = {};
   const warnings: string[] = [];
 
@@ -48,7 +43,8 @@ export function validateExtraction(out: ExtractionOutput, normalizedTranscript: 
     const f = out[key];
     const value = f.value?.trim();
     if (!value) continue;
-    if (!inTranscript(f.evidence)) {
+    const evidence = locateEvidence(f.evidence, normalizedTranscript);
+    if (!evidence) {
       warnings.push(`${LABEL[key]}: AI predlog je odbačen jer se izvor ne nalazi u diktatu.`);
       continue;
     }
@@ -64,7 +60,7 @@ export function validateExtraction(out: ExtractionOutput, normalizedTranscript: 
         warnings.push(`${LABEL[key]}: proverite broj zuba ${m} — nije jasno izgovoren u diktatu.`);
       }
     }
-    fields[key] = { value: value.slice(0, MAX_LEN[key]), evidence: f.evidence, uncertain };
+    fields[key] = { value: value.slice(0, MAX_LEN[key]), evidence, uncertain };
   }
 
   const fu = out.followUp;
@@ -76,12 +72,13 @@ export function validateExtraction(out: ExtractionOutput, normalizedTranscript: 
       : fu.unit === "weeks" && fu.amount <= 52 ? addDays(visitDate, fu.amount * 7)
       : fu.unit === "months" && fu.amount <= 24 ? addMonthsKeepDay(visitDate, fu.amount)
       : null;
-    if (!inTranscript(fu.evidence)) {
+    const evidence = locateEvidence(fu.evidence, normalizedTranscript);
+    if (!evidence) {
       warnings.push(`${LABEL.followUpDate}: AI predlog je odbačen jer se izvor ne nalazi u diktatu.`);
     } else if (fu.date && isIsoDate(fu.date)) {
-      fields.followUpDate = { value: fu.date, evidence: fu.evidence, uncertain: fu.uncertain };
+      fields.followUpDate = { value: fu.date, evidence, uncertain: fu.uncertain };
     } else if (fromPeriod) {
-      fields.followUpDate = { value: fromPeriod, evidence: fu.evidence, uncertain: fu.uncertain };
+      fields.followUpDate = { value: fromPeriod, evidence, uncertain: fu.uncertain };
     } else {
       warnings.push(`${LABEL.followUpDate}: neispravan rok — odbačeno.`);
     }
