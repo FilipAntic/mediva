@@ -4,7 +4,7 @@
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-11_
 
 ## 1. Product
 
@@ -235,6 +235,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-11: **SEO: company data for search engines.** The home page's Organization markup now has the Mediva logo (`/mediva-logo.png`), `sameAs` links to the LinkedIn, Instagram and Facebook profiles, the founder (Filip Antić, LinkedIn) and the contact e-mail when `NEXT_PUBLIC_CONTACT_EMAIL` is set. Goal: Google ties the profiles and the brand to mediva.rs (the query "mediva" ranked about 40th). Website tests: 42.
 - 2026-12-10: The patient version of a treatment plan (print / PDF) shows the clinic's logo next to its name when the clinic has uploaded one (same logo and members-only route as the menu).
 - 2026-12-10: **AI dictation feels faster:** dictation is now two steps (transcript shown first, then the note fields), and the audit log records how long each step took. Eval (100 dictations, same run): Haiku 5.5 at effort `medium` 100/100, median 4.7 s; at `low` 100/100, median 2.2 s (on one long real dictation: about 11 s → 8 s). Default effort is now `low`. Tests: 297.
 - 2026-12-10: **Fix (AI dictation):** "Razlog dolaska" was dropped when the AI changed a word ending in its quote ("bol" for dictated "bola"). Quote matching now accepts different Serbian word endings (numbers and short words still exact) and keeps the dictation's own words; the prompt also asks for exact endings. Tests: 294.

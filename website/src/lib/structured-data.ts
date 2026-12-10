@@ -5,8 +5,29 @@ import type { Locale } from "@/i18n/routing";
  * Structured data with verifiable facts only: no ratings, reviews, prices, awards or addresses.
  * Organization/WebSite are site-wide; SoftwareApplication describes the product without an offer.
  */
-export function organizationLd(description: string) {
-  return { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Mediva", url: SITE_URL, description };
+/** Official Mediva profiles. Listed as `sameAs` so search engines connect them to this site. */
+export const SOCIAL_PROFILES = [
+  "https://www.linkedin.com/company/mediva-rs/",
+  "https://www.instagram.com/mediva_rs/",
+  "https://www.facebook.com/profile.php?id=61597051297844",
+];
+
+/** The founder, as already named in the privacy policy. */
+const FOUNDER = { "@type": "Person", name: "Filip Antić", sameAs: "https://www.linkedin.com/in/antic-filip/" };
+
+export function organizationLd({ description, contactEmail }: { description: string; contactEmail: string | null }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: "Mediva",
+    url: SITE_URL,
+    logo: `${SITE_URL}/mediva-logo.png`,
+    description,
+    sameAs: SOCIAL_PROFILES,
+    founder: FOUNDER,
+    ...(contactEmail ? { email: contactEmail } : {}),
+  };
 }
 
 export function websiteLd(locale: Locale) {
