@@ -4,7 +4,7 @@
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-10_
 
 ## 1. Product
 
@@ -74,6 +74,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 ## 5. Features built
 
 - **Foundation:**
+  - **Branding:** the Mediva mark (same SVG as the website, `src/components/brand/logo-mark.tsx`) in the app menu, sign-in pages and platform header; browser icon `src/app/icon.svg`, home-screen icon `src/app/apple-icon.tsx` (public path in `src/proxy.ts`). The clinic's own logo (uploaded for its website) is shown under it in the menu, served by `/clinic-logo/<photoId>` to members of that clinic only (private cache, one day).
   - tenants, roles and permissions, staff, several locations per clinic;
   - audit log;
   - platform admin panel (`/platform`, `scripts/platform-admin.ts`). A platform admin without a clinic is redirected to /platform.
@@ -231,6 +232,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 10. Changelog
 
+- 2026-12-10: **Branding in the app:** Mediva mark in the menu, sign-in pages, platform, browser and home-screen icons (Next default favicon removed); the clinic's logo in the menu (members only). Tests: 283.
 - 2026-12-09: **Quick add of a patient while booking** (name + phone, duplicate check by name and phone, inline in the appointment form) and the **"Nepotpun karton"** badge (no date of birth or phone). Tests: 280.
 - 2026-12-09: **Resend an invitation:** "Pošalji pozivnicu ponovo" for invited clinic owners (platform → clinic page) and invited staff (Podešavanja → Tim → zaposleni). Sends a fresh link in our Serbian e-mail; if the person already opened an earlier link (address confirmed, no password yet), a set-password (recovery) link is sent instead (checked on local Supabase). Only for invited members, at most 3 per person per 15 minutes, audited (`staff.invite_resent`, `platform.owner_invite_resent`), never deletes the login on failure. Tests: 267.
 - 2026-12-06: Product video "Jedan pacijent, jedan dan" (~52 s, 1920×1080): `video/story/record-story.mjs` really performs the story in the local demo (site request, booking, chart, odontogram, dictation, plan, balance, follow-up) and `render-story.mjs` composes it with cursor, camera, clock and captions → `video/out/mediva-jedan-dan.mp4`. Local demo reception login also has a local-only password in `.env.local`.

@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { prisma } from "@/server/db/client";
-import { deleteSitePhoto, finalizeSitePhotoUpload, initSitePhotoUpload, listSitePhotos, readPublicSitePhoto } from "@/server/services/site/site-photos";
+import { deleteSitePhoto, finalizeSitePhotoUpload, findClinicLogoId, initSitePhotoUpload, listSitePhotos, readClinicLogo, readPublicSitePhoto } from "@/server/services/site/site-photos";
 import { getPublishedSite, hideSite, publishSite, saveSiteSettings } from "@/server/services/site/site";
 import { getUsage } from "@/server/services/usage";
 import type { TenantContext } from "@/server/auth/context";
-import { createFreeClinic, createTestClinic, ctxFor, expectAppError, memoryStorage, PDF_BYTES } from "../helpers";
+import { createFreeClinic, createTestClinic, ctxFor, expectAppError, memoryStorage, PDF_BYTES, PNG_BYTES } from "../helpers";
 
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1]);
 const noRefresh = async () => {};
@@ -123,5 +123,42 @@ describe("site photos — public site", () => {
     const storage = memoryStorage();
     const bPhoto = await upload(B.owner, storage, { kind: "gallery" });
     expect(await readPublicSitePhoto(A.slug, bPhoto.photoId, storage)).toBeNull();
+  });
+});
+
+describe("clinic logo in the app menu", () => {
+  const uploadLogo = (ctx: TenantContext, storage: ReturnType<typeof memoryStorage>) =>
+    upload(ctx, storage, { kind: "logo", mimeType: "image/png" }, PNG_BYTES);
+
+  it("has no logo until one is uploaded, then every member (also reception) gets its bytes", async () => {
+    const C = await createTestClinic();
+    const storage = memoryStorage();
+    expect(await findClinicLogoId(C.receptionist)).toBeNull();
+    await uploadLogo(C.owner, storage);
+    const logoId = await findClinicLogoId(C.receptionist);
+    expect(logoId).toBeTruthy();
+    expect(await readClinicLogo(C.receptionist, logoId!, storage)).toEqual({ bytes: PNG_BYTES, mimeType: "image/png" });
+  });
+
+  it("shows the newest logo after a replacement", async () => {
+    const C = await createTestClinic();
+    const storage = memoryStorage();
+    await uploadLogo(C.owner, storage);
+    const first = await findClinicLogoId(C.owner);
+    await uploadLogo(C.owner, storage);
+    const second = await findClinicLogoId(C.owner);
+    expect(second).not.toBe(first);
+  });
+
+  it("never serves another clinic's logo, or a photo that is not a logo", async () => {
+    const C = await createTestClinic();
+    const other = await createTestClinic();
+    const storage = memoryStorage();
+    await uploadLogo(C.owner, storage);
+    const logoId = (await findClinicLogoId(C.owner))!;
+    expect(await readClinicLogo(other.owner, logoId, storage)).toBeNull();
+    await upload(C.owner, storage, { kind: "cover" });
+    const cover = await prisma.sitePhoto.findFirstOrThrow({ where: { tenantId: C.tenantId, kind: "cover" } });
+    expect(await readClinicLogo(C.owner, cover.id, storage)).toBeNull();
   });
 });

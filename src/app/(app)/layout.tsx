@@ -9,6 +9,8 @@ import { countOpenTasks, unreadNotificationCount } from "@/server/services/follo
 import { listActiveLocations } from "@/server/services/locations";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { switchLocationAction } from "./location-actions";
+import { LogoMark } from "@/components/brand/logo-mark";
+import { findClinicLogoId } from "@/server/services/site/site-photos";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireTenantContext();
@@ -19,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const items: NavItem[] = [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
   if (can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });
   if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });
-  const [taskCounts, unread] = await Promise.all([countOpenTasks(ctx), unreadNotificationCount(ctx)]);
+  const [taskCounts, unread, clinicLogoId] = await Promise.all([countOpenTasks(ctx), unreadNotificationCount(ctx), findClinicLogoId(ctx)]);
   if (can(ctx, "followup.read")) {
     items.push({
       href: "/follow-up", label: t.nav.followUp, icon: "followUp", badge: taskCounts.open, badgeTone: taskCounts.overdue > 0 ? "red" : "slate",
@@ -37,12 +39,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const sidebar = (
     <div className="flex h-full flex-col gap-6 p-4">
       <Link href="/" className="flex items-center gap-2.5 px-2">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">M</span>
+        <LogoMark />
         <span className="leading-tight">
           <span className="block text-sm font-semibold text-slate-900">{t.app.name}</span>
           <span className="block max-w-[10rem] truncate text-xs text-slate-500">{ctx.tenantName}</span>
         </span>
       </Link>
+      {clinicLogoId && (
+        <div className="flex h-14 items-center justify-center rounded-lg border border-slate-100 bg-white px-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- private, session-checked route; next/image would proxy it */}
+          <img src={`/clinic-logo/${clinicLogoId}`} alt={`Logo: ${ctx.tenantName}`} className="max-h-10 max-w-full object-contain" />
+        </div>
+      )}
       {locations.length > 1 && (
         <form action={switchLocationAction} className="px-2">
           <label className="mb-1 block text-xs font-medium text-slate-500">

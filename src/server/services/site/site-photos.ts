@@ -119,3 +119,21 @@ export async function readPublicSitePhoto(slug: string, photoId: string, storage
   const bytes = await storage.read(photo.storageKey);
   return bytes ? { bytes, mimeType: photo.mimeType } : null;
 }
+
+/** The clinic's own logo (uploaded for its website), shown next to the clinic name in the app. Any member may see it. */
+export async function findClinicLogoId(ctx: TenantContext): Promise<string | null> {
+  const logo = await tenantDb(ctx.tenantId).sitePhoto.findFirst({
+    where: { kind: "logo", status: "ready" },
+    orderBy: { createdAt: "desc" },
+    select: { id: true },
+  });
+  return logo?.id ?? null;
+}
+
+/** The bytes of the clinic's logo, only for members of that clinic and only for a ready logo photo. */
+export async function readClinicLogo(ctx: TenantContext, photoId: string, storage: FileStorage) {
+  const photo = await tenantDb(ctx.tenantId).sitePhoto.findUnique({ where: { id: photoId }, select: { kind: true, status: true, storageKey: true, mimeType: true } });
+  if (!photo || photo.kind !== "logo" || photo.status !== "ready") return null;
+  const bytes = await storage.read(photo.storageKey);
+  return bytes ? { bytes, mimeType: photo.mimeType } : null;
+}
