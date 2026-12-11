@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Mediva",
-    // The page runs under the status bar (full screen, like the launch image); the navy strip below keeps the
-    // white status bar text readable.
-    statusBarStyle: "black-translucent",
+    // A normal status bar above the app. ("black-translucent" put the page under it, and iOS 26 then drew a
+    // white fade over the app's menu.)
+    statusBarStyle: "default",
     startupImage: startupImages().map((image) => ({ url: `/pwa/splash/${image.size}`, media: image.media })),
   },
   // Next.js writes only the newer "mobile-web-app-capable"; older iOS shows launch images only with Apple's tag.
@@ -32,10 +32,12 @@ export const viewport: Viewport = {
 };
 
 /**
- * Runs before the first paint: marks an installed app (iOS also reports it through navigator.standalone) and
- * skips the HTML splash after the first load of the session.
+ * Runs before the first paint: marks an installed app (iOS also reports it through navigator.standalone), skips the
+ * HTML splash after the first load of the session, and measures the status bar. The launch image fills the whole
+ * screen while the page starts below the status bar, so the splash logo moves up by half the status bar height to
+ * stay exactly where the launch image drew it.
  */
-const BOOT_SCRIPT = `try{var d=document.documentElement;if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)d.classList.add("pwa");if(sessionStorage.getItem("mediva-splash-seen"))d.classList.add("splash-seen")}catch(e){}`;
+const BOOT_SCRIPT = `try{var d=document.documentElement;if(navigator.standalone||matchMedia("(display-mode: standalone)").matches){d.classList.add("pwa");d.style.setProperty("--splash-shift",Math.max(0,(screen.height-innerHeight)/2)+"px")}if(sessionStorage.getItem("mediva-splash-seen"))d.classList.add("splash-seen")}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -48,7 +50,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MarkGlyph size={SPLASH_LOGO_CSS_PX} />
           <span className="app-splash-loader" />
         </div>
-        <div className="safe-area-top" aria-hidden="true" />
         {children}
         <SplashHider />
         <ServiceWorkerRegister />

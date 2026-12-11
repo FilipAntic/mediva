@@ -13,7 +13,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
   const clinics = await prisma.membership.count({ where: { userId: p.userId, status: "active", tenant: { status: "active" } } });
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-[env(safe-area-inset-top)] z-20 border-b border-slate-800 bg-slate-900 text-white">
+      <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-900 text-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 lg:px-8">
           <Link href="/platform" className="flex items-center gap-2.5">
             <LogoMark onDark />

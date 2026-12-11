@@ -20,8 +20,9 @@ body {
 }
 
 /* ── Installed app (PWA) ───────────────────────────────────────────────────────
-   The HTML splash continues the iPhone launch image: same navy, same logo size, centred on the whole screen
-   (the page runs under the status bar), so nothing moves when the image is replaced by the page. It shows only
+   The HTML splash continues the iPhone launch image: same navy, same logo size, and the logo raised by half the
+   status bar (--splash-shift, measured before the first paint) because the page starts below the status bar
+   while the launch image fills the screen; so nothing moves when the image is replaced by the page. It shows only
    in the installed app, only on the first load of a session, and fades out once the app is interactive. */
 #app-splash {
   display: none;
@@ -38,6 +39,9 @@ body {
 html.pwa #app-splash {
   display: flex;
 }
+#app-splash > svg {
+  transform: translateY(calc(-1 * var(--splash-shift, 0px)));
+}
 html.splash-seen #app-splash,
 #app-splash.is-hidden {
   opacity: 0;
@@ -49,7 +53,7 @@ html.splash-seen #app-splash,
 }
 .app-splash-loader {
   position: absolute;
-  top: calc(50% + 60px + 36px);
+  top: calc(50% + 60px + 36px - var(--splash-shift, 0px));
   left: 50%;
   width: 28px;
   height: 28px;
@@ -74,15 +78,7 @@ html.splash-seen #app-splash,
   #app-splash { transition: none; }
 }
 
-/* Under the iPhone status bar: a navy strip, and the page starts below it (0 outside the installed app). */
-.safe-area-top {
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: env(safe-area-inset-top);
-  z-index: 90;
-  background: #153b53;
-}
+/* Keep content clear of the iPhone home indicator (0 elsewhere). */
 body {
-  padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
