@@ -6,8 +6,9 @@ const FADE_MS = 300;
 const SEEN_KEY = "mediva-splash-seen";
 
 /**
- * Fades out the HTML splash (#app-splash) once the app has rendered and is interactive, then removes it from the
- * page. Shown only on the first load of a session (the inline script in the layout skips it afterwards).
+ * Fades out the HTML splash (#app-splash) once the app has rendered and is interactive, then hides it. The element
+ * stays in the page: it belongs to React's tree (root layout), and removing it by hand broke the next client-side
+ * navigation ("This page couldn't load" / 404 until a reload). Shown only on the first load of a session.
  */
 export function SplashHider() {
   useEffect(() => {
@@ -19,7 +20,7 @@ export function SplashHider() {
       // Private mode without storage: the splash simply shows again on the next full load.
     }
     const frame = requestAnimationFrame(() => splash.classList.add("is-hidden"));
-    const timer = window.setTimeout(() => splash.remove(), FADE_MS + 50);
+    const timer = window.setTimeout(() => splash.classList.add("is-gone"), FADE_MS + 50);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);

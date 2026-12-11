@@ -43,7 +43,8 @@ html.splash-seen #app-splash,
   opacity: 0;
   pointer-events: none;
 }
-html.splash-seen #app-splash {
+html.splash-seen #app-splash,
+#app-splash.is-gone {
   display: none;
 }
 .app-splash-loader {
