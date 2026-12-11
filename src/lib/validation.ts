@@ -47,6 +47,12 @@ export const optUuid = z
   .nullable()
   .transform((v) => (v ? v : null));
 
+/**
+ * Ids from a group of checkboxes. When no box is ticked the browser sends nothing at all, so the field is
+ * missing (not an empty list): that case gets the same message as an empty selection.
+ */
+const checkedIds = (message: string) => z.array(uuid, { error: message }).min(1, message);
+
 /** Checkbox value from FormData ("on" / "true") → boolean. */
 export const checkbox = z
   .union([z.boolean(), z.string()])
@@ -179,21 +185,22 @@ export const inviteStaffSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email({ error: MSG.email })),
   fullName: reqText(120),
   title: optText(40),
-  roleIds: z.array(uuid).min(1, "Izaberite bar jednu ulogu."),
+  roleIds: checkedIds("Izaberite bar jednu ulogu."),
   isProvider: checkbox,
 });
 
 export const updateStaffSchema = z.object({
   fullName: reqText(120),
   title: optText(40),
-  roleIds: z.array(uuid).min(1, "Izaberite bar jednu ulogu."),
+  roleIds: checkedIds("Izaberite bar jednu ulogu."),
   isProvider: checkbox,
 });
 
 export const roleSchema = z.object({
   name: reqText(60),
   description: optText(200),
-  permissions: z.array(z.string()).max(100),
+  /** No box ticked → the field is missing → a role without permissions. */
+  permissions: z.array(z.string()).max(100).default([]),
 });
 
 // ── Scheduling configuration ─────────────────────────────────────────────────
@@ -582,9 +589,7 @@ export const labProtocolCreateSchema = z.object({
   diagnosis: optText(200),
   isPregnant: checkbox,
   referredBy: optText(200),
-  testTypeIds: z
-    .array(uuid)
-    .min(1, "Izaberite bar jednu analizu.")
+  testTypeIds: checkedIds("Izaberite bar jednu analizu.")
     .max(MAX_ANALYSES_PER_PROTOCOL, `Najviše ${MAX_ANALYSES_PER_PROTOCOL} analiza u jednom protokolu.`),
 });
 
@@ -595,7 +600,7 @@ export const labProtocolDetailsSchema = z.object({
 });
 
 export const labAddAnalysesSchema = z.object({
-  testTypeIds: z.array(uuid).min(1, "Izaberite bar jednu analizu.").max(MAX_ANALYSES_PER_PROTOCOL),
+  testTypeIds: checkedIds("Izaberite bar jednu analizu.").max(MAX_ANALYSES_PER_PROTOCOL),
 });
 
 export const labCancelAnalysisSchema = z.object({ reason: optText(300) });

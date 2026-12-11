@@ -244,6 +244,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-11: **Fix: inviting staff without a role showed an English validation text** ("Invalid input… undefined"). When no checkbox is ticked the browser sends no field; such groups now say "Izaberite bar jednu ulogu." / "Izaberite bar jednu analizu." (`checkedIds` in `src/lib/validation.ts`), and a role with no permission ticked is saved as a role without permissions.
+
 - 2026-12-11: **Laboratory module released:** `feature/lab-module` merged into `main` and pushed (Vercel deploys); the three laboratory migrations applied to production first (additive, RLS on all eight new tables, checked). Not done in production yet: creating the laboratory itself (platform → Nova ordinacija → Vrsta ustanove: Laboratorija), its locations, and the Biohem data import.
 
 - 2026-12-11: **UI fixes (user feedback).** (1) Date and time fields overflowed their cards (Novi termin: Datum/Početak; Novi pacijent: Datum rođenja): the shared form field and input now allow shrinking (`min-w-0` in `FieldShell`/`inputBase`, `src/components/form.tsx`), which fixes every form; the appointment time row gives the date a wider column. (2) The menu (narrow screens) and the protocol "Više" menu stayed open after a click: new `DropdownMenu` (`src/components/shell/dropdown-menu.tsx`) closes after a link is used, when the page changes, on a click outside and on Escape. Checked headless at 1440 and 820 px wide.
