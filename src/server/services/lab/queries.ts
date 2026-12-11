@@ -1,6 +1,8 @@
 import type { LabProtocolStatus, Prisma } from "@prisma/client";
 import { tenantDb } from "../../db/tenant-db";
-import { assertPermission, type TenantContext } from "../../auth/context";
+import { assertPermission, can, type TenantContext } from "../../auth/context";
+import { paidByProtocol } from "./charges";
+import { sumPara } from "@/lib/money";
 import { dayRangeUtc, isIsoDate, todayIn } from "@/lib/dates";
 
 const LIST_LIMIT = 200;
@@ -46,10 +48,18 @@ export async function listLabProtocols(ctx: TenantContext, filters: LabProtocolF
     include: {
       location: { select: { name: true } },
       patient: { select: { id: true, patientNumber: true, firstName: true, lastName: true } },
-      analyses: { where: { cancelledAt: null }, orderBy: { sortOrder: "asc" }, select: { doneAt: true, testType: { select: { name: true } } } },
+      analyses: { where: { cancelledAt: null }, orderBy: { sortOrder: "asc" }, select: { doneAt: true, price: true, testType: { select: { name: true } } } },
     },
   });
-  return { date, q, status: status ?? null, items };
+  // Payment state only for users who may see finances.
+  const paid = can(ctx, "finance.read") ? await paidByProtocol(tenantDb(ctx.tenantId), items.map((p) => p.id)) : null;
+  const billing = paid
+    ? new Map(items.map((p) => {
+        const chargePara = p.status === "cancelled" ? BigInt(0) : sumPara(p.analyses.map((a) => a.price));
+        return [p.id, { chargePara, duePara: chargePara - (paid.get(p.id) ?? BigInt(0)) }];
+      }))
+    : null;
+  return { date, q, status: status ?? null, items, billing };
 }
 
 /** A patient's protocols for the patient record, newest first. */

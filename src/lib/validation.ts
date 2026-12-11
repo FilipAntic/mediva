@@ -361,6 +361,8 @@ export const paymentSchema = z.object({
   note: optText(300),
   /** Fiscal receipt number from the clinic's fiscal device / ESIR (PFR broj), if already issued. */
   fiscalReceiptNo: optText(80),
+  /** The laboratory protocol this payment is for, if any. */
+  labProtocolId: optUuid,
 });
 
 export const fiscalReceiptSchema = z.object({ fiscalReceiptNo: reqText(80) });

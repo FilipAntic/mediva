@@ -9,6 +9,7 @@ import { markLabAnalysisDone, reopenLabAnalysis, saveLabResult } from "@/server/
 import {
   addLabAntibiotic, addLabComment, addLabOrganism, saveLabTestType, setLabCatalogItemActive,
 } from "@/server/services/lab/catalog";
+import { recordPayment } from "@/server/services/finance";
 import type { ActionState } from "@/lib/action-state";
 
 const protocolPath = (id: string) => `/lab/${id}`;
@@ -67,6 +68,10 @@ export async function markLabAnalysisDoneAction(protocolId: string, analysisId: 
 
 export async function reopenLabAnalysisAction(protocolId: string, analysisId: string): Promise<ActionState> {
   return onProtocol(protocolId, async () => reopenLabAnalysis(await getActionContext(), analysisId), "Analiza je vraćena u rad.");
+}
+
+export async function recordLabPaymentAction(protocolId: string, patientId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  return onProtocol(protocolId, async () => recordPayment(await getActionContext(), patientId, { ...formToObject(fd), labProtocolId: protocolId }), "Uplata je evidentirana.");
 }
 
 // ── Catalogs ─────────────────────────────────────────────────────────────────

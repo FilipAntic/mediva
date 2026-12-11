@@ -801,15 +801,19 @@ model Payment {
   fiscalReceiptNo    String?
   fiscalRecordedAt   DateTime?     @db.Timestamptz(3)
   fiscalRecordedById String?       @db.Uuid
+  /// Set when the payment is for a laboratory protocol (shows "paid" on the protocol).
+  labProtocolId      String?       @db.Uuid
   createdAt          DateTime      @default(now()) @db.Timestamptz(3)
 
-  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  patient  Patient  @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
-  location Location @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient     Patient      @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  location    Location     @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  labProtocol LabProtocol? @relation(fields: [tenantId, labProtocolId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, id])
   @@index([tenantId, patientId, paidAt])
   @@index([tenantId, locationId, paidAt])
+  @@index([tenantId, labProtocolId])
 }
 
 // ─────────────────────────────────────────────────────────────── AI dictation (Phase 3)
@@ -1460,6 +1464,7 @@ model LabProtocol {
   location Location      @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
   patient  Patient       @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
   analyses LabAnalysis[]
+  payments Payment[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, locationId, year, number])

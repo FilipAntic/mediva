@@ -5,6 +5,7 @@ import { parseInput } from "../../validate";
 import { reportRangeSchema } from "@/lib/validation";
 import { dayRangeUtc, utcToZoned } from "@/lib/dates";
 import { fromPara, toPara } from "@/lib/money";
+import { labCharges, type LabCharge } from "../lab/charges";
 
 /**
  * Business report for a period (cash basis): what was collected, what was invoiced (performed services),
@@ -12,6 +13,28 @@ import { fromPara, toPara } from "@/lib/money";
  * All amounts are exact (integer para) and returned as decimal strings.
  */
 const DAY_MS = 86_400_000;
+
+interface PatientCharges {
+  patientId: string;
+  totalPara: bigint;
+  lastChargedAt: Date | null;
+}
+
+/** Everything a patient was charged: performed treatments plus laboratory protocols. */
+function mergeCharges(
+  treatments: { patientId: string; _sum: { price: unknown }; _max: { performedAt: Date | null } }[],
+  lab: readonly LabCharge[],
+): PatientCharges[] {
+  const byPatient = new Map<string, PatientCharges>();
+  const add = (patientId: string, amountPara: bigint, at: Date | null) => {
+    const current = byPatient.get(patientId) ?? { patientId, totalPara: BigInt(0), lastChargedAt: null };
+    const later = !current.lastChargedAt || (at && at > current.lastChargedAt) ? at : current.lastChargedAt;
+    byPatient.set(patientId, { patientId, totalPara: current.totalPara + amountPara, lastChargedAt: later });
+  };
+  for (const t of treatments) add(t.patientId, toPara(t._sum.price as string | null), t._max.performedAt);
+  for (const c of lab) add(c.patientId, c.amountPara, c.createdAt);
+  return [...byPatient.values()];
+}
 const dateOnly = (d: string) => new Date(`${d}T00:00:00Z`);
 const sum = <K extends string>(m: Map<K, bigint>, k: K, v: bigint) => m.set(k, (m.get(k) ?? BigInt(0)) + v);
 const rows = <K extends string>(m: Map<K, bigint>) =>
@@ -85,20 +108,22 @@ export async function getBusinessReport(ctx: TenantContext, raw: unknown, now = 
   }
 
   // Receivables: all-time balance per patient (location-independent: a patient's debt belongs to the clinic)
-  const [charges, paid] = await Promise.all([
+  const [treatmentCharges, lab, paid] = await Promise.all([
     db.treatment.groupBy({ by: ["patientId"], where: { voidedAt: null }, _sum: { price: true }, _max: { performedAt: true } }),
+    labCharges(db),
     db.payment.groupBy({ by: ["patientId"], where: { voidedAt: null }, _sum: { amount: true } }),
   ]);
   const paidBy = new Map(paid.map((p) => [p.patientId, toPara(p._sum.amount)]));
+  const charges = mergeCharges(treatmentCharges, lab);
   const aging = { d30: BigInt(0), d90: BigInt(0), older: BigInt(0) };
   let receivable = BigInt(0);
   let debtors = 0;
   for (const c of charges) {
-    const bal = toPara(c._sum.price) - (paidBy.get(c.patientId) ?? BigInt(0));
+    const bal = c.totalPara - (paidBy.get(c.patientId) ?? BigInt(0));
     if (bal <= BigInt(0)) continue;
     receivable += bal;
     debtors++;
-    const age = c._max.performedAt ? (now.getTime() - c._max.performedAt.getTime()) / DAY_MS : 0;
+    const age = c.lastChargedAt ? (now.getTime() - c.lastChargedAt.getTime()) / DAY_MS : 0;
     if (age <= 30) aging.d30 += bal;
     else if (age <= 90) aging.d90 += bal;
     else aging.older += bal;

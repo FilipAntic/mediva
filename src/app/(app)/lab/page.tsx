@@ -13,6 +13,7 @@ import { inputBase } from "@/components/form";
 import { PROTOCOL_STATUS, fullName } from "@/components/lab/labels";
 import { formatProtocolNumber } from "@/lib/lab/protocol-number";
 import { formatIsoDate, formatTime } from "@/lib/dates";
+import { formatMoney, fromPara } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Protokoli" };
 
@@ -20,7 +21,7 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
   const ctx = await requireTenantContext();
   if (!can(ctx, "lab.read")) return <NoPermission />;
   const params = await searchParams;
-  const { date, q, status, items } = await listLabProtocols(ctx, {
+  const { date, q, status, items, billing } = await listLabProtocols(ctx, {
     date: sp(params.date), q: sp(params.q), status: sp(params.status), location: sp(params.location),
   });
   const allLocations = sp(params.location) === "all";
@@ -70,6 +71,7 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
                   <th scope="col" className="px-4 py-3">Pacijent</th>
                   <th scope="col" className="px-4 py-3">Analize</th>
                   <th scope="col" className="px-4 py-3">Status</th>
+                  {billing && <th scope="col" className="px-4 py-3">Naplata</th>}
                   {allLocations && <th scope="col" className="px-4 py-3">Lokacija</th>}
                 </tr>
               </thead>
@@ -92,6 +94,13 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
                         {p.status === "open" && p.analyses.length > 0 && <span className="text-xs text-slate-500">{done} od {p.analyses.length} gotovo</span>}
                       </td>
                       <td className="px-4 py-3"><Badge tone={PROTOCOL_STATUS[p.status].tone}>{PROTOCOL_STATUS[p.status].label}</Badge></td>
+                      {billing && (
+                        <td className="px-4 py-3 tabular-nums">
+                          {(billing.get(p.id)?.duePara ?? BigInt(0)) > BigInt(0)
+                            ? <span className="font-medium text-amber-800">duguje {formatMoney(fromPara(billing.get(p.id)!.duePara))}</span>
+                            : <span className="text-teal-700">plaćeno</span>}
+                        </td>
+                      )}
                       {allLocations && <td className="px-4 py-3 text-slate-600">{p.location.name}</td>}
                     </tr>
                   );

@@ -7,9 +7,16 @@ import { t } from "@/i18n";
 import type { ActionState } from "@/lib/action-state";
 import { PAYMENT_METHODS } from "@/lib/validation";
 
-export function PaymentForm({ action, today, suggested }: { action: (p: ActionState, fd: FormData) => Promise<ActionState>; today: string; suggested?: string }) {
+export function PaymentForm({ action, today, suggested, labProtocolId }: {
+  action: (p: ActionState, fd: FormData) => Promise<ActionState>;
+  today: string;
+  suggested?: string;
+  /** Links the payment to a laboratory protocol. */
+  labProtocolId?: string;
+}) {
   return (
     <ActionForm action={action} resetOnSuccess className="space-y-4">
+      {labProtocolId && <input type="hidden" name="labProtocolId" value={labProtocolId} />}
       <TextField name="amount" label="Iznos (RSD)" required inputMode="decimal" placeholder="npr. 4.500,00" defaultValue={suggested} />
       <SelectField name="method" label="Način plaćanja" defaultValue="cash" options={PAYMENT_METHODS.map((m) => ({ value: m, label: t.paymentMethod[m] }))} />
       <TextField name="paidAt" label="Datum" type="date" required defaultValue={today} max={today} />

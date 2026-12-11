@@ -5,6 +5,10 @@ import { can } from "@/server/auth/context";
 import { loadOrNotFound, sp, uuidParam } from "@/server/page-helpers";
 import { getLabProtocol } from "@/server/services/lab/protocols";
 import { getLabCatalog } from "@/server/services/lab/catalog";
+import { getLabProtocolBilling } from "@/server/services/lab/charges";
+import { PaymentForm } from "../../patients/[id]/finance/payment-form";
+import { t } from "@/i18n";
+import { formatDate, todayIn } from "@/lib/dates";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
@@ -17,7 +21,7 @@ import { ResultForm } from "./result-form";
 import { ActionButton, ReasonForm } from "./action-buttons";
 import { AddAnalysisForm } from "./add-analysis-form";
 import {
-  addLabAnalysisAction, cancelLabAnalysisAction, cancelLabProtocolAction, markLabAnalysisDoneAction, reopenLabAnalysisAction,
+  addLabAnalysisAction, cancelLabAnalysisAction, cancelLabProtocolAction, markLabAnalysisDoneAction, recordLabPaymentAction, reopenLabAnalysisAction,
 } from "../actions";
 
 export const metadata: Metadata = { title: "Protokol" };
@@ -55,7 +59,11 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
   if (!can(ctx, "lab.read")) return <NoPermission />;
   const id = uuidParam((await params).id);
   const query = await searchParams;
-  const [protocol, catalog] = await Promise.all([loadOrNotFound(getLabProtocol(ctx, id)), getLabCatalog(ctx)]);
+  const [protocol, catalog, billing] = await Promise.all([
+    loadOrNotFound(getLabProtocol(ctx, id)),
+    getLabCatalog(ctx),
+    can(ctx, "finance.read") ? getLabProtocolBilling(ctx, id) : Promise.resolve(null),
+  ]);
   const canWrite = can(ctx, "lab.write") && protocol.status !== "cancelled";
   const active = protocol.analyses.filter((a) => !a.cancelledAt);
   const total = sumPara(active.map((a) => a.price));
@@ -150,6 +158,37 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
         );
       })}
 
+      {billing && (
+        <Card>
+          <CardHeader
+            title="Naplata"
+            description={`Za naplatu ${formatMoney(fromPara(billing.chargePara))} · uplaćeno ${formatMoney(fromPara(billing.paidPara))}`}
+            actions={<Badge tone={billing.duePara > BigInt(0) ? "amber" : "green"}>{billing.duePara > BigInt(0) ? `Duguje ${formatMoney(fromPara(billing.duePara))}` : "Plaćeno"}</Badge>}
+          />
+          <CardBody className="space-y-4">
+            {billing.payments.length > 0 && (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {billing.payments.map((p) => (
+                  <li key={p.id} className={`flex justify-between py-1.5 ${p.voidedAt ? "text-slate-400 line-through" : ""}`}>
+                    <span>{formatDate(p.paidAt, ctx.timezone)} · {t.paymentMethod[p.method]}</span>
+                    <span className="tabular-nums">{formatMoney(p.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {billing.canRecord && protocol.status !== "cancelled" && billing.duePara > BigInt(0) && (
+              <div className="max-w-md">
+                <PaymentForm
+                  action={recordLabPaymentAction.bind(null, protocol.id, protocol.patient.id)}
+                  today={todayIn(ctx.timezone)}
+                  suggested={fromPara(billing.duePara).replace(".", ",")}
+                  labProtocolId={protocol.id}
+                />
+              </div>
+            )}
+          </CardBody>
+        </Card>
+      )}
       {canWrite && (
         <Card>
           <CardHeader title="Dodaj analizu" />
