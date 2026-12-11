@@ -115,6 +115,10 @@ async function main() {
   const staff = await Promise.all(STAFF.map(async (s) => ({ ...s, userId: await ensureAuthUser(s.email, s.fullName) })));
   const tenantId = await findOrCreateLab(staff[0]);
   await ensureLocationsAndStaff(tenantId, staff.slice(1));
+  await prisma.tenantSettings.updateMany({
+    where: { tenantId, labResultFooter: null },
+    data: { labResultFooter: "Rezultat verifikovao: [ime biologa]\nVaži bez pečata i potpisa", address: "[adresa]", phone: "[telefon]" },
+  });
   const resolved = await resolveTenantContext(staff[0].userId, tenantId);
   if (resolved.kind !== "ok") throw new Error("Owner has no access to the demo laboratory.");
   await seedProtocols(resolved.ctx);

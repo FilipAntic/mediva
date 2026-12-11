@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { buildResultDocument, printableText, type ResultDocumentInput } from "@/lib/lab/result-document";
 
 const base: ResultDocumentInput = {
-  lab: { name: "Laboratorija Primer", locationName: "Preševo", address: "Ulica 1", phone: null, email: null, taxId: "123", footer: "Važi bez pečata i potpisa" },
-  protocol: { number: 184, year: 2026, createdAt: new Date("2026-12-11T09:00:00Z") },
-  patient: { firstName: "Ana", lastName: "Primer", dateOfBirth: new Date("1994-03-14T00:00:00Z"), nationalId: null, sex: "female" },
+  lab: { name: "Laboratorija Primer", locationName: "Preševo", address: "Ulica 1", phone: "017 000", email: null, taxId: "123", footer: "Važi bez pečata i potpisa" },
+  protocol: { number: 184, year: 2026, createdAt: new Date("2026-12-11T08:31:00Z"), completedAt: new Date("2026-12-11T14:02:00Z"), diagnosis: "N39.0", referredBy: null },
+  patient: { firstName: "Ana", lastName: "Primer", patientNumber: 4512, dateOfBirth: new Date("1994-03-14T00:00:00Z"), nationalId: null, sex: "female" },
   analyses: [],
   antibioticGroups: [
     { groupName: "Penicilini", names: ["Ampicilin", "Amoksicilin"] },
@@ -14,47 +14,41 @@ const base: ResultDocumentInput = {
 };
 
 describe("result document", () => {
-  it("prints the protocol number with six digits and the patient's data", () => {
+  it("labels the protocol and lists the patient's data", () => {
     const doc = buildResultDocument(base);
 
-    expect(doc.patientRows).toContainEqual(["Broj protokola", "000184"]);
-    expect(doc.patientRows).toContainEqual(["Pol", "Ženski"]);
-    expect(doc.lab.contactLines).toEqual(["Preševo", "Ulica 1", "PIB: 123"]);
+    expect(doc.protocolLabel).toBe("000184 / 2026");
+    expect(doc.lab.contactLines).toEqual(["Preševo, Ulica 1", "017 000", "PIB 123"]);
+    expect(doc.patientRows).toContainEqual(["Evidencioni broj", "4512"]);
+    expect(doc.patientRows).toContainEqual(["Uputio", "Po sopstvenom zahtevu"]);
+    expect(doc.patientRows).toContainEqual(["Uzorak primljen", "11.12.2026. 09:31"]);
   });
 
-  it("a negative result shows its comment, as Biohem did", () => {
+  it("a negative result shows NEGATIVAN with its comment", () => {
     const doc = buildResultDocument({ ...base, analyses: [{ name: "Urinokultura", result: "negative", comment: "Sterilan.", isolates: [] }] });
 
-    expect(doc.analyses[0]).toMatchObject({ resultLine: "Sterilan.", comment: null, antibiograms: [] });
-    expect(doc.legend).toEqual([]);
+    expect(doc.analyses[0]).toMatchObject({ result: "NEGATIVAN", resultNote: "Sterilan.", isPositive: false, antibiograms: [] });
   });
 
-  it("a positive result names the organism and prints the antibiogram in catalog order", () => {
+  it("a positive result names the organisms and orders the antibiogram by the catalog", () => {
     const doc = buildResultDocument({
       ...base,
       analyses: [{
         name: "Urinokultura", result: "positive", comment: "Kontrola posle terapije.",
         isolates: [{ organismName: "Escherichia coli", colonyCount: ">10^5 CFU/ml", susceptibilities: [
-          { antibioticName: "Ciprofloksacin", value: "I" }, { antibioticName: "Ampicilin", value: "R" }, { antibioticName: "Stari lek", value: "S" },
+          { antibioticName: "Stari lek", value: "S" }, { antibioticName: "Ciprofloksacin", value: "I" }, { antibioticName: "Ampicilin", value: "R" },
         ] }],
       }],
     });
 
-    const section = doc.analyses[0];
-    expect(section.resultLine).toBe("Escherichia coli >10^5 CFU/ml");
-    expect(section.comment).toBe("Kontrola posle terapije.");
-    expect(section.antibiograms[0].groups).toEqual([
-      { groupName: "Penicilini", rows: [["Ampicilin", "R"]] },
-      { groupName: "Fluorohinoloni", rows: [["Ciprofloksacin", "I"]] },
-      { groupName: "Ostalo", rows: [["Stari lek", "S"]] },
-    ]);
-    expect(doc.legend).toHaveLength(3);
+    expect(doc.analyses[0]).toMatchObject({ result: "Escherichia coli >10^5 CFU/ml", isPositive: true, comment: "Kontrola posle terapije." });
+    expect(doc.analyses[0].antibiograms[0].rows).toEqual([["Ampicilin", "R"], ["Ciprofloksacin", "I"], ["Stari lek", "S"]]);
   });
 
   it("a positive result without organisms says POZITIVAN", () => {
     const doc = buildResultDocument({ ...base, analyses: [{ name: "Bris", result: "positive", comment: null, isolates: [] }] });
 
-    expect(doc.analyses[0].resultLine).toBe("POZITIVAN");
+    expect(doc.analyses[0].result).toBe("POZITIVAN");
   });
 });
 

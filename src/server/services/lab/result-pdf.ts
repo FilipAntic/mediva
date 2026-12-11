@@ -1,21 +1,33 @@
-import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import {
+  PDFDocument, TextRenderingMode, popGraphicsState, pushGraphicsState, rgb, setLineWidth, setStrokingRgbColor, setTextRenderingMode,
+  type Color, type PDFFont, type PDFImage, type PDFPage,
+} from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { printableText, type ResultDocument } from "@/lib/lab/result-document";
+import { printableText, type ResultDocument, type ResultSection } from "@/lib/lab/result-document";
 
-/** A4 in PDF points. */
+/** A4 in PDF points; the layout follows the result mockup (screen 5). */
 const PAGE = { width: 595.28, height: 841.89 };
-const MARGIN = 48;
-const SIZE = { title: 15, heading: 11.5, text: 9.5, small: 8.5 };
-const LINE = 1.35;
-const INK = rgb(0.06, 0.09, 0.16);
-const MUTED = rgb(0.4, 0.45, 0.52);
-const RULE = rgb(0.06, 0.46, 0.43);
-const LOGO_MAX = { width: 110, height: 60 };
+const MARGIN = { x: 42, top: 40, bottom: 48 };
+const CONTENT_WIDTH = PAGE.width - 2 * MARGIN.x;
+const SIZE = { body: 9.4, small: 8, labName: 14, protocolNo: 16.5, title: 13, section: 10.5 };
+const LINE = 1.4;
+const COLUMN_GAP = 21;
+const LOGO = 63;
+const SIGNATURE_WIDTH = 160;
 
-/** Writes lines top to bottom and starts a new page when one is full. */
-class Writer {
-  private page: PDFPage;
-  private y = PAGE.height - MARGIN;
+const INK = rgb(0.06, 0.09, 0.16);
+const MUTED = rgb(0.39, 0.45, 0.55);
+const TEAL = rgb(0.06, 0.46, 0.43);
+const BOX = rgb(0.973, 0.98, 0.984);
+const HAIRLINE = rgb(0.886, 0.91, 0.941);
+const DASH = rgb(0.83, 0.85, 0.88);
+
+type Weight = "regular" | "bold";
+
+/** Draws on A4 pages top to bottom; `y` is the baseline cursor of the current page. */
+class Canvas {
+  page: PDFPage;
+  y = PAGE.height - MARGIN.top;
   private readonly glyphs: ReadonlySet<number>;
 
   constructor(private readonly pdf: PDFDocument, private readonly font: PDFFont) {
@@ -23,18 +35,36 @@ class Writer {
     this.glyphs = new Set(font.getCharacterSet());
   }
 
-  private clean(text: string) {
+  clean(text: string) {
     return printableText(text, (cp) => this.glyphs.has(cp));
   }
 
-  private ensure(height: number) {
-    if (this.y - height >= MARGIN) return;
-    this.page = this.pdf.addPage([PAGE.width, PAGE.height]);
-    this.y = PAGE.height - MARGIN;
+  width(text: string, size: number) {
+    return this.font.widthOfTextAtSize(this.clean(text), size);
   }
 
-  /** Splits text into lines that fit `width`. */
-  private wrap(text: string, size: number, width: number): string[] {
+  /** Starts a new page when fewer than `height` points are left. */
+  ensure(height: number) {
+    if (this.y - height >= MARGIN.bottom) return;
+    this.page = this.pdf.addPage([PAGE.width, PAGE.height]);
+    this.y = PAGE.height - MARGIN.top;
+  }
+
+  /** Bold is the regular font filled and outlined: the bundled font has one weight. */
+  draw(text: string, x: number, y: number, opts: { size?: number; color?: Color; weight?: Weight } = {}) {
+    const size = opts.size ?? SIZE.body;
+    const color = opts.color ?? INK;
+    const bold = opts.weight === "bold";
+    if (bold) {
+      const c = color as { red: number; green: number; blue: number };
+      this.page.pushOperators(pushGraphicsState(), setTextRenderingMode(TextRenderingMode.FillAndOutline), setLineWidth(size * 0.045), setStrokingRgbColor(c.red, c.green, c.blue));
+    }
+    this.page.drawText(this.clean(text), { x, y, size, font: this.font, color });
+    if (bold) this.page.pushOperators(setTextRenderingMode(TextRenderingMode.Fill), popGraphicsState());
+  }
+
+  /** Lines of `text` that fit `width`. */
+  wrap(text: string, size: number, width: number): string[] {
     const lines: string[] = [];
     for (const paragraph of this.clean(text).split("\n")) {
       let line = "";
@@ -52,101 +82,152 @@ class Writer {
     return lines;
   }
 
-  text(text: string, opts: { size?: number; color?: ReturnType<typeof rgb>; indent?: number; gapAfter?: number } = {}) {
-    const size = opts.size ?? SIZE.text;
-    const x = MARGIN + (opts.indent ?? 0);
-    for (const line of this.wrap(text, size, PAGE.width - MARGIN - x)) {
+  /** Wrapped paragraph at the cursor, optionally preceded by a muted label on the first line. */
+  paragraph(text: string, opts: { label?: string; size?: number; weight?: Weight; color?: Color; x?: number; width?: number } = {}) {
+    const size = opts.size ?? SIZE.body;
+    const x = opts.x ?? MARGIN.x;
+    const labelText = opts.label ? `${opts.label} ` : "";
+    const labelWidth = labelText ? this.width(labelText, size) : 0;
+    const lines = this.wrap(text, size, (opts.width ?? CONTENT_WIDTH) - labelWidth);
+    lines.forEach((line, index) => {
       this.ensure(size * LINE);
       this.y -= size * LINE;
-      this.page.drawText(line, { x, y: this.y, size, font: this.font, color: opts.color ?? INK });
-    }
-    this.y -= opts.gapAfter ?? 0;
+      if (index === 0 && labelText) this.draw(labelText, x, this.y, { size, color: MUTED });
+      this.draw(line, x + labelWidth, this.y, { size, weight: opts.weight, color: opts.color });
+    });
   }
 
-  /** Label on the left, value on the right of a column (dotted antibiogram line or a data row). */
-  pair(label: string, value: string, opts: { x: number; width: number; size?: number }) {
-    const size = opts.size ?? SIZE.text;
-    const cleanValue = this.clean(value);
-    this.page.drawText(this.clean(label), { x: opts.x, y: this.y, size, font: this.font, color: MUTED });
-    const valueWidth = this.font.widthOfTextAtSize(cleanValue, size);
-    this.page.drawText(cleanValue, { x: opts.x + opts.width - valueWidth, y: this.y, size, font: this.font, color: INK });
+  rule(color: Color, thickness: number, gapBefore = 6, gapAfter = 10) {
+    this.y -= gapBefore;
+    this.page.drawLine({ start: { x: MARGIN.x, y: this.y }, end: { x: PAGE.width - MARGIN.x, y: this.y }, thickness, color });
+    this.y -= gapAfter;
   }
 
-  newLine(size = SIZE.text) {
-    this.ensure(size * LINE);
-    this.y -= size * LINE;
-  }
-
-  rule(thickness = 0.8) {
-    this.ensure(10);
-    this.y -= 6;
-    this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: PAGE.width - MARGIN, y: this.y }, thickness, color: RULE });
-    this.y -= 8;
-  }
-
-  image(image: PDFImage) {
-    const scale = Math.min(LOGO_MAX.width / image.width, LOGO_MAX.height / image.height, 1);
-    const w = image.width * scale;
-    const h = image.height * scale;
-    this.page.drawImage(image, { x: PAGE.width - MARGIN - w, y: PAGE.height - MARGIN - h, width: w, height: h });
-  }
-
-  get columnWidth() {
-    return (PAGE.width - 2 * MARGIN - 24) / 2;
-  }
-
-  get left() {
-    return MARGIN;
+  image(image: PDFImage, x: number, top: number) {
+    const scale = Math.min(LOGO / image.width, LOGO / image.height, 1);
+    this.page.drawImage(image, { x, y: top - image.height * scale, width: image.width * scale, height: image.height * scale });
   }
 }
 
-function writeAnalyses(w: Writer, doc: ResultDocument) {
-  for (const section of doc.analyses) {
-    w.text(section.title, { size: SIZE.heading, gapAfter: 2 });
-    w.text(`Rezultat: ${section.resultLine}`);
-    if (section.comment) w.text(section.comment);
-    for (const antibiogram of section.antibiograms) {
-      w.text(antibiogram.heading, { size: SIZE.small, color: MUTED, gapAfter: 2 });
-      const rows = antibiogram.groups.flatMap((g) => [{ group: g.groupName }, ...g.rows.map(([name, value]) => ({ name, value }))]);
-      for (const row of rows) {
-        if ("group" in row) {
-          w.text(row.group, { size: SIZE.small, color: MUTED });
-        } else {
-          w.newLine();
-          w.pair(row.name, row.value, { x: w.left + 8, width: w.columnWidth });
-        }
-      }
+function drawHeader(c: Canvas, doc: ResultDocument, logo: PDFImage | null) {
+  const top = c.y;
+  const textX = MARGIN.x + (logo ? LOGO + 13 : 0);
+  if (logo) c.image(logo, MARGIN.x, top);
+  let y = top - SIZE.labName;
+  c.draw(doc.lab.name, textX, y, { size: SIZE.labName, weight: "bold" });
+  for (const line of doc.lab.contactLines) {
+    y -= SIZE.body * LINE;
+    c.draw(line, textX, y, { size: SIZE.body, color: MUTED });
+  }
+  const right = PAGE.width - MARGIN.x;
+  const caption = "PROTOKOL BR.";
+  c.draw(caption, right - c.width(caption, SIZE.small), top - SIZE.small, { size: SIZE.small, color: MUTED });
+  c.draw(doc.protocolLabel, right - c.width(doc.protocolLabel, SIZE.protocolNo), top - SIZE.small - 4 - SIZE.protocolNo, { size: SIZE.protocolNo, weight: "bold" });
+  c.y = Math.min(y, top - (logo ? LOGO : 0), top - SIZE.small - 4 - SIZE.protocolNo) - 4;
+  c.rule(TEAL, 1.5, 6, 18);
+  const titleWidth = c.width(doc.title, SIZE.title);
+  c.y -= SIZE.title;
+  c.draw(doc.title, (PAGE.width - titleWidth) / 2, c.y, { size: SIZE.title, weight: "bold" });
+  c.y -= 14;
+}
+
+function drawPatientBox(c: Canvas, rows: [string, string][]) {
+  const padding = 10;
+  const rowHeight = SIZE.body * 1.6;
+  const columnWidth = (CONTENT_WIDTH - 2 * padding - COLUMN_GAP) / 2;
+  const lines = Math.ceil(rows.length / 2);
+  const height = lines * rowHeight + 2 * padding - (rowHeight - SIZE.body);
+  c.ensure(height + 10);
+  c.page.drawRectangle({ x: MARGIN.x, y: c.y - height, width: CONTENT_WIDTH, height, color: BOX });
+  rows.forEach(([label, value], index) => {
+    const column = index % 2;
+    const line = Math.floor(index / 2);
+    const x = MARGIN.x + padding + column * (columnWidth + COLUMN_GAP);
+    const y = c.y - padding - SIZE.body - line * rowHeight;
+    const labelText = `${label}: `;
+    c.draw(labelText, x, y, { color: MUTED });
+    const bold = index < 2;
+    const valueLines = c.wrap(value, SIZE.body, columnWidth - c.width(labelText, SIZE.body));
+    c.draw(valueLines[0] ?? "", x + c.width(labelText, SIZE.body), y, { weight: bold ? "bold" : "regular" });
+  });
+  c.y -= height + 16;
+}
+
+function drawAntibiogram(c: Canvas, rows: [string, string][]) {
+  const columnWidth = (CONTENT_WIDTH - COLUMN_GAP) / 2;
+  const rowHeight = SIZE.body * 1.75;
+  const half = Math.ceil(rows.length / 2);
+  for (let i = 0; i < half; i++) {
+    c.ensure(rowHeight);
+    c.y -= rowHeight;
+    for (const [column, row] of [[0, rows[i]], [1, rows[i + half]]] as const) {
+      if (!row) continue;
+      const x = MARGIN.x + column * (columnWidth + COLUMN_GAP);
+      c.draw(row[0], x, c.y);
+      c.draw(row[1], x + columnWidth - c.width(row[1], SIZE.body), c.y, { weight: "bold" });
+      c.page.drawLine({ start: { x, y: c.y - 4 }, end: { x: x + columnWidth, y: c.y - 4 }, thickness: 0.6, color: DASH, dashArray: [2, 2] });
     }
-    w.newLine();
   }
 }
 
-/** The laboratory result as a PDF (A4), laid out like Biohem's. */
+function drawSection(c: Canvas, section: ResultSection, index: number, legend: string) {
+  c.ensure(SIZE.section * LINE + 3 * SIZE.body * LINE);
+  c.y -= SIZE.section * LINE;
+  c.draw(`${index + 1}. ${section.title}`, MARGIN.x, c.y, { size: SIZE.section, weight: "bold" });
+  c.rule(HAIRLINE, 0.8, 5, 2);
+  const resultText = section.resultNote ? `${section.result} · ${section.resultNote}` : section.result;
+  c.paragraph(resultText, { label: "Rezultat:", weight: section.isPositive || !section.resultNote ? "bold" : "regular" });
+  for (const antibiogram of section.antibiograms) {
+    c.y -= 6;
+    c.paragraph(`Antibiogram: ${antibiogram.organism}`, { weight: "bold" });
+    c.paragraph(legend, { size: SIZE.small, color: MUTED });
+    drawAntibiogram(c, antibiogram.rows);
+  }
+  if (section.comment) {
+    c.y -= 4;
+    c.paragraph(section.comment, { label: "Komentar:" });
+  }
+  c.y -= 16;
+}
+
+/** Signature block (lab footer text under a line) at the bottom of the last page. */
+function drawSignature(c: Canvas, footer: string | null) {
+  if (!footer) return;
+  const lines = c.wrap(footer, SIZE.body, SIGNATURE_WIDTH);
+  const height = 30 + lines.length * SIZE.body * LINE;
+  c.ensure(height + 12);
+  const x = PAGE.width - MARGIN.x - SIGNATURE_WIDTH;
+  const lineY = MARGIN.bottom + height - 24;
+  c.page.drawLine({ start: { x, y: lineY }, end: { x: x + SIGNATURE_WIDTH, y: lineY }, thickness: 0.8, color: INK });
+  lines.forEach((line, i) => {
+    const y = lineY - 12 - i * SIZE.body * LINE;
+    c.draw(line, x + (SIGNATURE_WIDTH - c.width(line, SIZE.body)) / 2, y, { weight: i === 0 ? "bold" : "regular", color: i === 0 ? INK : MUTED });
+  });
+}
+
+/** "Stranica 1 od 2" and a hairline at the bottom of every page. */
+function drawPageNumbers(pdf: PDFDocument, c: Canvas) {
+  const pages = pdf.getPages();
+  pages.forEach((page, i) => {
+    c.page = page;
+    page.drawLine({ start: { x: MARGIN.x, y: MARGIN.bottom - 14 }, end: { x: PAGE.width - MARGIN.x, y: MARGIN.bottom - 14 }, thickness: 0.6, color: HAIRLINE });
+    c.draw(`Stranica ${i + 1} od ${pages.length}`, MARGIN.x, MARGIN.bottom - 26, { size: SIZE.small, color: MUTED });
+  });
+}
+
+/** The laboratory result as an A4 PDF, laid out like the approved mockup. */
 export async function renderResultPdf(doc: ResultDocument, assets: { font: Uint8Array; logoPng?: Uint8Array | null }): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
-  pdf.setTitle(`${doc.title} – ${doc.lab.name}`);
+  pdf.setTitle(`Nalaz ${doc.protocolLabel} – ${doc.lab.name}`);
   const font = await pdf.embedFont(assets.font, { subset: true });
-  const w = new Writer(pdf, font);
-  if (assets.logoPng) w.image(await pdf.embedPng(assets.logoPng));
+  const c = new Canvas(pdf, font);
+  const logo = assets.logoPng ? await pdf.embedPng(assets.logoPng) : null;
 
-  w.text(doc.lab.name, { size: SIZE.heading });
-  for (const line of doc.lab.contactLines) w.text(line, { size: SIZE.small, color: MUTED });
-  w.rule(1.5);
-  w.text(doc.title, { size: SIZE.title, gapAfter: 4 });
-  for (const [label, value] of doc.patientRows) {
-    w.newLine();
-    w.pair(label, value, { x: w.left, width: w.columnWidth });
-  }
-  w.rule(1.5);
-  writeAnalyses(w, doc);
-  if (doc.legend.length) {
-    w.text("Napomena", { size: SIZE.small, gapAfter: 1 });
-    for (const line of doc.legend) w.text(line, { size: SIZE.small, color: MUTED });
-  }
-  if (doc.footer) {
-    w.rule();
-    w.text(doc.footer);
-  }
+  drawHeader(c, doc, logo);
+  drawPatientBox(c, doc.patientRows);
+  doc.analyses.forEach((section, index) => drawSection(c, section, index, doc.legend));
+  drawSignature(c, doc.footer);
+  drawPageNumbers(pdf, c);
   return pdf.save();
 }

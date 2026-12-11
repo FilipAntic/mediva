@@ -44,7 +44,10 @@ export async function getLabResultPdf(ctx: TenantContext, protocolId: string, st
       address: location.address ?? settings?.address ?? null, phone: location.phone ?? settings?.phone ?? null,
       email: settings?.email ?? null, taxId: settings?.taxId ?? null, footer: settings?.labResultFooter ?? null,
     },
-    protocol,
+    protocol: {
+      number: protocol.number, year: protocol.year, createdAt: protocol.createdAt, completedAt: protocol.completedAt,
+      diagnosis: protocol.diagnosis, referredBy: protocol.referredBy,
+    },
     patient: { ...protocol.patient, nationalId: patient.nationalId },
     analyses: protocol.analyses.filter((a) => !a.cancelledAt).map((a) => ({
       name: a.testType.name, result: a.result, comment: a.comment,
