@@ -3,7 +3,8 @@ import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase-cookie";
 
 // /api/cron/ authenticates itself with CRON_SECRET (no user session).
-const PUBLIC_PATHS = ["/login", "/signup", "/auth/", "/api/cron/", "/api/public/", "/apple-icon"];
+// PWA files must load without a session: the phone fetches them when the app is installed or started.
+const PUBLIC_PATHS = ["/login", "/signup", "/auth/", "/api/cron/", "/api/public/", "/apple-icon", "/manifest.webmanifest", "/pwa/", "/sw.js", "/offline.html"];
 
 /**
  * Refreshes the Supabase session cookie on every request and redirects anonymous users to /login.
