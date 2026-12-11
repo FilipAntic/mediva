@@ -3,7 +3,7 @@ import { prisma } from "@/server/db/client";
 import { tenantDb } from "@/server/db/tenant-db";
 import { createPatient } from "@/server/services/patients";
 import {
-  addLabAnalysis, cancelLabAnalysis, cancelLabProtocol, createLabProtocol, getLabProtocol,
+  addLabAnalyses, cancelLabAnalysis, cancelLabProtocol, createLabProtocol, getLabProtocol,
 } from "@/server/services/lab/protocols";
 import { markLabAnalysisDone, reopenLabAnalysis, saveLabResult } from "@/server/services/lab/results";
 import { createTestClinic, createTestLab, expectAppError, patientInput, type TestLab } from "../helpers";
@@ -216,7 +216,7 @@ describe("removing and cancelling", () => {
 
     const cancelled = await getLabProtocol(L.owner, p.id);
     expect(cancelled).toMatchObject({ status: "cancelled", cancelReason: "Pogrešan pacijent", number: p.number });
-    await expectAppError(addLabAnalysis(L.receptionist, p.id, { testTypeId: throat }, NOW), "CONFLICT");
+    await expectAppError(addLabAnalyses(L.receptionist, p.id, { testTypeIds: [throat] }, NOW), "CONFLICT");
     await expectAppError(saveLabResult(L.technician, analysis.id, { result: "negative" }), "CONFLICT");
     expect((await newProtocol([urine])).number).toBe(p.number + 1);
   });
@@ -236,12 +236,38 @@ describe("access", () => {
     await expectAppError(getLabProtocol(other.owner, p.id), "NOT_FOUND");
   });
 
-  it("adding an analysis to an open protocol records it", async () => {
+  it("adds several analyses at once after the existing ones, and records it", async () => {
     const p = await newProtocol([urine]);
 
-    const added = await addLabAnalysis(L.receptionist, p.id, { testTypeId: throat }, NOW);
+    expect(await addLabAnalyses(L.receptionist, p.id, { testTypeIds: [throat, urine] }, NOW)).toBe(2);
 
-    expect(added.sortOrder).toBe(1);
+    const full = await getLabProtocol(L.owner, p.id);
+    expect(full.analyses.map((a) => [a.testType.code, a.sortOrder])).toEqual([["T-URIN", 0], ["T-GRLO", 1], ["T-URIN", 2]]);
     expect(await prisma.auditLog.count({ where: { tenantId: L.tenantId, action: "lab.analysis_added", entityId: p.id } })).toBe(1);
+  });
+
+  it("adding analyses to a completed protocol opens it again", async () => {
+    const p = await newProtocol([urine]);
+    const [analysis] = (await getLabProtocol(L.owner, p.id)).analyses;
+    await saveLabResult(L.technician, analysis.id, { result: "negative" });
+    await markLabAnalysisDone(L.technician, analysis.id, NOW);
+
+    await addLabAnalyses(L.receptionist, p.id, { testTypeIds: [throat] }, NOW);
+
+    expect((await getLabProtocol(L.owner, p.id)).status).toBe("open");
+  });
+});
+
+describe("protocol history", () => {
+  it("lists who did what on the protocol, newest first", async () => {
+    const { getLabProtocolHistory } = await import("@/server/services/lab/history");
+    const p = await newProtocol([urine]);
+    const [analysis] = (await getLabProtocol(L.owner, p.id)).analyses;
+    await saveLabResult(L.technician, analysis.id, { result: "negative" });
+
+    const history = await getLabProtocolHistory(L.owner, p.id);
+
+    expect(history.map((h) => h.action)).toEqual(["lab.result_saved", "lab.protocol_created"]);
+    expect(history[0].actor).toBe("lab_technician lab");
   });
 });

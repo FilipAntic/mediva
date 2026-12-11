@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getActionContext } from "@/server/auth/session";
 import { formToObject, toActionError } from "@/server/action";
-import { addLabAnalysis, cancelLabAnalysis, cancelLabProtocol, createLabProtocol } from "@/server/services/lab/protocols";
+import { addLabAnalyses, cancelLabAnalysis, cancelLabProtocol, createLabProtocol } from "@/server/services/lab/protocols";
 import { markLabAnalysisDone, reopenLabAnalysis, saveLabResult } from "@/server/services/lab/results";
 import {
   addLabAntibiotic, addLabComment, addLabOrganism, saveLabTestType, setLabCatalogItemActive,
@@ -40,8 +40,8 @@ export async function createLabProtocolAction(_prev: ActionState, fd: FormData):
   redirect(`${protocolPath(id)}?created=1`);
 }
 
-export async function addLabAnalysisAction(protocolId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
-  return onProtocol(protocolId, async () => addLabAnalysis(await getActionContext(), protocolId, formToObject(fd)), "Analiza je dodata.");
+export async function addLabAnalysesAction(protocolId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  return onProtocol(protocolId, async () => addLabAnalyses(await getActionContext(), protocolId, formToObject(fd)), "Analize su dodate.");
 }
 
 export async function cancelLabAnalysisAction(protocolId: string, analysisId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -52,8 +52,12 @@ export async function cancelLabProtocolAction(protocolId: string, _prev: ActionS
   return onProtocol(protocolId, async () => cancelLabProtocol(await getActionContext(), protocolId, formToObject(fd)), "Protokol je storniran.");
 }
 
-/** The result form sends its nested data (isolates, antibiogram) as one JSON field; the service validates it. */
+/**
+ * The result form sends its nested data (isolates, antibiogram) as one JSON field; the service validates it.
+ * "Sačuvaj i završi" (intent=finish) also marks the analysis done.
+ */
 export async function saveLabResultAction(protocolId: string, analysisId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  const finish = fd.get("intent") === "finish";
   return onProtocol(protocolId, async () => {
     const payload = fd.get("payload");
     let parsed: unknown = null;
@@ -62,12 +66,10 @@ export async function saveLabResultAction(protocolId: string, analysisId: string
     } catch {
       parsed = null;
     }
-    await saveLabResult(await getActionContext(), analysisId, parsed);
-  }, "Rezultat je sačuvan.");
-}
-
-export async function markLabAnalysisDoneAction(protocolId: string, analysisId: string): Promise<ActionState> {
-  return onProtocol(protocolId, async () => markLabAnalysisDone(await getActionContext(), analysisId), "Analiza je završena.");
+    const ctx = await getActionContext();
+    await saveLabResult(ctx, analysisId, parsed);
+    if (finish) await markLabAnalysisDone(ctx, analysisId);
+  }, finish ? "Rezultat je sačuvan i analiza je završena." : "Rezultat je sačuvan.");
 }
 
 export async function reopenLabAnalysisAction(protocolId: string, analysisId: string): Promise<ActionState> {

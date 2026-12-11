@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronRight, Plus, Search, Trash2 } from "lucide-react";
 import { ActionForm, FormMessage, SubmitButton, inputBase } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -116,28 +116,12 @@ export function ResultForm({ protocolId, analysisId, initial, organisms, antibio
                   <Trash2 aria-hidden />
                 </Button>
               </div>
-              <p className="text-xs text-slate-500">Antibiogram: R rezistentan · I intermedijaran · S osetljiv. Ponovni klik briše vrednost.</p>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {groupsWithLegacy(antibioticGroups, isolates).map((g) => (
-                  <div key={g.groupName} className="rounded-lg border border-slate-100 p-2">
-                    <p className="mb-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">{g.groupName}</p>
-                    {g.names.map((name) => (
-                      <div key={name} className="flex items-center gap-1.5 py-0.5">
-                        <span className="flex-1 text-sm">{name}</span>
-                        {(["R", "I", "S"] as const).map((v) => (
-                          <button
-                            key={v} type="button" aria-pressed={iso.values[name] === v} aria-label={`${name}: ${v}`}
-                            onClick={() => toggleValue(index, name, v)}
-                            className={cn("size-8 rounded-md border text-xs font-bold", iso.values[name] === v ? VALUE_STYLE[v] : "border-slate-200 text-slate-400 hover:border-slate-400")}
-                          >
-                            {v}
-                          </button>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
+              <Antibiogram
+                groups={groupsWithLegacy(antibioticGroups, isolates)}
+                values={iso.values}
+                onToggle={(name, v) => toggleValue(index, name, v)}
+                label={`Izolat ${index + 1}`}
+              />
             </div>
           ))}
           {isolates.length < MAX_ISOLATES && (
@@ -165,7 +149,75 @@ export function ResultForm({ protocolId, analysisId, initial, organisms, antibio
         </label>
       </div>
       <FormMessage />
-      <SubmitButton disabled={!result}>Sačuvaj rezultat</SubmitButton>
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton name="intent" value="finish" disabled={!result} pendingText="Čuvanje…">Sačuvaj i završi</SubmitButton>
+        <SubmitButton variant="secondary" disabled={!result} pendingText="Čuvanje…">Sačuvaj</SubmitButton>
+      </div>
+      <p className="text-xs text-slate-500">„Sačuvaj i završi” označava analizu kao gotovu. Kad su sve analize gotove, nalaz je spreman.</p>
     </ActionForm>
+  );
+}
+
+/**
+ * R/I/S per antibiotic. Classes are folded, except the ones that already have values; the search shows matching
+ * antibiotics from every class, so a technician types "cipro" instead of scrolling through 70 drugs.
+ */
+function Antibiogram({ groups, values, onToggle, label }: {
+  groups: { groupName: string; names: string[] }[];
+  values: Record<string, Susceptibility>;
+  onToggle: (antibiotic: string, value: Susceptibility) => void;
+  label: string;
+}) {
+  const [search, setSearch] = useState("");
+  const needle = search.trim().toLowerCase();
+  const entered = Object.keys(values).length;
+  const row = (name: string) => (
+    <div key={name} className="flex items-center gap-1.5 py-0.5">
+      <span className="flex-1 text-sm">{name}</span>
+      {(["R", "I", "S"] as const).map((v) => (
+        <button
+          key={v} type="button" aria-pressed={values[name] === v} aria-label={`${name}: ${v}`}
+          onClick={() => onToggle(name, v)}
+          className={cn("size-8 rounded-md border text-xs font-bold", values[name] === v ? VALUE_STYLE[v] : "border-slate-200 text-slate-400 hover:border-slate-400")}
+        >
+          {v}
+        </button>
+      ))}
+    </div>
+  );
+  const matches = needle ? groups.flatMap((g) => g.names.filter((n) => n.toLowerCase().includes(needle))) : [];
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-slate-900">Antibiogram <span className="font-normal text-slate-500">· uneto {entered}</span></p>
+        <p className="text-xs text-slate-500">R rezistentan · I intermedijaran · S osetljiv · ponovni klik briše</p>
+      </div>
+      <label className="relative block max-w-sm">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Traži antibiotik, npr. cipro" aria-label={`${label}: traži antibiotik`} className={cn(inputBase, "pl-9")} />
+      </label>
+      {needle ? (
+        <div className="rounded-lg border border-slate-200 p-2">
+          {matches.length ? matches.map(row) : <p className="px-1 py-2 text-sm text-slate-500">Nema antibiotika „{search}”.</p>}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+          {groups.map((g) => {
+            const count = g.names.filter((n) => values[n]).length;
+            return (
+              <details key={g.groupName} open={count > 0} className="group rounded-lg border border-slate-200 px-2 py-1">
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden />
+                  <span className="flex-1">{g.groupName}</span>
+                  <span className={count ? "rounded-full bg-teal-50 px-2 text-teal-800" : "text-slate-400"}>{count}/{g.names.length}</span>
+                </summary>
+                <div className="pb-1">{g.names.map(row)}</div>
+              </details>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

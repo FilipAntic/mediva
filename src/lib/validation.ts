@@ -588,7 +588,9 @@ export const labProtocolCreateSchema = z.object({
     .max(MAX_ANALYSES_PER_PROTOCOL, `Najviše ${MAX_ANALYSES_PER_PROTOCOL} analiza u jednom protokolu.`),
 });
 
-export const labAddAnalysisSchema = z.object({ testTypeId: uuid });
+export const labAddAnalysesSchema = z.object({
+  testTypeIds: z.array(uuid).min(1, "Izaberite bar jednu analizu.").max(MAX_ANALYSES_PER_PROTOCOL),
+});
 
 export const labCancelAnalysisSchema = z.object({ reason: optText(300) });
 

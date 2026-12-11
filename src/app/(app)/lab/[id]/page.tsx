@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronDown, FileText, MoreHorizontal } from "lucide-react";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { loadOrNotFound, sp, uuidParam } from "@/server/page-helpers";
 import { getLabProtocol } from "@/server/services/lab/protocols";
 import { getLabCatalog } from "@/server/services/lab/catalog";
 import { getLabProtocolBilling } from "@/server/services/lab/charges";
-import { PaymentForm } from "../../patients/[id]/finance/payment-form";
-import { t } from "@/i18n";
-import { formatDate, todayIn } from "@/lib/dates";
+import { getLabProtocolHistory } from "@/server/services/lab/history";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
-import { DefinitionList, NoPermission } from "@/components/ui/page";
-import { PROTOCOL_STATUS, RESULT_LABEL, fullName } from "@/components/lab/labels";
+import { NoPermission } from "@/components/ui/page";
+import { PROTOCOL_HISTORY_LABEL, PROTOCOL_STATUS, RESULT_LABEL, fullName } from "@/components/lab/labels";
 import { formatProtocolLabel } from "@/lib/lab/protocol-number";
-import { formatDateTime } from "@/lib/dates";
+import { formatDate, formatDateTime, todayIn } from "@/lib/dates";
 import { formatMoney, fromPara, sumPara } from "@/lib/money";
+import { t } from "@/i18n";
 import { ResultForm } from "./result-form";
 import { ActionButton, ReasonForm } from "./action-buttons";
-import { AddAnalysisForm } from "./add-analysis-form";
+import { AddAnalysesPanel } from "./add-analyses-panel";
+import { PaymentPanel } from "./payment-panel";
 import {
-  addLabAnalysisAction, cancelLabAnalysisAction, cancelLabProtocolAction, emailLabResultAction, markLabAnalysisDoneAction,
+  addLabAnalysesAction, cancelLabAnalysisAction, cancelLabProtocolAction, emailLabResultAction,
   recordLabPaymentAction, reopenLabAnalysisAction,
 } from "../actions";
 
@@ -29,6 +30,16 @@ export const metadata: Metadata = { title: "Protokol" };
 
 type Protocol = Awaited<ReturnType<typeof getLabProtocol>>;
 type Analysis = Protocol["analyses"][number];
+
+/** One line under the analysis name: what the result is, so a closed row still tells the story. */
+function resultSummary(a: Analysis): string {
+  if (a.cancelledAt) return `Uklonjena${a.cancelReason ? `: ${a.cancelReason}` : ""}`;
+  if (!a.result) return "Rezultat nije unet";
+  if (a.result === "negative") return a.comment ? `Negativan · ${a.comment.split("\n")[0]}` : "Negativan";
+  const organisms = a.isolates.map((i) => `${i.organismName}${i.colonyCount ? ` ${i.colonyCount}` : ""}`).join("; ") || "Pozitivan";
+  const tested = a.isolates.reduce((n, i) => n + i.susceptibilities.length, 0);
+  return tested ? `${organisms} · antibiogram ${tested}` : organisms;
+}
 
 function ResultView({ analysis }: { analysis: Analysis }) {
   if (!analysis.result) return <p className="text-sm text-slate-500">Rezultat još nije unet.</p>;
@@ -41,9 +52,7 @@ function ResultView({ analysis }: { analysis: Analysis }) {
           {iso.susceptibilities.length > 0 && (
             <ul className="mt-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
               {iso.susceptibilities.map((s) => (
-                <li key={s.id} className="flex justify-between border-b border-dashed border-slate-200 py-0.5">
-                  <span>{s.antibioticName}</span><strong>{s.value}</strong>
-                </li>
+                <li key={s.id} className="flex justify-between border-b border-dashed border-slate-200 py-0.5"><span>{s.antibioticName}</span><strong>{s.value}</strong></li>
               ))}
             </ul>
           )}
@@ -60,10 +69,11 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
   if (!can(ctx, "lab.read")) return <NoPermission />;
   const id = uuidParam((await params).id);
   const query = await searchParams;
-  const [protocol, catalog, billing] = await Promise.all([
+  const [protocol, catalog, billing, history] = await Promise.all([
     loadOrNotFound(getLabProtocol(ctx, id)),
     getLabCatalog(ctx),
     can(ctx, "finance.read") ? getLabProtocolBilling(ctx, id) : Promise.resolve(null),
+    getLabProtocolHistory(ctx, id),
   ]);
   const canWrite = can(ctx, "lab.write") && protocol.status !== "cancelled";
   const active = protocol.analyses.filter((a) => !a.cancelledAt);
@@ -75,157 +85,179 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
   }));
   const commentsFor = (testTypeId: string) =>
     catalog.comments.filter((c) => c.active && (c.testTypeId === testTypeId || c.testTypeId === null)).map((c) => c.text);
+  const isEditable = (a: Analysis) => canWrite && !a.cancelledAt && !a.doneAt && a.testType.kind === "culture";
+  // The first analysis still waiting for its result opens by itself; everything else stays folded.
+  const openId = protocol.analyses.find(isEditable)?.id;
   const status = PROTOCOL_STATUS[protocol.status];
+  const done = active.filter((a) => a.doneAt).length;
 
   return (
-    <div className="max-w-5xl space-y-4">
+    <div className="space-y-5">
       <Link href="/lab" className="text-sm text-slate-500 hover:text-slate-900">← Protokoli</Link>
       {sp(query.created) === "1" && <Alert tone="success">Protokol je sačuvan pod brojem {formatProtocolLabel(protocol.number, protocol.year)}.</Alert>}
       {protocol.status === "cancelled" && (
         <Alert tone="error">Protokol je storniran{protocol.cancelReason ? `: ${protocol.cancelReason}` : ""}. Broj ostaje u knjizi protokola.</Alert>
       )}
-      <Card>
-        <CardHeader
-          title={<span className="tabular-nums">Protokol {formatProtocolLabel(protocol.number, protocol.year)}</span>}
-          description={<Link href={`/patients/${protocol.patient.id}`} className="font-medium text-slate-800 hover:underline">{fullName(protocol.patient)} · karton {protocol.patient.patientNumber}</Link>}
-          actions={<Badge tone={status.tone}>{status.label}</Badge>}
-        />
-        <CardBody>
-          <DefinitionList items={[
-            { label: "Lokacija", value: protocol.location.name },
-            { label: "Prijem", value: formatDateTime(protocol.createdAt, ctx.timezone) },
-            { label: "Dijagnoza", value: protocol.diagnosis ?? "—" },
-            { label: "Ko šalje", value: protocol.referredBy ?? "Po sopstvenom zahtevu" },
-            { label: "Trudnica", value: protocol.isPregnant ? "Da" : "Ne" },
-            { label: "Ukupno", value: formatMoney(fromPara(total)) },
-          ]} />
-        </CardBody>
-      </Card>
 
-      {protocol.status === "completed" && (
-        <Card>
-          <CardHeader
-            title="Nalaz"
-            description={protocol.patient.email ? `Pacijent: ${protocol.patient.email}` : "Pacijent nema e-mail adresu u kartonu."}
-            actions={
-              <>
-                <a href={`/lab/${protocol.id}/nalaz`} target="_blank" rel="noopener" className="inline-flex h-8 items-center rounded-lg bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800">Otvori nalaz (PDF)</a>
-                {can(ctx, "lab.write") && protocol.patient.email && (
-                  <ActionButton action={emailLabResultAction.bind(null, protocol.id)} label="Pošalji e-mailom" />
-                )}
-              </>
-            }
-          />
-        </Card>
-      )}
-      {protocol.analyses.map((analysis) => {
-        const isEditable = canWrite && !analysis.cancelledAt && !analysis.doneAt && analysis.testType.kind === "culture";
-        const isRemovable = canWrite && !analysis.cancelledAt && !analysis.result && !analysis.doneAt;
-        return (
-          <Card key={analysis.id} className={analysis.cancelledAt ? "opacity-60" : undefined}>
-            <CardHeader
-              title={<span className={analysis.cancelledAt ? "line-through" : undefined}>{analysis.testType.name}</span>}
-              description={`${formatMoney(analysis.price)}${analysis.cancelledAt ? ` · uklonjena${analysis.cancelReason ? `: ${analysis.cancelReason}` : ""}` : ""}`}
-              actions={
-                <>
-                  {analysis.result && <Badge tone={analysis.result === "positive" ? "red" : "green"}>{RESULT_LABEL[analysis.result]}</Badge>}
-                  {analysis.doneAt && <Badge tone="teal">Gotovo</Badge>}
-                  {canWrite && !analysis.cancelledAt && analysis.result && !analysis.doneAt && (
-                    <ActionButton action={markLabAnalysisDoneAction.bind(null, protocol.id, analysis.id)} label="Gotovo" variant="primary" />
-                  )}
-                  {canWrite && analysis.doneAt && analysis.testType.kind === "culture" && (
-                    <ActionButton action={reopenLabAnalysisAction.bind(null, protocol.id, analysis.id)} label="Vrati u rad" />
-                  )}
-                </>
-              }
-            />
-            {!analysis.cancelledAt && (
-              <CardBody className="space-y-4">
-                {isEditable ? (
-                  <ResultForm
-                    protocolId={protocol.id}
-                    analysisId={analysis.id}
-                    initial={{
-                      result: analysis.result,
-                      comment: analysis.comment ?? "",
-                      directive: analysis.directive ?? "",
-                      isolates: analysis.isolates.map((i) => ({
-                        organismName: i.organismName, colonyCount: i.colonyCount,
-                        susceptibilities: i.susceptibilities.map((s) => ({ antibioticName: s.antibioticName, value: s.value })),
-                      })),
-                    }}
-                    organisms={organisms}
-                    antibioticGroups={antibioticGroups}
-                    comments={commentsFor(analysis.testType.id)}
-                  />
-                ) : (
-                  <ResultView analysis={analysis} />
-                )}
-                {isRemovable && (
-                  <details className="text-sm">
-                    <summary className="cursor-pointer text-slate-500">Ukloni analizu iz protokola</summary>
-                    <div className="mt-2 max-w-md">
-                      <ReasonForm action={cancelLabAnalysisAction.bind(null, protocol.id, analysis.id)} label="Ukloni analizu" reasonLabel="Razlog (nije obavezno)" />
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tabular-nums text-slate-900">Protokol {formatProtocolLabel(protocol.number, protocol.year)}</h1>
+            <Badge tone={status.tone}>{status.label}</Badge>
+          </div>
+          <p className="text-base">
+            <Link href={`/patients/${protocol.patient.id}`} className="font-medium text-slate-900 hover:underline">{fullName(protocol.patient)}</Link>
+            <span className="text-slate-500"> · karton {protocol.patient.patientNumber}{protocol.patient.dateOfBirth ? ` · ${formatDate(protocol.patient.dateOfBirth, "UTC")}` : ""}</span>
+          </p>
+          <p className="text-sm text-slate-600">
+            {protocol.location.name} · {formatDateTime(protocol.createdAt, ctx.timezone)} · {protocol.referredBy ?? "Po sopstvenom zahtevu"}
+            {protocol.diagnosis ? ` · ${protocol.diagnosis}` : ""}{protocol.isPregnant ? " · trudnica" : ""}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {protocol.status === "completed" && (
+            <a href={`/lab/${protocol.id}/nalaz`} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-2 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm hover:bg-teal-800">
+              <FileText className="size-4" aria-hidden />Nalaz (PDF)
+            </a>
+          )}
+          {protocol.status === "completed" && can(ctx, "lab.write") && protocol.patient.email && (
+            <ActionButton action={emailLabResultAction.bind(null, protocol.id)} label="Pošalji e-mailom" />
+          )}
+          {canWrite && (
+            <details className="relative">
+              <summary className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
+                <MoreHorizontal className="size-4" aria-hidden />Više<ChevronDown className="size-4" aria-hidden />
+              </summary>
+              <div className="absolute right-0 z-10 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
+                <p className="mb-2 text-sm font-semibold text-red-700">Storniraj protokol</p>
+                <p className="mb-3 text-xs text-slate-600">Protokol se ne briše: ostaje u knjizi kao storniran, a broj se ne koristi ponovo.</p>
+                <ReasonForm action={cancelLabProtocolAction.bind(null, protocol.id)} label="Storniraj" reasonLabel="Razlog storna" required />
+              </div>
+            </details>
+          )}
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <section aria-label="Analize" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-slate-900">
+              Analize <span className="font-normal text-slate-500">· {done} od {active.length} gotovo</span>
+            </h2>
+            {canWrite && (
+              <AddAnalysesPanel
+                action={addLabAnalysesAction.bind(null, protocol.id)}
+                testTypes={catalog.testTypes.filter((tt) => tt.active).map((tt) => ({ id: tt.id, name: tt.name, groupName: tt.groupName, price: tt.price?.toString() ?? null }))}
+              />
+            )}
+          </div>
+
+          {protocol.analyses.map((analysis) => {
+            const editable = isEditable(analysis);
+            const removable = canWrite && !analysis.cancelledAt && !analysis.result && !analysis.doneAt;
+            return (
+              <details
+                key={analysis.id} name="analize" open={analysis.id === openId}
+                className={`group overflow-hidden rounded-2xl border bg-white shadow-sm ${analysis.cancelledAt ? "border-slate-200 opacity-60" : "border-slate-200 open:border-teal-300 open:ring-1 open:ring-teal-200"}`}
+              >
+                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 px-5 py-4 hover:bg-slate-50">
+                  <ChevronDown className="size-4 shrink-0 -rotate-90 text-slate-400 transition-transform group-open:rotate-0" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-base font-semibold text-slate-900 ${analysis.cancelledAt ? "line-through" : ""}`}>{analysis.testType.name}</span>
+                    <span className="block truncate text-sm text-slate-600">{resultSummary(analysis)}</span>
+                  </span>
+                  {billing && <span className="text-sm tabular-nums text-slate-500">{formatMoney(analysis.price)}</span>}
+                  {analysis.result && !analysis.cancelledAt && <Badge tone={analysis.result === "positive" ? "red" : "green"}>{RESULT_LABEL[analysis.result]}</Badge>}
+                  {analysis.doneAt ? <Badge tone="teal">Gotovo</Badge> : !analysis.cancelledAt && <Badge tone="amber">U radu</Badge>}
+                </summary>
+                {!analysis.cancelledAt && (
+                  <div className="space-y-4 border-t border-slate-100 px-5 py-4">
+                    {editable ? (
+                      <ResultForm
+                        protocolId={protocol.id}
+                        analysisId={analysis.id}
+                        initial={{
+                          result: analysis.result,
+                          comment: analysis.comment ?? "",
+                          directive: analysis.directive ?? "",
+                          isolates: analysis.isolates.map((i) => ({
+                            organismName: i.organismName, colonyCount: i.colonyCount,
+                            susceptibilities: i.susceptibilities.map((s) => ({ antibioticName: s.antibioticName, value: s.value })),
+                          })),
+                        }}
+                        organisms={organisms}
+                        antibioticGroups={antibioticGroups}
+                        comments={commentsFor(analysis.testType.id)}
+                      />
+                    ) : (
+                      <ResultView analysis={analysis} />
+                    )}
+                    <div className="flex flex-wrap items-start gap-3 border-t border-slate-100 pt-3">
+                      {canWrite && analysis.doneAt && analysis.testType.kind === "culture" && (
+                        <ActionButton action={reopenLabAnalysisAction.bind(null, protocol.id, analysis.id)} label="Vrati u rad (ispravka)" />
+                      )}
+                      {removable && (
+                        <details className="text-sm">
+                          <summary className="cursor-pointer text-slate-500 hover:text-slate-800">Ukloni analizu iz protokola</summary>
+                          <div className="mt-2 max-w-md">
+                            <ReasonForm action={cancelLabAnalysisAction.bind(null, protocol.id, analysis.id)} label="Ukloni analizu" reasonLabel="Razlog (nije obavezno)" />
+                          </div>
+                        </details>
+                      )}
                     </div>
-                  </details>
+                  </div>
+                )}
+              </details>
+            );
+          })}
+        </section>
+
+        <aside className="space-y-4">
+          {billing && (
+            <Card>
+              <CardHeader title="Naplata" actions={<Badge tone={billing.duePara > BigInt(0) ? "amber" : "green"}>{billing.duePara > BigInt(0) ? "Duguje" : "Plaćeno"}</Badge>} />
+              <CardBody className="space-y-3">
+                <dl className="space-y-1 text-sm">
+                  <div className="flex justify-between"><dt className="text-slate-500">Za naplatu</dt><dd className="tabular-nums">{formatMoney(fromPara(billing.chargePara))}</dd></div>
+                  <div className="flex justify-between"><dt className="text-slate-500">Uplaćeno</dt><dd className="tabular-nums">{formatMoney(fromPara(billing.paidPara))}</dd></div>
+                  <div className="flex justify-between border-t border-slate-100 pt-1 font-semibold"><dt>Duguje</dt><dd className="tabular-nums">{formatMoney(fromPara(billing.duePara > BigInt(0) ? billing.duePara : BigInt(0)))}</dd></div>
+                </dl>
+                {billing.payments.length > 0 && (
+                  <ul className="space-y-0.5 text-xs text-slate-500">
+                    {billing.payments.map((p) => (
+                      <li key={p.id} className={`flex justify-between ${p.voidedAt ? "line-through" : ""}`}>
+                        <span>{formatDate(p.paidAt, ctx.timezone)} · {t.paymentMethod[p.method]}</span><span className="tabular-nums">{formatMoney(p.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {billing.canRecord && protocol.status !== "cancelled" && billing.duePara > BigInt(0) && (
+                  <PaymentPanel
+                    action={recordLabPaymentAction.bind(null, protocol.id, protocol.patient.id)}
+                    today={todayIn(ctx.timezone)} suggested={fromPara(billing.duePara).replace(".", ",")} labProtocolId={protocol.id}
+                  />
                 )}
               </CardBody>
-            )}
-          </Card>
-        );
-      })}
+            </Card>
+          )}
+          {!billing && <Card><CardBody className="text-sm text-slate-600">Ukupno: <strong>{formatMoney(fromPara(total))}</strong></CardBody></Card>}
 
-      {billing && (
-        <Card>
-          <CardHeader
-            title="Naplata"
-            description={`Za naplatu ${formatMoney(fromPara(billing.chargePara))} · uplaćeno ${formatMoney(fromPara(billing.paidPara))}`}
-            actions={<Badge tone={billing.duePara > BigInt(0) ? "amber" : "green"}>{billing.duePara > BigInt(0) ? `Duguje ${formatMoney(fromPara(billing.duePara))}` : "Plaćeno"}</Badge>}
-          />
-          <CardBody className="space-y-4">
-            {billing.payments.length > 0 && (
-              <ul className="divide-y divide-slate-100 text-sm">
-                {billing.payments.map((p) => (
-                  <li key={p.id} className={`flex justify-between py-1.5 ${p.voidedAt ? "text-slate-400 line-through" : ""}`}>
-                    <span>{formatDate(p.paidAt, ctx.timezone)} · {t.paymentMethod[p.method]}</span>
-                    <span className="tabular-nums">{formatMoney(p.amount)}</span>
+          <Card>
+            <CardHeader title="Istorija" />
+            <CardBody>
+              <ol className="space-y-2 text-sm">
+                {history.map((h) => (
+                  <li key={h.id} className="flex gap-3">
+                    <span className="w-24 shrink-0 tabular-nums text-xs text-slate-500">{formatDateTime(h.at, ctx.timezone)}</span>
+                    <span><strong className="font-medium text-slate-900">{h.actor}</strong> <span className="text-slate-600">{PROTOCOL_HISTORY_LABEL[h.action] ?? h.action}</span></span>
                   </li>
                 ))}
-              </ul>
-            )}
-            {billing.canRecord && protocol.status !== "cancelled" && billing.duePara > BigInt(0) && (
-              <div className="max-w-md">
-                <PaymentForm
-                  action={recordLabPaymentAction.bind(null, protocol.id, protocol.patient.id)}
-                  today={todayIn(ctx.timezone)}
-                  suggested={fromPara(billing.duePara).replace(".", ",")}
-                  labProtocolId={protocol.id}
-                />
-              </div>
-            )}
-          </CardBody>
-        </Card>
-      )}
-      {canWrite && (
-        <Card>
-          <CardHeader title="Dodaj analizu" />
-          <CardBody>
-            <AddAnalysisForm
-              action={addLabAnalysisAction.bind(null, protocol.id)}
-              testTypes={catalog.testTypes.filter((t) => t.active).map((t) => ({ id: t.id, label: `${t.name} (${formatMoney(t.price)})` }))}
-            />
-          </CardBody>
-        </Card>
-      )}
-      {canWrite && (
-        <details className="rounded-xl border border-red-100 bg-white px-5 py-4 text-sm">
-          <summary className="cursor-pointer font-medium text-red-700">Storniraj protokol</summary>
-          <p className="my-2 text-slate-600">Protokol se ne briše: ostaje u knjizi protokola kao storniran, a njegov broj se ne koristi ponovo.</p>
-          <div className="max-w-md">
-            <ReasonForm action={cancelLabProtocolAction.bind(null, protocol.id)} label="Storniraj protokol" reasonLabel="Razlog storna" required />
-          </div>
-        </details>
-      )}
+                {history.length === 0 && <li className="text-slate-500">Nema zapisa.</li>}
+              </ol>
+            </CardBody>
+          </Card>
+        </aside>
+      </div>
     </div>
   );
 }

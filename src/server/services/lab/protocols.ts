@@ -7,7 +7,7 @@ import { resolveLocationId } from "../locations";
 import { requirePatient } from "../clinical/common";
 import { allocateProtocolNumber } from "./numbering";
 import { refreshProtocolStatus, requireOpenProtocol } from "./common";
-import { labAddAnalysisSchema, labCancelAnalysisSchema, labProtocolCreateSchema, voidSchema } from "@/lib/validation";
+import { labAddAnalysesSchema, labCancelAnalysisSchema, labProtocolCreateSchema, voidSchema } from "@/lib/validation";
 import { protocolYear } from "@/lib/lab/protocol-number";
 
 /** Test types that can be ordered now, in the order asked for; unknown, inactive or archive-only ones are rejected. */
@@ -49,19 +49,20 @@ export async function createLabProtocol(ctx: TenantContext, raw: unknown, now = 
   });
 }
 
-export async function addLabAnalysis(ctx: TenantContext, protocolId: string, raw: unknown, now = new Date()) {
+/** Adds several analyses to an open protocol at once (the "Dodaj analize" picker). */
+export async function addLabAnalyses(ctx: TenantContext, protocolId: string, raw: unknown, now = new Date()) {
   assertPermission(ctx, "lab.write");
-  const { testTypeId } = parseInput(labAddAnalysisSchema, raw);
+  const { testTypeIds } = parseInput(labAddAnalysesSchema, raw);
   return tenantDb(ctx.tenantId).$transaction(async (tx) => {
     await requireOpenProtocol(tx, protocolId);
-    const [testType] = await orderableTestTypes(tx, [testTypeId]);
-    const sortOrder = await tx.labAnalysis.count({ where: { protocolId } });
-    const analysis = await tx.labAnalysis.create({
-      data: { tenantId: ctx.tenantId, protocolId, testTypeId, price: testType.price, sortOrder },
+    const testTypes = await orderableTestTypes(tx, testTypeIds);
+    const start = await tx.labAnalysis.count({ where: { protocolId } });
+    await tx.labAnalysis.createMany({
+      data: testTypes.map((t, i) => ({ tenantId: ctx.tenantId, protocolId, testTypeId: t.id, price: t.price, sortOrder: start + i })),
     });
     await refreshProtocolStatus(tx, protocolId, now);
-    await audit(ctx, { action: "lab.analysis_added", entityType: "LabProtocol", entityId: protocolId, metadata: { analysisId: analysis.id } }, tx);
-    return analysis;
+    await audit(ctx, { action: "lab.analysis_added", entityType: "LabProtocol", entityId: protocolId, metadata: { count: testTypes.length } }, tx);
+    return testTypes.length;
   });
 }
 
