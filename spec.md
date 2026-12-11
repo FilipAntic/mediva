@@ -62,15 +62,18 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 ## 4. Modules (`src/server/modules.ts`)
 
-| Key | Label |
-|---|---|
-| `clinical` | Karton i terapije |
-| `documents` | Dokumenti i snimci |
-| `finance` | Finansije pacijenata |
-| `followup` | Praćenje pacijenata |
-| `business` | Poslovanje |
-| `website` | Sajt ordinacije |
-| `ai_dictation` | AI diktiranje |
+Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Outside them it is never available, its permissions are blocked and it is hidden from module settings, the role editor and the platform checkboxes.
+
+| Key | Label | For |
+|---|---|---|
+| `clinical` | Karton i terapije | dental |
+| `documents` | Dokumenti i snimci | dental, laboratory |
+| `finance` | Finansije pacijenata | dental, laboratory |
+| `followup` | Praćenje pacijenata | dental |
+| `business` | Poslovanje | dental, laboratory |
+| `website` | Sajt ordinacije | dental |
+| `ai_dictation` | AI diktiranje | dental |
+| `laboratory` | Laboratorija | laboratory |
 
 ## 5. Features built
 
@@ -221,6 +224,10 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
      | 35–38 | Mediva logo and call to action | **Besplatno za početak · Zakažite demo** |
 
 0b. Premium clinic sites: later packages (not approved): request form as a bottom sheet, static map card, dentist specialty and bio, "Dobro je znati" chips, clinic-edited FAQ, English version for dental tourism, online booking of free slots.
+0a. **Laboratory module (branch `feature/lab-module`, local only; started 2026-12-11).** Goal: the Biohem microbiology lab (Preševo and Bujanovac) moves fully from its Firebase app (`~/workspace/biohem-2`) to Mediva. Mockups: https://claude.ai/artifact/BGUCxeQNyzY7ksSUo9tz26 (screens 1–24, private).
+   - **Decisions (user, 2026-12-11):** protocol numbers per lab location and year, six digits, restarting at 000001 on 1 January, continuing from Biohem's last number; results finished as in Biohem today (no separate biologist sign-off yet); phase 1 = only what Biohem does (microbiology, protocols, PDF result, e-mail, reports, protocol book, data import); import everything from Firebase (the user runs the export); result PDF by e-mail through Resend on a button; old COVID analyses read-only; protocols are cancelled with a reason, never deleted; local only until the user says otherwise; `pdf-lib` approved for the server-side PDF.
+   - **Steps:** 1 module and permissions (done) · 2 schema · 3 protocol numbers · 4 protocol service · 5 catalogs from Biohem · 6 screens · 7 payments · 8 result PDF and e-mail · 9 reports and protocol book · 10 Firebase import.
+   - **Open:** a "Laboratorija" plan (today only Business includes the module); a lab technician system role and onboarding a laboratory from the platform (new clinics are still created as dental).
 0c. **Open question from the user (answer later):** how Mediva can help dental technicians (zubni tehničari / zubotehničke laboratorije).
    - Starting idea: a clinic↔lab link. The dentist sends a lab order from the patient's record; the lab gets a free or cheap account for orders, phases, deadlines and invoicing the clinic.
    - Regional lab software found: alpinLab (€18–31), IS Tehnika, Moj laboratorij; Odontoa has a lab module.
@@ -234,6 +241,8 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 7. Possible later: EUR column on the price list, promo prices, a page per service.
 
 ## 10. Changelog
+
+- 2026-12-11: **Laboratory module, step 1** (branch `feature/lab-module`, not pushed): modules now list the kinds of institution they exist for (`verticals`); new module `laboratory` (Laboratorija) for `Tenant.vertical = laboratory`, with permissions `lab.read`, `lab.write`, `lab.catalog` (`lab.read` stays readable when the plan lapses). A laboratory gets laboratory, documents, finance and business; dental-only modules (clinical, followup, website, AI dictation) are never available to it, and lab permissions never to a dental clinic. `TenantContext.vertical` added; module settings, role editor and platform checkboxes show only the modules of the institution's kind. No migration. Tests: 304.
 
 - 2026-12-11: **New article** `/sr/resursi/plan-terapije-za-pacijenta-sablon` ("Plan terapije za pacijenta: šta treba da sadrži (sa šablonom)"): what a patient-facing plan should contain, plus a copyable template; no clinical advice. Text edited by the user. Three meta descriptions shortened to at most 160 characters; new content test (unique slugs, related articles exist, meta length). Website tests: 46.
 - 2026-12-11: **SEO: company data for search engines.** The home page's Organization markup now has the Mediva logo (`/mediva-logo.png`), `sameAs` links to the LinkedIn, Instagram and Facebook profiles, the founder (Filip Antić, LinkedIn) and the contact e-mail when `NEXT_PUBLIC_CONTACT_EMAIL` is set. Goal: Google ties the profiles and the brand to mediva.rs (the query "mediva" ranked about 40th). Website tests: 42.

@@ -55,7 +55,7 @@ export async function resolveTenantContext(
   }
 
   const ent = subscriptionEntitlements(membership.tenant.subscription);
-  const states = moduleStates(membership.tenant.modules, ent.modules);
+  const states = moduleStates(membership.tenant.vertical, membership.tenant.modules, ent.modules);
   const modules = new Set(states.filter((m) => m.active).map((m) => m.module));
   const lockedModules = new Set(states.filter((m) => m.lockedByPlan).map((m) => m.module));
   const keep = new Set([...lockedModules].flatMap((m) => RETAINED_READS[m] ?? []));
@@ -70,6 +70,7 @@ export async function resolveTenantContext(
     ctx: {
       tenantId: membership.tenantId,
       tenantName: membership.tenant.name,
+      vertical: membership.tenant.vertical,
       userId: user.id,
       userName: user.fullName,
       membershipId: membership.id,

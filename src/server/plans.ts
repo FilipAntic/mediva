@@ -76,6 +76,7 @@ export const RETAINED_READS: Partial<Record<ModuleKey, readonly Permission[]>> =
   finance: ["finance.read"],
   followup: ["followup.read"],
   business: ["expenses.read"],
+  laboratory: ["lab.read"],
 };
 
 export interface SubscriptionLike {

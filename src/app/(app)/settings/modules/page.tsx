@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { getClinicModules, OWNER_SWITCHABLE } from "@/server/services/platform";
-import { MODULES, type ModuleKey } from "@/server/modules";
+import { MODULES, isModuleForVertical, type ModuleKey } from "@/server/modules";
 import { PLANS, planForModule } from "@/server/plans";
 
 const planLabel = (m: ModuleKey) => `${PLANS[planForModule(m)].name} paket`;
@@ -20,7 +20,7 @@ export default async function ModulesPage() {
   if (!can(ctx, "clinic.settings.manage")) return <NoPermission />;
   const states = await getClinicModules(ctx);
   const ai = states.find((s) => s.module === "ai_dictation")!;
-  const rows = states.filter((s) => OWNER_SWITCHABLE.includes(s.module));
+  const rows = states.filter((s) => OWNER_SWITCHABLE.includes(s.module) && isModuleForVertical(s.module, ctx.vertical));
   return (
     <Card className="max-w-3xl">
       <CardHeader

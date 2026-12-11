@@ -1,3 +1,4 @@
+import type { TenantVertical } from "@prisma/client";
 import type { Permission } from "./auth/permissions";
 
 /**
@@ -5,12 +6,16 @@ import type { Permission } from "./auth/permissions";
  * are always on. A module is effective only when the platform made it AVAILABLE (plan / contract)
  * AND the clinic owner ENABLED it. Turning a module off hides and blocks it; data is never deleted.
  *
+ * A module exists only for the verticals it lists (a laboratory never sees the odontogram, a dental clinic never
+ * sees lab protocols); outside its verticals it is treated as not available.
+ *
  * Enforcement is in one place: `resolveTenantContext` removes the permissions of inactive modules,
  * so every server-side `assertPermission` and every UI `can()` follows automatically.
  */
 export const MODULES = {
   clinical: {
     label: "Karton i terapije",
+    verticals: ["dental"],
     description: "Zubni status, planovi terapije, posete i kliničke beleške.",
     permissions: ["clinical.read", "clinical.write", "clinical.sign"],
     requires: [],
@@ -19,6 +24,7 @@ export const MODULES = {
   },
   documents: {
     label: "Dokumenti i snimci",
+    verticals: ["dental", "laboratory"],
     description: "Otpremanje RTG snimaka, nalaza i saglasnosti.",
     permissions: ["documents.read", "documents.write"],
     requires: [],
@@ -27,6 +33,7 @@ export const MODULES = {
   },
   finance: {
     label: "Finansije pacijenata",
+    verticals: ["dental", "laboratory"],
     description: "Usluge, uplate i saldo pacijenta.",
     permissions: ["finance.read", "finance.write"],
     requires: [],
@@ -35,6 +42,7 @@ export const MODULES = {
   },
   followup: {
     label: "Praćenje pacijenata",
+    verticals: ["dental"],
     description: "Automatski zadaci: propušteni termini, kontrole, nezavršene terapije, dugovanja.",
     permissions: ["followup.read", "followup.manage"],
     requires: [],
@@ -43,6 +51,7 @@ export const MODULES = {
   },
   business: {
     label: "Poslovanje",
+    verticals: ["dental", "laboratory"],
     description: "Troškovi ordinacije, poslovni izveštaji (prihodi, potraživanja, rezultat) i izvoz za knjigovođu.",
     permissions: ["expenses.read", "expenses.write", "reports.read"],
     requires: ["finance"],
@@ -51,6 +60,7 @@ export const MODULES = {
   },
   website: {
     label: "Sajt ordinacije",
+    verticals: ["dental"],
     description: "Javni sajt ordinacije napravljen od podataka iz aplikacije, sa zahtevima za termin.",
     permissions: [],
     requires: [],
@@ -59,6 +69,7 @@ export const MODULES = {
   },
   ai_dictation: {
     label: "AI diktiranje",
+    verticals: ["dental"],
     description: "Diktiranje kliničke beleške; AI predlaže strukturisan nacrt koji doktor proverava i potpisuje.",
     permissions: [],
     requires: ["clinical"],
@@ -66,8 +77,18 @@ export const MODULES = {
     // The owner turns it on separately (Podešavanja → Ordinacija) after confirming data-processing terms.
     defaultEnabled: true,
   },
+  laboratory: {
+    label: "Laboratorija",
+    verticals: ["laboratory"],
+    description: "Protokoli, analize i antibiogram, nalazi i knjiga protokola.",
+    permissions: ["lab.read", "lab.write", "lab.catalog"],
+    requires: [],
+    defaultAvailable: true,
+    defaultEnabled: true,
+  },
 } as const satisfies Record<string, {
   label: string;
+  verticals: readonly TenantVertical[];
   description: string;
   permissions: readonly Permission[];
   requires: readonly string[];
@@ -80,6 +101,10 @@ export const MODULE_KEYS = Object.keys(MODULES) as ModuleKey[];
 
 export function isModuleKey(v: string): v is ModuleKey {
   return Object.prototype.hasOwnProperty.call(MODULES, v);
+}
+
+export function isModuleForVertical(module: ModuleKey, vertical: TenantVertical): boolean {
+  return (MODULES[module].verticals as readonly TenantVertical[]).includes(vertical);
 }
 
 export interface ModuleState {
@@ -99,13 +124,14 @@ export interface ModuleState {
  * `entitled` = modules of the clinic's plan; omitted → treated as all entitled (platform overviews).
  */
 export function moduleStates(
+  vertical: TenantVertical,
   rows: { module: string; available: boolean; enabled: boolean }[],
   entitled?: ReadonlySet<ModuleKey>,
 ): ModuleState[] {
   const byKey = new Map(rows.filter((r) => isModuleKey(r.module)).map((r) => [r.module as ModuleKey, r]));
   const base = MODULE_KEYS.map((module) => {
     const r = byKey.get(module);
-    const available = r?.available ?? MODULES[module].defaultAvailable;
+    const available = isModuleForVertical(module, vertical) && (r?.available ?? MODULES[module].defaultAvailable);
     const enabled = r?.enabled ?? MODULES[module].defaultEnabled;
     const isEntitled = entitled ? entitled.has(module) : true;
     return { module, available, enabled, entitled: isEntitled, active: available && enabled && isEntitled };
@@ -119,10 +145,11 @@ export function moduleStates(
 }
 
 export function activeModules(
+  vertical: TenantVertical,
   rows: { module: string; available: boolean; enabled: boolean }[],
   entitled?: ReadonlySet<ModuleKey>,
 ): Set<ModuleKey> {
-  return new Set(moduleStates(rows, entitled).filter((m) => m.active).map((m) => m.module));
+  return new Set(moduleStates(vertical, rows, entitled).filter((m) => m.active).map((m) => m.module));
 }
 
 /**

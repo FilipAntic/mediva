@@ -46,7 +46,7 @@ export async function listTenantsForPlatform(_p: PlatformContext, now = new Date
     prisma.tenant.findMany({
       orderBy: { createdAt: "desc" },
       select: {
-        id: true, name: true, slug: true, status: true, origin: true, createdAt: true,
+        id: true, name: true, slug: true, status: true, origin: true, createdAt: true, vertical: true,
         modules: true,
         subscription: true,
         _count: { select: { patients: true, memberships: { where: { status: { in: ["active", "invited"] } } } } },
@@ -68,7 +68,7 @@ export async function listTenantsForPlatform(_p: PlatformContext, now = new Date
     patients: t._count.patients,
     lastActiveAt: lastActive.get(t.id) ?? null,
     aiThisMonth: aiUse.get(t.id) ?? { notes: 0, minutes: 0 },
-    activeModules: moduleStates(t.modules, subscriptionEntitlements(t.subscription, now).modules).filter((m) => m.active).map((m) => m.module),
+    activeModules: moduleStates(t.vertical, t.modules, subscriptionEntitlements(t.subscription, now).modules).filter((m) => m.active).map((m) => m.module),
   }));
 }
 
@@ -76,7 +76,7 @@ export async function getTenantForPlatform(_p: PlatformContext, tenantId: string
   const tenant = await prisma.tenant.findUnique({
     where: { id: tenantId },
     select: {
-      id: true, name: true, slug: true, status: true, statusReason: true, origin: true, termsVersion: true, termsAcceptedAt: true, createdAt: true,
+      id: true, name: true, slug: true, status: true, statusReason: true, vertical: true, origin: true, termsVersion: true, termsAcceptedAt: true, createdAt: true,
       subscription: true,
       settings: { select: { timezone: true, address: true, phone: true, email: true, taxId: true, aiDictationEnabled: true } },
       modules: true,
@@ -108,7 +108,7 @@ export async function getTenantForPlatform(_p: PlatformContext, tenantId: string
     upgradeRequests,
     owners,
     staff: Object.fromEntries(staff.map((s) => [s.status, s._count._all])) as Partial<Record<string, number>>,
-    modules: moduleStates(tenant.modules, ent.modules),
+    modules: moduleStates(tenant.vertical, tenant.modules, ent.modules),
     history,
   };
 }
@@ -264,7 +264,7 @@ export async function getClinicModules(ctx: TenantContext) {
     prisma.tenantModule.findMany({ where: { tenantId: ctx.tenantId } }),
     prisma.subscription.findUnique({ where: { tenantId: ctx.tenantId } }),
   ]);
-  return moduleStates(rows, subscriptionEntitlements(sub).modules);
+  return moduleStates(ctx.vertical, rows, subscriptionEntitlements(sub).modules);
 }
 
 export async function setClinicModules(ctx: TenantContext, enabledList: string[]) {

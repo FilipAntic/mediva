@@ -149,11 +149,11 @@ export async function markSiteRequestHandled(ctx: TenantContext, requestId: stri
 export async function findLiveSite(slug: string) {
   const site = await prisma.clinicSite.findUnique({
     where: { slug },
-    include: { tenant: { select: { name: true, status: true, modules: true, subscription: true } } },
+    include: { tenant: { select: { name: true, status: true, vertical: true, modules: true, subscription: true } } },
   });
   if (!site || site.status !== "published" || site.tenant.status !== "active") return null;
   const entitled = subscriptionEntitlements(site.tenant.subscription).modules;
-  const isWebsiteActive = moduleStates(site.tenant.modules, entitled).some((m) => m.module === "website" && m.active);
+  const isWebsiteActive = moduleStates(site.tenant.vertical, site.tenant.modules, entitled).some((m) => m.module === "website" && m.active);
   return isWebsiteActive ? site : null;
 }
 

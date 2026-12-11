@@ -27,6 +27,9 @@ export const PERMISSIONS = {
   "expenses.read": { group: "business", label: "Pregled troškova ordinacije" },
   "expenses.write": { group: "business", label: "Unos i storniranje troškova" },
   "reports.read": { group: "business", label: "Poslovni izveštaji i izvoz (prihodi, troškovi, potraživanja)" },
+  "lab.read": { group: "laboratory", label: "Pregled protokola, analiza i nalaza" },
+  "lab.write": { group: "laboratory", label: "Novi protokol, unos rezultata, storno" },
+  "lab.catalog": { group: "laboratory", label: "Šifarnici: analize i cene, bakterije, antibiotici, komentari" },
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -41,6 +44,7 @@ export const PERMISSION_GROUPS: Record<string, string> = {
   finance: "Finansije",
   followup: "Praćenje pacijenata",
   business: "Poslovanje",
+  laboratory: "Laboratorija",
 };
 
 export function isPermission(value: string): value is Permission {
