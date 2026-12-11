@@ -31,7 +31,7 @@ export default async function RolePage({ params }: PageProps<"/settings/roles/[i
       ) : (
         <RoleForm
           action={saveRoleAction.bind(null, id)}
-          groups={permissionGroups(isOwner, ctx.modules)}
+          groups={permissionGroups(isOwner, ctx.vertical, ctx.modules)}
           initial={{ name: role.name, description: role.description, permissions: role.permissions.map((p) => p.permission) }}
         />
       )}

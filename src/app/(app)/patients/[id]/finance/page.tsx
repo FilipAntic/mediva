@@ -8,7 +8,8 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, NoPermission } from "@/components/ui/page";
 import { t } from "@/i18n";
 import { formatDate, todayIn } from "@/lib/dates";
-import { formatMoney, toPara } from "@/lib/money";
+import { formatMoney, fromPara, toPara } from "@/lib/money";
+import { formatProtocolLabel } from "@/lib/lab/protocol-number";
 import { formatSurfaces } from "@/lib/dental";
 import { VoidButton } from "../visits/[visitId]/visit-forms";
 import { FiscalNumberButton, PaymentForm } from "./payment-form";
@@ -45,6 +46,11 @@ export default async function FinancePage({ params }: PageProps<"/patients/[id]/
       date: tr.performedAt, kind: "charge" as const, id: tr.id,
       text: `${tr.toothNumber ? `${tr.toothNumber}${tr.surfaces.length ? ` ${formatSurfaces(tr.surfaces, tr.toothNumber)}` : ""} – ` : ""}${tr.description} (${tr.provider.displayName})`,
       amount: tr.price.toFixed(2), voided: !!tr.voidedAt, voidReason: tr.voidReason,
+    })),
+    ...f.labCharges.map((c) => ({
+      date: c.createdAt, kind: "charge" as const, id: c.protocolId,
+      text: `Laboratorija – protokol ${formatProtocolLabel(c.number, c.year)}`,
+      amount: fromPara(c.amountPara), voided: false, voidReason: null,
     })),
     ...f.payments.map((p) => ({
       date: p.paidAt, kind: "payment" as const, id: p.id,

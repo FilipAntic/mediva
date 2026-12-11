@@ -1,8 +1,10 @@
 import { prisma } from "../db/client";
-import { SYSTEM_ROLE_TEMPLATES, type SystemRoleKey } from "../auth/permissions";
+import type { TenantVertical } from "@prisma/client";
+import { SYSTEM_ROLES_BY_VERTICAL, SYSTEM_ROLE_TEMPLATES, type SystemRoleKey } from "../auth/permissions";
 import type { WorkingHours } from "@/lib/validation";
 import { auditSystem } from "../audit";
 import { DEFAULT_PROCEDURES } from "@/lib/dental";
+import { seedLabCatalog } from "./lab/catalog";
 import { MODULES, MODULE_KEYS } from "../modules";
 import { DEFAULT_PLAN, type PlanKey } from "../plans";
 
@@ -37,6 +39,8 @@ export interface CreateTenantInput {
   origin?: "platform" | "self_signup";
   /** Terms + data processing agreement version accepted by the owner (self-registration). */
   termsVersion?: string | null;
+  /** Kind of institution; decides modules, system roles and dental defaults. Default: dental. */
+  vertical?: TenantVertical;
 }
 
 /**
@@ -44,9 +48,11 @@ export interface CreateTenantInput {
  * Platform-level operation (used by the onboarding script, seed and tests).
  */
 export async function createTenant(input: CreateTenantInput) {
+  const vertical = input.vertical ?? "dental";
   const tenant = await prisma.$transaction(async (tx) => {
     const tenant = await tx.tenant.create({
       data: {
+        vertical,
         name: input.name,
         slug: input.slug,
         origin: input.origin ?? "platform",
@@ -63,7 +69,8 @@ export async function createTenant(input: CreateTenantInput) {
     });
 
     const roleIds = {} as Record<SystemRoleKey, string>;
-    for (const [key, tpl] of Object.entries(SYSTEM_ROLE_TEMPLATES) as [SystemRoleKey, (typeof SYSTEM_ROLE_TEMPLATES)[SystemRoleKey]][]) {
+    for (const key of SYSTEM_ROLES_BY_VERTICAL[vertical]) {
+      const tpl = SYSTEM_ROLE_TEMPLATES[key];
       const role = await tx.role.create({
         data: {
           tenantId: tenant.id,
@@ -96,9 +103,12 @@ export async function createTenant(input: CreateTenantInput) {
       });
     }
 
-    await tx.appointmentType.createMany({ data: DEFAULT_APPOINTMENT_TYPES.map((t) => ({ ...t, tenantId: tenant.id })) });
-    await tx.resource.create({ data: { tenantId: tenant.id, locationId: location.id, name: "Stolica 1", kind: "chair" } });
-    await tx.procedure.createMany({ data: DEFAULT_PROCEDURES.map((p) => ({ ...p, tenantId: tenant.id })) });
+    if (vertical === "dental") {
+      await tx.appointmentType.createMany({ data: DEFAULT_APPOINTMENT_TYPES.map((t) => ({ ...t, tenantId: tenant.id })) });
+      await tx.resource.create({ data: { tenantId: tenant.id, locationId: location.id, name: "Stolica 1", kind: "chair" } });
+      await tx.procedure.createMany({ data: DEFAULT_PROCEDURES.map((p) => ({ ...p, tenantId: tenant.id })) });
+    }
+    if (vertical === "laboratory") await seedLabCatalog(tx, tenant.id);
     // Explicit module rows with catalog defaults (the platform can change availability afterwards).
     await tx.tenantModule.createMany({
       data: MODULE_KEYS.map((module) => ({ tenantId: tenant.id, module, available: MODULES[module].defaultAvailable, enabled: MODULES[module].defaultEnabled })),
@@ -112,6 +122,7 @@ export async function createTenant(input: CreateTenantInput) {
     actorUserId: input.actorUserId ?? null,
     entityType: "Tenant",
     entityId: tenant.id,
+    metadata: { vertical },
   });
   return tenant;
 }

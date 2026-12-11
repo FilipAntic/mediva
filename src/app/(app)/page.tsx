@@ -12,11 +12,14 @@ import { LinkButton } from "@/components/ui/button";
 import { StatusBadge } from "@/components/scheduling/status-badge";
 import { formatIsoDate, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = { title: "Početna" };
 
 export default async function DashboardPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireTenantContext();
+  // A laboratory starts on its own overview (Biohem's dashboard); the dental dashboard (appointments) does not apply.
+  if (ctx.vertical === "laboratory") redirect("/lab/overview");
   const [{ today, metrics, todayAppointments }, checklist, sp] = await Promise.all([getDashboard(ctx), getOnboardingChecklist(ctx), props.searchParams]);
   const firstName = ctx.userName.split(" ")[0];
 

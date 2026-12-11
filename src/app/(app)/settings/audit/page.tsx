@@ -59,6 +59,18 @@ const ACTION_LABELS: Record<string, string> = {
   "payment.recorded": "Evidentirana uplata",
   "payment.voided": "Stornirana uplata",
   "catalog.procedure_saved": "Izmenjen cenovnik",
+  "lab.protocol_created": "Kreiran protokol",
+  "lab.protocol_cancelled": "Storniran protokol",
+  "lab.protocol_updated": "Izmenjeni podaci protokola",
+  "lab.analysis_added": "Dodata analiza u protokol",
+  "lab.analysis_cancelled": "Uklonjena analiza iz protokola",
+  "lab.result_saved": "Unet rezultat analize",
+  "lab.analysis_done": "Analiza završena",
+  "lab.analysis_reopened": "Analiza vraćena u rad",
+  "lab.catalog_changed": "Izmenjen laboratorijski šifarnik",
+  "lab.result_emailed": "Nalaz poslat pacijentu e-mailom",
+  "lab.settings_saved": "Izmenjen tekst na nalazu",
+  "lab.biohem_imported": "Uvezeni podaci iz starog programa",
 };
 
 function describe(metadata: unknown): string {

@@ -7,8 +7,11 @@ import type { ActionState } from "@/lib/action-state";
 export function ClinicForm({
   action,
   initial,
+  isLaboratory,
 }: {
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
+  /** A laboratory has no appointments: scheduling settings are kept as they are, not shown. */
+  isLaboratory: boolean;
   initial: {
     name: string; timezone: string; slotIntervalMin: number; allowDoubleBooking: boolean;
     address: string | null; phone: string | null; email: string | null; taxId: string | null; registrationNo: string | null;
@@ -17,7 +20,7 @@ export function ClinicForm({
   return (
     <ActionForm action={action} className="max-w-3xl space-y-6">
       <Card>
-        <CardHeader title="Podaci o ordinaciji" description="Pravni podaci (sedište, PIB, matični broj) — koriste se na dokumentima." />
+        <CardHeader title={isLaboratory ? "Podaci o ustanovi" : "Podaci o ordinaciji"} description={isLaboratory ? "Pravni podaci (sedište, PIB, matični broj) i kontakt — štampaju se na nalazima." : "Pravni podaci (sedište, PIB, matični broj) — koriste se na dokumentima."} />
         <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField name="name" label="Naziv" required defaultValue={initial.name} className="sm:col-span-2" />
           <TextField name="address" label="Adresa" defaultValue={initial.address ?? ""} className="sm:col-span-2" />
@@ -29,9 +32,16 @@ export function ClinicForm({
       </Card>
 
       <p className="text-sm text-slate-500">
-        Radno vreme, adresa i stolice po lokaciji: <a href="/settings/locations" className="text-teal-700 underline">Podešavanja → Lokacije</a>.
+        {isLaboratory ? "Adresa i telefon svake laboratorije" : "Radno vreme, adresa i stolice po lokaciji"}: <a href="/settings/locations" className="text-teal-700 underline">Podešavanja → Lokacije</a>.
       </p>
 
+      {isLaboratory ? (
+        <>
+          <input type="hidden" name="slotIntervalMin" value={String(initial.slotIntervalMin)} />
+          <input type="hidden" name="timezone" value={initial.timezone} />
+          {initial.allowDoubleBooking && <input type="hidden" name="allowDoubleBooking" value="on" />}
+        </>
+      ) : (
       <Card>
         <CardHeader title="Zakazivanje" />
         <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -54,6 +64,7 @@ export function ClinicForm({
           />
         </CardBody>
       </Card>
+      )}
 
       <FormMessage />
       <div className="flex justify-end"><SubmitButton>Sačuvaj podešavanja</SubmitButton></div>

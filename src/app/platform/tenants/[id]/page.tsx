@@ -84,7 +84,7 @@ export default async function PlatformTenantPage(props: PageProps<"/platform/ten
                 }}
                 defaults={planDefaults}
               >
-                <ModuleCheckboxes checked={(m) => byKey.get(m)?.available ?? false} />
+                <ModuleCheckboxes vertical={tenant.vertical} checked={(m) => byKey.get(m)?.available ?? false} />
               </PlanForm>
               <ul className="mt-4 space-y-1 text-xs text-slate-500">
                 {modules.filter((m) => m.available && !m.active).map((m) => (

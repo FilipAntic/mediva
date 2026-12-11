@@ -2,7 +2,7 @@ import { tenantDb } from "../../db/tenant-db";
 import { audit } from "../../audit";
 import { AppError, conflict, notFound } from "../../errors";
 import { parseInput } from "../../validate";
-import type { TenantContext } from "../../auth/context";
+import { assertPermission, type TenantContext } from "../../auth/context";
 import { detectMime, type FileStorage } from "../../storage/types";
 import { SITE_PHOTO_MAX_BYTES, SITE_PHOTO_MIME_TYPES, sitePhotoInitSchema } from "@/lib/validation";
 import { assertWithinLimit } from "../usage";
@@ -16,6 +16,26 @@ import { assertCanManageSite, findLiveSite } from "./site";
 const BYTES_PER_MB = 1024 * 1024;
 
 const PREVIEW_URL_TTL_SEC = 600;
+
+/**
+ * The logo belongs to the institution (app menu, printed plans, laboratory results), so managing the
+ * institution's settings is enough; every other photo is part of the website and needs that module.
+ */
+function assertCanManagePhoto(ctx: TenantContext, kind: string) {
+  if (kind === "logo") assertPermission(ctx, "clinic.settings.manage");
+  else assertCanManageSite(ctx);
+}
+
+/** The institution's logo with a short-lived preview URL, for the settings page. */
+export async function getClinicLogoPreview(ctx: TenantContext, storage: FileStorage) {
+  assertPermission(ctx, "clinic.settings.manage");
+  const logo = await tenantDb(ctx.tenantId).sitePhoto.findFirst({
+    where: { kind: "logo", status: "ready" },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, storageKey: true },
+  });
+  return logo ? { id: logo.id, previewUrl: await storage.signedDownloadUrl(logo.storageKey, PREVIEW_URL_TTL_SEC) } : null;
+}
 
 /** Ready photos for the setup screens. With storage, each gets a short-lived preview URL (the bucket is private). */
 export async function listSitePhotos(ctx: TenantContext, storage?: FileStorage) {
@@ -33,8 +53,8 @@ export async function listSitePhotos(ctx: TenantContext, storage?: FileStorage) 
 
 /** Step 1: check limits, record a pending photo and hand out a signed upload URL for exactly its key. */
 export async function initSitePhotoUpload(ctx: TenantContext, raw: unknown, storage: FileStorage) {
-  assertCanManageSite(ctx);
   const input = parseInput(sitePhotoInitSchema, raw);
+  assertCanManagePhoto(ctx, input.kind);
   const db = tenantDb(ctx.tenantId);
   if (input.kind === "dentist") {
     const provider = await db.provider.findUnique({ where: { id: input.providerId! }, select: { id: true } });
@@ -58,10 +78,11 @@ export async function initSitePhotoUpload(ctx: TenantContext, raw: unknown, stor
 
 /** Step 2: verify what was really uploaded (type by magic bytes, size), then publish it and drop what it replaces. */
 export async function finalizeSitePhotoUpload(ctx: TenantContext, photoId: string, storage: FileStorage) {
-  assertCanManageSite(ctx);
+  assertPermission(ctx, "clinic.settings.manage");
   const db = tenantDb(ctx.tenantId);
   const photo = await db.sitePhoto.findUnique({ where: { id: photoId } });
   if (!photo) throw notFound("Fotografija nije pronađena.");
+  assertCanManagePhoto(ctx, photo.kind);
   if (photo.status !== "pending") throw conflict("Fotografija je već obrađena.");
   if (photo.createdById !== ctx.userId) throw new AppError("FORBIDDEN", "Otpremanje je započeo drugi korisnik.");
 
@@ -99,10 +120,11 @@ export async function finalizeSitePhotoUpload(ctx: TenantContext, photoId: strin
 }
 
 export async function deleteSitePhoto(ctx: TenantContext, photoId: string, storage: FileStorage) {
-  assertCanManageSite(ctx);
+  assertPermission(ctx, "clinic.settings.manage");
   const db = tenantDb(ctx.tenantId);
   const photo = await db.sitePhoto.findUnique({ where: { id: photoId }, select: { id: true, storageKey: true, kind: true } });
   if (!photo) throw notFound("Fotografija nije pronađena.");
+  assertCanManagePhoto(ctx, photo.kind);
   await db.$transaction(async (tx) => {
     await tx.sitePhoto.delete({ where: { id: photoId } });
     await audit(ctx, { action: "site.photo_removed", entityType: "SitePhoto", entityId: photoId, metadata: { kind: photo.kind } }, tx);

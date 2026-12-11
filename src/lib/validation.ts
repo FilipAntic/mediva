@@ -361,6 +361,8 @@ export const paymentSchema = z.object({
   note: optText(300),
   /** Fiscal receipt number from the clinic's fiscal device / ESIR (PFR broj), if already issued. */
   fiscalReceiptNo: optText(80),
+  /** The laboratory protocol this payment is for, if any. */
+  labProtocolId: optUuid,
 });
 
 export const fiscalReceiptSchema = z.object({ fiscalReceiptNo: reqText(80) });
@@ -418,6 +420,7 @@ export const onboardTenantSchema = z.object({
   name: reqText(120),
   slug: z.string().trim().toLowerCase().regex(TENANT_SLUG_RE, "3–40 znakova: mala slova, cifre i crtica (ne na početku/kraju)."),
   plan: planKey.default("free"),
+  vertical: z.enum(["dental", "laboratory"], { error: "Izaberite vrstu ustanove." }).default("dental"),
   ownerEmail: z.string().trim().toLowerCase().pipe(z.email({ error: MSG.email })),
   ownerName: reqText(120),
   ownerTitle: optText(40),
@@ -565,3 +568,90 @@ export const sitePhotoInitSchema = z.object({
   mimeType: z.enum(SITE_PHOTO_MIME_TYPES, { error: "Dozvoljene su fotografije JPG, PNG ili WEBP." }),
   sizeBytes: z.coerce.number().int().min(1).max(SITE_PHOTO_MAX_BYTES, "Fotografija je veća od 5 MB."),
 }).refine((v) => v.kind !== "dentist" || !!v.providerId, { message: "Izaberite stomatologa.", path: ["providerId"] });
+
+// ── Laboratory ───────────────────────────────────────────────────────────────
+
+/** Most analyses Biohem ever had in one protocol is well below this; it only stops abuse. */
+const MAX_ANALYSES_PER_PROTOCOL = 30;
+const MAX_ISOLATES_PER_ANALYSIS = 5;
+
+export const labProtocolCreateSchema = z.object({
+  patientId: uuid,
+  /** Optional: defaults to the user's current location. */
+  locationId: optUuid,
+  diagnosis: optText(200),
+  isPregnant: checkbox,
+  referredBy: optText(200),
+  testTypeIds: z
+    .array(uuid)
+    .min(1, "Izaberite bar jednu analizu.")
+    .max(MAX_ANALYSES_PER_PROTOCOL, `Najviše ${MAX_ANALYSES_PER_PROTOCOL} analiza u jednom protokolu.`),
+});
+
+export const labProtocolDetailsSchema = z.object({
+  diagnosis: optText(200),
+  isPregnant: checkbox,
+  referredBy: optText(200),
+});
+
+export const labAddAnalysesSchema = z.object({
+  testTypeIds: z.array(uuid).min(1, "Izaberite bar jednu analizu.").max(MAX_ANALYSES_PER_PROTOCOL),
+});
+
+export const labCancelAnalysisSchema = z.object({ reason: optText(300) });
+
+const labSusceptibilitySchema = z.object({
+  antibioticName: reqText(120),
+  value: z.enum(["R", "I", "S"], { error: "Izaberite R, I ili S." }),
+});
+
+const labIsolateSchema = z
+  .object({
+    organismName: reqText(120),
+    colonyCount: optText(60),
+    susceptibilities: z.array(labSusceptibilitySchema).max(100).default([]),
+  })
+  .refine((iso) => new Set(iso.susceptibilities.map((s) => s.antibioticName)).size === iso.susceptibilities.length, {
+    message: "Isti antibiotik je unet dva puta.",
+    path: ["susceptibilities"],
+  });
+
+export const labResultSchema = z
+  .object({
+    result: z.enum(["negative", "positive"], { error: "Izaberite negativan ili pozitivan." }),
+    comment: optText(2000),
+    directive: optText(2000),
+    sampledAt: optIsoDate,
+    isolates: z.array(labIsolateSchema).max(MAX_ISOLATES_PER_ANALYSIS).default([]),
+  })
+  .refine((r) => r.result === "positive" || r.isolates.length === 0, {
+    message: "Negativan rezultat nema izolovane bakterije.",
+    path: ["isolates"],
+  });
+
+export const labTestTypeSchema = z.object({
+  name: reqText(160),
+  groupName: reqText(80),
+  price: optAmount,
+  active: checkbox,
+});
+
+export const labOrganismSchema = z.object({ name: reqText(120) });
+
+export const labAntibioticSchema = z.object({ name: reqText(120), groupName: reqText(120) });
+
+export const labCommentSchema = z.object({ testTypeId: optUuid, text: reqText(500) });
+
+export const LAB_CATALOG_KINDS = ["testType", "organism", "antibiotic", "comment"] as const;
+export const labCatalogActiveSchema = z.object({ kind: z.enum(LAB_CATALOG_KINDS), active: checkbox });
+
+export const labResultFooterSchema = z.object({ footer: optText(600) });
+
+export const labBookQuerySchema = z
+  .object({
+    from: isoDate,
+    to: isoDate,
+    /** A location id, or "all". */
+    location: z.union([z.literal("all"), z.uuid({ error: "Neispravna lokacija." })]).default("all"),
+  })
+  .refine((r) => r.from <= r.to, { message: "Početak mora biti pre kraja.", path: ["to"] });

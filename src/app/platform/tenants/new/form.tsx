@@ -31,6 +31,11 @@ export function NewTenantForm({ modules }: { modules: React.ReactNode }) {
             hint="Mala slova, cifre i crtica. Koristi se interno i za buduću web adresu."
           />
           <SelectField name="plan" label="Paket" defaultValue="free" options={[{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }, { value: "business", label: "Business" }]} />
+          <SelectField
+            name="vertical" label="Vrsta ustanove" defaultValue="dental"
+            options={[{ value: "dental", label: "Stomatološka ordinacija" }, { value: "laboratory", label: "Laboratorija" }]}
+            hint="Određuje module, uloge i podrazumevana podešavanja. Kasnije se ne menja."
+          />
         </div>
       </section>
       <section className="space-y-4">

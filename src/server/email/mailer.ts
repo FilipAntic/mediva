@@ -47,6 +47,9 @@ export function createResendMailer(config: MailerConfig, fetchImpl: typeof fetch
           body: JSON.stringify({
             from: config.from, to: [to], subject: content.subject, html: content.html, text: content.text,
             ...(config.replyTo ? { reply_to: config.replyTo } : {}),
+            ...(content.attachments?.length
+              ? { attachments: content.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content).toString("base64") })) }
+              : {}),
           }),
           signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
         });

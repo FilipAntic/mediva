@@ -39,9 +39,33 @@ beforeAll(async () => {
 
 describe("module catalog", () => {
   it("defaults apply when no rows exist, and a module needs its required module", () => {
-    expect([...activeModules([])].sort()).toEqual(["ai_dictation", "business", "clinical", "documents", "finance", "followup", "website"]);
-    const s = moduleStates([{ module: "clinical", available: true, enabled: false }]);
+    expect([...activeModules("dental", [])].sort()).toEqual(["ai_dictation", "business", "clinical", "documents", "finance", "followup", "website"]);
+    const s = moduleStates("dental", [{ module: "clinical", available: true, enabled: false }]);
     expect(s.find((m) => m.module === "ai_dictation")).toMatchObject({ available: true, enabled: true, active: false });
+  });
+});
+
+describe("laboratory institution", () => {
+  it("owner of a laboratory gets lab permissions and none of the dental-only ones", async () => {
+    const lab = await createTestClinic("Lab test");
+    await prisma.tenant.update({ where: { id: lab.tenantId }, data: { vertical: "laboratory" } });
+
+    const owner = await ctxFor(lab.owner.userId, lab.tenantId);
+
+    expect(owner.vertical).toBe("laboratory");
+    expect(owner.modules.has("laboratory")).toBe(true);
+    expect(owner.modules.has("clinical")).toBe(false);
+    expect(owner.permissions.has("lab.write")).toBe(true);
+    expect(owner.permissions.has("clinical.read")).toBe(false);
+  });
+
+  it("a dental clinic never gets lab permissions, even for a role that lists them", async () => {
+    const dental = await createTestClinic("Dental bez laba");
+
+    const owner = await ctxFor(dental.owner.userId, dental.tenantId);
+
+    expect(owner.modules.has("laboratory")).toBe(false);
+    expect(owner.permissions.has("lab.read")).toBe(false);
   });
 });
 
@@ -125,11 +149,20 @@ describe("platform operator", () => {
     expect(idp.invited).toEqual([email]);
     const t = await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id }, include: { modules: true, subscription: true } });
     expect(t.subscription?.plan).toBe("pro");
-    expect([...activeModules(t.modules)].sort()).toEqual(["clinical", "finance"]);
+    expect([...activeModules(t.vertical, t.modules)].sort()).toEqual(["clinical", "finance"]);
     const m = await prisma.membership.findFirstOrThrow({ where: { tenantId: tenant.id } });
     expect(m.status).toBe("invited"); // active after setting a password
     expect(await prisma.provider.count({ where: { tenantId: tenant.id } })).toBe(1);
     expect(await prisma.auditLog.count({ where: { tenantId: tenant.id, action: "platform.tenant_created", actorUserId: P.userId } })).toBe(1);
+
+    const labSlug = `lab-${randomUUID().slice(0, 8)}`;
+    const { tenant: lab } = await onboardTenant(P, {
+      name: "Laboratorija Novi", slug: labSlug, plan: "business", vertical: "laboratory",
+      ownerEmail: `lab-${labSlug}@test.medora.local`, ownerName: "Lab Vlasnik", modules: ["laboratory", "finance", "clinical"],
+    }, fakeIdp(), "https://app.test");
+    const labRow = await prisma.tenant.findUniqueOrThrow({ where: { id: lab.id }, include: { modules: true } });
+    expect(labRow.vertical).toBe("laboratory");
+    expect([...activeModules(labRow.vertical, labRow.modules)].sort()).toEqual(["finance", "laboratory"]);
 
     const dup = await expectAppError(onboardTenant(P, { name: "X", slug, ownerEmail: "x@test.medora.local", ownerName: "X" }, idp, ""), "CONFLICT");
     expect(dup.fieldErrors?.slug).toBeTruthy();

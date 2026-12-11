@@ -261,7 +261,8 @@ export function AppointmentForm(props: AppointmentFormProps) {
       <Card>
         <CardHeader title="Vreme" />
         <CardBody className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {/* minmax(0, …): date and time inputs have a built-in minimum width and would otherwise overflow the card. */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
             <TextInput name="date" label="Datum" type="date" required value={date} onChange={setDate} />
             <TextInput name="startTime" label="Početak" type="time" step={300} required value={time} onChange={setTime} />
             <TextInput

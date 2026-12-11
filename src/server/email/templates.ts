@@ -6,6 +6,8 @@ export interface EmailContent {
   subject: string;
   html: string;
   text: string;
+  /** Files sent with the message (e.g. a laboratory result PDF). */
+  attachments?: { filename: string; content: Uint8Array }[];
 }
 
 export const BRAND = {

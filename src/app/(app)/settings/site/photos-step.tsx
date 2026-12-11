@@ -2,9 +2,8 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
-import { SITE_PHOTO_BUCKET } from "@/server/storage/types";
+import { uploadSitePhoto, type PhotoTarget } from "@/components/site-photo-upload";
 import { deleteSitePhotoAction, finalizeSitePhotoAction, initSitePhotoAction } from "./actions";
 
 export interface StepPhoto {
@@ -14,40 +13,9 @@ export interface StepPhoto {
   previewUrl: string | null;
 }
 
-type Target = { kind: "logo" } | { kind: "cover" } | { kind: "gallery" } | { kind: "dentist"; providerId: string };
-
-const MAX_EDGE_PX = 2000;
-const LOGO_MAX_EDGE_PX = 600;
-const JPEG_QUALITY = 0.85;
-
-/**
- * Resize in the browser before uploading: smaller files, faster sites, and re-encoding drops hidden metadata
- * (camera, GPS location) that phone photos carry.
- */
-/** Logos keep transparency (PNG); photos become JPEG. */
-async function prepareImage(file: File, type: "image/jpeg" | "image/png"): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const maxEdge = type === "image/png" ? LOGO_MAX_EDGE_PX : MAX_EDGE_PX;
-  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), type, JPEG_QUALITY));
-}
-
-async function uploadOne(file: File, target: Target): Promise<string | null> {
-  const mimeType = target.kind === "logo" ? "image/png" : "image/jpeg";
-  const blob = await prepareImage(file, mimeType);
-  const init = await initSitePhotoAction({ kind: target.kind, providerId: target.kind === "dentist" ? target.providerId : null, mimeType, sizeBytes: blob.size });
-  if (!init.ok) return init.message;
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await supabase.storage.from(SITE_PHOTO_BUCKET).uploadToSignedUrl(init.storageKey, init.token, blob, { contentType: mimeType });
-  if (error) return "Otpremanje nije uspelo. Proverite vezu i pokušajte ponovo.";
-  const fin = await finalizeSitePhotoAction(init.photoId);
-  return fin.ok ? null : fin.message;
-}
+type Target = PhotoTarget;
+const actions = { init: initSitePhotoAction, finalize: finalizeSitePhotoAction };
+const uploadOne = (file: File, target: Target) => uploadSitePhoto(file, target, actions);
 
 export function PhotosStep({ photos, dentists, galleryLimit }: {
   photos: StepPhoto[];

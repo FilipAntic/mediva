@@ -1,3 +1,4 @@
+import type { TenantVertical } from "@prisma/client";
 import type { Permission } from "./permissions";
 import type { ModuleKey } from "../modules";
 import { AppError, forbidden } from "../errors";
@@ -11,6 +12,8 @@ import { moduleOfPermission } from "../modules";
 export interface TenantContext {
   tenantId: string;
   tenantName: string;
+  /** What kind of institution this is; decides which modules exist for it. */
+  vertical: TenantVertical;
   userId: string;
   membershipId: string;
   userName: string;

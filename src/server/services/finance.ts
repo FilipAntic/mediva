@@ -2,12 +2,13 @@ import { tenantDb } from "../db/tenant-db";
 import { resolveLocationId } from "./locations";
 import { assertPermission, type TenantContext } from "../auth/context";
 import { audit } from "../audit";
-import { conflict, notFound } from "../errors";
+import { conflict, notFound, validationError } from "../errors";
 import { parseInput } from "../validate";
 import { fiscalReceiptSchema, paymentSchema, voidSchema } from "@/lib/validation";
 import { fromPara, sumPara } from "@/lib/money";
 import { todayIn, zonedToUtc } from "@/lib/dates";
 import { requirePatient } from "./clinical/common";
+import { labCharges } from "./lab/charges";
 
 /**
  * Patient financial summary. Definitions (shown in the UI):
@@ -21,7 +22,7 @@ export async function getPatientFinance(ctx: TenantContext, patientId: string) {
   assertPermission(ctx, "finance.read");
   const db = tenantDb(ctx.tenantId);
   await requirePatient(db, patientId);
-  const [treatments, payments, openItems, settings] = await Promise.all([
+  const [treatments, payments, openItems, settings, lab] = await Promise.all([
     db.treatment.findMany({ where: { patientId }, orderBy: { performedAt: "desc" }, include: { provider: { select: { displayName: true } } } }),
     db.payment.findMany({ where: { patientId }, orderBy: { paidAt: "desc" } }),
     db.treatmentPlanItem.findMany({
@@ -29,8 +30,9 @@ export async function getPatientFinance(ctx: TenantContext, patientId: string) {
       select: { price: true },
     }),
     db.tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { currency: true } }),
+    labCharges(db, { patientId }),
   ]);
-  const charged = sumPara(treatments.filter((t) => !t.voidedAt).map((t) => t.price));
+  const charged = sumPara(treatments.filter((t) => !t.voidedAt).map((t) => t.price)) + lab.reduce((s, c) => s + c.amountPara, BigInt(0));
   const paid = sumPara(payments.filter((p) => !p.voidedAt).map((p) => p.amount));
   return {
     currency: settings?.currency ?? "RSD",
@@ -43,6 +45,7 @@ export async function getPatientFinance(ctx: TenantContext, patientId: string) {
     },
     treatments,
     payments,
+    labCharges: lab,
   };
 }
 
@@ -54,12 +57,17 @@ export async function recordPayment(ctx: TenantContext, patientId: string, raw: 
   if (input.paidAt > todayIn(ctx.timezone, now)) throw conflict("Datum uplate ne može biti u budućnosti.");
   const settings = await db.tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { currency: true } });
   const locationId = await resolveLocationId(ctx, input.locationId);
+  if (input.labProtocolId) {
+    const protocol = await db.labProtocol.findUnique({ where: { id: input.labProtocolId }, select: { patientId: true, status: true } });
+    if (!protocol || protocol.patientId !== patientId) throw validationError({ labProtocolId: "Protokol ne pripada ovom pacijentu." });
+    if (protocol.status === "cancelled") throw conflict("Protokol je storniran; uplata se ne može vezati za njega.");
+  }
   const paidAt = input.paidAt === todayIn(ctx.timezone, now) ? now : zonedToUtc(input.paidAt, "12:00", ctx.timezone);
   return db.$transaction(async (tx) => {
     const p = await tx.payment.create({
       data: {
         tenantId: ctx.tenantId, patientId, amount: input.amount, currency: settings?.currency ?? "RSD",
-        method: input.method, locationId, paidAt, note: input.note, receivedById: ctx.userId,
+        method: input.method, locationId, paidAt, note: input.note, receivedById: ctx.userId, labProtocolId: input.labProtocolId,
         ...(input.fiscalReceiptNo ? { fiscalReceiptNo: input.fiscalReceiptNo, fiscalRecordedAt: now, fiscalRecordedById: ctx.userId } : {}),
       },
     });
