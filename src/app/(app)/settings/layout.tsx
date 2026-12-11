@@ -2,11 +2,11 @@ import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { NoPermission, PageHeader } from "@/components/ui/page";
 import { SubNav } from "@/components/shell/sub-nav";
-import { SETTINGS_TABS } from "./tabs";
+import { settingsTabsFor } from "./tabs";
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireTenantContext();
-  const tabs = SETTINGS_TABS.filter((t) => can(ctx, t.permission));
+  const tabs = settingsTabsFor(ctx.vertical).filter((t) => can(ctx, t.permission));
   if (tabs.length === 0) return <NoPermission />;
   return (
     <>
