@@ -39,56 +39,64 @@ enum TenantVertical {
 }
 
 model Tenant {
-  id           String         @id @default(uuid()) @db.Uuid
-  name         String
-  slug         String         @unique
-  vertical     TenantVertical @default(dental)
-  status       TenantStatus   @default(active)
+  id              String         @id @default(uuid()) @db.Uuid
+  name            String
+  slug            String         @unique
+  vertical        TenantVertical @default(dental)
+  status          TenantStatus   @default(active)
   /// Why the clinic was suspended (platform note, shown to platform admins only).
-  statusReason String?
+  statusReason    String?
   /// How the clinic was created: by the platform admin or through public self-registration.
-  origin       TenantOrigin   @default(platform)
+  origin          TenantOrigin   @default(platform)
   /// Version of the terms + data processing agreement the owner accepted at self-registration.
   termsVersion    String?
-  termsAcceptedAt DateTime?   @db.Timestamptz(3)
-  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
+  termsAcceptedAt DateTime?      @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @db.Timestamptz(3)
 
-  settings         TenantSettings?
-  memberships      Membership[]
-  roles            Role[]
-  patients         Patient[]
-  providers        Provider[]
-  resources        Resource[]
-  appointmentTypes AppointmentType[]
-  appointments     Appointment[]
-  auditLogs        AuditLog[]
-  medicalProfiles  PatientMedicalProfile[]
-  consents         PatientConsent[]
-  counters         TenantCounter[]
-  procedures       Procedure[]
-  odontogram       OdontogramEntry[]
-  treatmentPlans   TreatmentPlan[]
-  planItems        TreatmentPlanItem[]
-  visits           Visit[]
-  clinicalNotes    ClinicalNote[]
-  noteVersions     ClinicalNoteVersion[]
-  treatments       Treatment[]
-  documents        MedicalDocument[]
-  payments         Payment[]
-  aiTranscriptions AITranscription[]
-  aiExtractions    AIExtraction[]
-  followUpTasks    FollowUpTask[]
-  followUpContacts FollowUpContact[]
-  notifications    Notification[]
-  modules          TenantModule[]
-  locations        Location[]
-  expenses         Expense[]
-  subscription     Subscription?
-  upgradeRequests  UpgradeRequest[]
-  site             ClinicSite?
-  siteRequests     SiteRequest[]
-  sitePhotos       SitePhoto[]
+  settings            TenantSettings?
+  memberships         Membership[]
+  roles               Role[]
+  patients            Patient[]
+  providers           Provider[]
+  resources           Resource[]
+  appointmentTypes    AppointmentType[]
+  appointments        Appointment[]
+  auditLogs           AuditLog[]
+  medicalProfiles     PatientMedicalProfile[]
+  consents            PatientConsent[]
+  counters            TenantCounter[]
+  procedures          Procedure[]
+  odontogram          OdontogramEntry[]
+  treatmentPlans      TreatmentPlan[]
+  planItems           TreatmentPlanItem[]
+  visits              Visit[]
+  clinicalNotes       ClinicalNote[]
+  noteVersions        ClinicalNoteVersion[]
+  treatments          Treatment[]
+  documents           MedicalDocument[]
+  payments            Payment[]
+  aiTranscriptions    AITranscription[]
+  aiExtractions       AIExtraction[]
+  followUpTasks       FollowUpTask[]
+  followUpContacts    FollowUpContact[]
+  notifications       Notification[]
+  modules             TenantModule[]
+  locations           Location[]
+  expenses            Expense[]
+  subscription        Subscription?
+  upgradeRequests     UpgradeRequest[]
+  site                ClinicSite?
+  siteRequests        SiteRequest[]
+  sitePhotos          SitePhoto[]
+  labTestTypes        LabTestType[]
+  labComments         LabCommentTemplate[]
+  labOrganisms        LabOrganism[]
+  labAntibiotics      LabAntibiotic[]
+  labProtocols        LabProtocol[]
+  labAnalyses         LabAnalysis[]
+  labIsolates         LabIsolate[]
+  labSusceptibilities LabSusceptibilityResult[]
 }
 
 model TenantSettings {
@@ -266,6 +274,7 @@ model Patient {
   payments         Payment[]
   aiTranscriptions AITranscription[]
   followUpTasks    FollowUpTask[]
+  labProtocols     LabProtocol[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, patientNumber])
@@ -1044,6 +1053,7 @@ model Location {
   visits       Visit[]
   payments     Payment[]
   expenses     Expense[]
+  labProtocols LabProtocol[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, name])
@@ -1153,24 +1163,24 @@ enum BillingPeriod {
 /// (src/server/plans.ts), plus optional per-clinic overrides. Payments are NOT integrated: the platform admin
 /// changes plans manually; `provider`/`providerRef` are reserved for a future payment integration.
 model Subscription {
-  tenantId          String             @id @db.Uuid
-  plan              PlanKey            @default(free)
-  status            SubscriptionStatus @default(active)
-  billingPeriod     BillingPeriod?
-  startedAt         DateTime           @default(now()) @db.Timestamptz(3)
+  tenantId         String             @id @db.Uuid
+  plan             PlanKey            @default(free)
+  status           SubscriptionStatus @default(active)
+  billingPeriod    BillingPeriod?
+  startedAt        DateTime           @default(now()) @db.Timestamptz(3)
   /// End of the paid period. A cancelled subscription keeps its plan until then.
-  currentPeriodEnd  DateTime?          @db.Timestamptz(3)
-  cancelledAt       DateTime?          @db.Timestamptz(3)
+  currentPeriodEnd DateTime?          @db.Timestamptz(3)
+  cancelledAt      DateTime?          @db.Timestamptz(3)
   /// past_due keeps the plan until this moment (grace period).
-  graceUntil        DateTime?          @db.Timestamptz(3)
+  graceUntil       DateTime?          @db.Timestamptz(3)
   /// Per-clinic exceptions, e.g. {"limits":{"patients":300}}. Validated in code; unknown keys are ignored.
-  overrides         Json?
-  note              String?
-  provider          String?
-  providerRef       String?
-  updatedById       String?            @db.Uuid
-  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
-  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  overrides        Json?
+  note             String?
+  provider         String?
+  providerRef      String?
+  updatedById      String?            @db.Uuid
+  createdAt        DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @db.Timestamptz(3)
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
@@ -1313,4 +1323,217 @@ model SitePhoto {
   provider Provider? @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Cascade)
 
   @@index([tenantId, kind, status])
+}
+
+// ─────────────────────────────────────────────────────────────── Laboratory (module `laboratory`)
+//
+// A protocol is one visit of a patient to one lab location. Its number is sequential per location and
+// calendar year (000001 again on 1 January) and is never reused: protocols and analyses are cancelled with a
+// reason, never deleted, so the protocol book a health inspector reads has no gaps.
+// Results keep organism and antibiotic NAMES as text (not foreign keys): a printed result must stay exactly
+// as issued even if the lab later renames or removes a catalog entry.
+
+enum LabTestKind {
+  /// Swab or culture: negative/positive, isolated organisms and an antibiogram.
+  culture
+  /// COVID tests imported from Biohem. Read-only history; new ones cannot be ordered.
+  covid_legacy
+}
+
+enum LabProtocolStatus {
+  open
+  /// Every analysis that is not cancelled has a finished result.
+  completed
+  cancelled
+}
+
+enum LabResult {
+  negative
+  positive
+}
+
+enum LabSusceptibility {
+  /// Resistant
+  R
+  /// Intermediate (susceptible, increased exposure)
+  I
+  /// Susceptible
+  S
+}
+
+/// Something the lab can be asked to do, with its price. One row per orderable combination
+/// (e.g. "Bris grla – Bakteriološka i Mikološka kultura").
+model LabTestType {
+  id        String      @id @default(uuid()) @db.Uuid
+  tenantId  String      @db.Uuid
+  /// Stable key, e.g. "RESPIRATORNI_BRIS:GRLO:BAK_MIK" (Biohem's type:subType:culture).
+  code      String
+  name      String
+  groupName String
+  kind      LabTestKind @default(culture)
+  price     Decimal?    @db.Decimal(12, 2)
+  sortOrder Int         @default(0)
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime    @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  analyses LabAnalysis[]
+  comments LabCommentTemplate[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+}
+
+/// A ready-made result comment ("Sterilan."). Without a test type it is offered for every test.
+model LabCommentTemplate {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  testTypeId String?  @db.Uuid
+  text       String
+  sortOrder  Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  testType LabTestType? @relation(fields: [tenantId, testTypeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+}
+
+model LabOrganism {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  name      String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
+}
+
+model LabAntibiotic {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  name      String
+  /// Antibiotic class shown as a heading on the antibiogram ("Penicilini").
+  groupName String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
+}
+
+model LabProtocol {
+  id            String            @id @default(uuid()) @db.Uuid
+  tenantId      String            @db.Uuid
+  locationId    String            @db.Uuid
+  /// Calendar year of the number (in the lab's time zone).
+  year          Int
+  /// Sequential per location and year; shown as six digits (000184).
+  number        Int
+  patientId     String            @db.Uuid
+  diagnosis     String?
+  isPregnant    Boolean           @default(false)
+  /// Who referred the patient ("Ko šalje"); empty = on the patient's own request.
+  referredBy    String?
+  status        LabProtocolStatus @default(open)
+  completedAt   DateTime?         @db.Timestamptz(3)
+  cancelledAt   DateTime?         @db.Timestamptz(3)
+  cancelledById String?           @db.Uuid
+  cancelReason  String?
+  /// Null only for imported protocols whose creator is unknown.
+  createdById   String?           @db.Uuid
+  /// Document path in Biohem's Firestore, for an import that can be re-run without duplicates.
+  legacyId      String?
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  location Location      @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  patient  Patient       @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  analyses LabAnalysis[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, locationId, year, number])
+  @@unique([tenantId, legacyId])
+  @@index([tenantId, locationId, createdAt])
+  @@index([tenantId, patientId, createdAt])
+}
+
+model LabAnalysis {
+  id             String     @id @default(uuid()) @db.Uuid
+  tenantId       String     @db.Uuid
+  protocolId     String     @db.Uuid
+  testTypeId     String     @db.Uuid
+  /// Price at the time of ordering (later price-list changes do not touch it). Null = not charged.
+  price          Decimal?   @db.Decimal(12, 2)
+  sortOrder      Int        @default(0)
+  sampledAt      DateTime?  @db.Timestamptz(3)
+  result         LabResult?
+  comment        String?
+  /// Biohem's "Direktiva": free-text note shown in the reports.
+  directive      String?
+  /// Set when the result is finished ("gotovo"); the protocol is completed when all analyses are.
+  doneAt         DateTime?  @db.Timestamptz(3)
+  doneById       String?    @db.Uuid
+  resultIssuedAt DateTime?  @db.Timestamptz(3)
+  cancelledAt    DateTime?  @db.Timestamptz(3)
+  cancelledById  String?    @db.Uuid
+  cancelReason   String?
+  /// Fields of imported COVID tests (method, reference values) kept as they were.
+  legacyData     Json?
+  legacyId       String?
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  protocol LabProtocol  @relation(fields: [tenantId, protocolId], references: [tenantId, id], onDelete: Restrict)
+  testType LabTestType  @relation(fields: [tenantId, testTypeId], references: [tenantId, id], onDelete: Restrict)
+  isolates LabIsolate[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, legacyId])
+  @@index([tenantId, protocolId])
+}
+
+/// An organism grown from a positive culture.
+model LabIsolate {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  analysisId   String   @db.Uuid
+  organismName String
+  /// Colony count as written on the result, e.g. ">10^5 CFU/ml".
+  colonyCount  String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant           Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  analysis         LabAnalysis               @relation(fields: [tenantId, analysisId], references: [tenantId, id], onDelete: Cascade)
+  susceptibilities LabSusceptibilityResult[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, analysisId])
+}
+
+/// One line of an antibiogram.
+model LabSusceptibilityResult {
+  id             String            @id @default(uuid()) @db.Uuid
+  tenantId       String            @db.Uuid
+  isolateId      String            @db.Uuid
+  antibioticName String
+  value          LabSusceptibility
+
+  tenant  Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  isolate LabIsolate @relation(fields: [tenantId, isolateId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, isolateId, antibioticName])
 }

@@ -38,6 +38,14 @@ export const TENANT_MODELS = new Set<string>([
   "FollowUpTask",
   "FollowUpContact",
   "Notification",
+  "LabTestType",
+  "LabCommentTemplate",
+  "LabOrganism",
+  "LabAntibiotic",
+  "LabProtocol",
+  "LabAnalysis",
+  "LabIsolate",
+  "LabSusceptibilityResult",
 ]);
 
 const WHERE_OPS = new Set([
