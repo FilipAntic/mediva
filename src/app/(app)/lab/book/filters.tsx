@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { CalendarDays, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { filterChip, filterField as field } from "@/components/lab/filter-styles";
 
 export interface ReportOption {
   key: string;
@@ -19,9 +20,6 @@ interface Props {
   locations: { id: string; name: string }[];
   presets: { label: string; from: string; to: string }[];
 }
-
-const field =
-  "h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20";
 
 /** Report choice, period and lab; a GET form so every report has its own shareable, printable address. */
 export function ReportFilters({ reports, report, from, to, location, locations, presets }: Props) {
@@ -78,7 +76,7 @@ export function ReportFilters({ reports, report, from, to, location, locations, 
             <button
               key={p.label} type="button" aria-pressed={active}
               onClick={() => { setPeriod({ from: p.from, to: p.to }); submitSoon(); }}
-              className={cn("h-9 rounded-full border px-4 text-sm font-medium", active ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50")}
+              className={filterChip(active)}
             >
               {p.label}
             </button>

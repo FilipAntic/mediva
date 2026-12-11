@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FlaskConical, Plus, Search } from "lucide-react";
+import { FlaskConical, Plus } from "lucide-react";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { sp } from "@/server/page-helpers";
@@ -9,10 +9,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState, NoPermission, PageHeader } from "@/components/ui/page";
-import { inputBase } from "@/components/form";
 import { PROTOCOL_STATUS, fullName } from "@/components/lab/labels";
 import { formatProtocolNumber } from "@/lib/lab/protocol-number";
-import { formatIsoDate, formatTime } from "@/lib/dates";
+import { addDays, formatIsoDate, formatTime, todayIn } from "@/lib/dates";
+import { ProtocolFilters } from "./filters";
 import { formatMoney, fromPara } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Protokoli" };
@@ -25,6 +25,7 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
     date: sp(params.date), q: sp(params.q), status: sp(params.status), location: sp(params.location),
   });
   const allLocations = sp(params.location) === "all";
+  const today = todayIn(ctx.timezone);
 
   return (
     <>
@@ -33,30 +34,11 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
         description={q ? `Pretraga „${q}”: ${items.length}` : `${formatIsoDate(date, "long")}: ${items.length} protokola`}
         actions={can(ctx, "lab.write") && <LinkButton href="/lab/new"><Plus aria-hidden />Novi protokol</LinkButton>}
       />
-      <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
-        <label className="text-xs font-medium text-slate-600">
-          Dan
-          <input type="date" name="date" defaultValue={date} className={`${inputBase} mt-1 w-40`} />
-        </label>
-        <label className="text-xs font-medium text-slate-600">
-          Status
-          <select name="status" defaultValue={status ?? ""} className={`${inputBase} mt-1 w-36`}>
-            <option value="">Svi</option>
-            {Object.entries(PROTOCOL_STATUS).map(([key, s]) => <option key={key} value={key}>{s.label}</option>)}
-          </select>
-        </label>
-        <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
-          <input type="search" name="q" defaultValue={q} aria-label="Pretraga" placeholder="Broj protokola ili ime" className={`${inputBase} pl-9`} />
-        </div>
-        {ctx.locationCount > 1 && (
-          <label className="flex items-center gap-2 pb-2 text-sm text-slate-600">
-            <input type="checkbox" name="location" value="all" defaultChecked={allLocations} className="size-4 rounded border-slate-300" />
-            Sve lokacije
-          </label>
-        )}
-        <button type="submit" className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium shadow-sm hover:bg-slate-50">Prikaži</button>
-      </form>
+      <ProtocolFilters
+        date={date} q={q} status={status ?? ""} allLocations={allLocations} showLocation={ctx.locationCount > 1}
+        statuses={Object.entries(PROTOCOL_STATUS).map(([value, s]) => ({ value, label: s.label }))}
+        days={[{ label: "Danas", date: today }, { label: "Juče", date: addDays(today, -1) }]}
+      />
 
       <Card className="overflow-hidden">
         {items.length === 0 ? (
