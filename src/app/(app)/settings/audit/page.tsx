@@ -69,6 +69,7 @@ const ACTION_LABELS: Record<string, string> = {
   "lab.catalog_changed": "Izmenjen laboratorijski šifarnik",
   "lab.result_emailed": "Nalaz poslat pacijentu e-mailom",
   "lab.settings_saved": "Izmenjen tekst na nalazu",
+  "lab.biohem_imported": "Uvezeni podaci iz starog programa",
 };
 
 function describe(metadata: unknown): string {
