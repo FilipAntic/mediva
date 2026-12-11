@@ -20,6 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const isLab = ctx.vertical === "laboratory";
   const items: NavItem[] = isLab ? [] : [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
+  if (can(ctx, "lab.read")) items.push({ href: "/lab/overview", label: "Pregled", icon: "dashboard" });
   if (can(ctx, "lab.read")) items.push({ href: "/lab", label: "Protokoli", icon: "lab" });
   if (!isLab && can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });
   if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });

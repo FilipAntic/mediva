@@ -15,7 +15,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
   return (
     <nav aria-label="Glavna navigacija" className="space-y-1">
       {items.map((item) => {
-        const active = item.href === "/" ? pathname === "/" : (pathname.startsWith(item.href) && !(item.href === "/lab" && (pathname.startsWith("/lab/catalog") || pathname.startsWith("/lab/book")))) || (item.href === "/calendar" && pathname.startsWith("/appointments"));
+        const active = item.href === "/" ? pathname === "/" : (pathname.startsWith(item.href) && !(item.href === "/lab" && (pathname.startsWith("/lab/catalog") || pathname.startsWith("/lab/book") || pathname.startsWith("/lab/overview")))) || (item.href === "/calendar" && pathname.startsWith("/appointments"));
         const Icon = ICONS[item.icon];
         return (
           <Link

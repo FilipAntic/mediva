@@ -18,8 +18,8 @@ export const metadata: Metadata = { title: "Početna" };
 
 export default async function DashboardPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireTenantContext();
-  // A laboratory starts its day on the protocol list; the dental dashboard (appointments) does not apply to it.
-  if (ctx.vertical === "laboratory") redirect("/lab");
+  // A laboratory starts on its own overview (Biohem's dashboard); the dental dashboard (appointments) does not apply.
+  if (ctx.vertical === "laboratory") redirect("/lab/overview");
   const [{ today, metrics, todayAppointments }, checklist, sp] = await Promise.all([getDashboard(ctx), getOnboardingChecklist(ctx), props.searchParams]);
   const firstName = ctx.userName.split(" ")[0];
 
