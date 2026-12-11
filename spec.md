@@ -244,7 +244,9 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
-- 2026-12-11: **Settings for a laboratory:** the dental-only tabs (Sajt ordinacije, Kalendar, Cenovnik) are hidden and the first tab is called "Ustanova" (`settingsTabsFor`). Open: the clinic logo is uploaded in the website wizard, so a laboratory cannot add its logo for results yet. Tests: 437.
+- 2026-12-11: **Logo in the institution settings:** a "Logo" card on Podešavanja → Ordinacija/Ustanova uploads, replaces or removes the institution's logo (same private bucket, browser resize to PNG, magic-byte check). Managing the logo needs only `clinic.settings.manage`; other website photos still need the website module. The upload helper is shared with the site wizard (`src/components/site-photo-upload.ts`). The logo shows in the menu, on patient treatment plans and on laboratory results (a damaged logo is skipped, the result is still issued). For a laboratory the settings form hides scheduling (slot step, double booking) and speaks of "ustanova". Tests: 444.
+
+- 2026-12-11: **Settings for a laboratory:** the dental-only tabs (Sajt ordinacije, Kalendar, Cenovnik) are hidden and the first tab is called "Ustanova" (`settingsTabsFor`). Tests: 437.
 
 - 2026-12-11: **Laboratory overview ("Pregled")**, ported from Biohem's uncommitted dashboard (user: those changes are valid). `/lab/overview`, first in the laboratory menu and its start page: year chips; tiles for analyses this year and this month, value of analyses (at ordering prices, `finance.read` only), analyses in work, share of positive finished results; grouped bar charts per month and lab (count, value), per lab, per kind of analysis; a monthly table. Charts are plain SVG (`src/components/lab/charts.tsx`, no chart library), categorical colors validated, legend and table because the second color is below 3:1 contrast. Aggregation in `src/lib/lab/overview.ts` (months in Belgrade time). Biohem's other uncommitted changes need nothing here (two organisms already in the catalog; HTML escaping in its e-mail does not apply to the PDF). Tests: 435.
 

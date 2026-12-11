@@ -215,6 +215,16 @@ function drawPageNumbers(pdf: PDFDocument, c: Canvas) {
   });
 }
 
+/** A logo that cannot be read (damaged file) leaves the result without a logo instead of failing it. */
+async function embedLogo(pdf: PDFDocument, png: Uint8Array): Promise<PDFImage | null> {
+  try {
+    return await pdf.embedPng(png);
+  } catch {
+    console.warn("[lab-result] logo could not be embedded; result issued without it");
+    return null;
+  }
+}
+
 /** The laboratory result as an A4 PDF, laid out like the approved mockup. */
 export async function renderResultPdf(doc: ResultDocument, assets: { font: Uint8Array; logoPng?: Uint8Array | null }): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
@@ -222,7 +232,7 @@ export async function renderResultPdf(doc: ResultDocument, assets: { font: Uint8
   pdf.setTitle(`Nalaz ${doc.protocolLabel} – ${doc.lab.name}`);
   const font = await pdf.embedFont(assets.font, { subset: true });
   const c = new Canvas(pdf, font);
-  const logo = assets.logoPng ? await pdf.embedPng(assets.logoPng) : null;
+  const logo = assets.logoPng ? await embedLogo(pdf, assets.logoPng) : null;
 
   drawHeader(c, doc, logo);
   drawPatientBox(c, doc.patientRows);
