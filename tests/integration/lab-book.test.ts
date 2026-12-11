@@ -4,7 +4,7 @@ import { tenantDb } from "@/server/db/tenant-db";
 import { createPatient } from "@/server/services/patients";
 import { cancelLabProtocol, createLabProtocol, getLabProtocol } from "@/server/services/lab/protocols";
 import { saveLabResult } from "@/server/services/lab/results";
-import { countLabAnalysesByType, exportProtocolBookCsv, getProtocolBook } from "@/server/services/lab/book";
+import { countLabAnalysesByType, exportProtocolBookCsv, getAnalysesByPatient, getProtocolBook } from "@/server/services/lab/book";
 import { createTestLab, expectAppError, patientInput, type TestLab } from "../helpers";
 
 let L: TestLab;
@@ -71,6 +71,19 @@ describe("analyses by kind", () => {
     const counts = await countLabAnalysesByType(L.owner, { ...range, location: L.locationId });
 
     expect(counts.map((c) => [c.name, c.count])).toEqual([["Stolica - Koprokultura", 2], ["Urinokultura", 1]]);
+  });
+});
+
+describe("analyses by patient", () => {
+  it("groups each patient's protocols of the period, without cancelled ones", async () => {
+    const { patients } = await getAnalysesByPatient(L.owner, { ...range, location: L.locationId });
+
+    expect(patients).toHaveLength(1);
+    expect(patients[0].patient).toBe("Knjiga Ana");
+    expect(patients[0].protocols.map((p) => [p.number, p.analyses.map((a) => a.name)])).toEqual([
+      ["000001", ["Urinokultura", "Stolica - Koprokultura"]],
+      ["000003", ["Stolica - Koprokultura"]],
+    ]);
   });
 });
 

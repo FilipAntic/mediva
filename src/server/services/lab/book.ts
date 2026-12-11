@@ -134,3 +134,41 @@ export async function exportProtocolBookCsv(ctx: TenantContext, raw: unknown) {
   });
   return { body, filename: `knjiga-protokola-${book.query.from}-${book.query.to}.csv` };
 }
+
+/**
+ * Biohem's "Analize u vremenskom okviru": per patient, each protocol of the period with its analyses and
+ * their "Direktiva". Cancelled protocols and removed analyses are left out.
+ */
+export async function getAnalysesByPatient(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx, "lab.read", "patients.read");
+  const { q, where } = rangeWhere(ctx, raw);
+  const protocols = await tenantDb(ctx.tenantId).labProtocol.findMany({
+    where: { ...where, status: { not: "cancelled" } },
+    take: BOOK_LIMIT,
+    orderBy: [{ patient: { lastName: "asc" } }, { patient: { firstName: "asc" } }, { createdAt: "asc" }],
+    include: {
+      patient: { select: { id: true, firstName: true, lastName: true, dateOfBirth: true, sex: true, patientNumber: true } },
+      analyses: { where: { cancelledAt: null }, orderBy: { sortOrder: "asc" }, select: { directive: true, testType: { select: { name: true } } } },
+    },
+  });
+  const byPatient = new Map<string, {
+    patientNumber: number; patient: string; dateOfBirth: string; sex: string;
+    protocols: { number: string; date: string; analyses: { name: string; directive: string | null }[] }[];
+  }>();
+  for (const p of protocols) {
+    const entry = byPatient.get(p.patient.id) ?? {
+      patientNumber: p.patient.patientNumber,
+      patient: `${p.patient.lastName} ${p.patient.firstName}`,
+      dateOfBirth: p.patient.dateOfBirth ? formatDate(p.patient.dateOfBirth, "UTC") : "",
+      sex: SEX_SHORT[p.patient.sex],
+      protocols: [],
+    };
+    entry.protocols.push({
+      number: formatProtocolNumber(p.number),
+      date: formatDate(p.createdAt, ctx.timezone),
+      analyses: p.analyses.map((a) => ({ name: a.testType.name, directive: a.directive })),
+    });
+    byPatient.set(p.patient.id, entry);
+  }
+  return { query: q, patients: [...byPatient.values()], truncated: protocols.length === BOOK_LIMIT };
+}
