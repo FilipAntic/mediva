@@ -11,6 +11,9 @@ import { assertPermission, type TenantContext } from "../auth/context";
 import { tenantDb } from "../db/tenant-db";
 import { audit } from "../audit";
 import type { WorkingHours } from "@/lib/validation";
+import { env } from "../env";
+import { createResendMailer, mailerConfigFromEnv, type Mailer } from "../email/mailer";
+import { newClinicRegisteredEmail } from "../email/templates";
 
 /**
  * Public self-registration (Free plan). Behind PUBLIC_SIGNUP_ENABLED.
@@ -69,7 +72,7 @@ function slugify(name: string) {
   return `${base}-${randomBytes(3).toString("hex")}`;
 }
 
-export async function registerClinic(userId: string, raw: unknown, opts: { enabled: boolean; termsVersion: string }) {
+export async function registerClinic(userId: string, raw: unknown, opts: { enabled: boolean; termsVersion: string; mailer?: Mailer }) {
   if (!opts.enabled) throw forbidden("Registracija trenutno nije otvorena.");
   const input = parseInput(clinicRegistrationSchema, raw);
   const user = await prisma.user.findUnique({ where: { id: userId } });
@@ -96,7 +99,21 @@ export async function registerClinic(userId: string, raw: unknown, opts: { enabl
   });
   await auditSystem({ action: "tenant.self_registered", tenantId: tenant.id, actorUserId: userId, entityType: "Tenant", entityId: tenant.id, metadata: { step: "clinic", termsVersion: opts.termsVersion } });
   await trackEvent("clinic_created", { tenantId: tenant.id, userId, props: { origin: "self_signup" } });
+  await notifyPlatformAdmins(opts.mailer ?? createResendMailer(mailerConfigFromEnv()), {
+    tenantId: tenant.id, clinicName: input.clinicName, ownerName: user.fullName, ownerEmail: user.email, city: input.city ?? null,
+  });
   return tenant;
+}
+
+/** Best effort: the clinic is already created, so a failed e-mail is logged, never thrown at the new customer. */
+async function notifyPlatformAdmins(mailer: Mailer, input: { tenantId: string; clinicName: string; ownerName: string; ownerEmail: string; city: string | null }) {
+  if (!mailer.isConfigured()) return;
+  const admins = await prisma.user.findMany({ where: { isPlatformAdmin: true }, select: { email: true } });
+  if (admins.length === 0) return;
+  const content = newClinicRegisteredEmail({ ...input, url: `${env.appUrl}/platform/tenants/${input.tenantId}` });
+  const results = await Promise.allSettled(admins.map((a) => mailer.send(a.email, content)));
+  const failed = results.filter((r) => r.status === "rejected").length;
+  if (failed > 0) console.error("[email] new clinic e-mail failed", { tenantId: input.tenantId, failed, total: results.length });
 }
 
 const PRESETS: Record<string, WorkingHours> = {

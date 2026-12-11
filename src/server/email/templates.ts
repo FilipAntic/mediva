@@ -103,6 +103,22 @@ export function siteRequestEmail(input: { clinicName: string; url: string }): Em
   };
 }
 
+/** For Mediva's platform admins: an institution registered itself through the website. No patient data. */
+export function newClinicRegisteredEmail(input: { clinicName: string; ownerName: string; ownerEmail: string; city: string | null; url: string }): EmailContent {
+  const heading = "Nova ordinacija se registrovala";
+  const paragraphs = [
+    `${input.clinicName}${input.city ? ` (${input.city})` : ""} je napravila nalog preko sajta, na paketu Free.`,
+    `Vlasnik: ${input.ownerName}, ${input.ownerEmail}.`,
+  ];
+  const footnote = "Ovaj mejl dobijaju administratori platforme Mediva.";
+  const button = { label: "Otvorite ordinaciju na platformi", url: input.url };
+  return {
+    subject: `${heading}: ${input.clinicName}`,
+    html: layout({ preheader: paragraphs[0], heading, paragraphs, button, footnote }),
+    text: plainText(heading, paragraphs, button.label, input.url, footnote),
+  };
+}
+
 export function passwordResetEmail(input: { url: string }): EmailContent {
   const heading = "Postavljanje nove lozinke";
   const paragraphs = ["Primili smo zahtev za novu lozinku za vaš Mediva nalog.", "Kliknite na dugme i izaberite novu lozinku."];

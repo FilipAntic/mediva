@@ -244,6 +244,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-11: **E-mail to platform admins when a clinic registers through the website** ("Nova ordinacija se registrovala: <naziv>": clinic, city, owner name and e-mail, link to the platform page; no patient data). Sent to every platform admin after the clinic is created; best effort, a failed e-mail never fails the registration (`registerClinic` takes an injectable mailer; template `newClinicRegisteredEmail`).
+
 - 2026-12-11: **Fix: inviting staff without a role showed an English validation text** ("Invalid input… undefined"). When no checkbox is ticked the browser sends no field; such groups now say "Izaberite bar jednu ulogu." / "Izaberite bar jednu analizu." (`checkedIds` in `src/lib/validation.ts`), and a role with no permission ticked is saved as a role without permissions.
 
 - 2026-12-11: **Laboratory module released:** `feature/lab-module` merged into `main` and pushed (Vercel deploys); the three laboratory migrations applied to production first (additive, RLS on all eight new tables, checked). Not done in production yet: creating the laboratory itself (platform → Nova ordinacija → Vrsta ustanove: Laboratorija), its locations, and the Biohem data import.
