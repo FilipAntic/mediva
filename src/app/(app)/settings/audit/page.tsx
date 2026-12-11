@@ -71,6 +71,8 @@ const ACTION_LABELS: Record<string, string> = {
   "lab.result_emailed": "Nalaz poslat pacijentu e-mailom",
   "lab.settings_saved": "Izmenjen tekst na nalazu",
   "lab.biohem_imported": "Uvezeni podaci iz starog programa",
+  "platform.support_started": "Podrška Medive ušla u ordinaciju",
+  "platform.support_ended": "Podrška Medive izašla iz ordinacije",
 };
 
 function describe(metadata: unknown): string {

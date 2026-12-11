@@ -74,3 +74,15 @@ export function StatusForm({ action, status }: { action: Action; status: "active
     </ActionForm>
   );
 }
+
+/** Enter the clinic as Mediva support: the reason is shown to the clinic in its audit log. */
+export function SupportForm({ action, minutes }: { action: Action; minutes: number }) {
+  return (
+    <ActionForm action={action} className="space-y-3">
+      <TextAreaField name="reason" label="Razlog ulaska" required rows={2} maxLength={300} placeholder="npr. Vlasnik prijavio da ne vidi nalaz; provera." />
+      <p className="text-xs text-slate-500">Ulazite sa pravima vlasnika na {minutes} minuta. Ulazak i razlog vidi ordinacija u dnevniku aktivnosti, a sve izmene se beleže pod vašim imenom.</p>
+      <FormMessage />
+      <SubmitButton>Uđi u ordinaciju (podrška)</SubmitButton>
+    </ActionForm>
+  );
+}

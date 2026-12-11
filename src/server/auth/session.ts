@@ -40,11 +40,13 @@ export async function requestMeta() {
 }
 
 const resolve = cache(async () => {
-  const userId = await getAuthUserId();
-  if (!userId) return { kind: "unauthenticated" as const };
+  const claims = await getAuthClaims();
+  if (!claims) return { kind: "unauthenticated" as const };
   const jar = await cookies();
   const preferred = jar.get(ACTIVE_TENANT_COOKIE)?.value ?? null;
-  return resolveTenantContext(userId, preferred, await requestMeta(), jar.get(ACTIVE_LOCATION_COOKIE)?.value ?? null);
+  // A platform admin's support session counts only with a verified second factor, like the platform panel.
+  const request = { ...(await requestMeta()), supportAllowed: claims.aal === "aal2" };
+  return resolveTenantContext(claims.sub, preferred, request, jar.get(ACTIVE_LOCATION_COOKIE)?.value ?? null);
 });
 
 /** For pages: returns the context or redirects to login / clinic chooser / no-access. */

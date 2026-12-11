@@ -10,6 +10,9 @@ import { onboardTenant, resendOwnerInvitation, setTenantPlan, setUpgradeRequestS
 import { setLeadStatus } from "@/server/services/leads";
 import { auditSystem } from "@/server/audit";
 import { env } from "@/server/env";
+import { cookies } from "next/headers";
+import { ACTIVE_LOCATION_COOKIE, ACTIVE_TENANT_COOKIE } from "@/server/auth/session";
+import { startSupportSession } from "@/server/services/platform-support";
 import type { ActionState } from "@/lib/action-state";
 
 export async function onboardTenantAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -120,4 +123,18 @@ export async function setUpgradeRequestStatusAction(id: string, status: "handled
   const p = await getPlatformActionContext();
   await setUpgradeRequestStatus(p, id, status);
   revalidatePath("/platform/growth");
+}
+
+/** Enter a clinic in support mode (reason required, time-limited, written to the clinic's audit log). */
+export async function startSupportAction(tenantId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const p = await getPlatformActionContext();
+    await startSupportSession(p, tenantId, formToObject(fd));
+    const jar = await cookies();
+    jar.set(ACTIVE_TENANT_COOKIE, tenantId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+    jar.delete(ACTIVE_LOCATION_COOKIE);
+  } catch (e) {
+    return toActionError(e);
+  }
+  redirect("/");
 }

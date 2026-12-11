@@ -107,7 +107,9 @@ export type AuditAction =
   | "lab.catalog_changed"
   | "lab.result_emailed"
   | "lab.settings_saved"
-  | "lab.biohem_imported";
+  | "lab.biohem_imported"
+  | "platform.support_started"
+  | "platform.support_ended";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

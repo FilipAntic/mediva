@@ -244,6 +244,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-11: **Support mode: platform admins can enter a clinic** (local and test databases; migration `20261211150000_support_sessions` not yet in production). Platform → clinic page → "Podrška": a reason is required; the admin works in the clinic with the owner's permissions for 60 minutes (`SupportSession`, `src/server/services/platform-support.ts`), only with a verified second factor (aal2, like the platform panel). Start (with the reason) and end are written to the clinic's own audit log ("Podrška Medive ušla/izašla"); every change is recorded under the admin's name. An amber "Režim podrške Medive" bar shows on every page with "Završi podršku". A support context has no membership (nil id): "my tasks" stay empty and follow-up contacts are not assigned to it. Context building in `tenant-context.ts` refactored into `buildContext`. Tests: 464.
+
 - 2026-12-11: **E-mail to platform admins when a clinic registers through the website** ("Nova ordinacija se registrovala: <naziv>": clinic, city, owner name and e-mail, link to the platform page; no patient data). Sent to every platform admin after the clinic is created; best effort, a failed e-mail never fails the registration (`registerClinic` takes an injectable mailer; template `newClinicRegisteredEmail`).
 
 - 2026-12-11: **Fix: inviting staff without a role showed an English validation text** ("Invalid input… undefined"). When no checkbox is ticked the browser sends no field; such groups now say "Izaberite bar jednu ulogu." / "Izaberite bar jednu analizu." (`checkedIds` in `src/lib/validation.ts`), and a role with no permission ticked is saved as a role without permissions.

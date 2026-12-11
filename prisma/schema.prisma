@@ -97,6 +97,7 @@ model Tenant {
   labAnalyses         LabAnalysis[]
   labIsolates         LabIsolate[]
   labSusceptibilities LabSusceptibilityResult[]
+  supportSessions     SupportSession[]
 }
 
 model TenantSettings {
@@ -1543,4 +1544,21 @@ model LabSusceptibilityResult {
 
   @@unique([tenantId, id])
   @@unique([tenantId, isolateId, antibioticName])
+}
+
+/// A Mediva platform admin working inside a clinic to help or fix something ("režim podrške"). Time-limited,
+/// with a stated reason; start and end are written to the clinic's own audit log, and every change made in
+/// the session is recorded under the admin's name. Accessed only by platform code with an explicit tenantId.
+model SupportSession {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  adminUserId String    @db.Uuid
+  reason      String
+  startedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt   DateTime  @db.Timestamptz(3)
+  endedAt     DateTime? @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId, tenantId, expiresAt])
 }

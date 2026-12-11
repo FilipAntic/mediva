@@ -36,6 +36,8 @@ export interface TenantContext {
   isPlatformAdmin: boolean;
   clinicCount: number;
   tenantOrigin: "platform" | "self_signup";
+  /** Set when a Mediva platform admin works here in a support session (owner permissions, time-limited). */
+  support: { expiresAt: Date; reason: string } | null;
   /** Request metadata for audit logs. */
   ip?: string | null;
   userAgent?: string | null;

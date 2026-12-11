@@ -4,7 +4,8 @@ import { requirePlatformAdmin } from "@/server/auth/session";
 import { getTenantForPlatform } from "@/server/services/platform";
 import { MODULES, isModuleKey } from "@/server/modules";
 import { LIMIT_KEYS, LIMIT_LABELS, PLANS, type PlanKey } from "@/server/plans";
-import { resendOwnerInviteAction, setTenantPlanAction, setTenantStatusAction } from "../../actions";
+import { resendOwnerInviteAction, setTenantPlanAction, setTenantStatusAction, startSupportAction } from "../../actions";
+import { SUPPORT_SESSION_MINUTES } from "@/server/services/platform-support";
 import { ResendInviteButton } from "@/components/resend-invite-button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +13,7 @@ import { Alert } from "@/components/ui/alert";
 import { DefinitionList, PageHeader } from "@/components/ui/page";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { ModuleCheckboxes } from "../../module-checkboxes";
-import { PlanForm, StatusForm } from "./forms";
+import { PlanForm, StatusForm, SupportForm } from "./forms";
 
 export const metadata: Metadata = { title: "Ordinacija" };
 const TZ = "Europe/Belgrade";
@@ -116,6 +117,12 @@ export default async function PlatformTenantPage(props: PageProps<"/platform/ten
           </Card>
         </div>
         <div className="space-y-6">
+          {tenant.status === "active" && (
+            <Card>
+              <CardHeader title="Podrška" description="Uđite u ordinaciju da pogledate ili popravite nešto." />
+              <CardBody><SupportForm action={startSupportAction.bind(null, tenant.id)} minutes={SUPPORT_SESSION_MINUTES} /></CardBody>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Podaci" />
             <CardBody>

@@ -167,7 +167,7 @@ export async function addContact(ctx: TenantContext, taskId: string, raw: unknow
       where: { id: taskId },
       data: closes
         ? { status: "rescheduled", resolvedAt: now, statusChangedAt: now, resolutionNote: "Zakazan termin nakon kontakta." }
-        : { status: "contacted", statusChangedAt: now, assignedToMembershipId: t.assignedToMembershipId ?? ctx.membershipId },
+        : { status: "contacted", statusChangedAt: now, assignedToMembershipId: t.assignedToMembershipId ?? (ctx.support ? null : ctx.membershipId) },
     });
     await audit(ctx, { action: "followup.contacted", entityType: "FollowUpTask", entityId: taskId, metadata: { channel: input.channel, outcome: input.outcome } }, tx);
   });

@@ -660,3 +660,5 @@ export const labBookQuerySchema = z
     location: z.union([z.literal("all"), z.uuid({ error: "Neispravna lokacija." })]).default("all"),
   })
   .refine((r) => r.from <= r.to, { message: "Početak mora biti pre kraja.", path: ["to"] });
+
+export const supportSessionSchema = z.object({ reason: reqText(300) });

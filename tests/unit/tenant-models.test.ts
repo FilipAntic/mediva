@@ -11,6 +11,7 @@ const DELIBERATE_EXCEPTIONS = new Set([
   "TenantModule", // read by the context resolver / platform service with explicit tenantId
   "Subscription", // read by the context resolver / platform service with explicit tenantId; written by the platform
   "ProductEvent", // analytics written by server code with explicit (nullable) tenantId; no patient data
+  "SupportSession", // platform admin support access, created and checked by platform code with explicit tenantId
 ]);
 
 describe("tenant scoping", () => {
