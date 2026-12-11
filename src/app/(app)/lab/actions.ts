@@ -10,6 +10,10 @@ import {
   addLabAntibiotic, addLabComment, addLabOrganism, saveLabTestType, setLabCatalogItemActive,
 } from "@/server/services/lab/catalog";
 import { recordPayment } from "@/server/services/finance";
+import { emailLabResult } from "@/server/services/lab/result";
+import { saveLabResultFooter } from "@/server/services/lab/catalog";
+import { createResendMailer, mailerConfigFromEnv } from "@/server/email/mailer";
+import { sitePhotoStorage } from "@/server/storage/supabase-storage";
 import type { ActionState } from "@/lib/action-state";
 
 const protocolPath = (id: string) => `/lab/${id}`;
@@ -74,6 +78,12 @@ export async function recordLabPaymentAction(protocolId: string, patientId: stri
   return onProtocol(protocolId, async () => recordPayment(await getActionContext(), patientId, { ...formToObject(fd), labProtocolId: protocolId }), "Uplata je evidentirana.");
 }
 
+export async function emailLabResultAction(protocolId: string): Promise<ActionState> {
+  return onProtocol(protocolId, async () => emailLabResult(await getActionContext(), protocolId, {
+    mailer: createResendMailer(mailerConfigFromEnv()), storage: sitePhotoStorage,
+  }), "Nalaz je poslat pacijentu e-mailom.");
+}
+
 // ── Catalogs ─────────────────────────────────────────────────────────────────
 
 async function onCatalog(run: () => Promise<unknown>, message: string): Promise<ActionState> {
@@ -100,6 +110,10 @@ export async function addLabAntibioticAction(_prev: ActionState, fd: FormData): 
 
 export async function addLabCommentAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return onCatalog(async () => addLabComment(await getActionContext(), formToObject(fd)), "Komentar je dodat.");
+}
+
+export async function saveLabResultFooterAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  return onCatalog(async () => saveLabResultFooter(await getActionContext(), formToObject(fd)), "Tekst nalaza je sačuvan.");
 }
 
 export async function setLabCatalogItemActiveAction(id: string, _prev: ActionState, fd: FormData): Promise<ActionState> {

@@ -21,7 +21,8 @@ import { ResultForm } from "./result-form";
 import { ActionButton, ReasonForm } from "./action-buttons";
 import { AddAnalysisForm } from "./add-analysis-form";
 import {
-  addLabAnalysisAction, cancelLabAnalysisAction, cancelLabProtocolAction, markLabAnalysisDoneAction, recordLabPaymentAction, reopenLabAnalysisAction,
+  addLabAnalysisAction, cancelLabAnalysisAction, cancelLabProtocolAction, emailLabResultAction, markLabAnalysisDoneAction,
+  recordLabPaymentAction, reopenLabAnalysisAction,
 } from "../actions";
 
 export const metadata: Metadata = { title: "Protokol" };
@@ -101,6 +102,22 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
         </CardBody>
       </Card>
 
+      {protocol.status === "completed" && (
+        <Card>
+          <CardHeader
+            title="Nalaz"
+            description={protocol.patient.email ? `Pacijent: ${protocol.patient.email}` : "Pacijent nema e-mail adresu u kartonu."}
+            actions={
+              <>
+                <a href={`/lab/${protocol.id}/nalaz`} target="_blank" rel="noopener" className="inline-flex h-8 items-center rounded-lg bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800">Otvori nalaz (PDF)</a>
+                {can(ctx, "lab.write") && protocol.patient.email && (
+                  <ActionButton action={emailLabResultAction.bind(null, protocol.id)} label="Pošalji e-mailom" />
+                )}
+              </>
+            }
+          />
+        </Card>
+      )}
       {protocol.analyses.map((analysis) => {
         const isEditable = canWrite && !analysis.cancelledAt && !analysis.doneAt && analysis.testType.kind === "culture";
         const isRemovable = canWrite && !analysis.cancelledAt && !analysis.result && !analysis.doneAt;

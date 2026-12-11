@@ -121,6 +121,8 @@ model TenantSettings {
   email                  String?
   taxId                  String? /// PIB
   registrationNo         String? /// Matični broj
+  /// Laboratory: text under every result, e.g. who verifies results ("Rezultat verifikovao: …").
+  labResultFooter        String?
   updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)

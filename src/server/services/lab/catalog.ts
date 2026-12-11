@@ -6,7 +6,7 @@ import { audit } from "../../audit";
 import { notFound, validationError } from "../../errors";
 import { parseInput } from "../../validate";
 import {
-  labAntibioticSchema, labCatalogActiveSchema, labCommentSchema, labOrganismSchema, labTestTypeSchema,
+  labAntibioticSchema, labCatalogActiveSchema, labCommentSchema, labOrganismSchema, labResultFooterSchema, labTestTypeSchema,
 } from "@/lib/validation";
 import { BIOHEM_ANTIBIOTIC_GROUPS, BIOHEM_COMMENTS, BIOHEM_ORGANISMS, BIOHEM_TEST_TYPES } from "@/lib/lab/biohem-catalog";
 
@@ -121,4 +121,20 @@ export async function setLabCatalogItemActive(ctx: TenantContext, id: string, ra
     if (result.count === 0) throw notFound();
     await audit(ctx, { action: "lab.catalog_changed", entityType: kind, entityId: id, metadata: { active } }, tx);
   });
+}
+
+/** The text printed under every result (who verifies results, validity note). */
+export async function saveLabResultFooter(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx, "lab.catalog");
+  const { footer } = parseInput(labResultFooterSchema, raw);
+  await tenantDb(ctx.tenantId).$transaction(async (tx) => {
+    await tx.tenantSettings.update({ where: { tenantId: ctx.tenantId }, data: { labResultFooter: footer } });
+    await audit(ctx, { action: "lab.settings_saved", entityType: "TenantSettings", entityId: ctx.tenantId }, tx);
+  });
+}
+
+export async function getLabResultFooter(ctx: TenantContext): Promise<string | null> {
+  assertPermission(ctx, "lab.read");
+  const settings = await tenantDb(ctx.tenantId).tenantSettings.findUnique({ where: { tenantId: ctx.tenantId }, select: { labResultFooter: true } });
+  return settings?.labResultFooter ?? null;
 }

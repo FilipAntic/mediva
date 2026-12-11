@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
-import { getLabCatalog } from "@/server/services/lab/catalog";
+import { getLabCatalog, getLabResultFooter } from "@/server/services/lab/catalog";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { NoPermission, PageHeader } from "@/components/ui/page";
 import { formatMoney } from "@/lib/money";
 import {
-  addLabAntibioticAction, addLabCommentAction, addLabOrganismAction, saveLabTestTypeAction, setLabCatalogItemActiveAction,
+  addLabAntibioticAction, addLabCommentAction, addLabOrganismAction, saveLabResultFooterAction, saveLabTestTypeAction, setLabCatalogItemActiveAction,
 } from "../actions";
-import { AddByNameForm, AddCommentForm, NewTestTypeForm, TestTypeRow, ToggleActive } from "./forms";
+import { AddByNameForm, AddCommentForm, FooterForm, NewTestTypeForm, TestTypeRow, ToggleActive } from "./forms";
 
 export const metadata: Metadata = { title: "Analize i šifarnici" };
 
@@ -22,13 +22,20 @@ export default async function LabCatalogPage() {
   const ctx = await requireTenantContext();
   if (!can(ctx, "lab.read")) return <NoPermission />;
   const canEdit = can(ctx, "lab.catalog");
-  const catalog = await getLabCatalog(ctx);
+  const [catalog, footer] = await Promise.all([getLabCatalog(ctx), getLabResultFooter(ctx)]);
   const testTypeName = new Map(catalog.testTypes.map((t) => [t.id, t.name]));
   const antibioticGroups = [...new Set(catalog.antibiotics.map((a) => a.groupName))];
 
   return (
     <div className="max-w-5xl space-y-4">
       <PageHeader title="Analize i šifarnici" description={canEdit ? "Cene i nazivi važe za nove protokole; postojeći protokoli zadržavaju cenu iz trenutka prijema. Stavke se isključuju, ne brišu." : "Pregled šifarnika. Izmene radi vlasnik ili administrator."} />
+
+      <Card>
+        <CardHeader title="Tekst na dnu nalaza" description="Npr. ko verifikuje rezultate i „Važi bez pečata i potpisa”." />
+        <CardBody>
+          {canEdit ? <FooterForm action={saveLabResultFooterAction} footer={footer ?? ""} /> : <p className="whitespace-pre-line text-sm">{footer ?? "—"}</p>}
+        </CardBody>
+      </Card>
 
       <Card>
         <CardHeader title="Analize i cene" description={`${catalog.testTypes.filter((t) => t.active).length} aktivnih`} />

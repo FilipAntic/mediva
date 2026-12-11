@@ -636,3 +636,5 @@ export const labCommentSchema = z.object({ testTypeId: optUuid, text: reqText(50
 
 export const LAB_CATALOG_KINDS = ["testType", "organism", "antibiotic", "comment"] as const;
 export const labCatalogActiveSchema = z.object({ kind: z.enum(LAB_CATALOG_KINDS), active: checkbox });
+
+export const labResultFooterSchema = z.object({ footer: optText(600) });

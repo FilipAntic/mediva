@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4.4mb" },
   },
   serverExternalPackages: ["@prisma/client", ".prisma/client"],
+  // The laboratory result PDF reads its font from disk; make sure deployments include it.
+  outputFileTracingIncludes: { "/lab/**": ["./src/server/lab-fonts/**/*"] },
   turbopack: {
     rules: {
       "*.css": {

@@ -71,3 +71,13 @@ export function NewTestTypeForm({ action, groups }: { action: Action; groups: st
     </ActionForm>
   );
 }
+
+export function FooterForm({ action, footer }: { action: Action; footer: string }) {
+  return (
+    <ActionForm action={action} className="space-y-2">
+      <textarea name="footer" defaultValue={footer} rows={3} maxLength={600} aria-label="Tekst na dnu nalaza" className={inputBase} />
+      <FormMessage />
+      <SubmitButton variant="secondary" size="sm">Sačuvaj</SubmitButton>
+    </ActionForm>
+  );
+}

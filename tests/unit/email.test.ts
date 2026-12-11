@@ -52,6 +52,15 @@ describe("Resend mailer", () => {
     expect(mailer.isConfigured()).toBe(false);
     await expect(mailer.send("a@b.rs", content)).rejects.toBeInstanceOf(EmailSendError);
   });
+  it("sends attachments base64-encoded", async () => {
+    const bodies: string[] = [];
+    const fakeFetch = (async (_url: string, init: RequestInit) => { bodies.push(String(init.body)); return new Response("{}", { status: 200 }); }) as unknown as typeof fetch;
+
+    await createResendMailer({ apiKey: "test-key", from: DEFAULT_EMAIL_FROM, replyTo: null }, fakeFetch)
+      .send("a@b.rs", { ...content, attachments: [{ filename: "nalaz.pdf", content: new TextEncoder().encode("%PDF") }] });
+
+    expect(JSON.parse(bodies[0]).attachments).toEqual([{ filename: "nalaz.pdf", content: "JVBERg==" }]);
+  });
   it("posts the message to Resend with the key as a bearer token", async () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fakeFetch = (async (url: string, init: RequestInit) => { calls.push({ url, init }); return new Response("{}", { status: 200 }); }) as unknown as typeof fetch;
