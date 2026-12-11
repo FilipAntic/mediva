@@ -23,6 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (can(ctx, "lab.read")) items.push({ href: "/lab", label: "Protokoli", icon: "lab" });
   if (!isLab && can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });
   if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });
+  if (can(ctx, "lab.read") && can(ctx, "patients.read")) items.push({ href: "/lab/book", label: "Knjiga protokola", icon: "book" });
   if (can(ctx, "lab.read")) items.push({ href: "/lab/catalog", label: "Analize i šifarnici", icon: "catalog" });
   const [taskCounts, unread, clinicLogoId] = await Promise.all([countOpenTasks(ctx), unreadNotificationCount(ctx), findClinicLogoId(ctx)]);
   if (can(ctx, "followup.read")) {

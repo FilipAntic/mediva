@@ -638,3 +638,12 @@ export const LAB_CATALOG_KINDS = ["testType", "organism", "antibiotic", "comment
 export const labCatalogActiveSchema = z.object({ kind: z.enum(LAB_CATALOG_KINDS), active: checkbox });
 
 export const labResultFooterSchema = z.object({ footer: optText(600) });
+
+export const labBookQuerySchema = z
+  .object({
+    from: isoDate,
+    to: isoDate,
+    /** A location id, or "all". */
+    location: z.union([z.literal("all"), z.uuid({ error: "Neispravna lokacija." })]).default("all"),
+  })
+  .refine((r) => r.from <= r.to, { message: "Početak mora biti pre kraja.", path: ["to"] });

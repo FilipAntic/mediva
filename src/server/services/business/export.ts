@@ -6,19 +6,10 @@ import { reportRangeSchema } from "@/lib/validation";
 import { dayRangeUtc, formatDate } from "@/lib/dates";
 import { t } from "@/i18n";
 import { fromPara, toPara } from "@/lib/money";
+import { toCsv } from "@/lib/csv";
 
-/**
- * CSV for the accountant, in the format Serbian Excel opens directly: UTF-8 with BOM, ";" separator,
- * decimal comma. Cells that a spreadsheet would treat as formulas are neutralized (CSV injection).
- */
-function cell(v: string | null | undefined): string {
-  let s = v ?? "";
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+/** CSV for the accountant (see `toCsv`), amounts with a decimal comma. */
 const money = (v: { toString(): string }) => fromPara(toPara(v)).replace(".", ",");
-const csv = (header: string[], lines: (string | null)[][]) =>
-  "﻿" + [header, ...lines].map((r) => r.map(cell).join(";")).join("\r\n") + "\r\n";
 
 export async function exportCsv(ctx: TenantContext, kind: "payments" | "expenses", raw: unknown) {
   assertPermission(ctx, "reports.read");
@@ -38,7 +29,7 @@ export async function exportCsv(ctx: TenantContext, kind: "payments" | "expenses
       orderBy: { paidAt: "asc" },
     });
     count = rows.length;
-    body = csv(
+    body = toCsv(
       ["Datum", "Pacijent", "Br. kartona", "Način plaćanja", "Iznos", "Valuta", "Lokacija", "Broj fiskalnog računa"],
       rows.map((p) => [
         formatDate(p.paidAt, tz),
@@ -59,7 +50,7 @@ export async function exportCsv(ctx: TenantContext, kind: "payments" | "expenses
       orderBy: { paidOn: "asc" },
     });
     count = rows.length;
-    body = csv(
+    body = toCsv(
       ["Datum", "Kategorija", "Opis", "Dobavljač", "Broj dokumenta", "Način plaćanja", "Iznos", "Valuta", "Lokacija"],
       rows.map((e) => [
         formatDate(e.paidOn, "UTC"), t.expenseCategory[e.category], e.description, e.supplier, e.documentNo,
