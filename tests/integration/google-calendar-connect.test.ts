@@ -1,0 +1,162 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { prisma } from "@/server/db/client";
+import { tenantDb } from "@/server/db/tenant-db";
+import { GoogleApiError } from "@/server/google/http";
+import { decryptToken } from "@/server/google/token-crypto";
+import {
+  assertGoogleConnectAllowed,
+  completeGoogleConnect,
+  disconnectGoogleCalendar,
+  type GoogleCalendarDeps,
+} from "@/server/services/google-calendar";
+import { FakeGoogle } from "../fakes/google";
+import { createTestClinic, type TestClinic } from "../helpers";
+
+const redirectUri = "http://localhost:3100/api/google/callback";
+const config = { clientId: "id.apps.googleusercontent.com", clientSecret: "secret", tokenEncryptionKey: Buffer.alloc(32, 3) };
+
+function setup() {
+  const google = new FakeGoogle();
+  const deps: GoogleCalendarDeps = { config, oauth: google.oauth, calendarApi: google.calendarApi };
+  return { google, deps };
+}
+
+async function connectionOf(clinic: TestClinic, membershipId: string) {
+  return tenantDb(clinic.tenantId).googleCalendarConnection.findFirst({ where: { membershipId } });
+}
+
+describe("connecting Google Calendar", () => {
+  let clinic: TestClinic;
+  beforeAll(async () => { clinic = await createTestClinic("Google ordinacija"); });
+
+  it("lets a doctor start the connect, and refuses staff without appointments and support sessions", async () => {
+    await expect(assertGoogleConnectAllowed(clinic.dentist)).resolves.toBeUndefined();
+    await expect(assertGoogleConnectAllowed(clinic.receptionist)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    const supportCtx = { ...clinic.dentist, support: { expiresAt: new Date(), reason: null } };
+    await expect(assertGoogleConnectAllowed(supportCtx)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("creates the Mediva calendar and stores only the encrypted refresh token", async () => {
+    const { google, deps } = setup();
+    const result = await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+
+    expect(result).toEqual({ googleAccountEmail: "dr@example.com" });
+    const connection = await connectionOf(clinic, clinic.dentist.membershipId);
+    expect(connection).toMatchObject({ googleAccountEmail: "dr@example.com", status: "active" });
+    expect(connection!.encryptedRefreshToken).not.toContain("refresh-");
+    expect(decryptToken(connection!.encryptedRefreshToken, config.tokenEncryptionKey)).toMatch(/^refresh-/);
+    const calendar = google.calendars.get(connection!.googleCalendarId);
+    expect(calendar).toEqual(expect.objectContaining({ summary: "Mediva – Google ordinacija", timeZone: "Europe/Belgrade" }));
+  });
+
+  it("records the connect in the clinic's audit log", async () => {
+    const { google, deps } = setup();
+    await completeGoogleConnect(clinic.owner, deps, { code: google.codeFor("owner@example.com"), redirectUri });
+    const entry = await prisma.auditLog.findFirst({
+      where: { tenantId: clinic.tenantId, actorUserId: clinic.owner.userId, action: "google_calendar.connected" },
+    });
+    expect(entry).not.toBeNull();
+  });
+
+  it("refuses the connect when the doctor unticked calendar access on Google's consent screen", async () => {
+    const { google, deps } = setup();
+    const otherClinic = await createTestClinic();
+    const code = google.codeFor("dr@example.com", ["openid", "email"]);
+    await expect(completeGoogleConnect(otherClinic.dentist, deps, { code, redirectUri })).rejects.toMatchObject({ code: "VALIDATION" });
+    expect(await connectionOf(otherClinic, otherClinic.dentist.membershipId)).toBeNull();
+    expect(google.calendars.size).toBe(0);
+  });
+
+  it("refuses the connect for staff without appointments", async () => {
+    const { google, deps } = setup();
+    const code = google.codeFor("reception@example.com");
+    await expect(completeGoogleConnect(clinic.receptionist, deps, { code, redirectUri })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+});
+
+describe("reconnecting Google Calendar", () => {
+  it("reuses the existing Mediva calendar when the same Google account reconnects", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    const first = await connectionOf(clinic, clinic.dentist.membershipId);
+    await tenantDb(clinic.tenantId).googleCalendarConnection.update({
+      where: { id: first!.id }, data: { status: "reconnect_required", lastError: "invalid_grant" },
+    });
+
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+
+    const second = await connectionOf(clinic, clinic.dentist.membershipId);
+    expect(second).toMatchObject({ id: first!.id, googleCalendarId: first!.googleCalendarId, status: "active", lastError: null });
+    expect(second!.encryptedRefreshToken).not.toBe(first!.encryptedRefreshToken);
+    expect(google.calendars.size).toBe(1);
+  });
+
+  it("creates a new calendar when a different Google account connects", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("old@example.com"), redirectUri });
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("new@example.com"), redirectUri });
+
+    const connection = await connectionOf(clinic, clinic.dentist.membershipId);
+    expect(connection?.googleAccountEmail).toBe("new@example.com");
+    expect(google.calendars.size).toBe(2);
+  });
+});
+
+describe("disconnecting Google Calendar", () => {
+  it("deletes Mediva's calendar in Google, revokes access and forgets the connection", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    const connection = await connectionOf(clinic, clinic.dentist.membershipId);
+    const refreshToken = decryptToken(connection!.encryptedRefreshToken, config.tokenEncryptionKey);
+
+    await disconnectGoogleCalendar(clinic.dentist, deps);
+
+    expect(await connectionOf(clinic, clinic.dentist.membershipId)).toBeNull();
+    expect(google.calendars.has(connection!.googleCalendarId)).toBe(false);
+    expect(google.revokedRefreshTokens.has(refreshToken)).toBe(true);
+    const entry = await prisma.auditLog.findFirst({ where: { tenantId: clinic.tenantId, action: "google_calendar.disconnected" } });
+    expect(entry?.entityId).toBe(connection!.id);
+  });
+
+  it("still disconnects in Mediva when the doctor already revoked access in Google", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    google.revokeEverything();
+
+    await disconnectGoogleCalendar(clinic.dentist, deps);
+
+    expect(await connectionOf(clinic, clinic.dentist.membershipId)).toBeNull();
+  });
+
+  it("still disconnects in Mediva when Google is unavailable", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    google.failCalendarApiWith = new GoogleApiError("calendar delete", 503, null);
+
+    await disconnectGoogleCalendar(clinic.dentist, deps);
+
+    expect(await connectionOf(clinic, clinic.dentist.membershipId)).toBeNull();
+  });
+
+  it("does nothing when the doctor is not connected", async () => {
+    const clinic = await createTestClinic();
+    const { deps } = setup();
+    await expect(disconnectGoogleCalendar(clinic.dentist, deps)).resolves.toBeUndefined();
+  });
+
+  it("leaves other doctors' connections alone", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    await completeGoogleConnect(clinic.owner, deps, { code: google.codeFor("owner@example.com"), redirectUri });
+
+    await disconnectGoogleCalendar(clinic.dentist, deps);
+
+    expect(await connectionOf(clinic, clinic.owner.membershipId)).not.toBeNull();
+  });
+});

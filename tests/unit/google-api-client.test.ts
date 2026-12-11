@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGoogleCalendarApi, type GoogleEventBody } from "@/server/google/calendar-api";
 import { GoogleApiError, type FetchFunction } from "@/server/google/http";
-import { createGoogleOAuthClient, GoogleAuthRevokedError } from "@/server/google/oauth-client";
+import { buildAuthorizationUrl, CALENDAR_SCOPE, createGoogleOAuthClient, GoogleAuthRevokedError } from "@/server/google/oauth-client";
 
 type RecordedRequest = { url: string; method: string; headers: Record<string, string>; body: string | undefined };
 
@@ -35,10 +35,19 @@ const event: GoogleEventBody = {
 };
 
 describe("Google OAuth client", () => {
+  it("builds the sign-in link with offline access, forced consent, the calendar scope and the state", () => {
+    const url = new URL(buildAuthorizationUrl(config.clientId, "https://app.mediva.rs/api/google/callback", "state-123"));
+    expect(url.origin + url.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
+    expect(url.searchParams.get("access_type")).toBe("offline");
+    expect(url.searchParams.get("prompt")).toBe("consent");
+    expect(url.searchParams.get("state")).toBe("state-123");
+    expect(url.searchParams.get("scope")?.split(" ")).toEqual(["openid", "email", CALENDAR_SCOPE]);
+  });
+
   it("exchanges the redirect code for tokens with a form-encoded request", async () => {
-    const google = fakeGoogle(200, { access_token: "access", refresh_token: "refresh" });
+    const google = fakeGoogle(200, { access_token: "access", refresh_token: "refresh", scope: `openid ${CALENDAR_SCOPE}` });
     const tokens = await createGoogleOAuthClient(config, google.fetchFn).exchangeCode("the-code", "http://localhost:3100/api/google/callback");
-    expect(tokens).toEqual({ accessToken: "access", refreshToken: "refresh" });
+    expect(tokens).toEqual({ accessToken: "access", refreshToken: "refresh", grantedScopes: ["openid", CALENDAR_SCOPE] });
     const sent = new URLSearchParams(google.requests[0].body);
     expect(google.requests[0].url).toBe("https://oauth2.googleapis.com/token");
     expect(sent.get("grant_type")).toBe("authorization_code");

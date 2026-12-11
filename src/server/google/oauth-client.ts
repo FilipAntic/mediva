@@ -2,10 +2,32 @@ import type { GoogleCalendarConfig } from "./config";
 import { type FetchFunction, GoogleApiError, readJson, sendGoogleRequest } from "./http";
 
 /** Google's OAuth endpoints for signing a doctor in and keeping access. */
+const AUTHORIZATION_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 const USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
 const HTTP_BAD_REQUEST = 400;
+
+/** Lets Mediva create its own calendars and manage events in them, nothing else in the doctor's account. */
+export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
+const REQUESTED_SCOPES = ["openid", "email", CALENDAR_SCOPE];
+
+/**
+ * Where to send the doctor to sign in. `access_type=offline` asks for a refresh token; `prompt=consent`
+ * makes Google issue one again on every connect (otherwise a reconnect would get none).
+ */
+export function buildAuthorizationUrl(clientId: string, redirectUri: string, state: string): string {
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: REQUESTED_SCOPES.join(" "),
+    access_type: "offline",
+    prompt: "consent",
+    state,
+  });
+  return `${AUTHORIZATION_URL}?${params.toString()}`;
+}
 
 /** The refresh token was revoked by the doctor, expired (testing mode: 7 days) or is otherwise dead. */
 export class GoogleAuthRevokedError extends Error {
@@ -15,9 +37,14 @@ export class GoogleAuthRevokedError extends Error {
   }
 }
 
-export type ConnectTokens = { refreshToken: string; accessToken: string };
+export type ConnectTokens = {
+  refreshToken: string;
+  accessToken: string;
+  /** What the doctor actually allowed: Google's consent screen lets them untick single permissions. */
+  grantedScopes: string[];
+};
 
-type TokenResponse = { access_token?: string; refresh_token?: string };
+type TokenResponse = { access_token?: string; refresh_token?: string; scope?: string };
 
 export type GoogleOAuthClient = {
   /** Exchanges the code from Google's redirect for tokens. Requires a refresh token (offline access). */
@@ -41,7 +68,11 @@ export function createGoogleOAuthClient(config: GoogleCalendarConfig, fetchFn: F
       });
       const tokens = await readJson<TokenResponse>(operation, response);
       if (!tokens.refresh_token || !tokens.access_token) throw new GoogleApiError(operation, response.status, "missingToken");
-      return { refreshToken: tokens.refresh_token, accessToken: tokens.access_token };
+      return {
+        refreshToken: tokens.refresh_token,
+        accessToken: tokens.access_token,
+        grantedScopes: tokens.scope?.split(" ").filter(Boolean) ?? [],
+      };
     },
 
     async refreshAccessToken(refreshToken) {
