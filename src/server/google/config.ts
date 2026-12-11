@@ -10,8 +10,8 @@ export const TOKEN_ENCRYPTION_KEY_BYTES = 32;
 const GOOGLE_CLIENT_ID_SUFFIX = ".apps.googleusercontent.com";
 const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 
-type GoogleCalendarEnvName = (typeof GOOGLE_CALENDAR_ENV_NAMES)[number];
-type EnvSource = Partial<Record<GoogleCalendarEnvName, string | undefined>>;
+/** process.env or a plain object in tests. */
+type EnvSource = Readonly<Record<string, string | undefined>>;
 
 export type GoogleCalendarConfig = {
   clientId: string;
