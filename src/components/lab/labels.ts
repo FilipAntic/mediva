@@ -15,6 +15,7 @@ export const fullName = (p: { firstName: string; lastName: string }) => `${p.fir
 export const PROTOCOL_HISTORY_LABEL: Record<string, string> = {
   "lab.protocol_created": "kreirao(la) protokol",
   "lab.protocol_cancelled": "stornirao(la) protokol",
+  "lab.protocol_updated": "izmenio(la) podatke protokola",
   "lab.analysis_added": "dodao(la) analizu",
   "lab.analysis_cancelled": "uklonio(la) analizu",
   "lab.result_saved": "uneo(la) rezultat",

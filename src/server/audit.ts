@@ -98,6 +98,7 @@ export type AuditAction =
   | "site.photo_removed"
   | "lab.protocol_created"
   | "lab.protocol_cancelled"
+  | "lab.protocol_updated"
   | "lab.analysis_added"
   | "lab.analysis_cancelled"
   | "lab.result_saved"

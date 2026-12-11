@@ -588,6 +588,12 @@ export const labProtocolCreateSchema = z.object({
     .max(MAX_ANALYSES_PER_PROTOCOL, `Najviše ${MAX_ANALYSES_PER_PROTOCOL} analiza u jednom protokolu.`),
 });
 
+export const labProtocolDetailsSchema = z.object({
+  diagnosis: optText(200),
+  isPregnant: checkbox,
+  referredBy: optText(200),
+});
+
 export const labAddAnalysesSchema = z.object({
   testTypeIds: z.array(uuid).min(1, "Izaberite bar jednu analizu.").max(MAX_ANALYSES_PER_PROTOCOL),
 });

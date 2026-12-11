@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getActionContext } from "@/server/auth/session";
 import { formToObject, toActionError } from "@/server/action";
-import { addLabAnalyses, cancelLabAnalysis, cancelLabProtocol, createLabProtocol } from "@/server/services/lab/protocols";
+import { addLabAnalyses, updateLabProtocolDetails, cancelLabAnalysis, cancelLabProtocol, createLabProtocol } from "@/server/services/lab/protocols";
 import { markLabAnalysisDone, reopenLabAnalysis, saveLabResult } from "@/server/services/lab/results";
 import {
   addLabAntibiotic, addLabComment, addLabOrganism, saveLabTestType, setLabCatalogItemActive,
@@ -38,6 +38,10 @@ export async function createLabProtocolAction(_prev: ActionState, fd: FormData):
     return toActionError(e);
   }
   redirect(`${protocolPath(id)}?created=1`);
+}
+
+export async function updateLabProtocolDetailsAction(protocolId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  return onProtocol(protocolId, async () => updateLabProtocolDetails(await getActionContext(), protocolId, formToObject(fd)), "Podaci protokola su sačuvani.");
 }
 
 export async function addLabAnalysesAction(protocolId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {

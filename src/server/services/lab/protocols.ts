@@ -7,7 +7,7 @@ import { resolveLocationId } from "../locations";
 import { requirePatient } from "../clinical/common";
 import { allocateProtocolNumber } from "./numbering";
 import { refreshProtocolStatus, requireOpenProtocol } from "./common";
-import { labAddAnalysesSchema, labCancelAnalysisSchema, labProtocolCreateSchema, voidSchema } from "@/lib/validation";
+import { labAddAnalysesSchema, labCancelAnalysisSchema, labProtocolDetailsSchema, labProtocolCreateSchema, voidSchema } from "@/lib/validation";
 import { protocolYear } from "@/lib/lab/protocol-number";
 
 /** Test types that can be ordered now, in the order asked for; unknown, inactive or archive-only ones are rejected. */
@@ -46,6 +46,22 @@ export async function createLabProtocol(ctx: TenantContext, raw: unknown, now = 
       metadata: { number, year, locationId, analyses: testTypes.length },
     }, tx);
     return protocol;
+  });
+}
+
+/**
+ * Corrects the protocol's own data (diagnosis, who referred, pregnancy). Pregnancy belongs to the protocol, not
+ * the patient: it is true for this visit only. The audit log lists which fields changed, not their values.
+ */
+export async function updateLabProtocolDetails(ctx: TenantContext, protocolId: string, raw: unknown) {
+  assertPermission(ctx, "lab.write");
+  const input = parseInput(labProtocolDetailsSchema, raw);
+  await tenantDb(ctx.tenantId).$transaction(async (tx) => {
+    const before = await requireOpenProtocol(tx, protocolId);
+    const changed = (Object.keys(input) as (keyof typeof input)[]).filter((k) => before[k] !== input[k]);
+    if (changed.length === 0) return;
+    await tx.labProtocol.update({ where: { id: protocolId }, data: input });
+    await audit(ctx, { action: "lab.protocol_updated", entityType: "LabProtocol", entityId: protocolId, metadata: { fields: changed } }, tx);
   });
 }
 

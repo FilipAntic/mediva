@@ -159,8 +159,8 @@ export function ResultForm({ protocolId, analysisId, initial, organisms, antibio
 }
 
 /**
- * R/I/S per antibiotic. Classes are folded, except the ones that already have values; the search shows matching
- * antibiotics from every class, so a technician types "cipro" instead of scrolling through 70 drugs.
+ * R/I/S per antibiotic. Every class is open (a class can be folded by hand); the search shows matching
+ * antibiotics from every class, so a technician can type "cipro" instead of scrolling.
  */
 function Antibiogram({ groups, values, onToggle, label }: {
   groups: { groupName: string; names: string[] }[];
@@ -206,7 +206,7 @@ function Antibiogram({ groups, values, onToggle, label }: {
           {groups.map((g) => {
             const count = g.names.filter((n) => values[n]).length;
             return (
-              <details key={g.groupName} open={count > 0} className="group rounded-lg border border-slate-200 px-2 py-1">
+              <details key={g.groupName} open className="group rounded-lg border border-slate-200 px-2 py-1">
                 <summary className="flex cursor-pointer list-none items-center gap-1.5 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
                   <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden />
                   <span className="flex-1">{g.groupName}</span>

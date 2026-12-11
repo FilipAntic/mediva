@@ -69,7 +69,7 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
                       <td className="px-4 py-3 tabular-nums text-slate-500">{formatTime(p.createdAt, ctx.timezone)}</td>
                       <td className="px-4 py-3">
                         <Link href={`/patients/${p.patient.id}`} className="font-medium text-slate-900 hover:underline">{fullName(p.patient)}</Link>
-                        <span className="block text-xs text-slate-500">karton {p.patient.patientNumber}</span>
+                        <span className="block text-xs text-slate-500">karton {p.patient.patientNumber}{p.isPregnant && <span className="ml-1.5 rounded-full bg-violet-50 px-1.5 font-medium text-violet-700 ring-1 ring-violet-200">trudnica</span>}</span>
                       </td>
                       <td className="max-w-md px-4 py-3 text-slate-700">
                         <span className="line-clamp-2">{p.analyses.map((a) => a.testType.name).join(", ") || "—"}</span>

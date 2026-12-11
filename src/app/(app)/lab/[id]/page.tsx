@@ -21,9 +21,10 @@ import { ResultForm } from "./result-form";
 import { ActionButton, ReasonForm } from "./action-buttons";
 import { AddAnalysesPanel } from "./add-analyses-panel";
 import { PaymentPanel } from "./payment-panel";
+import { ProtocolDetailsForm } from "./details-form";
 import {
   addLabAnalysesAction, cancelLabAnalysisAction, cancelLabProtocolAction, emailLabResultAction,
-  recordLabPaymentAction, reopenLabAnalysisAction,
+  recordLabPaymentAction, reopenLabAnalysisAction, updateLabProtocolDetailsAction,
 } from "../actions";
 
 export const metadata: Metadata = { title: "Protokol" };
@@ -111,8 +112,9 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
           </p>
           <p className="text-sm text-slate-600">
             {protocol.location.name} · {formatDateTime(protocol.createdAt, ctx.timezone)} · {protocol.referredBy ?? "Po sopstvenom zahtevu"}
-            {protocol.diagnosis ? ` · ${protocol.diagnosis}` : ""}{protocol.isPregnant ? " · trudnica" : ""}
+            {protocol.diagnosis ? ` · ${protocol.diagnosis}` : ""}
           </p>
+          {protocol.isPregnant && <Badge tone="violet">Trudnica</Badge>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {protocol.status === "completed" && (
@@ -122,6 +124,12 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
           )}
           {protocol.status === "completed" && can(ctx, "lab.write") && protocol.patient.email && (
             <ActionButton action={emailLabResultAction.bind(null, protocol.id)} label="Pošalji e-mailom" />
+          )}
+          {canWrite && (
+            <ProtocolDetailsForm
+              action={updateLabProtocolDetailsAction.bind(null, protocol.id)}
+              initial={{ diagnosis: protocol.diagnosis, referredBy: protocol.referredBy, isPregnant: protocol.isPregnant }}
+            />
           )}
           {canWrite && (
             <details className="relative">

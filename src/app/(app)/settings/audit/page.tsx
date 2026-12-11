@@ -61,6 +61,7 @@ const ACTION_LABELS: Record<string, string> = {
   "catalog.procedure_saved": "Izmenjen cenovnik",
   "lab.protocol_created": "Kreiran protokol",
   "lab.protocol_cancelled": "Storniran protokol",
+  "lab.protocol_updated": "Izmenjeni podaci protokola",
   "lab.analysis_added": "Dodata analiza u protokol",
   "lab.analysis_cancelled": "Uklonjena analiza iz protokola",
   "lab.result_saved": "Unet rezultat analize",

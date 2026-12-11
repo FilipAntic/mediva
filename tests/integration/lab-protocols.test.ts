@@ -3,7 +3,7 @@ import { prisma } from "@/server/db/client";
 import { tenantDb } from "@/server/db/tenant-db";
 import { createPatient } from "@/server/services/patients";
 import {
-  addLabAnalyses, cancelLabAnalysis, cancelLabProtocol, createLabProtocol, getLabProtocol,
+  addLabAnalyses, cancelLabAnalysis, updateLabProtocolDetails, cancelLabProtocol, createLabProtocol, getLabProtocol,
 } from "@/server/services/lab/protocols";
 import { markLabAnalysisDone, reopenLabAnalysis, saveLabResult } from "@/server/services/lab/results";
 import { createTestClinic, createTestLab, expectAppError, patientInput, type TestLab } from "../helpers";
@@ -269,5 +269,32 @@ describe("protocol history", () => {
 
     expect(history.map((h) => h.action)).toEqual(["lab.result_saved", "lab.protocol_created"]);
     expect(history[0].actor).toBe("lab_technician lab");
+  });
+});
+
+describe("correcting protocol data", () => {
+  it("marks a protocol as pregnancy after it was created and records which fields changed", async () => {
+    const p = await newProtocol([urine]);
+
+    await updateLabProtocolDetails(L.receptionist, p.id, { diagnosis: "O23.4", isPregnant: "on", referredBy: "Ginekolog" });
+
+    expect(await getLabProtocol(L.owner, p.id)).toMatchObject({ isPregnant: true, diagnosis: "O23.4", referredBy: "Ginekolog" });
+    const entry = await prisma.auditLog.findFirstOrThrow({ where: { tenantId: L.tenantId, action: "lab.protocol_updated", entityId: p.id } });
+    expect(entry.metadata).toEqual({ fields: ["diagnosis", "isPregnant", "referredBy"] });
+  });
+
+  it("saving the same data records nothing", async () => {
+    const p = await newProtocol([urine]);
+
+    await updateLabProtocolDetails(L.receptionist, p.id, { diagnosis: "N39.0" });
+
+    expect(await prisma.auditLog.count({ where: { tenantId: L.tenantId, action: "lab.protocol_updated", entityId: p.id } })).toBe(0);
+  });
+
+  it("a cancelled protocol cannot be changed", async () => {
+    const p = await newProtocol([urine]);
+    await cancelLabProtocol(L.receptionist, p.id, { reason: "Greška" }, NOW);
+
+    await expectAppError(updateLabProtocolDetails(L.receptionist, p.id, { isPregnant: "on" }), "CONFLICT");
   });
 });
