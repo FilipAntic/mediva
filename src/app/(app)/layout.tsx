@@ -18,9 +18,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const locations = ctx.locationCount > 1 ? await listActiveLocations(ctx) : [];
   const clinicCount = ctx.clinicCount;
 
-  const items: NavItem[] = [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
-  if (can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });
+  const isLab = ctx.vertical === "laboratory";
+  const items: NavItem[] = isLab ? [] : [{ href: "/", label: t.nav.dashboard, icon: "dashboard" }];
+  if (can(ctx, "lab.read")) items.push({ href: "/lab", label: "Protokoli", icon: "lab" });
+  if (!isLab && can(ctx, "appointments.read")) items.push({ href: "/calendar", label: t.nav.calendar, icon: "calendar" });
   if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });
+  if (can(ctx, "lab.read")) items.push({ href: "/lab/catalog", label: "Analize i šifarnici", icon: "catalog" });
   const [taskCounts, unread, clinicLogoId] = await Promise.all([countOpenTasks(ctx), unreadNotificationCount(ctx), findClinicLogoId(ctx)]);
   if (can(ctx, "followup.read")) {
     items.push({

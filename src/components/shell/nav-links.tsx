@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, CalendarDays, LayoutDashboard, ListChecks, Settings, Users } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, FlaskConical, LayoutDashboard, ListChecks, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, followUp: ListChecks, business: BarChart3, settings: Settings };
+const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, followUp: ListChecks, business: BarChart3, settings: Settings, lab: FlaskConical, catalog: BookOpen };
 
 /** `tag` marks a section the clinic's plan doesn't include (e.g. "Pro"); it stays reachable to show what it offers. */
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; badgeTone?: "red" | "slate"; tag?: string };
@@ -15,7 +15,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
   return (
     <nav aria-label="Glavna navigacija" className="space-y-1">
       {items.map((item) => {
-        const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href) || (item.href === "/calendar" && pathname.startsWith("/appointments"));
+        const active = item.href === "/" ? pathname === "/" : (pathname.startsWith(item.href) && !(item.href === "/lab" && pathname.startsWith("/lab/catalog"))) || (item.href === "/calendar" && pathname.startsWith("/appointments"));
         const Icon = ICONS[item.icon];
         return (
           <Link

@@ -33,6 +33,7 @@ export async function createLabProtocol(ctx: TenantContext, raw: unknown, now = 
       data: {
         tenantId: ctx.tenantId, locationId, year, number, patientId: input.patientId,
         diagnosis: input.diagnosis, isPregnant: input.isPregnant, referredBy: input.referredBy, createdById: ctx.userId,
+        createdAt: now,
       },
     });
     await tx.labAnalysis.createMany({

@@ -1,0 +1,66 @@
+import type { LabProtocolStatus, Prisma } from "@prisma/client";
+import { tenantDb } from "../../db/tenant-db";
+import { assertPermission, type TenantContext } from "../../auth/context";
+import { dayRangeUtc, isIsoDate, todayIn } from "@/lib/dates";
+
+const LIST_LIMIT = 200;
+const STATUSES: readonly LabProtocolStatus[] = ["open", "completed", "cancelled"];
+
+export interface LabProtocolFilters {
+  /** ISO date in the lab's time zone; default today. Ignored when searching. */
+  date?: string;
+  status?: string;
+  /** Protocol number or patient name. */
+  q?: string;
+  /** "all" for every location; default the user's current location. */
+  location?: string;
+}
+
+function searchWhere(q: string): Prisma.LabProtocolWhereInput {
+  const asNumber = Number(q);
+  if (/^\d{1,7}$/.test(q)) return { number: asNumber };
+  const words = q.split(/\s+/).filter(Boolean).slice(0, 3);
+  return {
+    AND: words.map((w) => ({
+      patient: { OR: [{ firstName: { contains: w, mode: "insensitive" } }, { lastName: { contains: w, mode: "insensitive" } }] },
+    })),
+  };
+}
+
+/** Protocols of a day (or a search across all days), newest first. */
+export async function listLabProtocols(ctx: TenantContext, filters: LabProtocolFilters, now = new Date()) {
+  assertPermission(ctx, "lab.read");
+  const q = filters.q?.trim() ?? "";
+  const date = filters.date && isIsoDate(filters.date) ? filters.date : todayIn(ctx.timezone, now);
+  const status = STATUSES.find((s) => s === filters.status);
+  const day = dayRangeUtc(date, ctx.timezone);
+  const where: Prisma.LabProtocolWhereInput = {
+    ...(filters.location === "all" ? {} : { locationId: ctx.locationId }),
+    ...(status ? { status } : {}),
+    ...(q ? searchWhere(q) : { createdAt: { gte: day.start, lt: day.end } }),
+  };
+  const items = await tenantDb(ctx.tenantId).labProtocol.findMany({
+    where,
+    orderBy: [{ createdAt: "desc" }],
+    take: LIST_LIMIT,
+    include: {
+      location: { select: { name: true } },
+      patient: { select: { id: true, patientNumber: true, firstName: true, lastName: true } },
+      analyses: { where: { cancelledAt: null }, orderBy: { sortOrder: "asc" }, select: { doneAt: true, testType: { select: { name: true } } } },
+    },
+  });
+  return { date, q, status: status ?? null, items };
+}
+
+/** A patient's protocols for the patient record, newest first. */
+export async function listPatientLabProtocols(ctx: TenantContext, patientId: string) {
+  assertPermission(ctx, "lab.read");
+  return tenantDb(ctx.tenantId).labProtocol.findMany({
+    where: { patientId },
+    orderBy: { createdAt: "desc" },
+    include: {
+      location: { select: { name: true } },
+      analyses: { where: { cancelledAt: null }, orderBy: { sortOrder: "asc" }, select: { testType: { select: { name: true } } } },
+    },
+  });
+}

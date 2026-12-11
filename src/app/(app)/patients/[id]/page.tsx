@@ -15,6 +15,10 @@ import { recordConsentAction, setArchivedAction, updateMedicalAction } from "../
 import { openTasksForPatient } from "@/server/services/followup/tasks";
 import { LinkButton } from "@/components/ui/button";
 import { t as tt } from "@/i18n";
+import { Badge } from "@/components/ui/badge";
+import { listPatientLabProtocols } from "@/server/services/lab/queries";
+import { PROTOCOL_STATUS } from "@/components/lab/labels";
+import { formatProtocolLabel } from "@/lib/lab/protocol-number";
 
 export const metadata: Metadata = { title: "Pacijent" };
 
@@ -24,7 +28,9 @@ export default async function PatientDetailPage({ params, searchParams }: PagePr
   const id = uuidParam((await params).id);
   const query = await searchParams;
   const { patient, consents, medicalProfile } = await loadOrNotFound(getPatient(ctx, id, { audit: false }));
-  const appointments = can(ctx, "appointments.read") ? await getPatientAppointments(ctx, id) : null;
+  const isLab = ctx.vertical === "laboratory";
+  const appointments = !isLab && can(ctx, "appointments.read") ? await getPatientAppointments(ctx, id) : null;
+  const labProtocols = can(ctx, "lab.read") ? await listPatientLabProtocols(ctx, id) : null;
   const followUps = await openTasksForPatient(ctx, id);
   const tz = ctx.timezone;
   const now = new Date();
@@ -39,6 +45,31 @@ export default async function PatientDetailPage({ params, searchParams }: PagePr
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
+          {labProtocols && (
+            <Card>
+              <CardHeader
+                title="Protokoli"
+                description={`${labProtocols.length} ukupno`}
+                actions={can(ctx, "lab.write") && !patient.archivedAt ? <LinkButton href={`/lab/new?patientId=${id}`} size="sm">Novi protokol</LinkButton> : undefined}
+              />
+              {labProtocols.length === 0 ? (
+                <EmptyState title="Nema protokola" description="Pacijent još nema laboratorijskih protokola." />
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {labProtocols.map((p) => (
+                    <li key={p.id}>
+                      <Link href={`/lab/${p.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm hover:bg-slate-50">
+                        <span className="font-semibold tabular-nums text-teal-700">{formatProtocolLabel(p.number, p.year)}</span>
+                        <span className="text-slate-500">{formatDate(p.createdAt, tz)} · {p.location.name}</span>
+                        <span className="min-w-0 flex-1 truncate text-slate-700">{p.analyses.map((a) => a.testType.name).join(", ")}</span>
+                        <Badge tone={PROTOCOL_STATUS[p.status].tone}>{PROTOCOL_STATUS[p.status].label}</Badge>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
           <Card>
             <CardHeader title="Lični i kontakt podaci" />
             <CardBody>

@@ -76,7 +76,7 @@ export default async function PatientLayout({ children, params }: LayoutProps<"/
             {can(ctx, "patients.write") && (
               <LinkButton href={`${base}/edit`} variant="secondary"><Pencil aria-hidden />Izmeni</LinkButton>
             )}
-            {can(ctx, "appointments.write") && !patient.archivedAt && (
+            {ctx.vertical !== "laboratory" && can(ctx, "appointments.write") && !patient.archivedAt && (
               <LinkButton href={`/appointments/new?patientId=${id}`} variant="secondary"><CalendarPlus aria-hidden />Zakaži termin</LinkButton>
             )}
             {can(ctx, "clinical.write") && !patient.archivedAt && (
