@@ -244,6 +244,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-11: **UI fixes (user feedback).** (1) Date and time fields overflowed their cards (Novi termin: Datum/Početak; Novi pacijent: Datum rođenja): the shared form field and input now allow shrinking (`min-w-0` in `FieldShell`/`inputBase`, `src/components/form.tsx`), which fixes every form; the appointment time row gives the date a wider column. (2) The menu (narrow screens) and the protocol "Više" menu stayed open after a click: new `DropdownMenu` (`src/components/shell/dropdown-menu.tsx`) closes after a link is used, when the page changes, on a click outside and on Escape. Checked headless at 1440 and 820 px wide.
+
 - 2026-12-11: **Fix: location switcher in the menu jumped back.** The switch worked (cookie set), but React resets a form after a form action, so the select showed the old location and the page did not refresh. New `LocationSwitcher` (`src/components/shell/location-switcher.tsx`): controlled select, calls the action and refreshes the page; plain form kept for no-JavaScript. Applies to every institution with more than one location. Checked in the browser.
 
 - 2026-12-11: **Protocol data can be corrected; antibiogram classes open by default.** "Izmeni podatke" in the protocol header edits diagnosis, "Ko šalje" and **Trudnica** (pregnancy belongs to the protocol, i.e. the visit, not the patient record), while the protocol is not cancelled (`updateLabProtocolDetails`, audit `lab.protocol_updated` with the changed field names only). A pregnant protocol shows a "Trudnica" badge in the header and a "trudnica" mark in the protocol list. Antibiogram classes are all open by default (each can still be folded; search stays). Tests: 449.

@@ -22,6 +22,8 @@ import { ActionButton, ReasonForm } from "./action-buttons";
 import { AddAnalysesPanel } from "./add-analyses-panel";
 import { PaymentPanel } from "./payment-panel";
 import { ProtocolDetailsForm } from "./details-form";
+import { Suspense } from "react";
+import { DropdownMenu } from "@/components/shell/dropdown-menu";
 import {
   addLabAnalysesAction, cancelLabAnalysisAction, cancelLabProtocolAction, emailLabResultAction,
   recordLabPaymentAction, reopenLabAnalysisAction, updateLabProtocolDetailsAction,
@@ -132,16 +134,18 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
             />
           )}
           {canWrite && (
-            <details className="relative">
-              <summary className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
-                <MoreHorizontal className="size-4" aria-hidden />Više<ChevronDown className="size-4" aria-hidden />
-              </summary>
-              <div className="absolute right-0 z-10 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
+            <Suspense>
+              <DropdownMenu
+                className="relative"
+                summaryClassName="flex h-10 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+                summary={<><MoreHorizontal className="size-4" aria-hidden />Više<ChevronDown className="size-4" aria-hidden /></>}
+                panelClassName="absolute right-0 z-10 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 shadow-lg"
+              >
                 <p className="mb-2 text-sm font-semibold text-red-700">Storniraj protokol</p>
                 <p className="mb-3 text-xs text-slate-600">Protokol se ne briše: ostaje u knjizi kao storniran, a broj se ne koristi ponovo.</p>
                 <ReasonForm action={cancelLabProtocolAction.bind(null, protocol.id)} label="Storniraj" reasonLabel="Razlog storna" required />
-              </div>
-            </details>
+              </DropdownMenu>
+            </Suspense>
           )}
         </div>
       </header>

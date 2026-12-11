@@ -7,7 +7,9 @@ import { NavLinks, type NavItem } from "@/components/shell/nav-links";
 import { logoutAction } from "../(auth)/actions";
 import { countOpenTasks, unreadNotificationCount } from "@/server/services/followup/tasks";
 import { listActiveLocations } from "@/server/services/locations";
+import { Suspense } from "react";
 import { LocationSwitcher } from "@/components/shell/location-switcher";
+import { DropdownMenu } from "@/components/shell/dropdown-menu";
 import { switchLocationAction } from "./location-actions";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { findClinicLogoId } from "@/server/services/site/site-photos";
@@ -87,12 +89,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="hidden print:!hidden w-60 shrink-0 border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen">{sidebar}</aside>
       <div className="min-w-0 flex-1">
         <header className="print:hidden sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8">
-          <details className="relative lg:hidden">
-            <summary className="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Meni">
-              <Menu className="size-5" aria-hidden />
-            </summary>
-            <div className="absolute left-0 top-11 w-64 rounded-xl border border-slate-200 bg-white shadow-lg">{sidebar}</div>
-          </details>
+          <Suspense>
+            <DropdownMenu
+              className="relative lg:hidden"
+              summaryLabel="Meni"
+              summaryClassName="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-slate-100"
+              summary={<Menu className="size-5" aria-hidden />}
+              panelClassName="absolute left-0 top-11 w-64 rounded-xl border border-slate-200 bg-white shadow-lg"
+            >
+              {sidebar}
+            </DropdownMenu>
+          </Suspense>
           {can(ctx, "patients.read") && (
             <form action="/patients" role="search" className="relative w-full max-w-md">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
