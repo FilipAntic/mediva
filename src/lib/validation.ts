@@ -566,3 +566,55 @@ export const sitePhotoInitSchema = z.object({
   mimeType: z.enum(SITE_PHOTO_MIME_TYPES, { error: "Dozvoljene su fotografije JPG, PNG ili WEBP." }),
   sizeBytes: z.coerce.number().int().min(1).max(SITE_PHOTO_MAX_BYTES, "Fotografija je veća od 5 MB."),
 }).refine((v) => v.kind !== "dentist" || !!v.providerId, { message: "Izaberite stomatologa.", path: ["providerId"] });
+
+// ── Laboratory ───────────────────────────────────────────────────────────────
+
+/** Most analyses Biohem ever had in one protocol is well below this; it only stops abuse. */
+const MAX_ANALYSES_PER_PROTOCOL = 30;
+const MAX_ISOLATES_PER_ANALYSIS = 5;
+
+export const labProtocolCreateSchema = z.object({
+  patientId: uuid,
+  /** Optional: defaults to the user's current location. */
+  locationId: optUuid,
+  diagnosis: optText(200),
+  isPregnant: checkbox,
+  referredBy: optText(200),
+  testTypeIds: z
+    .array(uuid)
+    .min(1, "Izaberite bar jednu analizu.")
+    .max(MAX_ANALYSES_PER_PROTOCOL, `Najviše ${MAX_ANALYSES_PER_PROTOCOL} analiza u jednom protokolu.`),
+});
+
+export const labAddAnalysisSchema = z.object({ testTypeId: uuid });
+
+export const labCancelAnalysisSchema = z.object({ reason: optText(300) });
+
+const labSusceptibilitySchema = z.object({
+  antibioticName: reqText(120),
+  value: z.enum(["R", "I", "S"], { error: "Izaberite R, I ili S." }),
+});
+
+const labIsolateSchema = z
+  .object({
+    organismName: reqText(120),
+    colonyCount: optText(60),
+    susceptibilities: z.array(labSusceptibilitySchema).max(100).default([]),
+  })
+  .refine((iso) => new Set(iso.susceptibilities.map((s) => s.antibioticName)).size === iso.susceptibilities.length, {
+    message: "Isti antibiotik je unet dva puta.",
+    path: ["susceptibilities"],
+  });
+
+export const labResultSchema = z
+  .object({
+    result: z.enum(["negative", "positive"], { error: "Izaberite negativan ili pozitivan." }),
+    comment: optText(2000),
+    directive: optText(2000),
+    sampledAt: optIsoDate,
+    isolates: z.array(labIsolateSchema).max(MAX_ISOLATES_PER_ANALYSIS).default([]),
+  })
+  .refine((r) => r.result === "positive" || r.isolates.length === 0, {
+    message: "Negativan rezultat nema izolovane bakterije.",
+    path: ["isolates"],
+  });
