@@ -4,7 +4,7 @@
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-12_
 
 ## 1. Product
 
@@ -150,6 +150,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`;
   - `SEED_DEFAULT_PASSWORD`, `PUBLIC_SIGNUP_ENABLED`;
   - `SITES_ROOT_DOMAIN`, `WEBSITE_URL`, `SITES_API_SECRET` (at least 32 characters, the same value in both apps).
+  - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_TOKEN_ENCRYPTION_KEY` (32 bytes, base64): Google Calendar sync. All three or none (none = feature off); a partial or malformed set is a configuration error (`src/server/google/config.ts`). Changing the key disconnects every doctor.
 - **Website:**
   - `SITES_API_URL` (`<app>/api/public/sites`), `SITES_API_SECRET`, `SITES_ROOT_DOMAIN`;
   - plus the lead API settings.
@@ -189,6 +190,10 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
    - **The user:** rename the GitHub repo to `mediva`; point the `mediva.rs` nameservers to Vercel; add domains in Vercel (`mediva.rs` and `www` → website, `app.mediva.rs` → app, `*.mediva.rs` → website for clinic sites); create a Resend account, verify the domain and set `RESEND_API_KEY`; in Supabase set Site URL and redirects to `https://app.mediva.rs`; claim social handles.
    - **Code, done 2026-12-04:** our own Serbian e-mails through Resend (`src/server/email/`): invitation (staff, clinic owner, self-registration) and password reset, with links to `/auth/confirm`; at most 3 reset e-mails per address per 15 minutes; without `RESEND_API_KEY`, Supabase's e-mails are used as before. Done 2026-12-06: a website request also e-mails the owner and reception (no patient data in the e-mail, link to the requests; best effort, never fails the request). Still to do in code: the production environment values for the domain, and the git remote after the GitHub rename.
    - **Known flaky test:** `subscriptions.test.ts` "patient limit" sometimes fails, because `free_limit_reached` is tracked fire-and-forget; it passes when rerun.
+1. **Google Calendar sync (in progress, branch `feature/google-calendar`, started 2026-12-12).** One-way, real time: each doctor connects their own Google account; Mediva creates a "Mediva – <clinic>" calendar there and mirrors that doctor's appointments. Decided with the user: event title "Termin – <full patient name>" (no diagnosis, notes, phone or date of birth); doctors only (no clinic-wide calendar yet); all plans; no new package (Google's REST API via fetch); Vercel Hobby, so retries run on the next change for that doctor, the daily cron and a "Pošalji ponovo" button.
+   - **Google Cloud (user, done 2026-12-12):** project, Calendar API, consent screen in testing mode (test users only, connections expire after 7 days), scopes `openid`, `userinfo.email`, `calendar.app.created`, web client with redirect URIs `http://localhost:3100/api/google/callback` and `https://app.mediva.rs/api/google/callback`. Still open: whether `calendar.app.created` is listed as sensitive.
+   - **Steps:** (1) schema and configuration ✔; (2) token encryption; (3) Google API client; (4) appointment → event mapping; (5) which calendars an appointment change touches; (6) connect/disconnect; (7) job processor with retries; (8) hooks in the appointment service; (9) initial 90-day push and cron retries; (10) settings screen; (11) privacy policy text, manual test, then Google verification (demo video).
+   - **Data:** `GoogleCalendarConnection` (one per membership: account e-mail, AES-256-GCM encrypted refresh token, calendar id, status `active`/`reconnect_required`, last sync and error). `CalendarSyncJob`: "make appointment X's event in calendar C match Mediva", at most one pending per pair; the processor reads the current appointment, so one job covers create, change and removal. Google event ids are derived from the appointment id, so retries never duplicate events.
 0. **Instagram reel (parked by the user on 2026-12-01; brief kept).** 30–60 s vertical promo video for potential clients.
    - **Format:**
      - 1080×1920, 30 fps, about 38 s, H.264 MP4, plus a 1:1 cover frame.
@@ -243,6 +248,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 7. Possible later: EUR column on the price list, promo prices, a page per service.
 
 ## 10. Changelog
+
+- 2026-12-12: **Google Calendar sync, step 1: schema and configuration** (branch `feature/google-calendar`, not pushed). Migration `google_calendar_sync`: `GoogleCalendarConnection` and `CalendarSyncJob` (composite tenant keys, RLS on, both tenant-scoped in `tenantDb()`). `readGoogleCalendarConfig` validates the three `GOOGLE_*` variables (all or none, client id format, 32-byte key). Backlog item 1 holds the plan and decisions.
 
 - 2026-12-11: **PWA: normal status bar instead of "black-translucent"** (user saw a white fade over the menu on iPhone, most likely iOS 26's edge effect over content under the status bar). The app now starts below a normal status bar; the navy strip and top safe-area padding are gone (bottom padding for the home indicator stays). The launch image still fills the screen, so the boot script measures the status bar (`screen.height - innerHeight`) and raises the splash logo by half of it (`--splash-shift`); checked in emulation: logo centre equal to the launch image's.
 

@@ -98,6 +98,8 @@ model Tenant {
   labIsolates         LabIsolate[]
   labSusceptibilities LabSusceptibilityResult[]
   supportSessions     SupportSession[]
+  googleCalendars     GoogleCalendarConnection[]
+  calendarSyncJobs    CalendarSyncJob[]
 }
 
 model TenantSettings {
@@ -174,12 +176,13 @@ model Membership {
   createdAt DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt DateTime         @updatedAt @db.Timestamptz(3)
 
-  tenant            Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant            Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user              User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   roles             MembershipRole[]
   provider          Provider?
   assignedFollowUps FollowUpTask[]
   notifications     Notification[]
+  googleCalendar    GoogleCalendarConnection?
 
   @@unique([tenantId, userId])
   @@unique([tenantId, id])
@@ -434,15 +437,16 @@ model Appointment {
   createdAt         DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime          @updatedAt @db.Timestamptz(3)
 
-  tenant             Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  patient            Patient          @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
-  provider           Provider         @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
-  resource           Resource?        @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
-  location           Location         @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  tenant             Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient            Patient           @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  provider           Provider          @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
+  resource           Resource?         @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
+  location           Location          @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
   /// Consistency only: the chair/room must be at the appointment's location (MATCH SIMPLE — skipped without a chair).
-  resourceAtLocation Resource?        @relation("AppointmentResourceLocation", fields: [tenantId, resourceId, locationId], references: [tenantId, id, locationId], onDelete: Restrict, onUpdate: Restrict, map: "Appointment_resource_location_fkey")
-  appointmentType    AppointmentType? @relation(fields: [tenantId, appointmentTypeId], references: [tenantId, id], onDelete: Restrict)
+  resourceAtLocation Resource?         @relation("AppointmentResourceLocation", fields: [tenantId, resourceId, locationId], references: [tenantId, id, locationId], onDelete: Restrict, onUpdate: Restrict, map: "Appointment_resource_location_fkey")
+  appointmentType    AppointmentType?  @relation(fields: [tenantId, appointmentTypeId], references: [tenantId, id], onDelete: Restrict)
   visit              Visit?
+  calendarSyncJobs   CalendarSyncJob[]
 
   @@unique([tenantId, id])
   @@index([tenantId, startsAt])
@@ -1562,4 +1566,63 @@ model SupportSession {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([adminUserId, tenantId, expiresAt])
+}
+
+// ─────────────────────────────────────────────────────────────── Google Calendar sync (one-way)
+//
+// A doctor connects their own Google account; Mediva creates a separate "Mediva – <clinic>" calendar in it
+// and mirrors that doctor's appointments there. Mediva never reads events from Google.
+
+enum GoogleCalendarConnectionStatus {
+  active
+  /// Google rejected the refresh token (revoked or expired): the doctor must connect again.
+  reconnect_required
+}
+
+/// One doctor's (membership's) connected Google account in one clinic.
+model GoogleCalendarConnection {
+  id                    String                         @id @default(uuid()) @db.Uuid
+  tenantId              String                         @db.Uuid
+  membershipId          String                         @db.Uuid
+  googleAccountEmail    String
+  /// AES-256-GCM ciphertext of the OAuth refresh token (key: GOOGLE_TOKEN_ENCRYPTION_KEY). Never stored in plain text.
+  encryptedRefreshToken String
+  /// The secondary calendar Mediva created in the doctor's account.
+  googleCalendarId      String
+  status                GoogleCalendarConnectionStatus @default(active)
+  lastSyncedAt          DateTime?                      @db.Timestamptz(3)
+  /// Last sync error for the settings screen. Google's error code and message only, no patient data.
+  lastError             String?
+  connectedAt           DateTime                       @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime                       @updatedAt @db.Timestamptz(3)
+
+  tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  membership Membership        @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade)
+  syncJobs   CalendarSyncJob[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, membershipId])
+}
+
+/// Pending work: "make this appointment's event in this calendar match Mediva". The processor reads the
+/// appointment's current state, so one job covers create, change and removal, and at most one job per
+/// appointment and calendar is ever pending. Deleted once done.
+model CalendarSyncJob {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @db.Uuid
+  connectionId  String   @db.Uuid
+  appointmentId String   @db.Uuid
+  attempts      Int      @default(0)
+  nextAttemptAt DateTime @default(now()) @db.Timestamptz(3)
+  lastError     String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant      Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  connection  GoogleCalendarConnection @relation(fields: [tenantId, connectionId], references: [tenantId, id], onDelete: Cascade)
+  appointment Appointment              @relation(fields: [tenantId, appointmentId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, connectionId, appointmentId])
+  @@index([nextAttemptAt])
 }
