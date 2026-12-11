@@ -73,7 +73,7 @@ describe("importing Biohem", () => {
     expect(ana).toMatchObject({ firstName: "Ana", lastName: "Primer", sex: "female" });
     const p1 = await db.labProtocol.findFirstOrThrow({
       where: { legacyId: "users/u1/protocols/p1" },
-      include: { analyses: { include: { isolates: { include: { susceptibilities: true } } } } },
+      include: { analyses: { orderBy: { sortOrder: "asc" }, include: { isolates: { include: { susceptibilities: true } } } } },
     });
     expect(p1).toMatchObject({ number: 38, year: 2026, locationId: L.locationId, status: "completed", diagnosis: "N39.0" });
     expect(p1.analyses[0].isolates[0].susceptibilities.map((s) => `${s.antibioticName}:${s.value}`).sort()).toEqual(["Ampicilin:R", "Fosfomicin:S"]);
