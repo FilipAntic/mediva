@@ -102,7 +102,8 @@ export type AuditAction =
   | "lab.analysis_cancelled"
   | "lab.result_saved"
   | "lab.analysis_done"
-  | "lab.analysis_reopened";
+  | "lab.analysis_reopened"
+  | "lab.catalog_changed";
 
 /** Minimal shape so both the base client and tenant-scoped transaction clients are accepted. */
 type Db = { auditLog: { create(args: { data: Prisma.AuditLogUncheckedCreateInput }): PromiseLike<unknown> } };

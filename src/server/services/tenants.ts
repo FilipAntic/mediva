@@ -4,6 +4,7 @@ import { SYSTEM_ROLES_BY_VERTICAL, SYSTEM_ROLE_TEMPLATES, type SystemRoleKey } f
 import type { WorkingHours } from "@/lib/validation";
 import { auditSystem } from "../audit";
 import { DEFAULT_PROCEDURES } from "@/lib/dental";
+import { seedLabCatalog } from "./lab/catalog";
 import { MODULES, MODULE_KEYS } from "../modules";
 import { DEFAULT_PLAN, type PlanKey } from "../plans";
 
@@ -107,6 +108,7 @@ export async function createTenant(input: CreateTenantInput) {
       await tx.resource.create({ data: { tenantId: tenant.id, locationId: location.id, name: "Stolica 1", kind: "chair" } });
       await tx.procedure.createMany({ data: DEFAULT_PROCEDURES.map((p) => ({ ...p, tenantId: tenant.id })) });
     }
+    if (vertical === "laboratory") await seedLabCatalog(tx, tenant.id);
     // Explicit module rows with catalog defaults (the platform can change availability afterwards).
     await tx.tenantModule.createMany({
       data: MODULE_KEYS.map((module) => ({ tenantId: tenant.id, module, available: MODULES[module].defaultAvailable, enabled: MODULES[module].defaultEnabled })),

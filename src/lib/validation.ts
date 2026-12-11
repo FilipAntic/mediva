@@ -618,3 +618,19 @@ export const labResultSchema = z
     message: "Negativan rezultat nema izolovane bakterije.",
     path: ["isolates"],
   });
+
+export const labTestTypeSchema = z.object({
+  name: reqText(160),
+  groupName: reqText(80),
+  price: optAmount,
+  active: checkbox,
+});
+
+export const labOrganismSchema = z.object({ name: reqText(120) });
+
+export const labAntibioticSchema = z.object({ name: reqText(120), groupName: reqText(120) });
+
+export const labCommentSchema = z.object({ testTypeId: optUuid, text: reqText(500) });
+
+export const LAB_CATALOG_KINDS = ["testType", "organism", "antibiotic", "comment"] as const;
+export const labCatalogActiveSchema = z.object({ kind: z.enum(LAB_CATALOG_KINDS), active: checkbox });

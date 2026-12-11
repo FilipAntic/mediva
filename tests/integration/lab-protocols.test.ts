@@ -36,8 +36,8 @@ const positiveEcoli = {
 beforeAll(async () => {
   L = await createTestLab("Protokoli");
   patientId = (await createPatient(L.owner, patientInput({ firstName: "Milica" }))).id;
-  urine = await testType(L, "URINOKULTURA", "900.00");
-  throat = await testType(L, "RESPIRATORNI_BRIS:GRLO:BAK_MIK", "1100.00");
+  urine = await testType(L, "T-URIN", "900.00");
+  throat = await testType(L, "T-GRLO", "1100.00");
 });
 
 describe("creating a protocol", () => {
@@ -49,7 +49,7 @@ describe("creating a protocol", () => {
     expect(second.year).toBe(2026);
     expect(second.locationId).toBe(L.receptionist.locationId);
     const full = await getLabProtocol(L.technician, second.id);
-    expect(full.analyses.map((a) => a.testType.code)).toEqual(["URINOKULTURA", "RESPIRATORNI_BRIS:GRLO:BAK_MIK"]);
+    expect(full.analyses.map((a) => a.testType.code)).toEqual(["T-URIN", "T-GRLO"]);
     expect(full.status).toBe("open");
   });
 
