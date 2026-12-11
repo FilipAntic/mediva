@@ -17,7 +17,7 @@ export default async function NewTenantPage() {
       <PageHeader title="Nova ordinacija" description="Ordinacija dobija podrazumevane uloge, radno vreme, vrste termina i cenovnik. Vlasnik dobija pozivnicu e-mailom." />
       <Card>
         <CardBody>
-          <NewTenantForm modules={<ModuleCheckboxes vertical="dental" checked={(m) => MODULES[m].defaultAvailable} />} />
+          <NewTenantForm modules={<ModuleCheckboxes checked={(m) => MODULES[m].defaultAvailable} />} />
         </CardBody>
       </Card>
     </div>

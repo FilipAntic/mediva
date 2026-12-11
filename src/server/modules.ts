@@ -103,6 +103,13 @@ export function isModuleKey(v: string): v is ModuleKey {
   return Object.prototype.hasOwnProperty.call(MODULES, v);
 }
 
+export const VERTICAL_LABELS: Record<TenantVertical, string> = {
+  dental: "stomatološka ordinacija",
+  laboratory: "laboratorija",
+  medical: "poliklinika",
+  physiotherapy: "fizioterapija",
+};
+
 export function isModuleForVertical(module: ModuleKey, vertical: TenantVertical): boolean {
   return (MODULES[module].verticals as readonly TenantVertical[]).includes(vertical);
 }

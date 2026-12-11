@@ -418,6 +418,7 @@ export const onboardTenantSchema = z.object({
   name: reqText(120),
   slug: z.string().trim().toLowerCase().regex(TENANT_SLUG_RE, "3–40 znakova: mala slova, cifre i crtica (ne na početku/kraju)."),
   plan: planKey.default("free"),
+  vertical: z.enum(["dental", "laboratory"], { error: "Izaberite vrstu ustanove." }).default("dental"),
   ownerEmail: z.string().trim().toLowerCase().pipe(z.email({ error: MSG.email })),
   ownerName: reqText(120),
   ownerTitle: optText(40),

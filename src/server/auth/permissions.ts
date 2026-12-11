@@ -1,3 +1,4 @@
+import type { TenantVertical } from "@prisma/client";
 /**
  * Permission catalog. Permissions are enforced on the server (see `assertPermission`).
  * Only permissions for implemented features are listed; later phases add
@@ -51,7 +52,15 @@ export function isPermission(value: string): value is Permission {
   return Object.prototype.hasOwnProperty.call(PERMISSIONS, value);
 }
 
-export type SystemRoleKey = "owner" | "admin" | "dentist" | "assistant" | "receptionist" | "accountant";
+export type SystemRoleKey = "owner" | "admin" | "dentist" | "assistant" | "lab_technician" | "receptionist" | "accountant";
+
+/** Which system roles a new institution of each kind gets. */
+export const SYSTEM_ROLES_BY_VERTICAL: Record<TenantVertical, readonly SystemRoleKey[]> = {
+  dental: ["owner", "admin", "dentist", "assistant", "receptionist", "accountant"],
+  laboratory: ["owner", "admin", "lab_technician", "receptionist", "accountant"],
+  medical: ["owner", "admin", "receptionist", "accountant"],
+  physiotherapy: ["owner", "admin", "receptionist", "accountant"],
+};
 
 /**
  * Default roles created for each new clinic. Clinics can edit them (except the owner's
@@ -86,18 +95,23 @@ export const SYSTEM_ROLE_TEMPLATES: Record<SystemRoleKey, { name: string; descri
       "followup.read", "followup.manage",
     ],
   },
+  lab_technician: {
+    name: "Laboratorijski tehničar",
+    description: "Protokoli, unos rezultata i nalazi.",
+    permissions: ["patients.read", "patients.write", "lab.read", "lab.write", "documents.read", "documents.write", "finance.read"],
+  },
   receptionist: {
     name: "Recepcija",
     description: "Zakazivanje, kontakt podaci i naplata. Bez pristupa medicinskim podacima.",
     permissions: [
       "patients.read", "patients.write", "appointments.read", "appointments.write", "finance.read", "finance.write",
-      "followup.read", "followup.manage",
+      "followup.read", "followup.manage", "lab.read", "lab.write",
     ],
   },
   accountant: {
     name: "Knjigovođa",
     description: "Finansijski podaci. Bez pristupa medicinskim podacima.",
-    permissions: ["patients.read", "finance.read", "finance.write", "followup.read", "expenses.read", "expenses.write", "reports.read"],
+    permissions: ["patients.read", "finance.read", "finance.write", "followup.read", "expenses.read", "expenses.write", "reports.read", "lab.read"],
   },
 };
 

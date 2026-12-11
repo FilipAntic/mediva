@@ -146,6 +146,7 @@ export async function onboardTenant(p: PlatformContext, raw: unknown, idp: Ident
     owner: { userId: user.id, email: input.ownerEmail, fullName: input.ownerName, title: input.ownerTitle ?? null, isProvider: input.ownerIsProvider },
     actorUserId: p.userId,
     plan: input.plan,
+    vertical: input.vertical,
   });
   await prisma.$transaction([
     ...MODULE_KEYS.map((module) =>
@@ -159,7 +160,7 @@ export async function onboardTenant(p: PlatformContext, raw: unknown, idp: Ident
   ]);
   await pAudit(p, {
     action: "platform.tenant_created", tenantId: tenant.id, entityType: "Tenant", entityId: tenant.id,
-    metadata: { plan: input.plan, modules: available, ownerInvited: invited },
+    metadata: { plan: input.plan, vertical: input.vertical, modules: available, ownerInvited: invited },
   });
   return { tenant, invited };
 }

@@ -155,6 +155,15 @@ describe("platform operator", () => {
     expect(await prisma.provider.count({ where: { tenantId: tenant.id } })).toBe(1);
     expect(await prisma.auditLog.count({ where: { tenantId: tenant.id, action: "platform.tenant_created", actorUserId: P.userId } })).toBe(1);
 
+    const labSlug = `lab-${randomUUID().slice(0, 8)}`;
+    const { tenant: lab } = await onboardTenant(P, {
+      name: "Laboratorija Novi", slug: labSlug, plan: "business", vertical: "laboratory",
+      ownerEmail: `lab-${labSlug}@test.medora.local`, ownerName: "Lab Vlasnik", modules: ["laboratory", "finance", "clinical"],
+    }, fakeIdp(), "https://app.test");
+    const labRow = await prisma.tenant.findUniqueOrThrow({ where: { id: lab.id }, include: { modules: true } });
+    expect(labRow.vertical).toBe("laboratory");
+    expect([...activeModules(labRow.vertical, labRow.modules)].sort()).toEqual(["finance", "laboratory"]);
+
     const dup = await expectAppError(onboardTenant(P, { name: "X", slug, ownerEmail: "x@test.medora.local", ownerName: "X" }, idp, ""), "CONFLICT");
     expect(dup.fieldErrors?.slug).toBeTruthy();
     expect(idp.invited).toHaveLength(1); // no invitation for a rejected clinic

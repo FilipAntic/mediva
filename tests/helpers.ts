@@ -79,6 +79,50 @@ export async function createTestClinic(name = "Test ordinacija"): Promise<TestCl
   };
 }
 
+export interface TestLab {
+  tenantId: string;
+  owner: TenantContext;
+  technician: TenantContext;
+  receptionist: TenantContext;
+  /** Primary location ("Preševo"). */
+  locationId: string;
+  /** Second location ("Bujanovac"). */
+  location2Id: string;
+}
+
+/** A laboratory with two locations, a lab technician and a receptionist. */
+export async function createTestLab(name = "Test laboratorija"): Promise<TestLab> {
+  const owner = await createUser("Vlasnik Lab");
+  const tenant = await createTenant({
+    plan: "business",
+    vertical: "laboratory",
+    name,
+    slug: `l-${randomUUID().slice(0, 12)}`,
+    timezone: "Europe/Belgrade",
+    owner: { userId: owner.id, email: owner.email, fullName: owner.fullName },
+  });
+  const db = tenantDb(tenant.id);
+  const roles = await db.role.findMany();
+  const addMember = async (roleKey: SystemRoleKey) => {
+    const u = await createUser(`${roleKey} lab`);
+    const m = await db.membership.create({ data: { tenantId: tenant.id, userId: u.id, status: "active" } });
+    await db.membershipRole.create({ data: { tenantId: tenant.id, membershipId: m.id, roleId: roles.find((r) => r.key === roleKey)!.id } });
+    return u.id;
+  };
+  const technicianId = await addMember("lab_technician");
+  const receptionistId = await addMember("receptionist");
+  const primary = await db.location.update({ where: { id: (await db.location.findFirstOrThrow({ where: { isPrimary: true } })).id }, data: { name: "Preševo" } });
+  const second = await db.location.create({ data: { tenantId: tenant.id, name: "Bujanovac", workingHours: {} } });
+  return {
+    tenantId: tenant.id,
+    owner: await ctxFor(owner.id, tenant.id),
+    technician: await ctxFor(technicianId, tenant.id),
+    receptionist: await ctxFor(receptionistId, tenant.id),
+    locationId: primary.id,
+    location2Id: second.id,
+  };
+}
+
 /** Expect an AppError with a given code. */
 /** A clinic exactly as self-registration creates it: no plan given → Free, owner only. */
 export async function createFreeClinic(name = "Free ordinacija") {
