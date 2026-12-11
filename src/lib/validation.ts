@@ -661,4 +661,5 @@ export const labBookQuerySchema = z
   })
   .refine((r) => r.from <= r.to, { message: "Početak mora biti pre kraja.", path: ["to"] });
 
-export const supportSessionSchema = z.object({ reason: reqText(300) });
+/** The reason is optional while Mediva is still being tested with clinics. */
+export const supportSessionSchema = z.object({ reason: optText(300) });

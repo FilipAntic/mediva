@@ -123,7 +123,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div role="status" className="print:hidden flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950 lg:px-8">
             <ShieldAlert className="size-4 shrink-0" aria-hidden />
             <span className="flex-1">
-              <strong>Režim podrške Medive</strong> u ordinaciji {ctx.tenantName}, do {formatTime(ctx.support.expiresAt, ctx.timezone)}. Razlog: {ctx.support.reason}
+              <strong>Režim podrške Medive</strong> u ordinaciji {ctx.tenantName}, do {formatTime(ctx.support.expiresAt, ctx.timezone)}.{ctx.support.reason ? ` Razlog: ${ctx.support.reason}` : ""}
             </span>
             <form action={endSupportAction.bind(null, ctx.tenantId)}>
               <button type="submit" className="h-8 rounded-lg border border-amber-400 bg-white px-3 font-medium hover:bg-amber-100">Završi podršku</button>

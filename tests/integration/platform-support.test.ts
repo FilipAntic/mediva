@@ -4,7 +4,7 @@ import { resolveTenantContext } from "@/server/auth/tenant-context";
 import { platformContextFor, type PlatformContext } from "@/server/services/platform";
 import { SUPPORT_MEMBERSHIP_ID, endSupportSession, startSupportSession } from "@/server/services/platform-support";
 import { createPatient } from "@/server/services/patients";
-import { createTestClinic, createUser, expectAppError, patientInput, type TestClinic } from "../helpers";
+import { createTestClinic, createUser, patientInput, type TestClinic } from "../helpers";
 
 const NOW = new Date("2026-12-11T10:00:00Z");
 const LATER = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
@@ -54,18 +54,31 @@ describe("support mode", () => {
     expect((await resolveTenantContext(adminId, C.tenantId, withSecondFactor, null, LATER(61))).kind).toBe("no_access");
   });
 
-  it("ends when the admin leaves, and the clinic's audit log shows both, with the reason", async () => {
-    await startSupportSession(P, C.tenantId, { reason: "Popravka cenovnika" }, NOW);
+  it("ends when the admin leaves", async () => {
+    await startSupportSession(P, C.tenantId, {}, NOW);
     await endSupportSession(adminId, LATER(10));
 
     expect((await resolveTenantContext(adminId, C.tenantId, withSecondFactor, null, LATER(11))).kind).toBe("no_access");
-    const started = await prisma.auditLog.findFirstOrThrow({ where: { tenantId: C.tenantId, action: "platform.support_started" }, orderBy: { createdAt: "desc" } });
-    expect(started.metadata).toMatchObject({ reason: "Popravka cenovnika" });
-    expect(await prisma.auditLog.count({ where: { tenantId: C.tenantId, action: "platform.support_ended" } })).toBeGreaterThan(0);
   });
 
-  it("needs a reason", async () => {
-    await expectAppError(startSupportSession(P, C.tenantId, { reason: "" }, NOW), "VALIDATION");
+  it("needs no reason, and entering is not written to the clinic's audit log (for now)", async () => {
+    const before = await prisma.auditLog.count({ where: { tenantId: C.tenantId } });
+
+    await startSupportSession(P, C.tenantId, {}, NOW);
+
+    expect(await prisma.auditLog.count({ where: { tenantId: C.tenantId } })).toBe(before);
+    expect((await resolveTenantContext(adminId, C.tenantId, withSecondFactor, null, LATER(1))).kind).toBe("ok");
+  });
+
+  it("changes made in support are in the clinic's audit log under the admin's name", async () => {
+    await startSupportSession(P, C.tenantId, {}, NOW);
+    const r = await resolveTenantContext(adminId, C.tenantId, withSecondFactor, null, LATER(1));
+    if (r.kind !== "ok") throw new Error("no support context");
+
+    const patient = await createPatient(r.ctx, patientInput({ firstName: "Izmena podrške" }));
+
+    const entry = await prisma.auditLog.findFirstOrThrow({ where: { tenantId: C.tenantId, entityId: patient.id }, orderBy: { createdAt: "desc" } });
+    expect(entry.actorUserId).toBe(adminId);
   });
 
   it("a session in one clinic does not open another", async () => {
