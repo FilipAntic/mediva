@@ -7,7 +7,7 @@ import { NavLinks, type NavItem } from "@/components/shell/nav-links";
 import { logoutAction } from "../(auth)/actions";
 import { countOpenTasks, unreadNotificationCount } from "@/server/services/followup/tasks";
 import { listActiveLocations } from "@/server/services/locations";
-import { AutoSubmitSelect } from "@/components/auto-submit-select";
+import { LocationSwitcher } from "@/components/shell/location-switcher";
 import { switchLocationAction } from "./location-actions";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { findClinicLogoId } from "@/server/services/site/site-photos";
@@ -57,15 +57,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       )}
       {locations.length > 1 && (
-        <form action={switchLocationAction} className="px-2">
-          <label className="mb-1 block text-xs font-medium text-slate-500">
-            Lokacija
-          <AutoSubmitSelect name="locationId" defaultValue={ctx.locationId} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm font-normal text-slate-900">
-            {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </AutoSubmitSelect>
-          </label>
-          <noscript><button type="submit" className="mt-1 text-xs">Promeni</button></noscript>
-        </form>
+        <LocationSwitcher locations={locations.map((l) => ({ id: l.id, name: l.name }))} current={ctx.locationId} action={switchLocationAction} />
       )}
       <NavLinks items={items} />
       <div className="mt-auto space-y-1 border-t border-slate-200 pt-4">
