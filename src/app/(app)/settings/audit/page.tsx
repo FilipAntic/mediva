@@ -71,6 +71,8 @@ const ACTION_LABELS: Record<string, string> = {
   "lab.result_emailed": "Nalaz poslat pacijentu e-mailom",
   "lab.settings_saved": "Izmenjen tekst na nalazu",
   "lab.biohem_imported": "Uvezeni podaci iz starog programa",
+  "google_calendar.connected": "Povezan Google Kalendar",
+  "google_calendar.disconnected": "Prekinuta veza sa Google Kalendarom",
 };
 
 function describe(metadata: unknown): string {

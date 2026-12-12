@@ -10,6 +10,7 @@ import {
   findAvailableSlots,
   updateAppointment,
 } from "@/server/services/scheduling/appointments";
+import { syncAppointmentCalendarsAfterResponse } from "@/server/google/sync-after-response";
 import { utcToZoned } from "@/lib/dates";
 import type { ActionState } from "@/lib/action-state";
 
@@ -18,6 +19,7 @@ export async function createAppointmentAction(_prev: ActionState, fd: FormData):
   try {
     const ctx = await getActionContext();
     const { appointment, outsideWorkingHours } = await createAppointment(ctx, formToObject(fd));
+    syncAppointmentCalendarsAfterResponse(ctx.tenantId, appointment.id);
     const date = utcToZoned(appointment.startsAt, ctx.timezone).date;
     target = `/calendar?view=day&date=${date}&saved=1${outsideWorkingHours ? "&outside=1" : ""}`;
   } catch (e) {
@@ -31,6 +33,7 @@ export async function updateAppointmentAction(id: string, _prev: ActionState, fd
   try {
     const ctx = await getActionContext();
     const { outsideWorkingHours } = await updateAppointment(ctx, id, formToObject(fd));
+    syncAppointmentCalendarsAfterResponse(ctx.tenantId, id);
     revalidatePath(`/appointments/${id}`);
     return {
       status: "success",
@@ -45,6 +48,7 @@ export async function changeStatusAction(id: string, _prev: ActionState, fd: For
   try {
     const ctx = await getActionContext();
     await changeAppointmentStatus(ctx, id, formToObject(fd));
+    syncAppointmentCalendarsAfterResponse(ctx.tenantId, id);
     revalidatePath(`/appointments/${id}`);
     return { status: "success", message: "Status je promenjen." };
   } catch (e) {

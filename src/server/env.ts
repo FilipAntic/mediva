@@ -1,3 +1,5 @@
+import { readGoogleCalendarConfig } from "./google/config";
+
 /** Server-side environment access with clear errors for missing configuration. */
 function required(name: string): string {
   const v = process.env[name];
@@ -19,5 +21,7 @@ export const env = {
   get websiteUrl() { return process.env.WEBSITE_URL?.trim().replace(/\/$/, "") || null; },
   /** Shared secret between the clinic app and the website app for the clinic-site endpoints. */
   get sitesApiSecret() { return process.env.SITES_API_SECRET || null; },
+  /** Google Calendar sync: null when not configured (feature off); throws when only partly configured. */
+  get googleCalendar() { return readGoogleCalendarConfig(process.env); },
   get appUrl() { return (process.env.APP_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3100")).replace(/\/$/, ""); },
 };

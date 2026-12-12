@@ -3,9 +3,14 @@ import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/server/db/client";
 import { generateFollowUps } from "@/server/services/followup/engine";
 import { purgeExpiredLeads } from "@/server/services/leads";
+import { env } from "@/server/env";
+import { describeGoogleError } from "@/server/google/http";
+import { createLiveCalendarSyncDeps } from "@/server/google/live-deps";
+import { processCalendarSyncJobsWithinBudget, type SyncRunResult } from "@/server/services/google-calendar-sync";
 
 /**
- * Daily follow-up generation for all active clinics. Called by Vercel Cron (vercel.json), which sends
+ * Daily follow-up generation for all active clinics, plus Google Calendar sync jobs that are due (retries and
+ * the rest of initial syncs; on Vercel Hobby this is the only scheduled run). Called by Vercel Cron (vercel.json), which sends
  * "Authorization: Bearer $CRON_SECRET". Without a configured secret the endpoint refuses to run.
  */
 export async function GET(request: NextRequest) {
@@ -34,5 +39,18 @@ export async function GET(request: NextRequest) {
   } catch {
     console.error("[cron] lead retention purge failed");
   }
-  return NextResponse.json({ ...results, leadsPurged });
+  const calendarSync = await runDueCalendarSync();
+  return NextResponse.json({ ...results, leadsPurged, calendarSync });
+}
+
+/** Separate from the work above: a Google problem must not stop follow-ups, and the other way round. */
+async function runDueCalendarSync(): Promise<SyncRunResult | null> {
+  try {
+    const config = env.googleCalendar;
+    if (!config) return null;
+    return await processCalendarSyncJobsWithinBudget(createLiveCalendarSyncDeps(config, env.appUrl));
+  } catch (error) {
+    console.error(`[cron] Google Calendar sync failed: ${describeGoogleError(error)}`);
+    return null;
+  }
 }
