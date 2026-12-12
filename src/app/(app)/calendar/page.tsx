@@ -18,6 +18,10 @@ import {
 import { layoutColumn } from "@/lib/calendar-layout";
 import { cn } from "@/lib/utils";
 import type { WorkingHours } from "@/lib/validation";
+import { isGoogleCalendarAvailable } from "@/server/google/availability";
+import { getGoogleCalendarStatus } from "@/server/services/google-calendar";
+import { GoogleCalendarCard, GoogleConnectResult, isGoogleConnectOutcome } from "@/components/scheduling/google-calendar-card";
+import { disconnectGoogleCalendarAction, retryGoogleCalendarSyncAction } from "./google-calendar-actions";
 
 export const metadata: Metadata = { title: "Kalendar" };
 
@@ -58,7 +62,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
   // With several offices the calendar shows the user's current location (switch in the sidebar).
   const multiLocation = ctx.locationCount > 1;
-  const appointments = await listAppointments(ctx, { from, to, providerId, locationId: multiLocation ? ctx.locationId : undefined });
+  const [appointments, googleStatus] = await Promise.all([
+    listAppointments(ctx, { from, to, providerId, locationId: multiLocation ? ctx.locationId : undefined }),
+    isGoogleCalendarAvailable() ? getGoogleCalendarStatus(ctx) : null,
+  ]);
+  const googleOutcome = sp(params.google);
   const saved = sp(params.saved);
   const outside = sp(params.outside);
 
@@ -71,6 +79,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       />
       {saved && <Alert tone="success" className="mb-4">Termin je sačuvan.</Alert>}
       {outside && <Alert tone="warning" className="mb-4">Termin je zakazan van radnog vremena lokacije.</Alert>}
+      {isGoogleConnectOutcome(googleOutcome) && <GoogleConnectResult outcome={googleOutcome} />}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex items-center rounded-lg border border-slate-200 bg-white shadow-sm">
@@ -134,6 +143,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
           workingHours={opts.location.workingHours}
           canWrite={canWrite}
           providerId={providerId}
+        />
+      )}
+      {googleStatus && (
+        <GoogleCalendarCard
+          status={googleStatus}
+          timeZone={tz}
+          actions={{ retryAction: retryGoogleCalendarSyncAction, disconnectAction: disconnectGoogleCalendarAction }}
         />
       )}
     </>

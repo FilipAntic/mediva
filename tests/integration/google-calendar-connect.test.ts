@@ -7,6 +7,8 @@ import {
   assertGoogleConnectAllowed,
   completeGoogleConnect,
   disconnectGoogleCalendar,
+  getGoogleCalendarStatus,
+  retryGoogleCalendarSync,
   type GoogleCalendarDeps,
 } from "@/server/services/google-calendar";
 import { FakeGoogle } from "../fakes/google";
@@ -178,5 +180,66 @@ describe("reconnecting after the doctor deleted the Mediva calendar", () => {
     const second = await connectionOf(clinic, clinic.dentist.membershipId);
     expect(second!.googleCalendarId).not.toBe(first!.googleCalendarId);
     expect(google.calendars.has(second!.googleCalendarId)).toBe(true);
+  });
+});
+
+describe("Google Calendar status for the calendar page", () => {
+  it("shows nothing to staff without appointments of their own", async () => {
+    const clinic = await createTestClinic();
+    expect(await getGoogleCalendarStatus(clinic.receptionist)).toBeNull();
+  });
+
+  it("offers the connect to a doctor who is not connected", async () => {
+    const clinic = await createTestClinic();
+    expect(await getGoogleCalendarStatus(clinic.dentist)).toEqual({ kind: "not_connected" });
+  });
+
+  it("shows the account, the waiting appointments and how many of them failed", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    const { connectionId } = await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    const patient = await tenantDb(clinic.tenantId).patient.create({ data: { tenantId: clinic.tenantId, patientNumber: 9001, firstName: "A", lastName: "B", searchName: "a b" } });
+    const db = tenantDb(clinic.tenantId);
+    for (const [hour, attempts] of [[9, 0], [10, 2]] as const) {
+      const appointment = await db.appointment.create({ data: {
+        tenantId: clinic.tenantId, patientId: patient.id, providerId: clinic.provider2Id, locationId: clinic.locationId,
+        startsAt: new Date(Date.UTC(2031, 2, 3, hour)), endsAt: new Date(Date.UTC(2031, 2, 3, hour, 30)),
+      } });
+      await db.calendarSyncJob.create({ data: { tenantId: clinic.tenantId, connectionId, appointmentId: appointment.id, attempts } });
+    }
+
+    expect(await getGoogleCalendarStatus(clinic.dentist)).toMatchObject({
+      kind: "connected", googleAccountEmail: "dr@example.com", status: "active", pendingCount: 2, failedCount: 1,
+    });
+  });
+});
+
+describe("resending waiting appointments (Pošalji ponovo)", () => {
+  it("makes all of the doctor's waiting jobs due again, also those that gave up", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    const { connectionId } = await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    const db = tenantDb(clinic.tenantId);
+    const patient = await db.patient.create({ data: { tenantId: clinic.tenantId, patientNumber: 9002, firstName: "C", lastName: "D", searchName: "c d" } });
+    const appointment = await db.appointment.create({ data: {
+      tenantId: clinic.tenantId, patientId: patient.id, providerId: clinic.provider2Id, locationId: clinic.locationId,
+      startsAt: new Date(Date.UTC(2031, 2, 3, 9)), endsAt: new Date(Date.UTC(2031, 2, 3, 9, 30)),
+    } });
+    await db.calendarSyncJob.create({ data: {
+      tenantId: clinic.tenantId, connectionId, appointmentId: appointment.id, attempts: 8, lastError: "x", nextAttemptAt: new Date(Date.UTC(2031, 5, 1)),
+    } });
+
+    expect(await retryGoogleCalendarSync(clinic.dentist, NOW)).toBe(connectionId);
+
+    expect(await db.calendarSyncJob.findFirst({ where: { connectionId } })).toMatchObject({ attempts: 0, lastError: null, nextAttemptAt: NOW });
+  });
+
+  it("does nothing while the doctor must reconnect, or is not connected", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    expect(await retryGoogleCalendarSync(clinic.dentist, NOW)).toBeNull();
+    const { connectionId } = await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    await tenantDb(clinic.tenantId).googleCalendarConnection.update({ where: { id: connectionId }, data: { status: "reconnect_required" } });
+    expect(await retryGoogleCalendarSync(clinic.dentist, NOW)).toBeNull();
   });
 });
