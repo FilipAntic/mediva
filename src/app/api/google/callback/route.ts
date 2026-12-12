@@ -11,6 +11,7 @@ import {
   outcomeForConnectError,
   type GoogleConnectOutcome,
 } from "@/server/google/connect-state";
+import { GoogleApiError } from "@/server/google/http";
 import { createLiveGoogleCalendarDeps } from "@/server/google/live-deps";
 import { completeGoogleConnect, type GoogleCalendarDeps } from "@/server/services/google-calendar";
 
@@ -41,10 +42,16 @@ async function completeConnect(ctx: TenantContext, deps: GoogleCalendarDeps, cod
   } catch (error) {
     const outcome = outcomeForConnectError(error);
     // Error class and status only: Google's messages and tokens never reach the logs.
-    if (outcome === "failed") {
-      const { name, status } = error as { name?: string; status?: number };
-      console.error("[google-calendar] connect failed", { tenantId: ctx.tenantId, error: name, status });
-    }
+    if (outcome === "failed") console.error(`[google-calendar] connect failed: ${describeConnectError(error)} (tenant ${ctx.tenantId})`);
     return outcome;
   }
+}
+
+/**
+ * One readable line for the logs (the dev log drops logged objects). Only the error class and, for Google,
+ * operation, HTTP status and reason code: never tokens or Google's message text.
+ */
+function describeConnectError(error: unknown): string {
+  if (error instanceof GoogleApiError) return `${error.name} ${error.operation} HTTP ${error.status} ${error.reason ?? ""}`.trim();
+  return error instanceof Error ? error.name : "unknown error";
 }
