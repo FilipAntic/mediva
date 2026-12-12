@@ -90,3 +90,12 @@ export async function readJson<T>(operation: string, response: Response): Promis
     throw new GoogleApiError(operation, response.status, "invalidJson");
   }
 }
+
+/**
+ * One readable line for logs and the settings screen: the error class and, for Google, the operation, HTTP
+ * status and reason code. Never tokens or Google's message text.
+ */
+export function describeGoogleError(error: unknown): string {
+  if (error instanceof GoogleApiError) return `${error.name} ${error.operation} HTTP ${error.status} ${error.reason ?? ""}`.trim();
+  return error instanceof Error ? error.name : "unknown error";
+}

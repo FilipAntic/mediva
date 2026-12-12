@@ -1,4 +1,4 @@
-import type { GoogleCalendarApi, GoogleEventBody } from "@/server/google/calendar-api";
+import { EVENT_INSERT_OPERATION, type GoogleCalendarApi, type GoogleEventBody } from "@/server/google/calendar-api";
 import { GoogleApiError } from "@/server/google/http";
 import { CALENDAR_SCOPE, GoogleAuthRevokedError, type GoogleOAuthClient } from "@/server/google/oauth-client";
 
@@ -61,29 +61,25 @@ export class FakeGoogle {
     },
     insertEvent: async (_accessToken, calendarId, event) => {
       this.throwIfFailing();
-      const events = this.eventsOf(calendarId);
+      const events = this.calendars.get(calendarId)?.events;
+      // Like Google: inserting into a calendar that no longer exists is a 404 error.
+      if (!events) throw new GoogleApiError(EVENT_INSERT_OPERATION, 404, "notFound");
       if (events.has(event.id)) return "already_exists";
       events.set(event.id, event);
       return "created";
     },
     replaceEvent: async (_accessToken, calendarId, event) => {
       this.throwIfFailing();
-      const events = this.eventsOf(calendarId);
-      if (!events.has(event.id)) return "not_found";
+      const events = this.calendars.get(calendarId)?.events;
+      if (!events?.has(event.id)) return "not_found";
       events.set(event.id, event);
       return "replaced";
     },
     deleteEvent: async (_accessToken, calendarId, eventId) => {
       this.throwIfFailing();
-      return this.eventsOf(calendarId).delete(eventId) ? "deleted" : "not_found";
+      return this.calendars.get(calendarId)?.events.delete(eventId) ? "deleted" : "not_found";
     },
   };
-
-  private eventsOf(calendarId: string): Map<string, GoogleEventBody> {
-    const calendar = this.calendars.get(calendarId);
-    if (!calendar) throw new GoogleApiError("calendar lookup", 404, "notFound");
-    return calendar.events;
-  }
 
   private throwIfFailing(): void {
     if (this.failCalendarApiWith) throw this.failCalendarApiWith;

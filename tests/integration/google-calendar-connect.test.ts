@@ -160,3 +160,22 @@ describe("disconnecting Google Calendar", () => {
     expect(await connectionOf(clinic, clinic.owner.membershipId)).not.toBeNull();
   });
 });
+
+describe("reconnecting after the doctor deleted the Mediva calendar", () => {
+  it("creates a new calendar instead of reusing the deleted one", async () => {
+    const clinic = await createTestClinic();
+    const { google, deps } = setup();
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+    const first = await connectionOf(clinic, clinic.dentist.membershipId);
+    google.calendars.delete(first!.googleCalendarId);
+    await tenantDb(clinic.tenantId).googleCalendarConnection.update({
+      where: { id: first!.id }, data: { status: "reconnect_required", lastError: "calendar_missing" },
+    });
+
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
+
+    const second = await connectionOf(clinic, clinic.dentist.membershipId);
+    expect(second!.googleCalendarId).not.toBe(first!.googleCalendarId);
+    expect(google.calendars.has(second!.googleCalendarId)).toBe(true);
+  });
+});

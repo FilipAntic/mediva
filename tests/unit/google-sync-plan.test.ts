@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { AppointmentStatus } from "@prisma/client";
-import { decideEventAction, isShownInGoogleCalendar, providersToSync } from "@/server/google/sync-plan";
+import { GoogleApiError } from "@/server/google/http";
+import { GoogleAuthRevokedError } from "@/server/google/oauth-client";
+import {
+  classifySyncFailure, CONNECTION_ERRORS, decideEventAction, isShownInGoogleCalendar, MAX_SYNC_ATTEMPTS, providersToSync, retryDelayMs,
+} from "@/server/google/sync-plan";
+import { TokenDecryptionError } from "@/server/google/token-crypto";
 
 const doctorA = "11111111-1111-4111-8111-111111111111";
 const doctorB = "22222222-2222-4222-8222-222222222222";
@@ -53,5 +58,36 @@ describe("what the job does in one calendar", () => {
 
   it("removes the event when the appointment no longer exists", () => {
     expect(decideEventAction(null, membershipA)).toBe("remove");
+  });
+});
+
+describe("retry timing", () => {
+  it("waits longer after each failure", () => {
+    expect(retryDelayMs(1)).toBe(60_000);
+    expect(retryDelayMs(2)).toBe(5 * 60_000);
+    for (let attempt = 2; attempt <= MAX_SYNC_ATTEMPTS; attempt++) expect(retryDelayMs(attempt)).toBeGreaterThan(retryDelayMs(attempt - 1));
+  });
+
+  it("never waits more than a day and treats nonsense input as the first failure", () => {
+    expect(retryDelayMs(MAX_SYNC_ATTEMPTS + 5)).toBe(24 * 60 * 60_000);
+    expect(retryDelayMs(0)).toBe(60_000);
+  });
+});
+
+describe("what a sync failure means", () => {
+  it("stops the whole connection when Google access is revoked or the token cannot be read", () => {
+    expect(classifySyncFailure(new GoogleAuthRevokedError())).toEqual({ scope: "connection", code: CONNECTION_ERRORS.authRevoked });
+    expect(classifySyncFailure(new TokenDecryptionError("x"))).toEqual({ scope: "connection", code: CONNECTION_ERRORS.tokenUnreadable });
+  });
+
+  it("stops the connection when the doctor deleted the Mediva calendar (insert finds no calendar)", () => {
+    const error = new GoogleApiError("event insert", 404, "notFound");
+    expect(classifySyncFailure(error)).toEqual({ scope: "connection", code: CONNECTION_ERRORS.calendarMissing });
+  });
+
+  it("retries only the job for outages, rate limits and other Google errors", () => {
+    expect(classifySyncFailure(new GoogleApiError("event update", 503, null))).toEqual({ scope: "job", message: "GoogleApiError event update HTTP 503" });
+    expect(classifySyncFailure(new GoogleApiError("event insert", 403, "rateLimitExceeded")).scope).toBe("job");
+    expect(classifySyncFailure(new Error("db down"))).toEqual({ scope: "job", message: "Error" });
   });
 });

@@ -5,6 +5,7 @@ import { AppError, forbidden } from "../errors";
 import type { GoogleCalendarApi } from "../google/calendar-api";
 import type { GoogleCalendarConfig } from "../google/config";
 import { CALENDAR_SCOPE, type GoogleOAuthClient } from "../google/oauth-client";
+import { CONNECTION_ERRORS } from "../google/sync-plan";
 import { decryptToken, encryptToken } from "../google/token-crypto";
 
 /**
@@ -34,7 +35,7 @@ export async function assertGoogleConnectAllowed(ctx: TenantContext): Promise<vo
 
 /**
  * Finishes the connect after Google's redirect: tokens, account e-mail, the "Mediva – <clinic>" calendar
- * (reused when the same Google account reconnects) and the encrypted refresh token.
+ * (reused when the same Google account reconnects, unless the doctor deleted it) and the encrypted refresh token.
  */
 export async function completeGoogleConnect(
   ctx: TenantContext,
@@ -49,8 +50,9 @@ export async function completeGoogleConnect(
   const googleAccountEmail = await deps.oauth.getAccountEmail(tokens.accessToken);
   const db = tenantDb(ctx.tenantId);
   const existing = await db.googleCalendarConnection.findFirst({ where: { membershipId: ctx.membershipId } });
+  const canReuseCalendar = existing?.googleAccountEmail === googleAccountEmail && existing.lastError !== CONNECTION_ERRORS.calendarMissing;
   const googleCalendarId =
-    existing?.googleAccountEmail === googleAccountEmail
+    existing && canReuseCalendar
       ? existing.googleCalendarId
       : await deps.calendarApi.createCalendar(tokens.accessToken, `${CALENDAR_NAME_PREFIX} – ${ctx.tenantName}`, ctx.timezone);
   const connectionData = {

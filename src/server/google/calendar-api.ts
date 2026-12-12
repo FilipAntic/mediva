@@ -8,6 +8,8 @@ const CALENDAR_API_URL = "https://www.googleapis.com/calendar/v3";
 const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
 const HTTP_GONE = 410;
+/** Operation name of event inserts; a 404 on insert means the calendar itself is gone (see sync-plan). */
+export const EVENT_INSERT_OPERATION = "event insert";
 
 export type GoogleEventTime = { dateTime: string; timeZone: string };
 
@@ -55,7 +57,7 @@ export function createGoogleCalendarApi(fetchFn: FetchFunction): GoogleCalendarA
     },
 
     async insertEvent(accessToken, calendarId, event) {
-      const operation = "event insert";
+      const operation = EVENT_INSERT_OPERATION;
       const response = await sendGoogleRequest(fetchFn, {
         operation, url: `${calendarUrl(calendarId)}/events`, method: "POST", accessToken, jsonBody: event,
       });
