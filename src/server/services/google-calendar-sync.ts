@@ -1,9 +1,11 @@
 import type { CalendarSyncJob, GoogleCalendarConnection } from "@prisma/client";
 import { prisma } from "../db/client";
-import { tenantDb } from "../db/tenant-db";
+import { tenantDb, type TenantTx } from "../db/tenant-db";
 import type { GoogleCalendarApi, GoogleEventBody } from "../google/calendar-api";
 import { buildGoogleEvent, googleEventIdFor } from "../google/event-mapping";
-import { classifySyncFailure, decideEventAction, MAX_SYNC_ATTEMPTS, retryDelayMs, type SyncFailure } from "../google/sync-plan";
+import {
+  classifySyncFailure, decideEventAction, MAX_SYNC_ATTEMPTS, providersToSync, retryDelayMs, type SyncFailure,
+} from "../google/sync-plan";
 import { decryptToken } from "../google/token-crypto";
 import type { GoogleCalendarDeps } from "./google-calendar";
 
@@ -130,4 +132,35 @@ async function recordFailure(job: JobWithConnection, failure: SyncFailure, now: 
     data: { attempts, lastError: failure.message, nextAttemptAt: new Date(now.getTime() + retryDelayMs(attempts)) },
   });
   await db.googleCalendarConnection.update({ where: { id: job.connectionId }, data: { lastError: failure.message } });
+}
+
+/**
+ * Called inside an appointment's create/update/status transaction: (re-)queues a job for every connected
+ * calendar the change touches, also connections waiting for a reconnect (their jobs run after it).
+ * One query when nobody in the clinic is connected.
+ */
+export async function queueCalendarSync(
+  tx: TenantTx,
+  input: { tenantId: string; appointmentId: string; providerBefore: string | null; providerAfter: string },
+): Promise<void> {
+  const providerIds = providersToSync(input.providerBefore ? { providerId: input.providerBefore } : null, { providerId: input.providerAfter });
+  const connections = await tx.googleCalendarConnection.findMany({
+    where: { membership: { provider: { id: { in: providerIds } } } },
+    select: { id: true },
+  });
+  for (const connection of connections) {
+    const key = { tenantId: input.tenantId, connectionId: connection.id, appointmentId: input.appointmentId };
+    await tx.calendarSyncJob.upsert({
+      where: { tenantId_connectionId_appointmentId: key },
+      create: key,
+      update: { attempts: 0, nextAttemptAt: new Date(), lastError: null },
+    });
+  }
+}
+
+/** Right after a booking change: runs the jobs of the doctors this appointment touches (and their waiting retries). */
+export async function syncAppointmentCalendars(deps: CalendarSyncDeps, tenantId: string, appointmentId: string): Promise<SyncRunResult> {
+  const jobs = await tenantDb(tenantId).calendarSyncJob.findMany({ where: { appointmentId }, select: { connectionId: true } });
+  if (jobs.length === 0) return { synced: 0, failed: 0 };
+  return processCalendarSyncJobs(deps, { connectionIds: jobs.map((job) => job.connectionId) });
 }

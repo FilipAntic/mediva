@@ -22,6 +22,7 @@ import {
 import { z } from "zod";
 import { getLocation, resolveLocationId } from "../locations";
 import { trackFirst } from "../../analytics";
+import { queueCalendarSync } from "../google-calendar-sync";
 
 const NON_BLOCKING: AppointmentStatusValue[] = ["cancelled", "no_show"];
 
@@ -168,6 +169,7 @@ export async function createAppointment(ctx: TenantContext, raw: unknown): Promi
         entityId: created.id,
         metadata: { patientId: input.patientId, overlapConfirmed: conflicts.length > 0 },
       }, tx);
+      await queueCalendarSync(tx, { tenantId: ctx.tenantId, appointmentId: created.id, providerBefore: null, providerAfter: created.providerId });
       return created;
     });
     await trackFirst("first_appointment_created", ctx.tenantId, ctx.userId);
@@ -222,6 +224,7 @@ export async function updateAppointment(ctx: TenantContext, appointmentId: strin
       if (changed.length) {
         await audit(ctx, { action: "appointment.updated", entityType: "Appointment", entityId: appointmentId, metadata: { fields: changed } }, tx);
       }
+      await queueCalendarSync(tx, { tenantId: ctx.tenantId, appointmentId, providerBefore: existing.providerId, providerAfter: updated.providerId });
       return updated;
     });
     return { appointment, outsideWorkingHours: !isWithinWorkingHours({ start, end }, input.date, location.workingHours, tz) };
@@ -278,6 +281,7 @@ export async function changeAppointmentStatus(ctx: TenantContext, appointmentId:
         entityId: appointmentId,
         metadata: { from: existing.status, to: status },
       }, tx);
+      await queueCalendarSync(tx, { tenantId: ctx.tenantId, appointmentId, providerBefore: null, providerAfter: updated.providerId });
       return updated;
     });
   } catch (e) {

@@ -1,4 +1,5 @@
 import type { GoogleCalendarDeps } from "../services/google-calendar";
+import type { CalendarSyncDeps } from "../services/google-calendar-sync";
 import { createGoogleCalendarApi } from "./calendar-api";
 import type { GoogleCalendarConfig } from "./config";
 import { createGoogleOAuthClient } from "./oauth-client";
@@ -10,4 +11,9 @@ export function createLiveGoogleCalendarDeps(config: GoogleCalendarConfig): Goog
     oauth: createGoogleOAuthClient(config, fetch),
     calendarApi: createGoogleCalendarApi(fetch),
   };
+}
+
+/** Live dependencies for running sync jobs: real Google, the app's address and the real clock. */
+export function createLiveCalendarSyncDeps(config: GoogleCalendarConfig, appUrl: string): CalendarSyncDeps {
+  return { ...createLiveGoogleCalendarDeps(config), appUrl, now: () => new Date() };
 }

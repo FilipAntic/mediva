@@ -6,7 +6,7 @@ import { MAX_SYNC_ATTEMPTS } from "@/server/google/sync-plan";
 import { createPatient } from "@/server/services/patients";
 import { changeAppointmentStatus, createAppointment, updateAppointment } from "@/server/services/scheduling/appointments";
 import { completeGoogleConnect } from "@/server/services/google-calendar";
-import { processCalendarSyncJobs, type CalendarSyncDeps } from "@/server/services/google-calendar-sync";
+import { processCalendarSyncJobs, syncAppointmentCalendars, type CalendarSyncDeps } from "@/server/services/google-calendar-sync";
 import { FakeGoogle } from "../fakes/google";
 import { createTestClinic, patientInput, type TestClinic } from "../helpers";
 
@@ -201,5 +201,64 @@ describe("when syncing fails", () => {
 
     const jobs = await pendingJobs(clinic);
     expect(jobs.map((job) => job.appointmentId)).toEqual([appointment.id]);
+  });
+});
+
+describe("booking changes queue sync jobs", () => {
+  /** Only the dentist is connected; the owner (C.providerId) is not. */
+  async function clinicWithConnectedDentist() {
+    const clinic = await createTestClinic();
+    const google = new FakeGoogle();
+    const deps: CalendarSyncDeps = { config, oauth: google.oauth, calendarApi: google.calendarApi, appUrl: "https://app.mediva.rs", now: () => NOW };
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dentist@example.com"), redirectUri: "r" });
+    const patientId = (await createPatient(clinic.owner, patientInput({ firstName: "Ana", lastName: "Jović" }))).id;
+    const dentistConnection = await connectionFor(clinic, clinic.dentist.membershipId);
+    const book = (providerId: string, startTime: string) =>
+      createAppointment(clinic.receptionist, { patientId, providerId, date: DAY, startTime, durationMin: 30 });
+    return { clinic, google, deps, patientId, dentistConnection, book };
+  }
+
+  it("queues a job for the connected doctor when an appointment is booked", async () => {
+    const { clinic, dentistConnection, book } = await clinicWithConnectedDentist();
+    const { appointment } = await book(clinic.provider2Id, "09:00");
+    expect(await pendingJobs(clinic)).toEqual([expect.objectContaining({ appointmentId: appointment.id, connectionId: dentistConnection.id })]);
+  });
+
+  it("queues nothing for a doctor who has not connected Google Calendar", async () => {
+    const { clinic, book } = await clinicWithConnectedDentist();
+    await book(clinic.providerId, "09:00");
+    expect(await pendingJobs(clinic)).toEqual([]);
+  });
+
+  it("queues the old doctor's calendar when an appointment moves away from them", async () => {
+    const { clinic, patientId, dentistConnection, book } = await clinicWithConnectedDentist();
+    const { appointment } = await book(clinic.provider2Id, "10:00");
+    await tenantDb(clinic.tenantId).calendarSyncJob.deleteMany({});
+
+    await updateAppointment(clinic.receptionist, appointment.id, { patientId, providerId: clinic.providerId, date: DAY, startTime: "10:00", durationMin: 30 });
+
+    expect(await pendingJobs(clinic)).toEqual([expect.objectContaining({ connectionId: dentistConnection.id })]);
+  });
+
+  it("re-arms a failed job when the appointment's status changes", async () => {
+    const { clinic, book } = await clinicWithConnectedDentist();
+    const { appointment } = await book(clinic.provider2Id, "11:00");
+    await tenantDb(clinic.tenantId).calendarSyncJob.updateMany({
+      data: { attempts: 3, lastError: "GoogleApiError event update HTTP 503", nextAttemptAt: new Date(NOW.getTime() + 60 * MINUTE_MS) },
+    });
+
+    await changeAppointmentStatus(clinic.receptionist, appointment.id, { status: "confirmed" });
+
+    expect((await pendingJobs(clinic))[0]).toMatchObject({ attempts: 0, lastError: null });
+  });
+
+  it("puts a newly booked appointment into the doctor's Google Calendar", async () => {
+    const { clinic, google, deps, dentistConnection, book } = await clinicWithConnectedDentist();
+    const { appointment } = await book(clinic.provider2Id, "13:00");
+
+    expect(await syncAppointmentCalendars(deps, clinic.tenantId, appointment.id)).toEqual({ synced: 1, failed: 0 });
+
+    expect(eventsIn(google, dentistConnection.googleCalendarId).get(googleEventIdFor(appointment.id))?.summary).toBe("Termin – Ana Jović");
+    expect(await pendingJobs(clinic)).toEqual([]);
   });
 });
