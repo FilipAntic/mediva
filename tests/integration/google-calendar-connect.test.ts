@@ -14,10 +14,11 @@ import { createTestClinic, type TestClinic } from "../helpers";
 
 const redirectUri = "http://localhost:3100/api/google/callback";
 const config = { clientId: "id.apps.googleusercontent.com", clientSecret: "secret", tokenEncryptionKey: Buffer.alloc(32, 3) };
+const NOW = new Date("2031-03-01T10:00:00.000Z");
 
 function setup() {
   const google = new FakeGoogle();
-  const deps: GoogleCalendarDeps = { config, oauth: google.oauth, calendarApi: google.calendarApi };
+  const deps: GoogleCalendarDeps = { config, oauth: google.oauth, calendarApi: google.calendarApi, now: () => NOW };
   return { google, deps };
 }
 
@@ -40,7 +41,7 @@ describe("connecting Google Calendar", () => {
     const { google, deps } = setup();
     const result = await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dr@example.com"), redirectUri });
 
-    expect(result).toEqual({ googleAccountEmail: "dr@example.com" });
+    expect(result).toEqual({ googleAccountEmail: "dr@example.com", connectionId: expect.any(String) });
     const connection = await connectionOf(clinic, clinic.dentist.membershipId);
     expect(connection).toMatchObject({ googleAccountEmail: "dr@example.com", status: "active" });
     expect(connection!.encryptedRefreshToken).not.toContain("refresh-");

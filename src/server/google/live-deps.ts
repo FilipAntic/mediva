@@ -10,10 +10,11 @@ export function createLiveGoogleCalendarDeps(config: GoogleCalendarConfig): Goog
     config,
     oauth: createGoogleOAuthClient(config, fetch),
     calendarApi: createGoogleCalendarApi(fetch),
+    now: () => new Date(),
   };
 }
 
 /** Live dependencies for running sync jobs: real Google, the app's address and the real clock. */
 export function createLiveCalendarSyncDeps(config: GoogleCalendarConfig, appUrl: string): CalendarSyncDeps {
-  return { ...createLiveGoogleCalendarDeps(config), appUrl, now: () => new Date() };
+  return { ...createLiveGoogleCalendarDeps(config), appUrl };
 }

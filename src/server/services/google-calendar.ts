@@ -6,6 +6,7 @@ import type { GoogleCalendarApi } from "../google/calendar-api";
 import type { GoogleCalendarConfig } from "../google/config";
 import { CALENDAR_SCOPE, type GoogleOAuthClient } from "../google/oauth-client";
 import { CONNECTION_ERRORS } from "../google/sync-plan";
+import { queueUpcomingAppointments } from "./google-calendar-sync";
 import { decryptToken, encryptToken } from "../google/token-crypto";
 
 /**
@@ -16,6 +17,7 @@ export type GoogleCalendarDeps = {
   config: GoogleCalendarConfig;
   oauth: GoogleOAuthClient;
   calendarApi: GoogleCalendarApi;
+  now: () => Date;
 };
 
 const CALENDAR_NAME_PREFIX = "Mediva";
@@ -36,12 +38,13 @@ export async function assertGoogleConnectAllowed(ctx: TenantContext): Promise<vo
 /**
  * Finishes the connect after Google's redirect: tokens, account e-mail, the "Mediva – <clinic>" calendar
  * (reused when the same Google account reconnects, unless the doctor deleted it) and the encrypted refresh token.
+ * Queues the doctor's upcoming appointments, so they appear in Google too (the caller runs the queue).
  */
 export async function completeGoogleConnect(
   ctx: TenantContext,
   deps: GoogleCalendarDeps,
   input: { code: string; redirectUri: string },
-): Promise<{ googleAccountEmail: string }> {
+): Promise<{ googleAccountEmail: string; connectionId: string }> {
   await assertGoogleConnectAllowed(ctx);
   const tokens = await deps.oauth.exchangeCode(input.code, input.redirectUri);
   if (!tokens.grantedScopes.includes(CALENDAR_SCOPE)) {
@@ -65,10 +68,11 @@ export async function completeGoogleConnect(
   const connection = await db.googleCalendarConnection.upsert({
     where: { tenantId_membershipId: { tenantId: ctx.tenantId, membershipId: ctx.membershipId } },
     create: { tenantId: ctx.tenantId, membershipId: ctx.membershipId, ...connectionData },
-    update: { ...connectionData, connectedAt: new Date() },
+    update: { ...connectionData, connectedAt: deps.now() },
   });
   await audit(ctx, { action: "google_calendar.connected", entityType: "GoogleCalendarConnection", entityId: connection.id });
-  return { googleAccountEmail };
+  await queueUpcomingAppointments({ tenantId: ctx.tenantId, connectionId: connection.id, membershipId: ctx.membershipId, now: deps.now() });
+  return { googleAccountEmail, connectionId: connection.id };
 }
 
 /**

@@ -4,7 +4,8 @@ import { tenantDb, type TenantTx } from "../db/tenant-db";
 import type { GoogleCalendarApi, GoogleEventBody } from "../google/calendar-api";
 import { buildGoogleEvent, googleEventIdFor } from "../google/event-mapping";
 import {
-  classifySyncFailure, decideEventAction, MAX_SYNC_ATTEMPTS, providersToSync, retryDelayMs, type SyncFailure,
+  classifySyncFailure, decideEventAction, MAX_SYNC_ATTEMPTS, providersToSync, retryDelayMs, STATUSES_HIDDEN_FROM_GOOGLE,
+  type SyncFailure,
 } from "../google/sync-plan";
 import { decryptToken } from "../google/token-crypto";
 import type { GoogleCalendarDeps } from "./google-calendar";
@@ -17,7 +18,6 @@ import type { GoogleCalendarDeps } from "./google-calendar";
 export type CalendarSyncDeps = GoogleCalendarDeps & {
   /** Base URL of the app, for the link back to the appointment. */
   appUrl: string;
-  now: () => Date;
 };
 
 export type SyncRunOptions = {
@@ -28,8 +28,13 @@ export type SyncRunOptions = {
 
 export type SyncRunResult = { synced: number; failed: number };
 
-/** Keeps one run inside a serverless function's time budget; the rest waits for the next run. */
+/** Keeps one batch small; `processCalendarSyncJobsWithinBudget` runs batches one after another. */
 const DEFAULT_BATCH_SIZE = 50;
+/** How long one background run may keep sending batches; the rest waits for the next run. */
+export const SYNC_TIME_BUDGET_MS = 25_000;
+/** After connecting, the doctor's appointments from now until this many days ahead are sent to Google. */
+export const BACKFILL_WINDOW_DAYS = 90;
+const DAY_MS = 24 * 60 * 60_000;
 
 type JobWithConnection = CalendarSyncJob & { connection: GoogleCalendarConnection };
 
@@ -163,4 +168,53 @@ export async function syncAppointmentCalendars(deps: CalendarSyncDeps, tenantId:
   const jobs = await tenantDb(tenantId).calendarSyncJob.findMany({ where: { appointmentId }, select: { connectionId: true } });
   if (jobs.length === 0) return { synced: 0, failed: 0 };
   return processCalendarSyncJobs(deps, { connectionIds: jobs.map((job) => job.connectionId) });
+}
+
+/**
+ * Runs batches until nothing is left, a batch had a failure (likely Google trouble: stop and retry later)
+ * or the time budget is used up.
+ */
+export async function processCalendarSyncJobsWithinBudget(
+  deps: CalendarSyncDeps,
+  options: SyncRunOptions = {},
+  budgetMs: number = SYNC_TIME_BUDGET_MS,
+): Promise<SyncRunResult> {
+  const startedAtMs = deps.now().getTime();
+  const total: SyncRunResult = { synced: 0, failed: 0 };
+  for (;;) {
+    const batch = await processCalendarSyncJobs(deps, options);
+    total.synced += batch.synced;
+    total.failed += batch.failed;
+    const isBudgetUsed = deps.now().getTime() - startedAtMs >= budgetMs;
+    if (batch.synced === 0 || batch.failed > 0 || isBudgetUsed) return total;
+  }
+}
+
+/**
+ * After a (re)connect: queues the doctor's appointments that have not ended yet and start within the backfill
+ * window, except cancelled and no-show ones. Jobs that are already queued stay as they are.
+ */
+export async function queueUpcomingAppointments(input: {
+  tenantId: string;
+  connectionId: string;
+  membershipId: string;
+  now: Date;
+}): Promise<number> {
+  const db = tenantDb(input.tenantId);
+  const windowEnd = new Date(input.now.getTime() + BACKFILL_WINDOW_DAYS * DAY_MS);
+  const appointments = await db.appointment.findMany({
+    where: {
+      endsAt: { gt: input.now },
+      startsAt: { lt: windowEnd },
+      status: { notIn: [...STATUSES_HIDDEN_FROM_GOOGLE] },
+      provider: { membershipId: input.membershipId },
+    },
+    select: { id: true },
+  });
+  if (appointments.length === 0) return 0;
+  const queued = await db.calendarSyncJob.createMany({
+    data: appointments.map((appointment) => ({ tenantId: input.tenantId, connectionId: input.connectionId, appointmentId: appointment.id })),
+    skipDuplicates: true,
+  });
+  return queued.count;
 }

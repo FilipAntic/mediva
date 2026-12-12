@@ -6,7 +6,9 @@ import { MAX_SYNC_ATTEMPTS } from "@/server/google/sync-plan";
 import { createPatient } from "@/server/services/patients";
 import { changeAppointmentStatus, createAppointment, updateAppointment } from "@/server/services/scheduling/appointments";
 import { completeGoogleConnect } from "@/server/services/google-calendar";
-import { processCalendarSyncJobs, syncAppointmentCalendars, type CalendarSyncDeps } from "@/server/services/google-calendar-sync";
+import {
+  processCalendarSyncJobs, processCalendarSyncJobsWithinBudget, syncAppointmentCalendars, type CalendarSyncDeps,
+} from "@/server/services/google-calendar-sync";
 import { FakeGoogle } from "../fakes/google";
 import { createTestClinic, patientInput, type TestClinic } from "../helpers";
 
@@ -260,5 +262,83 @@ describe("booking changes queue sync jobs", () => {
 
     expect(eventsIn(google, dentistConnection.googleCalendarId).get(googleEventIdFor(appointment.id))?.summary).toBe("Termin – Ana Jović");
     expect(await pendingJobs(clinic)).toEqual([]);
+  });
+});
+
+describe("initial sync after connecting", () => {
+  /** Books appointments first, then connects the dentist (C.provider2Id) at NOW = 2031-03-01 10:00 UTC. */
+  async function bookThenConnect() {
+    const clinic = await createTestClinic();
+    const google = new FakeGoogle();
+    const deps: CalendarSyncDeps = { config, oauth: google.oauth, calendarApi: google.calendarApi, appUrl: "https://app.mediva.rs", now: () => NOW };
+    const patientId = (await createPatient(clinic.owner, patientInput({ firstName: "Mila", lastName: "Ilić" }))).id;
+    const book = async (providerId: string, date: string, startTime = "09:00") =>
+      (await createAppointment(clinic.receptionist, { patientId, providerId, date, startTime, durationMin: 30 })).appointment;
+    const upcoming = await book(clinic.provider2Id, "2031-03-03");
+    const alreadyOver = await book(clinic.provider2Id, "2031-02-28");
+    const cancelled = await book(clinic.provider2Id, "2031-03-04");
+    await changeAppointmentStatus(clinic.receptionist, cancelled.id, { status: "cancelled", reason: "Otkazano" });
+    const beyondWindow = await book(clinic.provider2Id, "2031-06-16"); // more than 90 days after NOW
+    const otherDoctors = await book(clinic.providerId, "2031-03-05");
+    const { connectionId } = await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dentist@example.com"), redirectUri: "r" });
+    return { clinic, google, deps, connectionId, upcoming, alreadyOver, cancelled, beyondWindow, otherDoctors };
+  }
+
+  it("queues the doctor's upcoming appointments of the next 90 days, and nothing else", async () => {
+    const { clinic, upcoming } = await bookThenConnect();
+    const queuedAppointmentIds = (await pendingJobs(clinic)).map((job) => job.appointmentId);
+    expect(queuedAppointmentIds).toEqual([upcoming.id]);
+  });
+
+  it("puts those appointments into the new Google calendar", async () => {
+    const { clinic, google, deps, connectionId, upcoming } = await bookThenConnect();
+    await processCalendarSyncJobsWithinBudget(deps, { connectionIds: [connectionId] });
+    const connection = await connectionFor(clinic, clinic.dentist.membershipId);
+    expect([...eventsIn(google, connection.googleCalendarId).keys()]).toEqual([googleEventIdFor(upcoming.id)]);
+  });
+
+  it("does not queue an appointment twice when the doctor reconnects", async () => {
+    const { clinic, google, deps } = await bookThenConnect();
+    await completeGoogleConnect(clinic.dentist, deps, { code: google.codeFor("dentist@example.com"), redirectUri: "r" });
+    expect(await pendingJobs(clinic)).toHaveLength(1);
+  });
+});
+
+describe("running batches one after another", () => {
+  it("keeps sending batches until the queue is empty", async () => {
+    const { clinic, deps, patientId } = await connectedClinic();
+    for (const startTime of ["09:00", "10:00", "11:00"]) {
+      await createAppointment(clinic.receptionist, { patientId, providerId: clinic.provider2Id, date: DAY, startTime, durationMin: 30 });
+    }
+    const connection = await connectionFor(clinic, clinic.dentist.membershipId);
+
+    const result = await processCalendarSyncJobsWithinBudget(deps, { connectionIds: [connection.id], limit: 1 });
+
+    expect(result).toEqual({ synced: 3, failed: 0 });
+    expect(await pendingJobs(clinic)).toEqual([]);
+  });
+
+  it("stops at the first failure instead of retrying in a loop", async () => {
+    const { clinic, google, deps, patientId } = await connectedClinic();
+    await createAppointment(clinic.receptionist, { patientId, providerId: clinic.provider2Id, date: DAY, startTime: "09:00", durationMin: 30 });
+    const connection = await connectionFor(clinic, clinic.dentist.membershipId);
+    google.failCalendarApiWith = new GoogleApiError("event update", 503, null);
+
+    expect(await processCalendarSyncJobsWithinBudget(deps, { connectionIds: [connection.id] })).toEqual({ synced: 0, failed: 1 });
+  });
+
+  it("stops when the time budget is used up", async () => {
+    const { clinic, deps, patientId } = await connectedClinic();
+    for (const startTime of ["09:00", "10:00"]) {
+      await createAppointment(clinic.receptionist, { patientId, providerId: clinic.provider2Id, date: DAY, startTime, durationMin: 30 });
+    }
+    const connection = await connectionFor(clinic, clinic.dentist.membershipId);
+    let clockMs = NOW.getTime();
+    const tickingDeps = { ...deps, now: () => new Date((clockMs += 10_000)) };
+
+    const result = await processCalendarSyncJobsWithinBudget(tickingDeps, { connectionIds: [connection.id], limit: 1 }, 5_000);
+
+    expect(result).toEqual({ synced: 1, failed: 0 });
+    expect(await pendingJobs(clinic)).toHaveLength(1);
   });
 });

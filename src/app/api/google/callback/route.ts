@@ -13,6 +13,7 @@ import {
 } from "@/server/google/connect-state";
 import { describeGoogleError } from "@/server/google/http";
 import { createLiveGoogleCalendarDeps } from "@/server/google/live-deps";
+import { syncConnectionAfterResponse } from "@/server/google/sync-after-response";
 import { completeGoogleConnect, type GoogleCalendarDeps } from "@/server/services/google-calendar";
 
 /** Google sends the doctor back here after sign-in (or after they declined). */
@@ -37,7 +38,8 @@ export async function GET(request: NextRequest) {
 
 async function completeConnect(ctx: TenantContext, deps: GoogleCalendarDeps, code: string): Promise<GoogleConnectOutcome> {
   try {
-    await completeGoogleConnect(ctx, deps, { code, redirectUri: `${env.appUrl}${GOOGLE_CALLBACK_PATH}` });
+    const { connectionId } = await completeGoogleConnect(ctx, deps, { code, redirectUri: `${env.appUrl}${GOOGLE_CALLBACK_PATH}` });
+    syncConnectionAfterResponse(ctx.tenantId, connectionId);
     return "connected";
   } catch (error) {
     const outcome = outcomeForConnectError(error);

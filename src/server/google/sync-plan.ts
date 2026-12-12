@@ -10,7 +10,7 @@ import { TokenDecryptionError } from "./token-crypto";
  */
 
 /** Cancelled and no-show appointments leave the doctor's calendar; everything else (also completed) stays. */
-const STATUSES_HIDDEN_FROM_GOOGLE: ReadonlySet<AppointmentStatus> = new Set<AppointmentStatus>(["cancelled", "no_show"]);
+export const STATUSES_HIDDEN_FROM_GOOGLE: readonly AppointmentStatus[] = ["cancelled", "no_show"];
 
 export type EventAction = "upsert" | "remove";
 
@@ -21,7 +21,7 @@ export type AppointmentOwnership = {
 };
 
 export function isShownInGoogleCalendar(status: AppointmentStatus): boolean {
-  return !STATUSES_HIDDEN_FROM_GOOGLE.has(status);
+  return !STATUSES_HIDDEN_FROM_GOOGLE.includes(status);
 }
 
 /**
