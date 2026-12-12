@@ -81,6 +81,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - **Branding:** the Mediva mark (same SVG as the website, `src/components/brand/logo-mark.tsx`) in the app menu, sign-in pages and platform header; browser icon `src/app/icon.svg`, home-screen icon `src/app/apple-icon.tsx` (public path in `src/proxy.ts`). The clinic's own logo (uploaded for its website) is shown under it in the menu, served by `/clinic-logo/<photoId>` to members of that clinic only (private cache, one day).
   - tenants, roles and permissions, staff, several locations per clinic;
   - audit log;
+  - **Content-Security-Policy** (`src/lib/content-security-policy.ts`, set in `src/proxy.ts`): scripts only with a fresh per-request nonce (`'strict-dynamic'`, no inline handlers, no `javascript:` links, `eval` in development only); styles allow `'unsafe-inline'` (React `style` attributes); the only other origin is Supabase (`img-src`, `connect-src`); `object-src 'none'`, `base-uri 'none'`, `form-action 'self'`, `frame-ancestors 'none'`. The root layout reads the nonce (`x-nonce`) for its boot script, which also makes every page render per request. A new third-party script or origin must be added to this policy.
   - **Sign-in throttle** (`src/server/services/login-throttle.ts`): before asking Supabase, sign-in is refused while an address has 10 failed attempts, or an IP 30, in the last 15 minutes (counted from `auth.login_failed` in the audit log; refused attempts are audited as `auth.login_throttled`). Needed because sign-in runs on our server, so Supabase only sees our address.
   - platform admin panel (`/platform`, `scripts/platform-admin.ts`). A platform admin without a clinic is redirected to /platform.
 - **Clinical:**
@@ -249,6 +250,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 7. Possible later: EUR column on the price list, promo prices, a page per service.
 
 ## 10. Changelog
+
+- 2026-12-12: **Security, step 3: Content-Security-Policy for the clinic app** (main XSS defence). Per-request nonce from `src/proxy.ts`, `'strict-dynamic'`, Supabase as the only other origin, no plugins, `<base>`, foreign form targets or framing. Checked on a local production build in Chrome: sign-in, Početna, Kalendar, Pacijenti, odontogram and documents with no violations; an injected `onerror` handler and a `javascript:` link are blocked; requests to other sites are blocked, Supabase is allowed. Known limit: the static `_global-error` page has no nonce, so if the root layout itself fails, its "try again" button does not work (the page still shows). A generic rate limit for costly actions was left out: AI minutes, users and storage already have plan limits checked before the work starts. Tests: 596.
 
 - 2026-12-12: **Security, step 2: hourly cap on new accounts.** At most 20 accounts per hour from all addresses together (counted from `signup_completed`), so a bot that rotates addresses cannot create accounts and send invitation e-mails without end; on top of the existing 5 per hour per IP. `startSignup` and `trackEvent` take an injected clock, so the sign-up tests no longer depend on earlier runs. Tests: 589.
 

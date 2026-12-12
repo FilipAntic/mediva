@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase-cookie";
+import { buildContentSecurityPolicy, createCspNonce, NONCE_HEADER } from "@/lib/content-security-policy";
 
 // /api/cron/ authenticates itself with CRON_SECRET (no user session).
 // PWA files must load without a session: the phone fetches them when the app is installed or started.
@@ -12,7 +13,21 @@ const PUBLIC_PATHS = ["/login", "/signup", "/auth/", "/api/cron/", "/api/public/
  * page, action and query (see src/server/auth/session.ts).
  */
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const nonce = createCspNonce();
+  const contentSecurityPolicy = buildContentSecurityPolicy({
+    nonce,
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    isDevelopment: process.env.NODE_ENV === "development",
+  });
+  // Next.js reads the nonce from the request's CSP header and adds it to its own scripts; the root layout reads
+  // NONCE_HEADER for ours. Rebuilt on every call so refreshed session cookies are forwarded as well.
+  const forwardRequest = () => {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(NONCE_HEADER, nonce);
+    requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  };
+  let response = forwardRequest();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -24,7 +39,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet, headers) {
           for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
-          response = NextResponse.next({ request });
+          response = forwardRequest();
           for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
           for (const [k, v] of Object.entries(headers ?? {})) response.headers.set(k, v);
         },
@@ -44,6 +59,7 @@ export async function proxy(request: NextRequest) {
   }
   // Health data: never let browsers or CDNs cache authenticated pages.
   response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   return response;
 }
 
