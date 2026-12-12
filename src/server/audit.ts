@@ -8,6 +8,7 @@ import type { Prisma } from "@prisma/client";
 export type AuditAction =
   | "auth.login"
   | "auth.login_failed"
+  | "auth.login_throttled"
   | "auth.logout"
   | "auth.password_set"
   | "auth.password_reset_requested"

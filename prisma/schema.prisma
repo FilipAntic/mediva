@@ -1020,6 +1020,8 @@ model AuditLog {
   @@index([tenantId, createdAt])
   @@index([tenantId, entityType, entityId])
   @@index([actorUserId, createdAt])
+  /// Sign-in and password-reset throttles count recent rows of one action (src/server/services/login-throttle.ts).
+  @@index([action, createdAt])
 }
 
 /// Optional module switches per clinic. `available` is set by the platform (plan/contract), `enabled` by the

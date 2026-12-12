@@ -57,7 +57,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 - Limits are enforced with `assertWithinLimit(tx, ctx, limit, amount)` under an advisory lock.
 - A locked module shows `UpgradePrompt`.
-- Self-registration is built but **off in production** (`PUBLIC_SIGNUP_ENABLED`).
+- Self-registration is **open in production** since 2026-12-04 (`PUBLIC_SIGNUP_ENABLED=true`): honeypot field, at most 5 sign-ups per hour per IP hash.
 - Payments are not built yet.
 
 ## 4. Modules (`src/server/modules.ts`)
@@ -81,6 +81,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - **Branding:** the Mediva mark (same SVG as the website, `src/components/brand/logo-mark.tsx`) in the app menu, sign-in pages and platform header; browser icon `src/app/icon.svg`, home-screen icon `src/app/apple-icon.tsx` (public path in `src/proxy.ts`). The clinic's own logo (uploaded for its website) is shown under it in the menu, served by `/clinic-logo/<photoId>` to members of that clinic only (private cache, one day).
   - tenants, roles and permissions, staff, several locations per clinic;
   - audit log;
+  - **Sign-in throttle** (`src/server/services/login-throttle.ts`): before asking Supabase, sign-in is refused while an address has 10 failed attempts, or an IP 30, in the last 15 minutes (counted from `auth.login_failed` in the audit log; refused attempts are audited as `auth.login_throttled`). Needed because sign-in runs on our server, so Supabase only sees our address.
   - platform admin panel (`/platform`, `scripts/platform-admin.ts`). A platform admin without a clinic is redirected to /platform.
 - **Clinical:**
   - patients, calendar and appointments, visits, odontogram;
@@ -243,6 +244,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 7. Possible later: EUR column on the price list, promo prices, a page per service.
 
 ## 10. Changelog
+
+- 2026-12-12: **Security, step 1: sign-in throttle** (branch `feature/security`, not pushed). Sign-in is refused for 15 minutes after 10 failed attempts on one address or 30 from one IP (same message whether or not the account exists), audited as `auth.login_throttled`. Migration `20261212200000_audit_action_index`: index on `AuditLog(action, createdAt)` for the throttles (local and test databases only; production after asking). Spec fix: self-registration is open in production. Tests: 478.
 
 - 2026-12-11: **PWA: normal status bar instead of "black-translucent"** (user saw a white fade over the menu on iPhone, most likely iOS 26's edge effect over content under the status bar). The app now starts below a normal status bar; the navy strip and top safe-area padding are gone (bottom padding for the home indicator stays). The launch image still fills the screen, so the boot script measures the status bar (`screen.height - innerHeight`) and raises the splash logo by half of it (`--splash-shift`); checked in emulation: logo centre equal to the launch image's.
 
