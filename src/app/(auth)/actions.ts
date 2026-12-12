@@ -1,6 +1,7 @@
 "use server";
 
 import { mayRequestPasswordReset } from "@/server/services/password-reset";
+import { mayAttemptLogin } from "@/server/services/login-throttle";
 import { sendPasswordResetEmail } from "@/server/auth/supabase-admin";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -39,6 +40,12 @@ export async function loginAction(_prev: ActionState, fd: FormData): Promise<Act
   if (!parsed.success) return { status: "error", message: "Proverite unete podatke.", fieldErrors: toFieldErrors(parsed.error) };
   const { email, password, next } = parsed.data;
   const meta = await requestMeta();
+
+  if (!(await mayAttemptLogin({ emailHash: emailHash(email), ip: meta.ip }))) {
+    await auditSystem({ action: "auth.login_throttled", metadata: { emailHash: emailHash(email) }, ...meta });
+    // Same answer whether or not the account exists (no account enumeration).
+    return { status: "error", message: "Previše neuspešnih pokušaja. Sačekajte 15 minuta ili zatražite novu lozinku." };
+  }
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
