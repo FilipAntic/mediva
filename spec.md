@@ -57,7 +57,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 - Limits are enforced with `assertWithinLimit(tx, ctx, limit, amount)` under an advisory lock.
 - A locked module shows `UpgradePrompt`.
-- Self-registration is **open in production** since 2026-12-04 (`PUBLIC_SIGNUP_ENABLED=true`): honeypot field, at most 5 sign-ups per hour per IP hash.
+- Self-registration is **open in production** since 2026-12-04 (`PUBLIC_SIGNUP_ENABLED=true`): honeypot field, at most 5 sign-ups per hour per IP hash, and at most 20 new accounts per hour from all addresses together (then sign-up pauses for everyone until the hour has passed; `SIGNUP_LIMITS` in `src/server/services/signup.ts`).
 - Payments are not built yet.
 
 ## 4. Modules (`src/server/modules.ts`)
@@ -249,6 +249,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 7. Possible later: EUR column on the price list, promo prices, a page per service.
 
 ## 10. Changelog
+
+- 2026-12-12: **Security, step 2: hourly cap on new accounts.** At most 20 accounts per hour from all addresses together (counted from `signup_completed`), so a bot that rotates addresses cannot create accounts and send invitation e-mails without end; on top of the existing 5 per hour per IP. `startSignup` and `trackEvent` take an injected clock, so the sign-up tests no longer depend on earlier runs. Tests: 589.
 
 - 2026-12-12: **Pushed `main`** (sign-in throttle and Google Calendar sync) after applying the production migrations `google_calendar_sync` and `audit_action_index`. Google Calendar stays off in production until `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_TOKEN_ENCRYPTION_KEY` are set in Vercel.
 

@@ -27,14 +27,14 @@ type Prop = string | number | boolean | null;
 
 export async function trackEvent(
   event: ProductEventName,
-  opts: { tenantId?: string | null; userId?: string | null; props?: Record<string, Prop> } = {},
+  opts: { tenantId?: string | null; userId?: string | null; props?: Record<string, Prop>; at?: Date } = {},
 ): Promise<void> {
   const props = opts.props
     ? Object.fromEntries(Object.entries(opts.props).filter(([, v]) => typeof v !== "string" || v.length <= 60))
     : undefined;
   try {
     await prisma.productEvent.create({
-      data: { event, tenantId: opts.tenantId ?? null, userId: opts.userId ?? null, props: props ?? Prisma.DbNull },
+      data: { event, tenantId: opts.tenantId ?? null, userId: opts.userId ?? null, props: props ?? Prisma.DbNull, createdAt: opts.at },
     });
   } catch {
     // Analytics must never break the user's action.

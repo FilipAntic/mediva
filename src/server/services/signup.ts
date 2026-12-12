@@ -25,27 +25,41 @@ import { newClinicRegisteredEmail } from "../email/templates";
  *   the terms + data processing agreement (version recorded on the clinic).
  * Step 3 (saveOnboardingSetup): working hours and chairs; everything else has sensible defaults.
  */
-export const SIGNUP_LIMITS = { perIpPerHour: 5 };
+/**
+ * perIpPerHour: attempts from one address. accountsPerHour: accounts created from all addresses together, so a bot
+ * that rotates addresses cannot create accounts (and send invitation e-mails) without end. Real clinics register a
+ * few times a day; when the cap is reached, sign-up pauses for everyone until the hour has passed.
+ */
+export const SIGNUP_LIMITS = { perIpPerHour: 5, accountsPerHour: 20 };
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 
 export async function startSignup(
   raw: unknown,
-  deps: { idp: IdentityAdmin; appUrl: string; enabled: boolean; ip?: string | null },
+  deps: { idp: IdentityAdmin; appUrl: string; enabled: boolean; ip?: string | null; now?: Date },
 ): Promise<{ sent: boolean }> {
   if (!deps.enabled) throw forbidden("Registracija trenutno nije otvorena.");
   const input = parseInput(signupSchema, raw);
   if (input.website) return { sent: false }; // honeypot: bots get the same answer, nothing happens
+  const now = deps.now ?? new Date();
+  const since = new Date(now.getTime() - SIGNUP_WINDOW_MS);
   const ipHash = deps.ip ? createHash("sha256").update(`signup:${deps.ip}`).digest("hex").slice(0, 32) : null;
   if (ipHash) {
     const recent = await prisma.productEvent.count({
-      where: { event: "signup_started", createdAt: { gte: new Date(Date.now() - 3_600_000) }, props: { path: ["ipHash"], equals: ipHash } },
+      where: { event: "signup_started", createdAt: { gte: since, lte: now }, props: { path: ["ipHash"], equals: ipHash } },
     });
     if (recent >= SIGNUP_LIMITS.perIpPerHour) throw new AppError("CONFLICT", "Previše pokušaja registracije. Pokušajte ponovo za sat vremena.");
   }
-  await trackEvent("signup_started", { props: { ipHash } });
+  await trackEvent("signup_started", { props: { ipHash }, at: now });
 
   // Existing account: same answer as a new one (no account enumeration); no e-mail is sent.
   const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
   if (existing) return { sent: false };
+
+  const accountsCreated = await prisma.productEvent.count({ where: { event: "signup_completed", createdAt: { gte: since, lte: now } } });
+  if (accountsCreated >= SIGNUP_LIMITS.accountsPerHour) {
+    console.warn("[signup] hourly account cap reached; sign-up paused", { accountsCreated });
+    throw new AppError("CONFLICT", "Registracija je trenutno zauzeta. Pokušajte ponovo za sat vremena.");
+  }
 
   const { userId } = await deps.idp.inviteUser(input.email, `${deps.appUrl}/auth/callback?next=/auth/set-password`, {
     signup: "true",
@@ -53,7 +67,7 @@ export async function startSignup(
   });
   await prisma.user.upsert({ where: { id: userId }, create: { id: userId, email: input.email, fullName: input.fullName }, update: {} });
   await auditSystem({ action: "tenant.self_registered", actorUserId: userId, metadata: { step: "account" } });
-  await trackEvent("signup_completed", { userId });
+  await trackEvent("signup_completed", { userId, at: now });
   return { sent: true };
 }
 

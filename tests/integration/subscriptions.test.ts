@@ -11,7 +11,7 @@ import { inviteStaff } from "@/server/services/staff";
 import { transcribeDictation } from "@/server/services/clinical/dictation";
 import { getUsage } from "@/server/services/usage";
 import { getPlanOverview, requestUpgrade } from "@/server/services/subscription";
-import { registerClinic, saveOnboardingSetup, startSignup } from "@/server/services/signup";
+import { registerClinic, saveOnboardingSetup, SIGNUP_LIMITS, startSignup } from "@/server/services/signup";
 import { listUpgradeRequests, platformContextFor, setTenantPlan } from "@/server/services/platform";
 import { PLANS, effectivePlan, entitlementsFor } from "@/server/plans";
 import { fakeStt } from "@/server/ai/fake-providers";
@@ -207,6 +207,10 @@ describe("upgrade request", () => {
 });
 
 describe("self-registration", () => {
+  // The test database is never wiped and sign-up limits count across all addresses, so each test runs at its own
+  // random moment far in the future: only the events it creates itself fall into its window.
+  const isolatedNow = () => new Date(Date.UTC(2100, 0, 1) + Math.floor(Math.random() * 500_000) * 3_600_000);
+
   it("is refused while the switch is off", async () => {
     await expectAppError(startSignup({ fullName: "X", email: "x@test.medora.local" }, { idp: idp(), appUrl: "", enabled: false }), "FORBIDDEN");
   });
@@ -214,7 +218,7 @@ describe("self-registration", () => {
   it("account → verified e-mail via invitation → clinic on Free → setup", async () => {
     const i = idp();
     const email = `s-${randomUUID().slice(0, 8)}@test.medora.local`;
-    expect(await startSignup({ fullName: "Nova Stomatološkinja", email }, { idp: i, appUrl: "https://app.test", enabled: true })).toEqual({ sent: true });
+    expect(await startSignup({ fullName: "Nova Stomatološkinja", email }, { idp: i, appUrl: "https://app.test", enabled: true, now: isolatedNow() })).toEqual({ sent: true });
     expect(i.calls[0]).toMatchObject({ email, data: { signup: "true" } });
     const user = await prisma.user.findUniqueOrThrow({ where: { email } });
 
@@ -236,7 +240,7 @@ describe("self-registration", () => {
   it("does not reveal whether an e-mail is registered and sends nothing for existing accounts", async () => {
     const existing = await createUser("Postoji");
     const i = idp();
-    const r = await startSignup({ fullName: "Neko", email: existing.email }, { idp: i, appUrl: "", enabled: true });
+    const r = await startSignup({ fullName: "Neko", email: existing.email }, { idp: i, appUrl: "", enabled: true, now: isolatedNow() });
     expect(r).toEqual({ sent: false });
     expect(i.calls).toHaveLength(0);
   });
@@ -244,9 +248,35 @@ describe("self-registration", () => {
   it("is rate limited per IP; the honeypot does nothing", async () => {
     const i = idp();
     const ip = `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
-    expect(await startSignup({ fullName: "Bot", email: `bot@test.medora.local`, website: "http://spam" }, { idp: i, appUrl: "", enabled: true, ip })).toEqual({ sent: false });
-    for (let n = 0; n < 5; n++) await startSignup({ fullName: "X", email: `r${n}-${randomUUID().slice(0, 6)}@test.medora.local` }, { idp: i, appUrl: "", enabled: true, ip });
-    await expectAppError(startSignup({ fullName: "X", email: `r6-${randomUUID().slice(0, 6)}@test.medora.local` }, { idp: i, appUrl: "", enabled: true, ip }), "CONFLICT");
+    const deps = { idp: i, appUrl: "", enabled: true, ip, now: isolatedNow() };
+    expect(await startSignup({ fullName: "Bot", email: `bot@test.medora.local`, website: "http://spam" }, deps)).toEqual({ sent: false });
+    for (let n = 0; n < SIGNUP_LIMITS.perIpPerHour; n++) await startSignup({ fullName: "X", email: `r${n}-${randomUUID().slice(0, 6)}@test.medora.local` }, deps);
+    await expectAppError(startSignup({ fullName: "X", email: `r6-${randomUUID().slice(0, 6)}@test.medora.local` }, deps), "CONFLICT");
+  });
+
+  describe("hourly account cap across all addresses", () => {
+    const newEmail = () => `cap-${randomUUID().slice(0, 8)}@test.medora.local`;
+
+    it("refuses a new account once the cap is reached, before any invitation is sent", async () => {
+      const now = isolatedNow();
+      await prisma.productEvent.createMany({
+        data: Array.from({ length: SIGNUP_LIMITS.accountsPerHour }, () => ({ event: "signup_completed", createdAt: new Date(now.getTime() - 60_000) })),
+      });
+      const i = idp();
+
+      await expectAppError(startSignup({ fullName: "X", email: newEmail() }, { idp: i, appUrl: "", enabled: true, now }), "CONFLICT");
+      expect(i.calls).toHaveLength(0);
+    });
+
+    it("allows sign-up again once the hour has passed", async () => {
+      const now = isolatedNow();
+      await prisma.productEvent.createMany({
+        data: Array.from({ length: SIGNUP_LIMITS.accountsPerHour }, () => ({ event: "signup_completed", createdAt: now })),
+      });
+      const later = new Date(now.getTime() + 61 * 60_000);
+
+      expect(await startSignup({ fullName: "X", email: newEmail() }, { idp: idp(), appUrl: "", enabled: true, now: later })).toEqual({ sent: true });
+    });
   });
 });
 
