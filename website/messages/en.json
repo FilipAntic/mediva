@@ -1419,7 +1419,7 @@
         "description": "How the Mediva website processes the data you submit through forms and which cookies it uses."
       },
       "title": "Privacy policy",
-      "lead": "This policy applies to the public Mediva website. It does not cover the processing of patient data in the application — that is governed by a data processing agreement with each clinic.",
+      "lead": "This policy applies to the public Mediva website. It does not cover the processing of patient data in the application — that is governed by a data processing agreement with each clinic. The exception is the “Google Calendar” section, which describes the data the app exchanges with Google when a doctor connects their own Google account.",
       "sections": [
         {
           "title": "What data we collect",
@@ -1440,6 +1440,10 @@
         {
           "title": "Who has access",
           "body": "Only Mediva team members responsible for communicating with clinics have access. The following process data on our behalf: Vercel Inc. (USA), which hosts the website and the application, and Supabase, whose database for Mediva is located in a data centre in Frankfurt (Germany, EU). Because Vercel is a US company, form data may be processed outside Serbia and the European Union while it is passed from the website to the database."
+        },
+        {
+          "title": "Google Calendar",
+          "body": "In the Mediva app, a doctor can connect their own Google account to see their appointments in Google Calendar. Mediva is then only allowed to create a separate calendar “Mediva – clinic name” in that account and to manage the events in it; it does not read or change any other calendars or events. From Google we receive the account’s e-mail address (to show which account is connected) and an access token, which we store encrypted. We send that doctor’s appointments for the next 90 days and their later changes to this calendar: time, the patient’s first and last name, location and chair, and a link to the appointment in Mediva. We do not send diagnoses, notes, the patient’s phone number or date of birth. We use data received from Google only for this feature: we do not sell it, use it for advertising or pass it on to third parties. Mediva’s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. When a doctor disconnects in Mediva, we delete the “Mediva” calendar from their Google account, revoke access and delete the stored token. Access can also be revoked at myaccount.google.com/permissions."
         },
         {
           "title": "Cookies",

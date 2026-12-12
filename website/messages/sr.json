@@ -1419,7 +1419,7 @@
         "description": "Kako Mediva sajt obrađuje podatke koje ostavite kroz formulare i koje kolačiće koristi."
       },
       "title": "Politika privatnosti",
-      "lead": "Ova politika se odnosi na javni sajt Mediva. Ne odnosi se na obradu podataka pacijenata u aplikaciji — ona se uređuje ugovorom o obradi podataka sa svakom ordinacijom.",
+      "lead": "Ova politika se odnosi na javni sajt Mediva. Ne odnosi se na obradu podataka pacijenata u aplikaciji — ona se uređuje ugovorom o obradi podataka sa svakom ordinacijom. Izuzetak je odeljak „Google Kalendar“, koji opisuje koje podatke aplikacija razmenjuje sa Google-om kada doktor sam poveže svoj Google nalog.",
       "sections": [
         {
           "title": "Koje podatke prikupljamo",
@@ -1440,6 +1440,10 @@
         {
           "title": "Ko ima pristup",
           "body": "Pristup imaju samo članovi Mediva tima zaduženi za komunikaciju sa ordinacijama. Podatke po našem nalogu obrađuju: Vercel Inc. (SAD), koji hostuje sajt i aplikaciju, i Supabase, čija se baza podataka za Mediva nalazi u data centru u Frankfurtu (Nemačka, EU). Pošto je Vercel kompanija iz SAD, podaci iz formulara mogu biti obrađeni i van Srbije i Evropske unije dok se prosleđuju sa sajta do baze."
+        },
+        {
+          "title": "Google Kalendar",
+          "body": "Doktor može u aplikaciji Mediva da poveže svoj Google nalog, da bi video svoje termine u Google Kalendaru. Mediva tada dobija dozvolu samo da u tom nalogu napravi poseban kalendar „Mediva – naziv ordinacije“ i da upravlja događajima u njemu; ostale kalendare i događaje ne čita i ne menja. Od Google-a dobijamo e-mail adresu naloga (da prikažemo koji je nalog povezan) i pristupni token, koji čuvamo šifrovan. U taj kalendar šaljemo termine tog doktora za narednih 90 dana i njihove kasnije izmene: vreme, ime i prezime pacijenta, lokaciju i stolicu, i link ka terminu u Medivi. Dijagnoze, beleške, telefon i datum rođenja pacijenta ne šaljemo. Podatke dobijene od Google-a koristimo samo za ovu funkciju: ne prodajemo ih, ne koristimo za oglašavanje i ne prosleđujemo trećim licima. Korišćenje i prenos podataka dobijenih putem Google API-ja pridržava se Google API Services User Data Policy, uključujući zahteve o ograničenoj upotrebi (Limited Use). Kada doktor prekine vezu u Medivi, brišemo kalendar „Mediva“ iz njegovog Google naloga, opozivamo pristup i brišemo sačuvani token. Pristup se može opozvati i na myaccount.google.com/permissions."
         },
         {
           "title": "Kolačići",
