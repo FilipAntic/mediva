@@ -24,7 +24,7 @@ Sign in as a doctor (`doktor@demo.medora.local`), use a Google account that is a
 | 13 | Revoke access at myaccount.google.com/permissions, then book an appointment | Card asks to reconnect (access revoked); after reconnecting the waiting change arrives |
 | 14 | "Prekini vezu" → confirm | The "Mediva" calendar is gone from Google; card offers "Poveži" again |
 
-Testing mode: connections expire after 7 days (Google), then the card asks to reconnect. That stops after verification.
+Since 2026-12-16 the Google app is published ("In production"): any Google account can connect and connections no longer expire after 7 days.
 
 ## 2. Production (app project `medora` on Vercel)
 
@@ -33,8 +33,7 @@ Testing mode: connections expire after 7 days (Google), then the card asks to re
    (new value: `openssl rand -base64 32`; keep a copy in the password manager; changing it disconnects everyone).
    `APP_URL` must be `https://app.mediva.rs` (the redirect address is built from it).
 3. Google Cloud → Clients: `https://app.mediva.rs/api/google/callback` is already a redirect URI.
-4. While the app is in testing mode only test users (max 100) can connect. Add the pilot doctors' Google accounts
-   under Audience → Test users, or finish verification first.
+4. The Google app is published ("In production", 2026-12-16), so any doctor's Google account can connect.
 
 ## 3. Google verification
 
@@ -42,9 +41,11 @@ Before submitting: the privacy policy (www.mediva.rs/sr/privatnost and /en/priva
 section, including the Limited Use sentence. Branding: app name Mediva, logo, home page, privacy policy, terms,
 authorized domain `mediva.rs` (verified in Search Console).
 
-**Scopes:** `openid`, `.../auth/userinfo.email`, `.../auth/calendar.app.created`.
-Check in Google Auth Platform → Data Access whether `calendar.app.created` is listed as sensitive. If it is not
-sensitive, the app may only need brand verification.
+**Status (2026-12-16):** all three scopes (`openid`, `.../auth/userinfo.email`, `.../auth/calendar.app.created`) are
+non-sensitive, so Verification Center says data-access verification is not required. The app is published. Only
+brand verification is left (optional): until it passes, Google's consent screen does not show Mediva's name and logo.
+For it: upload the logo under Branding, then submit in Verification Center (usually a few days). The scope
+justification and demo video below are only needed if a sensitive scope is ever added.
 
 **Scope justification (paste into the form):**
 
