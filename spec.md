@@ -4,7 +4,7 @@
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-17_
 
 ## 1. Product
 
@@ -251,6 +251,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-17: **Website article: how to open a dental practice in Serbia** (sr, `/sr/resursi/kako-otvoriti-stomatolosku-ordinaciju-u-srbiji`, `website/src/content/article-opening-clinic-sr.ts`). Founder conditions, registration, tax, space/staff/equipment, X-ray, waste, fiscalization, records, data protection, cost categories (no amounts), FAQ and sources. Health, tax and records rules checked against the consolidated laws on 2026-12-17. Article link blocks can now also point to the home page. Meta description limit in the content test raised from 160 to 200 characters (user decision). Website tests: 55.
 - 2026-12-16: **Website: Google Calendar on the site** (sr, en). Scheduling page: a fifth "how it works" step and a FAQ entry (one-way, each doctor connects their own account), meta description; Features card, home "Za stomatologe" card, the FAQ list of available features, and the Free plan list (available on all plans). Text polished by the user. New content test (`tests/google-calendar-copy.test.ts`). The feature is on in production (user confirmed 2026-12-16). Website tests: 52.
 - 2026-12-16: **Fix: "Prima pacijente" on an existing staff member failed in production** ("Došlo je do neočekivane greške", Prisma P2028). `updateStaff` counted the user's other clinics on the global client inside its transaction; production has one connection per request (`connection_limit=1`), so the count waited until the transaction expired. The count now runs before the transaction. `tests/global-setup.ts` now runs the tests with `connection_limit=1` like production, so this class of bug fails locally too (the whole suite passes that way). Tests: 597.
 - 2026-12-16: **Google branding verified and published:** logo (120×120) uploaded, Google verified the brand at once; the consent screen shows the Mediva name and logo. `docs/google-calendar.md` updated.

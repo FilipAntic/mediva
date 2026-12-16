@@ -84,6 +84,7 @@ Published at launch (written for people, no clinical advice, no invented statist
 | Kako smanjiti broj propuštenih termina | How to reduce missed dental appointments |
 | Prelazak na novi program za ordinaciju: kako preneti podatke (→ /funkcije/karton-pacijenta) | — (to translate) |
 | Kako organizovati naplatu u stomatološkoj ordinaciji (→ /funkcije/finansije-i-izvestaji) | — (to translate) |
+| Kako otvoriti stomatološku ordinaciju u Srbiji (→ digitalni stomatološki karton; Serbian law, not for translation) | — |
 
 Next, by priority (each article links to one feature page; Serbian first):
 1. Zaštita podataka o pacijentima u privatnoj ordinaciji. Reference the ZZPL ("Sl. glasnik RS", br. 87/2018) cautiously and have it reviewed by a lawyer before publishing.

@@ -12,9 +12,10 @@ export type Block =
   | { type: "h3"; text: string }
   | { type: "table"; head: string[]; rows: string[][]; caption?: string }
   /** Internal links to Mediva pages (paths from the i18n routing table). */
-  | { type: "links"; title: string; items: { label: string; href: "/pricing" | "/solutions/dental-clinics" | "/demo" | "/contact" | "/features" }[] };
+  | { type: "links"; title: string; items: { label: string; href: "/" | "/pricing" | "/solutions/dental-clinics" | "/demo" | "/contact" | "/features" }[] };
 
 import { COMPARISON_ARTICLE_SR } from "./article-comparison-sr";
+import { OPENING_CLINIC_ARTICLE_SR } from "./article-opening-clinic-sr";
 
 export interface Article {
   translationKey: string;
@@ -331,6 +332,7 @@ export const ARTICLES: Article[] = [
     ],
   },
   COMPARISON_ARTICLE_SR,
+  OPENING_CLINIC_ARTICLE_SR,
 ];
 
 export const publishedArticles = (locale: "sr" | "en") => ARTICLES.filter((a) => a.locale === locale && a.status === "published");

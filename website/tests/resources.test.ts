@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLES, articleBySlug, publishedArticles } from "@/content/resources";
 
-/** Google shows roughly this many characters of a meta description before cutting it off. */
-const MAX_META_DESCRIPTION_CHARS = 160;
+/** Upper limit for a meta description. Google usually shows about 160 characters, so the key message goes first. */
+const MAX_META_DESCRIPTION_CHARS = 200;
 
 describe("articles", () => {
   it("never reuses a slug within one language", () => {
@@ -21,7 +21,7 @@ describe("articles", () => {
     }
   });
 
-  it("keeps meta descriptions short enough to show in full on Google", () => {
+  it("keeps meta descriptions within the length limit", () => {
     for (const article of ARTICLES) {
       expect(article.metaDescription.length, article.slug).toBeLessThanOrEqual(MAX_META_DESCRIPTION_CHARS);
     }
@@ -30,5 +30,23 @@ describe("articles", () => {
   it("publishes the treatment plan article in Serbian", () => {
     const article = articleBySlug("sr", "plan-terapije-za-pacijenta-sablon");
     expect(article?.title).toBe("Plan terapije za pacijenta: šta treba da sadrži (sa šablonom)");
+  });
+
+  describe("guide to opening a dental practice", () => {
+    const article = articleBySlug("sr", "kako-otvoriti-stomatolosku-ordinaciju-u-srbiji");
+
+    it("is published in Serbian", () => {
+      expect(article?.title).toBe("Kako otvoriti stomatološku ordinaciju u Srbiji: uslovi, dokumentacija i troškovi");
+    });
+
+    it("numbers its twelve sections in order", () => {
+      const numbers = article?.body.flatMap((b) => (b.type === "h2" ? (b.text.match(/^(\d+)\./)?.[1] ?? []) : []));
+      expect(numbers).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1)));
+    });
+
+    it("says that dental records are kept permanently", () => {
+      const tableRows = article?.body.flatMap((b) => (b.type === "table" ? b.rows : []));
+      expect(tableRows).toContainEqual(["Stomatološki karton", "Trajno"]);
+    });
   });
 });
