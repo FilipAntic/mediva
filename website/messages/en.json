@@ -357,7 +357,7 @@
         },
         {
           "title": "Dentist and chair scheduling",
-          "body": "Booking that accounts for both the dentist and the chair."
+          "body": "Booking by dentist and chair, with appointments sent to Google Calendar automatically."
         }
       ],
       "cta": "See the solution for dentists"
@@ -436,7 +436,7 @@
       },
       {
         "q": "Which features are available today?",
-        "a": "Patients and records, scheduling, the odontogram and treatment plans, clinical notes and documents, AI voice dictation, patient follow-up, billing, expenses and reports. Automated patient messages are in development, and everything else we plan is clearly marked on the Features page."
+        "a": "Patients and records, scheduling, the odontogram and treatment plans, clinical notes and documents, AI voice dictation, patient follow-up, billing, expenses, reports and Google Calendar integration. Automated patient messages are in development, and everything else we plan is clearly marked on the Features page."
       },
       {
         "q": "How does AI dictation work?",
@@ -496,7 +496,7 @@
           },
           {
             "title": "A schedule without overlaps",
-            "body": "Appointments by dentist, chair and location, with free-slot suggestions and arrival status.",
+            "body": "Appointments by dentist, chair and location, with free-slot suggestions, arrival status and Google Calendar integration.",
             "screen": "calendarCompact",
             "feature": "scheduling"
           },
@@ -661,7 +661,7 @@
       "scheduling": {
         "meta": {
           "title": "Dental appointment scheduling software",
-          "description": "A dental practice calendar by dentist, chair and location, with free-slot suggestions, arrival statuses and overlap checks."
+          "description": "Dental practice scheduling by dentist, chair and location, with Google Calendar integration and overlap checks."
         },
         "name": "Scheduling",
         "h1": "A clear schedule for dentists, chairs and locations.",
@@ -683,6 +683,10 @@
           {
             "title": "Missed appointments don't disappear",
             "body": "Cancelled and missed appointments without a new booking become follow-up tasks."
+          },
+          {
+            "title": "Connect your schedule to Google Calendar",
+            "body": "Appointments are automatically sent to your Google Calendar, where you can view them on your phone, tablet or computer."
           }
         ],
         "useCase": "A practice with two chairs and three dentists. The front desk books a scaling with the dentist who works afternoons; Mediva offers only slots where both the dentist and a chair are free, and warns if the time is outside the location's hours.",
@@ -702,6 +706,10 @@
           {
             "q": "Can I book outside working hours?",
             "a": "Yes, with a clear warning that the appointment is outside the location's working hours."
+          },
+          {
+            "q": "Does Mediva support Google Calendar?",
+            "a": "Yes. Each doctor can connect their Google account with one click. Appointments are automatically sent to a separate Mediva calendar. The connection is one-way, so appointments are scheduled and changed in Mediva."
           }
         ],
         "cta": {
@@ -1267,6 +1275,7 @@
         "audience": "For solo dentists, smaller practices and those moving off spreadsheets.",
         "features": [
           "Calendar and scheduling",
+          "Google Calendar integration",
           "Patient record and medical history",
           "Odontogram and treatment plans",
           "Visits and signed clinical notes",

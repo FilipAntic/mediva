@@ -357,7 +357,7 @@
         },
         {
           "title": "Raspored stomatologa i stolica",
-          "body": "Zakazivanje koje vodi računa i o doktoru i o stolici."
+          "body": "Zakazivanje po doktoru i stolici, uz automatsko slanje termina u Google Kalendar."
         }
       ],
       "cta": "Pogledajte rešenje za stomatologe"
@@ -436,7 +436,7 @@
       },
       {
         "q": "Koje funkcije su trenutno dostupne?",
-        "a": "Pacijenti i karton, zakazivanje, odontogram i planovi terapije, kliničke beleške i dokumenti, AI glasovno diktiranje, praćenje pacijenata, naplata, troškovi i izveštaji. Automatske poruke pacijentima su u razvoju, a ostalo što planiramo jasno je označeno na stranici Funkcije."
+        "a": "Pacijenti i karton, zakazivanje, odontogram i planovi terapije, kliničke beleške i dokumenti, AI glasovno diktiranje, praćenje pacijenata, naplata, troškovi, izveštaji i povezivanje sa Google Kalendarom. Automatske poruke pacijentima su u razvoju, a ostalo što planiramo jasno je označeno na stranici Funkcije."
       },
       {
         "q": "Kako funkcioniše AI diktiranje?",
@@ -496,7 +496,7 @@
           },
           {
             "title": "Raspored bez preklapanja",
-            "body": "Termini po stomatologu, stolici i lokaciji, sa predlogom slobodnih termina i statusom dolaska.",
+            "body": "Termini po stomatologu, stolici i lokaciji, sa predlogom slobodnih termina, statusom dolaska i povezivanjem sa Google Kalendarom.",
             "screen": "calendarCompact",
             "feature": "scheduling"
           },
@@ -661,7 +661,7 @@
       "scheduling": {
         "meta": {
           "title": "Program za zakazivanje pacijenata",
-          "description": "Kalendar stomatološke ordinacije po doktoru, stolici i lokaciji, sa predlogom slobodnih termina, statusima dolaska i zaštitom od preklapanja."
+          "description": "Kalendar stomatološke ordinacije po doktoru, stolici i lokaciji, uz povezivanje sa Google Kalendarom i zaštitu od preklapanja."
         },
         "name": "Zakazivanje",
         "h1": "Jasan raspored za doktore, stolice i lokacije.",
@@ -683,6 +683,10 @@
           {
             "title": "Propušten termin ne nestaje",
             "body": "Otkazani i propušteni termini bez novog zakazivanja postaju zadaci praćenja."
+          },
+          {
+            "title": "Povežite raspored sa Google Kalendarom",
+            "body": "Termini se automatski šalju u vaš Google Kalendar, gde ih možete pratiti na telefonu, tabletu ili računaru."
           }
         ],
         "useCase": "Ordinacija sa dve stolice i tri stomatologa. Recepcija zakazuje uklanjanje kamenca kod stomatologa koji radi popodne; Mediva nudi samo termine u kojima su slobodni i stomatolog i stolica, a upozorava ako je termin van radnog vremena lokacije.",
@@ -702,6 +706,10 @@
           {
             "q": "Može li se zakazati van radnog vremena?",
             "a": "Može, uz jasno upozorenje da je termin van radnog vremena lokacije."
+          },
+          {
+            "q": "Da li Mediva podržava Google Kalendar?",
+            "a": "Da. Svaki doktor može jednim klikom da poveže svoj Google nalog. Termini se automatski šalju u poseban Mediva kalendar. Veza je jednosmerna, pa se zakazivanje i izmene obavljaju u Medivi."
           }
         ],
         "cta": {
@@ -1267,6 +1275,7 @@
         "audience": "Za stomatologe koji rade sami, manje ordinacije i one koje prelaze sa tabela.",
         "features": [
           "Kalendar i zakazivanje",
+          "Povezivanje sa Google Kalendarom",
           "Karton pacijenta i anamneza",
           "Odontogram i planovi terapije",
           "Posete i potpisane kliničke beleške",
