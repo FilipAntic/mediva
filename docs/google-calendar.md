@@ -42,9 +42,10 @@ section, including the Limited Use sentence. Branding: app name Mediva, logo, ho
 authorized domain `mediva.rs` (verified in Search Console).
 
 **Status (2026-12-16):** all three scopes (`openid`, `.../auth/userinfo.email`, `.../auth/calendar.app.created`) are
-non-sensitive, so Verification Center says data-access verification is not required. The app is published. Only
-brand verification is left (optional): until it passes, Google's consent screen does not show Mediva's name and logo.
-For it: upload the logo under Branding, then submit in Verification Center (usually a few days). The scope
+non-sensitive, so Verification Center says data-access verification is not required. The app is published. Brand
+verification is done too: the 120×120 logo (from `website/public/mediva-logo.png`) was uploaded under Branding, Google
+verified it at once and the branding was published, so the consent screen shows Mediva's name and logo. Changing the
+logo or app name later needs a new brand verification. The scope
 justification and demo video below are only needed if a sensitive scope is ever added.
 
 **Scope justification (paste into the form):**
