@@ -161,4 +161,16 @@ describe("staff lifecycle", () => {
     const r = await resolveTenantContext(C.dentist.userId, crypto.randomUUID());
     expect(r.kind === "ok" && r.ctx.tenantId).toBe(C.tenantId);
   });
+
+  it("marking an invited member without a calendar entry as a doctor creates one", async () => {
+    const roles = await listRoles(C.owner);
+    const email = `bez.doktora.${crypto.randomUUID().slice(0, 6)}@test.medora.local`;
+    const idp = fakeIdp();
+    const { membership } = await inviteStaff(C.owner, { email, fullName: "Office Nalog", roleIds: [roles.find((x) => x.key === "dentist")!.id] }, idp, "http://x");
+
+    await updateStaff(C.owner, membership.id, { fullName: "Office Nalog", title: "", roleIds: [roles.find((x) => x.key === "dentist")!.id], isProvider: "on" });
+
+    const provider = await prisma.provider.findFirst({ where: { membershipId: membership.id } });
+    expect(provider?.active).toBe(true);
+  });
 });

@@ -251,6 +251,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-16: **Fix: "Prima pacijente" on an existing staff member failed in production** ("Došlo je do neočekivane greške", Prisma P2028). `updateStaff` counted the user's other clinics on the global client inside its transaction; production has one connection per request (`connection_limit=1`), so the count waited until the transaction expired. The count now runs before the transaction. `tests/global-setup.ts` now runs the tests with `connection_limit=1` like production, so this class of bug fails locally too (the whole suite passes that way). Tests: 597.
 - 2026-12-16: **Google branding verified and published:** logo (120×120) uploaded, Google verified the brand at once; the consent screen shows the Mediva name and logo. `docs/google-calendar.md` updated.
 - 2026-12-16: **Google app published.** Google Cloud: all three scopes are non-sensitive, so no data-access verification is needed; publishing status set to "In production" (any Google account can connect; no 7-day expiry). Brand verification (name and logo on the consent screen) not done yet. `docs/google-calendar.md` updated.
 

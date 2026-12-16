@@ -131,10 +131,12 @@ export async function updateStaff(ctx: TenantContext, membershipId: string, raw:
     throw conflict("Ordinacija mora imati bar jednog aktivnog vlasnika.");
   }
 
+  // Name belongs to the global user; only update if this user has no other clinic memberships. Counted before the
+  // transaction: production runs one database connection per request, so a global query inside it would wait forever.
+  const otherMemberships = await prisma.membership.count({ where: { userId: m.userId, tenantId: { not: ctx.tenantId } } });
+
   await db.$transaction(async (tx) => {
     await tx.membership.update({ where: { id: membershipId }, data: { title: input.title } });
-    // Name belongs to the global user; only update if this user has no other clinic memberships.
-    const otherMemberships = await prisma.membership.count({ where: { userId: m.userId, tenantId: { not: ctx.tenantId } } });
     if (otherMemberships === 0 && m.user.fullName !== input.fullName) {
       await tx.user.update({ where: { id: m.userId }, data: { fullName: input.fullName } });
     }
