@@ -10,9 +10,18 @@ export type Block =
   | { type: "ol"; items: string[] }
   | { type: "note"; text: string }
   | { type: "h3"; text: string }
-  | { type: "table"; head: string[]; rows: string[][]; caption?: string }
+  | TableBlock
   /** Internal links to Mediva pages (paths from the i18n routing table). */
   | { type: "links"; title: string; items: { label: string; href: "/" | "/pricing" | "/solutions/dental-clinics" | "/demo" | "/contact" | "/features" }[] };
+
+/** On phones rows become cards; "scroll" keeps the table shape (for example when the table shows a document layout). */
+export interface TableBlock {
+  type: "table";
+  head: string[];
+  rows: string[][];
+  caption?: string;
+  phoneLayout?: "cards" | "scroll";
+}
 
 import { COMPARISON_ARTICLE_SR } from "./article-comparison-sr";
 import { OPENING_CLINIC_ARTICLE_SR } from "./article-opening-clinic-sr";
@@ -301,7 +310,7 @@ export const ARTICLES: Article[] = [
       { type: "p", text: "Ako je terapija već započeta, posebno prikažite šta je urađeno, a šta je preostalo. Tako pacijent ima bolji pregled dosadašnjih troškova i iznosa koji ga još očekuje." },
       { type: "h2", text: "5. Šablon plana terapije za pacijenta" },
       { type: "p", text: "U nastavku je jednostavan šablon plana terapije koji možete prekopirati u svoj dokument ili program. Polja u uglastim zagradama zamenite podacima ordinacije i pacijenta." },
-      { type: "table", caption: "Primer rasporeda stavki u planu terapije", head: ["#", "Zub", "Intervencija", "Prioritet", "Cena"], rows: [
+      { type: "table", phoneLayout: "scroll", caption: "Primer rasporeda stavki u planu terapije", head: ["#", "Zub", "Intervencija", "Prioritet", "Cena"], rows: [
         ["1", "[npr. 36, površine MO]", "[naziv iz cenovnika]", "Hitno", "[iznos] RSD"],
         ["2", "[zub]", "[naziv iz cenovnika]", "Uobičajeno", "[iznos] RSD"],
         ["3", "Cela usta", "[npr. uklanjanje kamenca]", "Može da sačeka", "[iznos] RSD"],
