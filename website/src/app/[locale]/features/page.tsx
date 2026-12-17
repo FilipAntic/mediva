@@ -13,7 +13,8 @@ import { MiniScreen, type ScreenKey } from "@/components/product/screens";
 import { PageHero } from "@/components/marketing/blocks";
 import { CtaSection } from "@/components/marketing/cta-section";
 
-type Card = { title: string; body: string; screen: ScreenKey; feature: FeatureKey };
+/** A card without a feature page of its own (`feature`) links to the plans that include it. */
+type Card = { title: string; body: string; screen: ScreenKey; feature?: FeatureKey };
 type Category = { key: string; title: string; lead: string; cards: Card[] };
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/features">): Promise<Metadata> {
@@ -30,18 +31,19 @@ async function CategoryBlock({ c, index }: { c: Category; index: number }) {
       <SectionHeading title={c.title} lead={c.lead} />
       <Stagger as="ul" className={`mt-10 grid gap-5 sm:grid-cols-2 ${c.cards.length === 4 ? "" : "lg:grid-cols-3"}`}>
         {c.cards.map((card) => {
-          const f = FEATURES.find((x) => x.key === card.feature)!;
+          const featurePage = FEATURES.find((x) => x.key === card.feature);
+          const href = featurePage ? { pathname: "/features/[slug]" as const, params: { slug: featurePage.slug[locale] } } : "/pricing";
           return (
             <StaggerItem as="li" key={card.title} className="group relative flex flex-col rounded-card border border-line bg-white p-4 transition-[border-color,box-shadow] hover:border-teal/40 hover:shadow-lift">
               <MiniScreen k={card.screen} label={card.title} />
               <div className="mt-4 flex items-start justify-between gap-3 px-1">
                 <h3 className="text-base font-bold leading-snug">
-                  <Link href={{ pathname: "/features/[slug]", params: { slug: f.slug[locale] } }} className="after:absolute after:inset-0 after:content-['']">{card.title}</Link>
+                  <Link href={href} className="after:absolute after:inset-0 after:content-['']">{card.title}</Link>
                 </h3>
                 <StatusBadge status="available" className="shrink-0" />
               </div>
               <p className="mt-2 flex-1 px-1 text-[0.9375rem] leading-relaxed text-muted">{card.body}</p>
-              <span className="mt-3 inline-flex items-center gap-1 px-1 text-sm font-semibold text-teal-ink">{t("details")} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+              <span className="mt-3 inline-flex items-center gap-1 px-1 text-sm font-semibold text-teal-ink">{t(featurePage ? "details" : "seePlans")} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
             </StaggerItem>
           );
         })}

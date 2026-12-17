@@ -141,6 +141,11 @@
       "name": "Sajt za ordinaciju",
       "description": "Jednostavan sajt ordinacije sa uslugama, timom i online zahtevom za termin, iz podataka u Mediva‑i.",
       "benefit": "Prisustvo na internetu bez posebnog projekta."
+    },
+    "googleCalendar": {
+      "name": "Google Kalendar",
+      "description": "Termini doktora automatski stižu u njegov Google Kalendar.",
+      "benefit": "Raspored na telefonu i kada Mediva nije otvorena."
     }
   },
   "home": {
@@ -503,7 +508,7 @@
           },
           {
             "title": "Raspored bez preklapanja",
-            "body": "Termini po stomatologu, stolici i lokaciji, sa predlogom slobodnih termina, statusom dolaska i povezivanjem sa Google Kalendarom.",
+            "body": "Termini po stomatologu, stolici i lokaciji, sa predlogom slobodnih termina i statusom dolaska.",
             "screen": "calendarCompact",
             "feature": "scheduling"
           },
@@ -518,6 +523,19 @@
             "body": "Zajednički pacijenti i saldo, a svaka lokacija ima svoje radno vreme, stolice i termine.",
             "screen": "locations",
             "feature": "clinicAdministration"
+          },
+          {
+            "title": "Termini i u Google Kalendaru",
+            "body": "Svaki doktor povezuje svoj Google nalog, a Mediva mu automatski šalje termine. Veza je jednosmerna: izmene se unose u Medivi.",
+            "screen": "googleCalendar",
+            "feature": "scheduling",
+            "module": "googleCalendar"
+          },
+          {
+            "title": "Sajt ordinacije iz istih podataka",
+            "body": "Mediva sama popunjava usluge, cene, tim i radno vreme, a pacijenti preko sajta šalju zahtev za termin. U paketima Pro i Klinika.",
+            "screen": "clinicSite",
+            "module": "websiteBuilder"
           }
         ]
       },
@@ -610,6 +628,7 @@
       }
     ],
     "details": "Detalji",
+    "seePlans": "Pogledajte pakete",
     "roadmapTitle": "U razvoju i planirano",
     "roadmapLead": "Ove funkcije još nisu dostupne. Prikazujemo ih da bi bilo jasno kuda Mediva ide — rokove ne obećavamo dok funkcija nije spremna.",
     "items": {
@@ -1989,7 +2008,8 @@
       "documents": "Dokumenti i snimci",
       "balance": "Finansije pacijenta",
       "expenses": "Troškovi",
-      "note": "Beleška posete"
+      "note": "Beleška posete",
+      "clinicSite": "Sajt ordinacije"
     },
     "calendar": {
       "today": "Danas",
@@ -2205,6 +2225,16 @@
       "signed": "Potpisano",
       "body": "Trepanacija, čišćenje i ispiranje kanala, postavljen privremeni lek. Kontrola za 7 dana.",
       "meta": "dr Ana Kovačević · verzija 1 · nastalo uz pomoć AI"
+    },
+    "clinicSite": {
+      "kind": "Stomatološka ordinacija",
+      "open": "Otvoreno sada",
+      "book": "Zakažite termin",
+      "services": "Usluge"
+    },
+    "googleCalendar": {
+      "name": "Mediva kalendar",
+      "event": "Termin – {patient}"
     }
   }
 }

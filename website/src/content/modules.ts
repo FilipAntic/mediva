@@ -1,6 +1,7 @@
 /**
  * Product modules shown on the website. STATUS IS THE SOURCE OF TRUTH for marketing claims and must match the
  * clinic app (see docs/website/01-audit-and-plan.md). Never mark a module "available" before it ships.
+ * Every available module needs a card on the features page (checked by tests/modules.test.ts).
  * Visitor-facing text lives in messages/{locale}.json under modules.<key>.
  */
 export type ModuleStatus = "available" | "in_development" | "planned";
@@ -19,6 +20,7 @@ export type ModuleKey =
   | "inventory"
   | "portal"
   | "receptionist"
+  | "googleCalendar"
   | "websiteBuilder";
 
 export interface ProductModule {
@@ -42,12 +44,13 @@ export const MODULES: ProductModule[] = [
   { key: "followup", status: "available", feature: "followUp", icon: "listChecks" },
   { key: "finance", status: "available", feature: "financeReports", icon: "wallet" },
   { key: "reports", status: "available", feature: "financeReports", icon: "chart" },
+  { key: "googleCalendar", status: "available", feature: "scheduling", icon: "calendar" },
+  { key: "websiteBuilder", status: "available", icon: "globe" },
   { key: "communication", status: "in_development", icon: "message" },
   { key: "insightsAi", status: "planned", icon: "sparkles" },
   { key: "inventory", status: "planned", icon: "package" },
   { key: "portal", status: "planned", icon: "userCircle" },
   { key: "receptionist", status: "planned", icon: "phone" },
-  { key: "websiteBuilder", status: "planned", icon: "globe" },
 ];
 
 /**

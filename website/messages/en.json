@@ -141,6 +141,11 @@
       "name": "Clinic website",
       "description": "A simple clinic website with services, team and online appointment requests, built from Mediva data.",
       "benefit": "An online presence without a separate project."
+    },
+    "googleCalendar": {
+      "name": "Google Calendar",
+      "description": "A doctor's appointments arrive in their Google Calendar automatically.",
+      "benefit": "The schedule on your phone without opening Mediva."
     }
   },
   "home": {
@@ -503,7 +508,7 @@
           },
           {
             "title": "A schedule without overlaps",
-            "body": "Appointments by dentist, chair and location, with free-slot suggestions, arrival status and Google Calendar integration.",
+            "body": "Appointments by dentist, chair and location, with free-slot suggestions and arrival status.",
             "screen": "calendarCompact",
             "feature": "scheduling"
           },
@@ -518,6 +523,19 @@
             "body": "Shared patients and balances, while each location keeps its own hours, chairs and appointments.",
             "screen": "locations",
             "feature": "clinicAdministration"
+          },
+          {
+            "title": "Appointments in Google Calendar too",
+            "body": "Each doctor connects their own Google account and Mediva sends their appointments automatically. The connection is one-way: changes are made in Mediva.",
+            "screen": "googleCalendar",
+            "feature": "scheduling",
+            "module": "googleCalendar"
+          },
+          {
+            "title": "A clinic website from the same data",
+            "body": "Services, prices, team and opening hours come from Mediva, and patients send appointment requests through the website. On the Pro and Clinic plans.",
+            "screen": "clinicSite",
+            "module": "websiteBuilder"
           }
         ]
       },
@@ -610,6 +628,7 @@
       }
     ],
     "details": "Details",
+    "seePlans": "See plans",
     "roadmapTitle": "In development and planned",
     "roadmapLead": "These features aren't available yet. We show them so it's clear where Mediva is heading — we don't promise dates until a feature is ready.",
     "items": {
@@ -1989,7 +2008,8 @@
       "documents": "Documents and images",
       "balance": "Patient finances",
       "expenses": "Expenses",
-      "note": "Visit note"
+      "note": "Visit note",
+      "clinicSite": "Clinic website"
     },
     "calendar": {
       "today": "Today",
@@ -2205,6 +2225,16 @@
       "signed": "Signed",
       "body": "Access opening, canal cleaning and irrigation, temporary medication placed. Check-up in 7 days.",
       "meta": "Dr Ana Kovačević · version 1 · AI-assisted"
+    },
+    "clinicSite": {
+      "kind": "Dental practice",
+      "open": "Open now",
+      "book": "Book an appointment",
+      "services": "Services"
+    },
+    "googleCalendar": {
+      "name": "Mediva calendar",
+      "event": "Appointment – {patient}"
     }
   }
 }

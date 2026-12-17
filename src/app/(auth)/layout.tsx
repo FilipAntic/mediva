@@ -1,4 +1,5 @@
 import { LogoMark } from "@/components/brand/logo-mark";
+import { t } from "@/i18n";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="mb-8 text-center">
           <LogoMark className="mx-auto mb-3 size-11 shadow-sm" />
           <p className="text-xl font-semibold tracking-tight text-slate-900">Mediva</p>
-          <p className="text-sm text-slate-500">Softver za stomatološke ordinacije</p>
+          <p className="text-sm text-slate-500">{t.app.tagline}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">{children}</div>
       </div>

@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { AlertTriangle, Lock, Phone, Search } from "lucide-react";
+import { AlertTriangle, CalendarCheck, Lock, Phone, Search } from "lucide-react";
 import { CHAIRS, PRICES, PROVIDERS, addDays, patientById, type ProcedureKey, type ToothState } from "@/components/demo/data";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -411,6 +411,56 @@ export async function ExpensesScreen() {
           <div className="mt-1 h-1.5 rounded-full bg-clinical"><div className="h-1.5 rounded-full bg-teal" style={{ width: `${(c.amount / max) * 100}%` }} /></div>
         </div>
       ))}
+    </div>
+  );
+}
+
+const EVENTS_SHOWN = 3;
+
+/** One doctor's appointments as events in their Google Calendar (title and time only). */
+export async function GoogleCalendarScreen() {
+  const t = await getTranslations("screens.googleCalendar");
+  const doctor = PROVIDERS[0];
+  const events = D.appointments.filter((a) => a.date === SCREEN_DAY && a.providerId === doctor.id).slice(0, EVENTS_SHOWN);
+  return (
+    <div className="p-3.5">
+      <p className="mb-3 flex items-center gap-2 text-[12px] font-semibold text-ink"><CalendarCheck className="size-4 text-teal-ink" aria-hidden />{t("name")}<span className="font-normal text-muted">{doctor.name}</span></p>
+      <ul className="space-y-1.5">
+        {events.map((event) => {
+          const patient = patientById(event.patientId);
+          return (
+            <li key={event.id} className="flex items-center gap-2.5 rounded-md bg-navy px-2.5 py-2 text-[11px] text-white">
+              <span className="tabular-nums">{event.time}</span>
+              <span className="truncate font-semibold">{t("event", { patient: `${patient.first} ${patient.last}` })}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** The clinic's public website: opening status, request button and prices. */
+export async function ClinicSiteScreen() {
+  const t = await getTranslations("screens.clinicSite");
+  const td = await getTranslations("demo");
+  const locale = await getLocale();
+  const services: ProcedureKey[] = ["control", "filling"];
+  return (
+    <div>
+      <div className="bg-clinical px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-display text-base font-bold text-navy">{t("kind")}</p>
+          <span className="flex items-center gap-1.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-teal-ink"><span className="size-1.5 rounded-full bg-teal" />{t("open")}</span>
+        </div>
+        <span className="mt-2.5 inline-block rounded-full bg-navy px-3 py-1.5 text-[11px] font-semibold text-white">{t("book")}</span>
+      </div>
+      <div className="px-4 py-3">
+        <p className="text-[11px] font-bold text-ink">{t("services")}</p>
+        {services.map((service) => (
+          <p key={service} className="flex justify-between border-b border-line py-1.5 text-[11px] text-ink"><span>{td(`procedures.${service}`)}</span><span className="tabular-nums">{formatMoney(locale, PRICES[service])}</span></p>
+        ))}
+      </div>
     </div>
   );
 }

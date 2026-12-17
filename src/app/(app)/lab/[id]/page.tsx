@@ -174,13 +174,16 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
               >
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 px-5 py-4 hover:bg-slate-50">
                   <ChevronDown className="size-4 shrink-0 -rotate-90 text-slate-400 transition-transform group-open:rotate-0" aria-hidden />
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1 basis-[calc(100%-2rem)] sm:basis-0">
                     <span className={`block text-base font-semibold text-slate-900 ${analysis.cancelledAt ? "line-through" : ""}`}>{analysis.testType.name}</span>
                     <span className="block truncate text-sm text-slate-600">{resultSummary(analysis)}</span>
                   </span>
-                  {billing && <span className="text-sm tabular-nums text-slate-500">{formatMoney(analysis.price)}</span>}
-                  {analysis.result && !analysis.cancelledAt && <Badge tone={analysis.result === "positive" ? "red" : "green"}>{RESULT_LABEL[analysis.result]}</Badge>}
-                  {analysis.doneAt ? <Badge tone="teal">Gotovo</Badge> : !analysis.cancelledAt && <Badge tone="amber">U radu</Badge>}
+                  {/* On phones the price and status go below the name, so a long name never runs into them. */}
+                  <span className="flex w-full flex-wrap items-center gap-3 pl-7 sm:w-auto sm:pl-0">
+                    {billing && <span className="text-sm tabular-nums text-slate-500">{formatMoney(analysis.price)}</span>}
+                    {analysis.result && !analysis.cancelledAt && <Badge tone={analysis.result === "positive" ? "red" : "green"}>{RESULT_LABEL[analysis.result]}</Badge>}
+                    {analysis.doneAt ? <Badge tone="teal">Gotovo</Badge> : !analysis.cancelledAt && <Badge tone="amber">U radu</Badge>}
+                  </span>
                 </summary>
                 {!analysis.cancelledAt && (
                   <div className="space-y-4 border-t border-slate-100 px-5 py-4">
