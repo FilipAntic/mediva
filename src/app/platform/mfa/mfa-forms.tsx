@@ -1,10 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ActionForm, FormMessage, SubmitButton, TextField } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { idleState } from "@/lib/action-state";
+import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { describePasskeyFailure, isPasskeySupported, PASSKEY_REQUEST_OVERRIDES, PASSKEY_UNSUPPORTED_MESSAGE } from "@/lib/passkey";
 import { startMfaEnrollAction, verifyMfaAction } from "../actions";
 
 function CodeForm({ factorId }: { factorId?: string }) {
@@ -47,5 +50,43 @@ export function MfaEnroll() {
       {state.status === "error" && <Alert tone="error">{state.message}</Alert>}
       <Button type="submit" disabled={pending}>{pending ? "…" : "Podesi aplikaciju za autentifikaciju"}</Button>
     </form>
+  );
+}
+
+/** One button per passkey; the browser asks for fingerprint, face or device PIN. */
+export function PasskeyVerify({ passkeys }: { passkeys: { id: string; name: string }[] }) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pendingFactorId, setPendingFactorId] = useState<string | null>(null);
+
+  async function verifyWithPasskey(factorId: string) {
+    if (!isPasskeySupported()) {
+      setError(PASSKEY_UNSUPPORTED_MESSAGE);
+      return;
+    }
+    setError(null);
+    setPendingFactorId(factorId);
+    const { error: failure } = await createSupabaseBrowserClient().auth.mfa.webauthn.authenticate({ factorId }, PASSKEY_REQUEST_OVERRIDES);
+    if (failure) {
+      setError(describePasskeyFailure(failure));
+      setPendingFactorId(null);
+      return;
+    }
+    // The server now reads the upgraded (aal2) session cookie and this page redirects to the panel.
+    router.refresh();
+  }
+
+  const hasSeveral = passkeys.length > 1;
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        {passkeys.map((passkey) => (
+          <Button key={passkey.id} disabled={pendingFactorId !== null} aria-busy={pendingFactorId === passkey.id} onClick={() => verifyWithPasskey(passkey.id)}>
+            {pendingFactorId === passkey.id ? "Čeka se potvrda…" : hasSeveral ? `Passkey: ${passkey.name}` : "Potvrdi passkey-jem"}
+          </Button>
+        ))}
+      </div>
+      {error && <Alert tone="error">{error}</Alert>}
+    </div>
   );
 }

@@ -6,9 +6,12 @@ import { getPlatformActionContext } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/auth/supabase-server";
 import { supabaseIdentityAdmin, supabaseInviteResender } from "@/server/auth/supabase-admin";
 import { toActionError, formToObject } from "@/server/action";
-import { onboardTenant, resendOwnerInvitation, setTenantPlan, setUpgradeRequestStatus, setTenantStatus } from "@/server/services/platform";
+import { onboardTenant, resendOwnerInvitation, setTenantPlan, setUpgradeRequestStatus, setTenantStatus, type PlatformContext } from "@/server/services/platform";
 import { setLeadStatus } from "@/server/services/leads";
 import { auditSystem } from "@/server/audit";
+import { summarizeMfaFactors } from "@/server/auth/mfa-factors";
+import { supabaseMfaGateway } from "@/server/auth/supabase-mfa";
+import { confirmPasskeyEnrollment, preparePasskeyEnrollment, removePasskey, type PasskeyAuditor } from "@/server/services/platform-passkeys";
 import { env } from "@/server/env";
 import { cookies } from "next/headers";
 import { ACTIVE_LOCATION_COOKIE, ACTIVE_TENANT_COOKIE } from "@/server/auth/session";
@@ -71,8 +74,9 @@ export async function startMfaEnrollAction(_prev: ActionState): Promise<ActionSt
     await getPlatformActionContext({ allowAal1: true });
     const supabase = await createSupabaseServerClient();
     const { data: factors } = await supabase.auth.mfa.listFactors();
-    if (factors?.totp.length) return { status: "error", message: "Dvofaktorska prijava je već podešena. Unesite kod iz aplikacije." };
-    for (const f of factors?.all ?? []) if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+    const summary = summarizeMfaFactors(factors?.all ?? []);
+    if (summary.verifiedTotpFactorId) return { status: "error", message: "Dvofaktorska prijava je već podešena. Unesite kod iz aplikacije." };
+    for (const factorId of summary.unverifiedFactorIds) await supabase.auth.mfa.unenroll({ factorId });
     const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Mediva ${new Date().toISOString().slice(0, 16)}` });
     if (error || !data) {
       console.error("[mfa] enroll failed", { code: error?.code, status: error?.status });
@@ -106,6 +110,47 @@ export async function verifyMfaAction(_prev: ActionState, fd: FormData): Promise
     return toActionError(e);
   }
   redirect("/platform");
+}
+
+// ── Passkeys for platform admins (the browser runs the WebAuthn prompt itself) ──
+
+function recordPasskeyAudit(p: PlatformContext): PasskeyAuditor {
+  return (entry) => auditSystem({ ...entry, entityType: "mfa_factor", actorUserId: p.userId, ip: p.ip, userAgent: p.userAgent });
+}
+
+/** Checks the passkey name and clears unfinished enrollments; the browser then registers the passkey. */
+export async function startPasskeyEnrollAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await getPlatformActionContext();
+    const mfa = supabaseMfaGateway(await createSupabaseServerClient());
+    const { name } = await preparePasskeyEnrollment(mfa, formToObject(fd));
+    return { status: "success", data: { name } };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+/** After the browser registered the passkey: confirm it exists and record it in the audit log. */
+export async function confirmPasskeyEnrollAction(name: string): Promise<ActionState> {
+  try {
+    const p = await getPlatformActionContext();
+    await confirmPasskeyEnrollment(supabaseMfaGateway(await createSupabaseServerClient()), name, recordPasskeyAudit(p));
+  } catch (e) {
+    return toActionError(e);
+  }
+  revalidatePath("/platform/security");
+  return { status: "success", message: "Passkey je dodat." };
+}
+
+export async function removePasskeyAction(factorId: string, _prev: ActionState): Promise<ActionState> {
+  try {
+    const p = await getPlatformActionContext();
+    await removePasskey(supabaseMfaGateway(await createSupabaseServerClient()), factorId, recordPasskeyAudit(p));
+  } catch (e) {
+    return toActionError(e);
+  }
+  revalidatePath("/platform/security");
+  return { status: "success", message: "Passkey je uklonjen." };
 }
 
 export async function setLeadStatusAction(leadId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {

@@ -24,6 +24,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
           </span>
           <div className="ml-auto flex items-center gap-3 text-sm">
             {clinics > 0 && <Link href="/" className="text-slate-300 hover:text-white">Moja ordinacija</Link>}
+            <Link href="/platform/security" className="text-slate-300 hover:text-white">Bezbednost</Link>
             <span className="hidden text-slate-300 sm:inline">{p.userName}</span>
             <form action={logoutAction}>
               <button type="submit" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-white">

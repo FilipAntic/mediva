@@ -219,12 +219,13 @@
     //   "enabled": false
     // },
 
-    // Configure WebAuthn relying party settings (required when passkey is enabled).
-    // "webauthn": {
-    //   "rp_display_name": "Supabase",
-    //   "rp_id": "localhost",
-    //   "rp_origins": ["http://127.0.0.1:3000"]
-    // },
+    // WebAuthn relying party (required for passkeys, also as MFA). The server uses these, not the browser's
+    // values: passkeys work only on http://localhost:3100 locally (never on 127.0.0.1, an IP is not a valid RP ID).
+    "webauthn": {
+      "rp_display_name": "Mediva",
+      "rp_id": "localhost",
+      "rp_origins": ["http://localhost:3100"]
+    },
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
@@ -371,11 +372,11 @@
         "max_frequency": "5s"
       },
 
-      // Configure MFA via WebAuthn
-      // "web_authn": {
-      //   "enroll_enabled": true,
-      //   "verify_enabled": true
-      // },
+      // Configure MFA via WebAuthn (passkeys for platform admins; the authenticator app stays as the fallback)
+      "web_authn": {
+        "enroll_enabled": true,
+        "verify_enabled": true
+      },
     },
 
     // Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,

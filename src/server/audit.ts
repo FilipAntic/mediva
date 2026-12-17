@@ -75,6 +75,8 @@ export type AuditAction =
   | "platform.tenant_status_changed"
   | "platform.tenant_plan_changed"
   | "platform.mfa_enrolled"
+  | "platform.passkey_enrolled"
+  | "platform.passkey_removed"
   | "platform.admin_changed"
   | "location.created"
   | "location.updated"

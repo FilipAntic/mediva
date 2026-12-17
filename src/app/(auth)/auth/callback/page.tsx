@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createBrowserClient } from "@supabase/ssr";
 import { Loader2 } from "lucide-react";
-import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase-cookie";
+import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { safeNextPath } from "@/lib/safe-redirect";
 
 /**
@@ -39,9 +38,7 @@ export default function AuthCallbackPage() {
     }
     // Remove tokens from the address bar/history immediately.
     window.history.replaceState(null, "", url.pathname + url.search);
-    const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-      cookieOptions: SUPABASE_COOKIE_OPTIONS,
-    });
+    const supabase = createSupabaseBrowserClient();
     supabase.auth.setSession({ access_token, refresh_token }).then(({ error: e }) => {
       if (e) setError("Prijava preko linka nije uspela. Zatražite novi link.");
       else window.location.replace(next);

@@ -663,3 +663,7 @@ export const labBookQuerySchema = z
 
 /** The reason is optional while Mediva is still being tested with clinics. */
 export const supportSessionSchema = z.object({ reason: optText(300) });
+
+/** Passkey name chosen by a platform admin, e.g. the device it lives on. */
+export const PASSKEY_NAME_MAX_LENGTH = 40;
+export const passkeyNameSchema = z.object({ name: reqText(PASSKEY_NAME_MAX_LENGTH) });
