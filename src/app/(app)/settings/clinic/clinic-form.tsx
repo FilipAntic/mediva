@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionForm, CheckboxField, FormMessage, SelectField, SubmitButton, TextField, inputBase } from "@/components/form";
+import { ActionForm, CheckboxField, FormMessage, SelectField, SubmitButton, TextField, fieldColumn, fieldLabelArea, inputBase } from "@/components/form";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import type { ActionState } from "@/lib/action-state";
 
@@ -51,8 +51,8 @@ export function ClinicForm({
             defaultValue={String(initial.slotIntervalMin)}
             options={[5, 10, 15, 20, 30, 60].map((n) => ({ value: String(n), label: `${n} min` }))}
           />
-          <div className="space-y-1.5">
-            <label htmlFor="tz" className="block text-sm font-medium text-slate-700">Vremenska zona</label>
+          <div className={fieldColumn}>
+            <div className={fieldLabelArea}><label htmlFor="tz" className="block text-sm font-medium text-slate-700">Vremenska zona</label></div>
             <input id="tz" name="timezone" defaultValue={initial.timezone} className={inputBase} />
           </div>
           <CheckboxField

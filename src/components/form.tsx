@@ -103,6 +103,17 @@ export function SubmitButton({
 const inputBase =
   "block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-50 disabled:text-slate-500 aria-[invalid=true]:border-red-400";
 
+/**
+ * A field is three rows: label, control, hint. Inside a form grid it spans three rows of that grid and shares them
+ * with the fields beside it (subgrid), so a label that wraps onto two lines, or a hint under only one field, does
+ * not move its control out of line with its neighbours. The label sits at the bottom of the label row. Outside a
+ * grid the rows simply stack. There is no row gap (an empty hint row would still add one): the label and the hint
+ * carry the spacing instead.
+ */
+const fieldColumn = "row-span-3 grid min-w-0 grid-rows-subgrid content-start gap-y-0";
+const fieldLabelArea = "flex items-end pb-1.5";
+const fieldHint = "pt-1.5 text-xs";
+
 export function FieldShell({
   id,
   label,
@@ -121,18 +132,20 @@ export function FieldShell({
   className?: string;
 }) {
   return (
-    <div className={cn("min-w-0 space-y-1.5", className)}>
+    <div className={cn(fieldColumn, className)}>
       {label && (
-        <label htmlFor={id} className="block text-sm font-medium text-slate-700">
-          {label}
-          {required && <span className="ml-0.5 text-red-600" aria-hidden>*</span>}
-        </label>
+        <div className={fieldLabelArea}>
+          <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+            {label}
+            {required && <span className="ml-0.5 text-red-600" aria-hidden>*</span>}
+          </label>
+        </div>
       )}
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-xs text-red-600">{error}</p>
+        <p id={`${id}-error`} className={`${fieldHint} text-red-600`}>{error}</p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-slate-500">{hint}</p>
+        <p id={`${id}-hint`} className={`${fieldHint} text-slate-500`}>{hint}</p>
       ) : null}
     </div>
   );
@@ -234,4 +247,4 @@ export function CheckboxField({
   );
 }
 
-export { inputBase };
+export { inputBase, fieldColumn, fieldLabelArea, fieldHint };

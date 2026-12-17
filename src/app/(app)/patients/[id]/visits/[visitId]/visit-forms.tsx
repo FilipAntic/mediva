@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActionForm, CheckboxField, FormMessage, SubmitButton, TextAreaField, TextField, useFormCtx } from "@/components/form";
+import { ActionForm, CheckboxField, FormMessage, SubmitButton, TextAreaField, TextField, fieldColumn, fieldLabelArea, inputBase, useFormCtx } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { SurfaceCheckboxes, ToothSelect, type ProcedureOption } from "@/components/dental/plan-item-form";
 import type { ActionState } from "@/lib/action-state";
@@ -87,8 +87,8 @@ export function TreatmentForm({ action, procedures, planItems }: { action: Actio
     <ActionForm action={action} resetOnSuccess onSuccess={reset} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {planItems.length > 0 && (
-          <div className="space-y-1.5 sm:col-span-2">
-            <label htmlFor="planItemId" className="block text-sm font-medium text-slate-700">Iz plana terapije</label>
+          <div className={`${fieldColumn} sm:col-span-2`}>
+            <div className={fieldLabelArea}><label htmlFor="planItemId" className="block text-sm font-medium text-slate-700">Iz plana terapije</label></div>
             <select
               id="planItemId"
               name="planItemId"
@@ -104,15 +104,15 @@ export function TreatmentForm({ action, procedures, planItems }: { action: Actio
                   if (it.price) setPrice(it.price.replace(".", ","));
                 }
               }}
-              className="block h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm"
+              className={inputBase}
             >
               <option value="">— van plana —</option>
               {planItems.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
           </div>
         )}
-        <div className="space-y-1.5">
-          <label htmlFor="t-proc" className="block text-sm font-medium text-slate-700">Procedura</label>
+        <div className={fieldColumn}>
+          <div className={fieldLabelArea}><label htmlFor="t-proc" className="block text-sm font-medium text-slate-700">Procedura</label></div>
           <select
             id="t-proc"
             name="procedureId"
@@ -125,7 +125,7 @@ export function TreatmentForm({ action, procedures, planItems }: { action: Actio
                 if (p.defaultPrice) setPrice(p.defaultPrice.replace(".", ","));
               }
             }}
-            className="block h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm"
+            className={inputBase}
           >
             <option value="">—</option>
             {procedures.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ActionForm, FormMessage, SubmitButton, useFormCtx } from "@/components/form";
+import { ActionForm, FormMessage, SubmitButton, fieldColumn, fieldLabelArea, inputBase, useFormCtx } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -73,9 +73,9 @@ function AddFindingForm({ tooth, action }: { tooth: number; action: Action }) {
   return (
     <ActionForm action={action} resetOnSuccess className="space-y-3" key={tooth}>
       <input type="hidden" name="toothNumber" value={tooth} />
-      <div className="space-y-1.5">
-        <label htmlFor="finding" className="block text-sm font-medium text-slate-700">Nalaz</label>
-        <select id="finding" name="finding" value={finding} onChange={(e) => setFinding(e.target.value)} className="block h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm">
+      <div className={fieldColumn}>
+        <div className={fieldLabelArea}><label htmlFor="finding" className="block text-sm font-medium text-slate-700">Nalaz</label></div>
+        <select id="finding" name="finding" value={finding} onChange={(e) => setFinding(e.target.value)} className={inputBase}>
           <optgroup label="Trenutni nalaz">
             {FINDINGS.filter((f) => f.category === "condition").map((f) => <option key={f.code} value={f.code}>{f.label}</option>)}
           </optgroup>
@@ -85,9 +85,9 @@ function AddFindingForm({ tooth, action }: { tooth: number; action: Action }) {
         </select>
       </div>
       {def?.surfaces && <SurfacePicker tooth={tooth} />}
-      <div className="space-y-1.5">
-        <label htmlFor="note" className="block text-sm font-medium text-slate-700">Napomena</label>
-        <input id="note" name="note" maxLength={500} className="block h-9 w-full rounded-lg border border-slate-300 px-3 text-sm" />
+      <div className={fieldColumn}>
+        <div className={fieldLabelArea}><label htmlFor="note" className="block text-sm font-medium text-slate-700">Napomena</label></div>
+        <input id="note" name="note" maxLength={500} className={inputBase} />
       </div>
       <FormMessage />
       <SubmitButton size="sm">Upiši nalaz</SubmitButton>

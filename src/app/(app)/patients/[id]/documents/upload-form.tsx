@@ -6,7 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
-import { inputBase } from "@/components/form";
+import { FieldShell, inputBase } from "@/components/form";
 import { t } from "@/i18n";
 import { DOCUMENT_KINDS, DOCUMENT_MAX_BYTES } from "@/lib/validation";
 import { DOCUMENT_BUCKET } from "@/server/storage/types";
@@ -65,8 +65,7 @@ export function UploadForm({ patientId }: { patientId: string }) {
   const busy = phase.kind === "busy";
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
-      <div className="space-y-1.5">
-        <label htmlFor="file" className="block text-sm font-medium text-slate-700">Fajl (JPG, PNG, WEBP, PDF; do 25 MB)</label>
+      <FieldShell id="file" label="Fajl (JPG, PNG, WEBP, PDF; do 25 MB)">
         <input
           ref={fileRef}
           id="file"
@@ -82,26 +81,22 @@ export function UploadForm({ patientId }: { patientId: string }) {
           }}
           className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-teal-800 hover:file:bg-teal-100"
         />
-      </div>
+      </FieldShell>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="kind" className="block text-sm font-medium text-slate-700">Vrsta</label>
+        <FieldShell id="kind" label="Vrsta">
           <select id="kind" value={kind} onChange={(e) => setKind(e.target.value)} className={inputBase}>
             {DOCUMENT_KINDS.map((k) => <option key={k} value={k}>{t.documentKind[k]}</option>)}
           </select>
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="title" className="block text-sm font-medium text-slate-700">Naziv</label>
+        </FieldShell>
+        <FieldShell id="title" label="Naziv">
           <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className={inputBase} />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="takenAt" className="block text-sm font-medium text-slate-700">Datum snimka / dokumenta</label>
+        </FieldShell>
+        <FieldShell id="takenAt" label="Datum snimka / dokumenta">
           <input id="takenAt" name="takenAt" type="date" className={inputBase} />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="teeth" className="block text-sm font-medium text-slate-700">Zubi (opciono)</label>
+        </FieldShell>
+        <FieldShell id="teeth" label="Zubi (opciono)">
           <input id="teeth" name="teeth" placeholder="npr. 36, 37" className={inputBase} />
-        </div>
+        </FieldShell>
       </div>
       {phase.kind === "error" && <Alert tone="error">{phase.message}</Alert>}
       {phase.kind === "done" && <Alert tone="success">Dokument je sačuvan.</Alert>}

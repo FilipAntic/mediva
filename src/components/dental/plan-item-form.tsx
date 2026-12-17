@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActionForm, FormMessage, SelectField, SubmitButton, TextField, useFormCtx } from "@/components/form";
+import { ActionForm, FormMessage, SelectField, SubmitButton, TextField, fieldColumn, fieldHint, fieldLabelArea, inputBase, useFormCtx } from "@/components/form";
 import { t } from "@/i18n";
 import type { ActionState } from "@/lib/action-state";
 import { PERMANENT_LOWER, PERMANENT_UPPER, PRIMARY_LOWER, PRIMARY_UPPER, SURFACES, surfaceLabel, surfaceName } from "@/lib/dental";
@@ -12,9 +12,9 @@ export type ProcedureOption = { id: string; name: string; defaultPrice: string |
 export function ToothSelect({ name = "toothNumber", value, onChange, label = "Zub" }: { name?: string; value: string; onChange: (v: string) => void; label?: string }) {
   const sorted = (list: number[]) => [...list].sort((a, b) => a - b);
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={`${name}-sel`} className="block text-sm font-medium text-slate-700">{label}</label>
-      <select id={`${name}-sel`} name={name} value={value} onChange={(e) => onChange(e.target.value)} className="block h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm">
+    <div className={fieldColumn}>
+      <div className={fieldLabelArea}><label htmlFor={`${name}-sel`} className="block text-sm font-medium text-slate-700">{label}</label></div>
+      <select id={`${name}-sel`} name={name} value={value} onChange={(e) => onChange(e.target.value)} className={inputBase}>
         <option value="">Bez zuba (cela usta / opšte)</option>
         <optgroup label="Stalni zubi">{sorted([...PERMANENT_UPPER, ...PERMANENT_LOWER]).map((n) => <option key={n} value={n}>{n}</option>)}</optgroup>
         <optgroup label="Mlečni zubi">{sorted([...PRIMARY_UPPER, ...PRIMARY_LOWER]).map((n) => <option key={n} value={n}>{n}</option>)}</optgroup>
@@ -45,11 +45,11 @@ function PriceField({ value, onChange }: { value: string; onChange: (v: string) 
   const { state } = useFormCtx();
   const error = state.status === "error" ? state.fieldErrors?.price : undefined;
   return (
-    <div className="space-y-1.5">
-      <label htmlFor="price" className="block text-sm font-medium text-slate-700">Cena (RSD)</label>
+    <div className={fieldColumn}>
+      <div className={fieldLabelArea}><label htmlFor="price" className="block text-sm font-medium text-slate-700">Cena (RSD)</label></div>
       <input id="price" name="price" inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} placeholder="npr. 4.500,00" aria-invalid={!!error}
-        className="block h-9 w-full rounded-lg border border-slate-300 px-3 text-sm aria-[invalid=true]:border-red-400" />
-      {error && <p className="text-xs text-red-600">{error}</p>}
+        className={inputBase} />
+      {error && <p className={`${fieldHint} text-red-600`}>{error}</p>}
     </div>
   );
 }
@@ -84,8 +84,8 @@ export function PlanItemForm({
   return (
     <ActionForm action={action} resetOnSuccess={!initial} onSuccess={() => { if (!initial) { setProcedureId(""); setDescription(""); setPrice(""); setTooth(""); } }} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="procedureId" className="block text-sm font-medium text-slate-700">Procedura iz cenovnika</label>
+        <div className={fieldColumn}>
+          <div className={fieldLabelArea}><label htmlFor="procedureId" className="block text-sm font-medium text-slate-700">Procedura iz cenovnika</label></div>
           <select
             id="procedureId"
             name="procedureId"
@@ -98,7 +98,7 @@ export function PlanItemForm({
                 if (p.defaultPrice) setPrice(p.defaultPrice.replace(".", ","));
               }
             }}
-            className="block h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm"
+            className={inputBase}
           >
             <option value="">— bez procedure —</option>
             {procedures.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
