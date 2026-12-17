@@ -14,6 +14,7 @@ import { PageHero } from "@/components/marketing/blocks";
 import { Faq } from "@/components/marketing/faq";
 import { CtaSection } from "@/components/marketing/cta-section";
 import { cn } from "@/lib/utils";
+import { START_FREE_HREF } from "@/content/plans";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/solutions/dental-clinics">): Promise<Metadata> {
   const locale = (await params).locale as Locale;
@@ -87,7 +88,7 @@ export default async function DentalPage({ params }: PageProps<"/[locale]/soluti
         </div>
       </Section>
       <div className="pt-20 md:pt-24" />
-      <CtaSection title={t("cta.title")} lead={t("cta.lead")} primary={{ label: b("cta.demo"), href: { pathname: "/demo", hash: "patient" } }} secondary={{ label: b("cta.early"), href: "/register" }} />
+      <CtaSection title={t("cta.title")} lead={t("cta.lead")} primary={{ label: b("cta.demo"), href: { pathname: "/demo", hash: "patient" } }} secondary={{ label: b("cta.startFree"), href: START_FREE_HREF as never }} />
     </>
   );
 }

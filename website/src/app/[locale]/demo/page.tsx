@@ -7,6 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 import { buttonVariants } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/marketing/blocks";
 import { DemoLoader } from "@/components/demo/demo-loader";
+import { START_FREE_HREF } from "@/content/plans";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/demo">): Promise<Metadata> {
   const locale = (await params).locale as Locale;
@@ -63,8 +64,8 @@ export default async function DemoPage({ params }: PageProps<"/[locale]/demo">) 
             
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/contact" className={buttonVariants({ size: "lg" })}>{t("contextCta.button")} <ArrowRight /></Link>
-            <Link href="/register" className={buttonVariants({ variant: "secondary", size: "lg" })}>{(await getTranslations("brand"))("cta.early")}</Link>
+            <Link href={START_FREE_HREF as never} className={buttonVariants({ size: "lg" })}>{(await getTranslations("brand"))("cta.startFree")} <ArrowRight /></Link>
+            <Link href="/contact" className={buttonVariants({ variant: "secondary", size: "lg" })}>{t("contextCta.button")}</Link>
           </div>
         </div>
       </section>

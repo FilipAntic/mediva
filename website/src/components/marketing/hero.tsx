@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { ScreenFrame } from "@/components/product/screens/frame";
 import { CalendarScreen, PatientScreen } from "@/components/product/screens/screens";
+import { START_FREE_HREF } from "@/content/plans";
 
 /**
  * Hero: the benefit-led headline dominates; early access is visible above it; the brand tagline sits below the CTAs.
@@ -17,9 +18,9 @@ export async function Hero() {
     <section className="relative overflow-hidden bg-gradient-to-b from-clinical via-white to-white">
       <div className="container-page pb-16 pt-10 md:pt-16">
         <div className="mx-auto max-w-4xl text-center animate-rise">
-          <Link href="/register" className="inline-flex items-center gap-2 rounded-full border border-teal/30 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-teal-ink shadow-soft transition-colors hover:border-teal/60 sm:text-sm">
+          <Link href={START_FREE_HREF as never} className="inline-flex items-center gap-2 rounded-full border border-teal/30 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-teal-ink shadow-soft transition-colors hover:border-teal/60 sm:text-sm">
             <span className="size-1.5 rounded-full bg-teal" aria-hidden />
-            {b("earlyBadge")}
+            {b("freeBadge")}
             <ArrowRight className="size-3.5" aria-hidden />
           </Link>
           <h1 className="mt-6 text-[2.4rem] font-extrabold leading-[1.04] tracking-tight sm:text-[3.4rem] lg:text-[4.1rem]">{t("title")}</h1>

@@ -12,7 +12,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/blocks";
 import { Faq } from "@/components/marketing/faq";
 import { CtaSection } from "@/components/marketing/cta-section";
-import { PUBLIC_PLANS, SIGNUP_URL, type PlanKey } from "@/content/plans";
+import { PUBLIC_PLANS, SIGNUP_URL, START_FREE_HREF, type PlanKey } from "@/content/plans";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/pricing">): Promise<Metadata> {
   const locale = (await params).locale as Locale;
@@ -33,13 +33,11 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
   const faq = t.raw("faq") as { q: string; a: string }[];
   const fmt = new Intl.NumberFormat(locale === "sr" ? "sr-Latn-RS" : "en", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
-  // Self-registration live → app sign-up; otherwise the request form (honest note shown below the cards).
-  const startHref = SIGNUP_URL ?? "/register";
   const cta = (key: PlanKey, label: string, highlighted?: boolean) => {
     // Long labels wrap on phones instead of widening the card.
     const cls = cn(buttonVariants({ variant: highlighted ? "primary" : "secondary", className: "h-auto min-h-11 w-full whitespace-normal py-2.5 text-center" }));
     if (key === "business") return <Link href="/contact" className={cls}>{label}</Link>;
-    return SIGNUP_URL ? <a href={startHref} className={cls}>{label} <ArrowRight /></a> : <Link href="/register" className={cls}>{label} <ArrowRight /></Link>;
+    return <Link href={START_FREE_HREF as never} className={cls}>{label} <ArrowRight /></Link>;
   };
 
   return (
@@ -112,7 +110,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
         title={t("cta.title")}
         lead={t("cta.lead")}
         // next-intl's Link passes absolute URLs (the app's sign-up) through unchanged.
-        primary={{ label: (await getTranslations("brand"))("cta.startFree"), href: (SIGNUP_URL ?? "/register") as never }}
+        primary={{ label: (await getTranslations("brand"))("cta.startFree"), href: START_FREE_HREF as never }}
         secondary={{ label: (await getTranslations("brand"))("cta.tryDemo"), href: "/demo" }}
       />
     </>

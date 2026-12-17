@@ -6,6 +6,7 @@ import { Section } from "@/components/ui/section";
 import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { PageHero } from "@/components/marketing/blocks";
 import { CtaSection } from "@/components/marketing/cta-section";
+import { START_FREE_HREF } from "@/content/plans";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/about">): Promise<Metadata> {
   const locale = (await params).locale as Locale;
@@ -36,7 +37,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
           ))}
         </Stagger>
       </Section>
-      <CtaSection title={t("cta.title")} lead={t("cta.lead")} primary={{ label: b("cta.presentation"), href: "/contact" }} secondary={{ label: b("cta.early"), href: "/register" }} />
+      <CtaSection title={t("cta.title")} lead={t("cta.lead")} primary={{ label: b("cta.startFree"), href: START_FREE_HREF as never }} secondary={{ label: b("cta.presentation"), href: "/contact" }} />
     </>
   );
 }

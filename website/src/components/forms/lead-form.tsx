@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const input = "mt-1.5 block w-full rounded-xl border bg-white px-3.5 text-[0.9375rem] text-ink placeholder:text-muted/70 transition-shadow focus:border-teal-ink focus:outline-none focus:ring-4 focus:ring-teal/15";
 
 /**
- * The single lead form (presentation / early access / general question). Validated in the browser for instant
+ * The single lead form (presentation / general question). Validated in the browser for instant
  * feedback and again on the server. Success is shown only after the server confirms delivery; double submission is
  * prevented while sending; development mode is stated explicitly.
  */

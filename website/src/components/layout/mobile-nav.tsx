@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { NAV_ITEMS } from "./nav-items";
+import { START_FREE_HREF } from "@/content/plans";
 
 /**
  * Mobile menu as a native modal <dialog>: focus is trapped and restored by the browser, Esc closes it,
@@ -72,7 +73,8 @@ export function MobileNav({ loginUrl }: { loginUrl: string | null }) {
             </ul>
           </nav>
           <div className="space-y-3 border-t border-line p-5">
-            <Link href="/contact" className={cn(buttonVariants({ size: "lg" }), "w-full")}>{t("cta")}</Link>
+            <Link href={START_FREE_HREF as never} className={cn(buttonVariants({ size: "lg" }), "w-full")}>{t("getStarted")}</Link>
+            <Link href="/contact" className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full")}>{t("cta")}</Link>
             {loginUrl && <a href={loginUrl} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full")}>{t("login")}</a>}
             <LanguageSwitcher className="justify-center pt-1" />
           </div>

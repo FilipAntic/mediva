@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/marketing/hero";
 import {
-  BusinessSection, DentalSection, EarlyAccessSection, FollowupSection, HomeFaq, ProblemsSection, ShowcaseSection, TrustSection, VoiceSection,
+  BusinessSection, DentalSection, StartFreeSection, FollowupSection, HomeFaq, ProblemsSection, ShowcaseSection, TrustSection, VoiceSection,
 } from "@/components/marketing/home-sections";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
@@ -33,7 +33,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <DentalSection />
       <TrustSection tone="canvas" />
       <div className="pt-20 md:pt-24" />
-      <EarlyAccessSection />
+      <StartFreeSection />
       <HomeFaq />
     </>
   );

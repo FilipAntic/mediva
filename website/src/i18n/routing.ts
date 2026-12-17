@@ -25,7 +25,6 @@ export const routing = defineRouting({
     "/demo": { sr: "/demo", en: "/demo" },
     "/about": { sr: "/o-nama", en: "/about" },
     "/contact": { sr: "/kontakt", en: "/contact" },
-    "/register": { sr: "/rani-pristup", en: "/early-access" },
     "/resources": { sr: "/resursi", en: "/resources" },
     "/resources/[slug]": { sr: "/resursi/[slug]", en: "/resources/[slug]" },
     "/privacy": { sr: "/privatnost", en: "/privacy" },

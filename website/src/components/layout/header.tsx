@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { APP_URL } from "@/lib/site";
+import { START_FREE_HREF } from "@/content/plans";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
 import { MobileNav } from "./mobile-nav";
@@ -26,8 +27,8 @@ export async function Header() {
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <LanguageSwitcher className="hidden lg:inline-flex" />
           {loginUrl && <a href={loginUrl} className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden lg:inline-flex" })}>{t("login")}</a>}
-          <Link href="/demo" className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden xl:inline-flex" })}>{t("demo")}</Link>
-          <Link href="/contact" className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}>{t("cta")}</Link>
+          <Link href="/contact" className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden xl:inline-flex" })}>{t("cta")}</Link>
+          <Link href={START_FREE_HREF as never} className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}>{t("getStarted")}</Link>
           <MobileNav loginUrl={loginUrl} />
         </div>
       </div>

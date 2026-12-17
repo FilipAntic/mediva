@@ -15,7 +15,7 @@
     "demo": "Interactive demo",
     "login": "Log in",
     "cta": "Book a presentation",
-    "getStarted": "Early access",
+    "getStarted": "Start for free",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "mainNav": "Main navigation",
@@ -38,7 +38,6 @@
     "learnMore": "Learn more",
     "tryDemo": "Try the demo",
     "requestDemo": "Request a demo",
-    "earlyAccess": "Join early access",
     "backToTop": "Back to top",
     "breadcrumbHome": "Home",
     "fictional": "Interactive demonstration — fictional data"
@@ -404,9 +403,9 @@
         }
       ]
     },
-    "early": {
-      "title": "Get to know Mediva through early access.",
-      "lead": "We are currently onboarding private dental practices one at a time. Together we set up the system, migrate data where possible and walk through your practice's daily routines."
+    "start": {
+      "title": "Start for free, today.",
+      "lead": "Signing up takes a minute and needs only your name and e-mail. Use Mediva free of charge for up to 100 patients, no payment card needed. Prefer to see it first? Book a presentation."
     },
     "faq": {
       "title": "Frequently asked questions"
@@ -476,7 +475,7 @@
       },
       {
         "q": "How do I get started?",
-        "a": "Apply for early access or book a presentation. We'll get in touch, talk about how your practice works and agree on onboarding together."
+        "a": "Sign up for free: all you need is your name and e-mail, and Mediva is free of charge for up to 100 patients. If you'd like us to show it to you first, book a presentation. We migrate your existing data free of charge."
       }
     ]
   },
@@ -1411,7 +1410,7 @@
       },
       {
         "title": "Where we are today",
-        "body": "Mediva is at an early stage. The application covers the daily work of a dental practice, and our next step is the first practices we'll work with through early access."
+        "body": "Mediva is at an early stage. The application covers the daily work of a dental practice, and registration is open: any practice can start for free right away."
       }
     ],
     "cta": {
@@ -1876,7 +1875,6 @@
     },
     "requestTypes": {
       "demo": "Product presentation",
-      "early": "Early access application",
       "contact": "General question"
     },
     "placeholders": {
@@ -1933,12 +1931,16 @@
   "contact": {
     "meta": {
       "title": "Contact and presentation",
-      "description": "Book a presentation, apply for early access or send us a question."
+      "description": "Book a presentation or send us a question. Signing up for Mediva is free."
     },
     "hero": {
       "eyebrow": "Contact",
       "title": "Let's talk about how your practice works.",
       "lead": "Tell us a few basics. We'll get in touch to understand your needs and show how Mediva could fit into your work."
+    },
+    "start": {
+      "title": "No need to wait for a presentation",
+      "body": "Signing up is free and needs only your name and e-mail. Use Mediva free of charge for up to 100 patients."
     },
     "aside": {
       "title": "What to expect",
@@ -1950,39 +1952,6 @@
       "demoTitle": "Want to look right away?",
       "demoBody": "The interactive demo is available without registration.",
       "email": "E-mail"
-    }
-  },
-  "register": {
-    "meta": {
-      "title": "Early access for dental practices",
-      "description": "Apply for Mediva early access with your dental practice: individual onboarding, setup and a data migration assessment."
-    },
-    "hero": {
-      "eyebrow": "Early access",
-      "title": "Apply for early access with your practice.",
-      "lead": "Self-service registration isn't open yet. We onboard practices one at a time — apply and we'll get back to you with next steps."
-    },
-    "steps": {
-      "title": "What happens after you apply",
-      "items": [
-        {
-          "title": "We reply by e-mail",
-          "body": "We confirm receipt and suggest a time to talk."
-        },
-        {
-          "title": "A conversation about your practice",
-          "body": "We learn how you work and check whether your data can be migrated."
-        },
-        {
-          "title": "Onboarding",
-          "body": "We set up the practice together and get started."
-        }
-      ]
-    },
-    "existing": {
-      "title": "Already using Mediva?",
-      "body": "Log in to the application.",
-      "cta": "Log in"
     }
   },
   "brand": {
@@ -1997,13 +1966,12 @@
       "presentation": "Book a presentation",
       "demo": "Interactive demo",
       "howItWorks": "See how Mediva works",
-      "early": "Apply for early access",
       "talk": "Talk to the Mediva team",
       "tryDemo": "Try the interactive demo",
       "meet": "Get to know Mediva",
       "startFree": "Start free"
     },
-    "earlyBadge": "Early access for private dental practices in Serbia"
+    "freeBadge": "Free for up to 100 patients, sign up in a minute"
   },
   "screens": {
     "fictional": "Fictional data",

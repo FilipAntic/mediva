@@ -15,7 +15,7 @@
     "demo": "Interaktivni demo",
     "login": "Prijava",
     "cta": "Zakažite prezentaciju",
-    "getStarted": "Rani pristup",
+    "getStarted": "Počnite besplatno",
     "openMenu": "Otvori meni",
     "closeMenu": "Zatvori meni",
     "mainNav": "Glavna navigacija",
@@ -38,7 +38,6 @@
     "learnMore": "Saznaj više",
     "tryDemo": "Isprobaj demo",
     "requestDemo": "Zatraži demo",
-    "earlyAccess": "Prijavi se za rani pristup",
     "backToTop": "Na vrh",
     "breadcrumbHome": "Početna",
     "fictional": "Interaktivna demonstracija — izmišljeni podaci"
@@ -404,9 +403,9 @@
         }
       ]
     },
-    "early": {
-      "title": "Upoznajte Mediva‑u kroz rani pristup.",
-      "lead": "Trenutno uključujemo privatne stomatološke ordinacije pojedinačno. Zajedno podešavamo sistem, prenosimo podatke kada je moguće i prolazimo kroz svakodnevne procese vaše ordinacije."
+    "start": {
+      "title": "Počnite besplatno, već danas.",
+      "lead": "Registracija traje minut i traži samo ime i e-mail. Do 100 pacijenata Mediva‑u koristite bez ikakve naknade i bez platne kartice. Više volite da vam je neko pokaže? Zakažite prezentaciju."
     },
     "faq": {
       "title": "Česta pitanja"
@@ -476,7 +475,7 @@
       },
       {
         "q": "Kako mogu da započnem korišćenje?",
-        "a": "Prijavite ordinaciju za rani pristup ili zakažite prezentaciju. Javićemo vam se, razgovaraćemo o načinu rada vaše ordinacije i zajedno dogovoriti uvođenje."
+        "a": "Registrujte se besplatno: potrebni su samo ime i e-mail, a do 100 pacijenata Mediva‑u koristite bez ikakve naknade. Ako želite da vam je prvo pokažemo, zakažite prezentaciju. Prenos postojećih podataka radimo besplatno."
       }
     ]
   },
@@ -1411,7 +1410,7 @@
       },
       {
         "title": "Gde smo danas",
-        "body": "Mediva je u ranoj fazi. Aplikacija pokriva svakodnevni rad stomatološke ordinacije, a sledeći korak su prve ordinacije sa kojima ćemo raditi kroz program ranog pristupa."
+        "body": "Mediva je u ranoj fazi. Aplikacija pokriva svakodnevni rad stomatološke ordinacije, a registracija je otvorena: svaka ordinacija može odmah da počne besplatno."
       }
     ],
     "cta": {
@@ -1876,7 +1875,6 @@
     },
     "requestTypes": {
       "demo": "Prezentacija proizvoda",
-      "early": "Prijava za rani pristup",
       "contact": "Opšte pitanje"
     },
     "placeholders": {
@@ -1933,12 +1931,16 @@
   "contact": {
     "meta": {
       "title": "Kontakt i prezentacija",
-      "description": "Zakažite prezentaciju, prijavite ordinaciju za rani pristup ili nam pošaljite pitanje."
+      "description": "Zakažite prezentaciju ili nam pošaljite pitanje. Registracija u Mediva‑u je besplatna."
     },
     "hero": {
       "eyebrow": "Kontakt",
       "title": "Razgovarajmo o načinu rada vaše ordinacije.",
       "lead": "Recite nam nekoliko osnovnih informacija. Javićemo vam se kako bismo razumeli vaše potrebe i pokazali kako Mediva može da se uklopi u vaš rad."
+    },
+    "start": {
+      "title": "Ne morate da čekate prezentaciju",
+      "body": "Registracija je besplatna i traži samo ime i e-mail. Do 100 pacijenata Mediva‑u koristite bez ikakve naknade."
     },
     "aside": {
       "title": "Šta možete da očekujete",
@@ -1950,39 +1952,6 @@
       "demoTitle": "Želite da pogledate odmah?",
       "demoBody": "Interaktivni demo je dostupan bez registracije.",
       "email": "E-mail"
-    }
-  },
-  "register": {
-    "meta": {
-      "title": "Rani pristup za stomatološke ordinacije",
-      "description": "Prijavite ordinaciju u Mediva program ranog pristupa: individualno uvođenje, podešavanje i procena prenosa podataka."
-    },
-    "hero": {
-      "eyebrow": "Rani pristup",
-      "title": "Prijavite ordinaciju za rani pristup.",
-      "lead": "Samostalna registracija još nije otvorena. Ordinacije uključujemo pojedinačno — prijavite se i javićemo vam se sa sledećim koracima."
-    },
-    "steps": {
-      "title": "Šta sledi posle prijave",
-      "items": [
-        {
-          "title": "Javljamo se e-mailom",
-          "body": "Potvrđujemo prijem i predlažemo termin za razgovor."
-        },
-        {
-          "title": "Razgovor o radu ordinacije",
-          "body": "Upoznajemo vaš način rada i proveravamo mogućnost prenosa podataka."
-        },
-        {
-          "title": "Uvođenje",
-          "body": "Zajedno podešavamo ordinaciju i počinjemo sa radom."
-        }
-      ]
-    },
-    "existing": {
-      "title": "Već koristite Mediva‑u?",
-      "body": "Prijavite se u aplikaciju.",
-      "cta": "Prijava"
     }
   },
   "brand": {
@@ -1997,13 +1966,12 @@
       "presentation": "Zakažite prezentaciju",
       "demo": "Interaktivni demo",
       "howItWorks": "Pogledajte kako Mediva radi",
-      "early": "Prijavite se za rani pristup",
       "talk": "Razgovarajte sa Mediva timom",
       "tryDemo": "Isprobajte interaktivni demo",
       "meet": "Upoznajte Mediva‑u",
       "startFree": "Počnite besplatno"
     },
-    "earlyBadge": "Rani pristup za privatne stomatološke ordinacije u Srbiji"
+    "freeBadge": "Besplatno do 100 pacijenata, registracija za minut"
   },
   "screens": {
     "fictional": "Izmišljeni podaci",

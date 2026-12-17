@@ -4,7 +4,7 @@
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-18_
 
 ## 1. Product
 
@@ -108,7 +108,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - a cached count of open tasks.
   - A dashboard request went from about 3.0 s to about 1.1 s.
 - **Marketing website (`website/`):**
-  - sr/en pages, interactive demo with fictional data, lead forms (demo, contact, early access), articles, pricing;
+  - sr/en pages, interactive demo with fictional data, lead forms (presentation, contact), articles, pricing;
+  - main call to action everywhere is "Počnite besplatno" → app sign-up (`NEXT_PUBLIC_SIGNUP_URL`, `START_FREE_HREF`); "Zakažite prezentaciju" stays as the secondary one. The early-access form is retired: `/sr/rani-pristup` and `/en/early-access` redirect permanently to sign-up; earlier `early_access` leads stay in the app;
   - leads go to the app through `/api/public/leads` (Bearer secret);
   - analytics: Vercel Web Analytics (no cookies) for every visit; Google Analytics 4 only after the visitor accepts in the cookie banner (`website/src/components/analytics/`). Never in the app or on clinic sites.
 - **Clinic website (Pro and Business):**
@@ -253,6 +254,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-18: **Website: early access removed, free sign-up is the main call to action** (sr, en). Every "Rani pristup" button, the hero badge, the home section and the FAQ now point to free registration (name and e-mail, Free up to 100 patients); header and mobile menu: "Počnite besplatno" first, "Zakažite prezentaciju" second. The presentation page has a "Ne morate da čekate prezentaciju" box with the sign-up button. Lead form: presentation or general question only. Early-access page deleted; old URLs redirect to sign-up (`next.config.ts`). Privacy policy unchanged (it still covers requests already sent). Website tests: 74.
 - 2026-12-17: **Website: Google Analytics 4 with consent**. `NEXT_PUBLIC_GA_MEASUREMENT_ID` set in Vercel (user, 2026-12-17). GA account and property "Mediva" created (Serbia time zone, RSD, data sharing with Google off, web stream `https://www.mediva.rs`). GA loads only after "Prihvatam"; the footer link "Podešavanje kolačića" withdraws consent, stops GA and deletes its cookies. Cookies stay on the website's host (not sent to the app or clinic sites); advertising features off. Privacy policy updated (sr, en), so `LEGAL_UPDATED` (the consent version stored with forms) is now 2026-12-17. Website tests: 69.
 - 2026-12-17: **Website articles: readable tables.** On phones every table row is a card (`website/src/components/marketing/article-table.tsx`); a block can keep the table shape with `phoneLayout: "scroll"` (treatment plan template). On desktop, tables with up to 5 columns stay inside the text column. The cost table in the opening-a-practice article is split into three. Website tests: 58.
 - 2026-12-17: **Website article: how to open a dental practice in Serbia** (sr, `/sr/resursi/kako-otvoriti-stomatolosku-ordinaciju-u-srbiji`, `website/src/content/article-opening-clinic-sr.ts`). Founder conditions, registration, tax, space/staff/equipment, X-ray, waste, fiscalization, records, data protection, cost categories (no amounts), FAQ and sources. Health, tax and records rules checked against the consolidated laws on 2026-12-17. Article link blocks can now also point to the home page. Meta description limit in the content test raised from 160 to 200 characters (user decision). Website tests: 55.

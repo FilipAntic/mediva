@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { START_FREE_HREF } from "@/content/plans";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHero } from "@/components/marketing/blocks";
 import { LeadForm } from "@/components/forms/lead-form";
@@ -28,6 +29,11 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
       <div className="container-page grid gap-10 pb-24 lg:grid-cols-[1.5fr_1fr]">
         <div className="relative rounded-panel border border-line bg-white p-6 shadow-soft md:p-8"><LeadForm defaultType="demo" /></div>
         <aside className="space-y-6">
+          <div className="rounded-panel border border-teal/30 bg-clinical p-6">
+            <h2 className="text-lg font-bold">{t("start.title")}</h2>
+            <p className="mt-2 text-sm text-muted">{t("start.body")}</p>
+            <Link href={START_FREE_HREF as never} className={buttonVariants({ size: "sm", className: "mt-4" })}>{b("cta.startFree")} <ArrowRight /></Link>
+          </div>
           <div className="rounded-panel border border-line bg-canvas p-6">
             <h2 className="text-lg font-bold">{t("aside.title")}</h2>
             <ul className="mt-4 space-y-3 text-[0.9375rem]">

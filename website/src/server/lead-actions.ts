@@ -12,7 +12,7 @@ import { hashVisitorIp } from "./ip-hash";
  * NEVER reports success. Spam protection: honeypot field, minimum fill time, per-instance rate limit (the app also
  * rate-limits per hashed IP across instances).
  */
-const KIND_MAP: Record<RequestType, "demo_request" | "contact" | "early_access"> = { demo: "demo_request", contact: "contact", early: "early_access" };
+const KIND_MAP: Record<RequestType, "demo_request" | "contact"> = { demo: "demo_request", contact: "contact" };
 const MIN_FILL_MS = 2500;
 const recent = new Map<string, number[]>(); // ipHash → timestamps (best effort, per server instance)
 

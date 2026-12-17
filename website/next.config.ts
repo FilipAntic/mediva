@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // The early-access form was retired once self-registration opened (2026-12-18); old links go to sign-up.
+  async redirects() {
+    const signupUrl = process.env.NEXT_PUBLIC_SIGNUP_URL;
+    return [
+      { source: "/sr/rani-pristup", destination: signupUrl || "/sr/kontakt", permanent: true },
+      { source: "/en/early-access", destination: signupUrl || "/en/contact", permanent: true },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

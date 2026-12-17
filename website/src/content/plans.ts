@@ -22,5 +22,8 @@ export const PUBLIC_PLANS: PublicPlan[] = [
   { key: "business", priceMonthlyEur: null },
 ];
 
-/** Self-registration in the app. When unset (registration not live), "start free" leads to the request form. */
+/** Self-registration in the app. When unset (local development), "start free" leads to the contact form. */
 export const SIGNUP_URL = process.env.NEXT_PUBLIC_SIGNUP_URL || null;
+
+/** Target of every "start free" button: the app's sign-up page. */
+export const START_FREE_HREF = SIGNUP_URL ?? "/contact";

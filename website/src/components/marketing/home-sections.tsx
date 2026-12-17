@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { ScreenFrame } from "@/components/product/screens/frame";
 import { ShowcaseTabs } from "./showcase-tabs";
 import { Faq } from "./faq";
+import { START_FREE_HREF } from "@/content/plans";
 
 type Item = { title: string; body: string };
 
@@ -278,9 +279,9 @@ export async function TrustSection({ tone = "white" }: { tone?: "white" | "canva
   );
 }
 
-/** Early access: the main conversion point. */
-export async function EarlyAccessSection() {
-  const t = await getTranslations("home.early");
+/** Free start: the main conversion point; a presentation for those who prefer to talk first. */
+export async function StartFreeSection() {
+  const t = await getTranslations("home.start");
   const b = await getTranslations("brand");
   return (
     <section className="bg-white px-4 pb-20 md:pb-24">
@@ -291,7 +292,7 @@ export async function EarlyAccessSection() {
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-on-navy-muted">{t("lead")}</p>
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
-            <Link href="/register" className={buttonVariants({ variant: "light", size: "lg" })}>{b("cta.early")} <ArrowRight /></Link>
+            <Link href={START_FREE_HREF as never} className={buttonVariants({ variant: "light", size: "lg" })}>{b("cta.startFree")} <ArrowRight /></Link>
             <Link href="/contact" className={buttonVariants({ variant: "outlineLight", size: "lg" })}>{b("cta.presentation")}</Link>
           </div>
         </div>

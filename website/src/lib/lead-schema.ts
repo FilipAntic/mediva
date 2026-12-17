@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 /**
- * One lead form for three intentions (presentation, early access, general question), shared by browser and server.
+ * One lead form for two intentions (presentation, general question), shared by browser and server.
  * Error messages are KEYS (forms.errors.*), translated in the UI.
  */
-export const REQUEST_TYPES = ["demo", "early", "contact"] as const;
+export const REQUEST_TYPES = ["demo", "contact"] as const;
 export type RequestType = (typeof REQUEST_TYPES)[number];
 export const CLINIC_TYPES = ["dental", "general", "specialist", "physio", "lab", "other"] as const;
 export const COUNTRIES = ["RS", "BA", "ME", "HR", "MK", "SI", "other"] as const;

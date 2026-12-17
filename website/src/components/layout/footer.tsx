@@ -4,6 +4,7 @@ import { CookieSettingsButton } from "@/components/analytics/cookie-settings-but
 import { CONTACT_EMAIL, GA_MEASUREMENT_ID } from "@/lib/site";
 import { Logo } from "./logo";
 import { LanguageSwitcher } from "./language-switcher";
+import { START_FREE_HREF } from "@/content/plans";
 
 export async function Footer() {
   const t = await getTranslations("footer");
@@ -41,7 +42,7 @@ export async function Footer() {
           <ul className={col}>
             <li><Link className={link} href="/about">{nav("about")}</Link></li>
             <li><Link className={link} href="/contact">{t("contact")}</Link></li>
-            <li><Link className={link} href="/register">{nav("getStarted")}</Link></li>
+            <li><Link className={link} href={START_FREE_HREF as never}>{nav("getStarted")}</Link></li>
             {CONTACT_EMAIL && <li><a className={link} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
           </ul>
         </nav>

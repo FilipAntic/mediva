@@ -18,7 +18,6 @@ const STATIC: { href: Exclude<AppPathname, "/features/[slug]" | "/resources/[slu
   { href: "/resources", priority: 0.6, changeFrequency: "weekly" },
   { href: "/about", priority: 0.5, changeFrequency: "monthly" },
   { href: "/contact", priority: 0.5, changeFrequency: "yearly" },
-  { href: "/register", priority: 0.5, changeFrequency: "yearly" },
   { href: "/privacy", priority: 0.2, changeFrequency: "yearly" },
   { href: "/terms", priority: 0.2, changeFrequency: "yearly" },
 ];
