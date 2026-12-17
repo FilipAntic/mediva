@@ -58,6 +58,14 @@
     "copyright": "© {year} Mediva. All rights reserved.",
     "noPatientData": "This public website does not process patient data."
   },
+  "cookieConsent": {
+    "title": "Analytics cookies",
+    "body": "With your consent, we use Google Analytics to see which pages are useful. Without it, we do not load it.",
+    "privacyLink": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline",
+    "settings": "Cookie settings"
+  },
   "notFound": {
     "title": "Page not found",
     "body": "The page you are looking for does not exist or has moved.",
@@ -1432,23 +1440,23 @@
       "sections": [
         {
           "title": "What data we collect",
-          "body": "Only the data you enter in the contact, demo request or early access form: name, business e-mail, clinic name, country, type of practice and your message. The forms do not ask for, and must not contain, health or patient information."
+          "body": "The data you enter in the contact, demo request or early access form: name, business e-mail, clinic name, country, type of practice and your message. The forms do not ask for, and must not contain, health or patient information. With your consent, we also collect visit data through Google Analytics: pages opened, the source of the visit, approximate location, device and browser type."
         },
         {
           "title": "Why we use it",
-          "body": "To reply to your enquiry, arrange a demonstration or contact you about the early access program. We do not sell the data or use it to advertise third parties."
+          "body": "To reply to your enquiry, arrange a demonstration or contact you about the early access program. Visit data is used only to improve the website. We do not sell the data or use it to advertise third parties."
         },
         {
           "title": "Legal basis",
-          "body": "Processing is based on the consent you give when submitting the form and on taking steps at your request before a possible contract, in accordance with the Serbian Law on Personal Data Protection."
+          "body": "Processing is based on the consent you give when submitting the form or accepting analytics cookies, and on taking steps at your request before a possible contract, in accordance with the Serbian Law on Personal Data Protection."
         },
         {
           "title": "How long we keep it",
-          "body": "For as long as we are in contact with you, and at most 24 months after the request was last updated; after that the request is deleted automatically. If we sign a contract, data about the cooperation is kept as the contract and the law require. You can withdraw consent at any time."
+          "body": "For as long as we are in contact with you, and at most 24 months after the request was last updated; after that the request is deleted automatically. If we sign a contract, data about the cooperation is kept as the contract and the law require. Google Analytics data linked to cookies is deleted at most 14 months after your last visit. You can withdraw consent at any time."
         },
         {
           "title": "Who has access",
-          "body": "Only Mediva team members responsible for communicating with clinics have access. The following process data on our behalf: Vercel Inc. (USA), which hosts the website and the application, and Supabase, whose database for Mediva is located in a data centre in Frankfurt (Germany, EU). Because Vercel is a US company, form data may be processed outside Serbia and the European Union while it is passed from the website to the database."
+          "body": "Only Mediva team members responsible for communicating with clinics have access. The following process data on our behalf: Vercel Inc. (USA), which hosts the website and the application, and Supabase, whose database for Mediva is located in a data centre in Frankfurt (Germany, EU). If you accept analytics cookies, visit data is also processed by Google Ireland Limited (Google Analytics), which may transfer it to the USA. Because Vercel is a US company, form data may be processed outside Serbia and the European Union while it is passed from the website to the database."
         },
         {
           "title": "Google Calendar",
@@ -1456,7 +1464,7 @@
         },
         {
           "title": "Cookies",
-          "body": "The website uses only a functional cookie that remembers your language. We do not use analytics or advertising cookies. If that changes, we will ask for your consent first. For anonymous visit statistics (which pages are opened and where visitors come from) we use Vercel Web Analytics, which uses no cookies and does not track you across other websites."
+          "body": "The website uses a functional cookie that remembers your language. Only if you accept, we load Google Analytics, which sets the cookies _ga and _ga_* (kept for at most two years) so we can see how many people visit the website, which pages they open and where they come from. If you decline, Google Analytics is not loaded. Your choice is remembered in your browser and you can change it at any time through the “Cookie settings” link at the bottom of the page; we then also delete the analytics cookies. We do not use advertising cookies. For anonymous visit statistics (which pages are opened and where visitors come from) we use Vercel Web Analytics, which uses no cookies and does not track you across other websites."
         },
         {
           "title": "Your rights",

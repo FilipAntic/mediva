@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { SITE_URL } from "@/lib/site";
+import { GA_MEASUREMENT_ID, SITE_URL } from "@/lib/site";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { ConsentBanner } from "@/components/analytics/consent-banner";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { inter, manrope } from "../fonts";
 import "../globals.css";
@@ -46,6 +48,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             <main id="main" className="flex-1">{children}</main>
             <Footer />
           </MotionProvider>
+          {GA_MEASUREMENT_ID && (
+            <>
+              <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+              <ConsentBanner />
+            </>
+          )}
         </NextIntlClientProvider>
         <Analytics />
       </body>

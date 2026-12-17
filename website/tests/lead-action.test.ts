@@ -60,7 +60,7 @@ describe("submitLead (website server action)", () => {
     expect(url).toBe("https://app.test/api/public/leads");
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${"x".repeat(64)}`);
     const body = JSON.parse(String(init.body));
-    expect(body).toMatchObject({ kind: "contact", locale: "sr", sourcePath: "/sr/kontakt", consentVersion: "2026-11-29" });
+    expect(body).toMatchObject({ kind: "contact", locale: "sr", sourcePath: "/sr/kontakt", consentVersion: "2026-12-17" });
     expect(body.ipHash).toMatch(/^[a-f0-9]{32}$/);
     expect(String(init.body)).not.toContain("203.0.113.7");
   });

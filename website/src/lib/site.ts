@@ -1,3 +1,5 @@
+import { parseMeasurementId } from "./google-analytics";
+
 /**
  * Site-wide configuration from environment variables. No domain is hard-coded: until the official domain is
  * connected, NEXT_PUBLIC_SITE_URL points at the temporary hosting URL.
@@ -23,6 +25,9 @@ export const OPERATOR = {
   registrationNo: process.env.NEXT_PUBLIC_OPERATOR_REG_NO?.trim() || null,
   taxId: process.env.NEXT_PUBLIC_OPERATOR_TAX_ID?.trim() || null,
 };
+
+/** Google Analytics 4 measurement id; without it neither analytics nor the cookie banner is shown. */
+export const GA_MEASUREMENT_ID = parseMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
 
 /** Production indexing switch: preview deployments must not be indexed. */
 export const ALLOW_INDEXING = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";

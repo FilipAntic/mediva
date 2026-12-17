@@ -27,6 +27,7 @@ pnpm build && pnpm exec next start -p 3201 & pnpm audit:site   # crawl the build
 | `NEXT_PUBLIC_CONTACT_EMAIL` | optional | Public contact e-mail (shown only if set — never invented). |
 | `NEXT_PUBLIC_OPERATOR_NAME`, `_ADDRESS`, `_REG_NO`, `_TAX_ID` | before launch | Legal entity in the privacy policy. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` | after launch | Search Console / Bing verification meta tags. |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | optional | Google Analytics 4 measurement id (`G-…`). Set it in Production only. Unset → no analytics cookies and no cookie banner; malformed → the build fails. |
 
 Without `LEADS_API_URL`/`LEADS_API_SECRET` the forms run in an explicit **development mode**: they validate and say
 clearly that nothing was sent — never a fake success.
@@ -53,7 +54,7 @@ clearly that nothing was sent — never a fake success.
 ## Before launch (legal and content)
 
 - Legal review of the privacy policy and terms (drafts in `messages/*.json` → `legal`), set operator env vars.
-- Analytics: none installed. If added, choose a privacy-friendly tool and add consent where required.
+- Analytics: Vercel Web Analytics (no cookies) for every visit; Google Analytics 4 only after consent (`src/components/analytics/`), never on clinic sites.
 - Content: clinical articles need a named reviewer before publishing (`src/content/resources.ts`).
 
 ## Measured status (live Vercel deployment after the redesign, Lighthouse mobile, simulated slow 4G)

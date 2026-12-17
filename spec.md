@@ -109,7 +109,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - A dashboard request went from about 3.0 s to about 1.1 s.
 - **Marketing website (`website/`):**
   - sr/en pages, interactive demo with fictional data, lead forms (demo, contact, early access), articles, pricing;
-  - leads go to the app through `/api/public/leads` (Bearer secret).
+  - leads go to the app through `/api/public/leads` (Bearer secret);
+  - analytics: Vercel Web Analytics (no cookies) for every visit; Google Analytics 4 only after the visitor accepts in the cookie banner (`website/src/components/analytics/`). Never in the app or on clinic sites.
 - **Clinic website (Pro and Business):**
   - Setup at Podešavanja → Sajt ordinacije: a wizard with Izgled → Sadržaj → Fotografije → Adresa i objava, a live phone preview, draft, publish and hide.
   - Three looks: Svetao, Klasičan, Topao. Five colours.
@@ -155,6 +156,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_TOKEN_ENCRYPTION_KEY` (32 bytes, base64): Google Calendar sync. All three or none (none = feature off); a partial or malformed set is a configuration error (`src/server/google/config.ts`). Changing the key disconnects every doctor.
 - **Website:**
   - `SITES_API_URL` (`<app>/api/public/sites`), `SITES_API_SECRET`, `SITES_ROOT_DOMAIN`;
+  - `NEXT_PUBLIC_GA_MEASUREMENT_ID` (optional, Production only): Google Analytics 4; unset = no GA and no cookie banner, malformed = the build fails;
   - plus the lead API settings.
 - **Production still needs:**
   - app: `SITES_API_SECRET`, `WEBSITE_URL`;
@@ -251,6 +253,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-17: **Website: Google Analytics 4 with consent**. `NEXT_PUBLIC_GA_MEASUREMENT_ID` set in Vercel (user, 2026-12-17). GA account and property "Mediva" created (Serbia time zone, RSD, data sharing with Google off, web stream `https://www.mediva.rs`). GA loads only after "Prihvatam"; the footer link "Podešavanje kolačića" withdraws consent, stops GA and deletes its cookies. Cookies stay on the website's host (not sent to the app or clinic sites); advertising features off. Privacy policy updated (sr, en), so `LEGAL_UPDATED` (the consent version stored with forms) is now 2026-12-17. Website tests: 69.
 - 2026-12-17: **Website articles: readable tables.** On phones every table row is a card (`website/src/components/marketing/article-table.tsx`); a block can keep the table shape with `phoneLayout: "scroll"` (treatment plan template). On desktop, tables with up to 5 columns stay inside the text column. The cost table in the opening-a-practice article is split into three. Website tests: 58.
 - 2026-12-17: **Website article: how to open a dental practice in Serbia** (sr, `/sr/resursi/kako-otvoriti-stomatolosku-ordinaciju-u-srbiji`, `website/src/content/article-opening-clinic-sr.ts`). Founder conditions, registration, tax, space/staff/equipment, X-ray, waste, fiscalization, records, data protection, cost categories (no amounts), FAQ and sources. Health, tax and records rules checked against the consolidated laws on 2026-12-17. Article link blocks can now also point to the home page. Meta description limit in the content test raised from 160 to 200 characters (user decision). Website tests: 55.
 - 2026-12-16: **Website: Google Calendar on the site** (sr, en). Scheduling page: a fifth "how it works" step and a FAQ entry (one-way, each doctor connects their own account), meta description; Features card, home "Za stomatologe" card, the FAQ list of available features, and the Free plan list (available on all plans). Text polished by the user. New content test (`tests/google-calendar-copy.test.ts`). The feature is on in production (user confirmed 2026-12-16). Website tests: 52.

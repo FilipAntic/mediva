@@ -58,6 +58,14 @@
     "copyright": "© {year} Mediva. Sva prava zadržana.",
     "noPatientData": "Javni sajt ne obrađuje podatke o pacijentima."
   },
+  "cookieConsent": {
+    "title": "Kolačići za analitiku",
+    "body": "Uz vašu saglasnost koristimo Google Analytics da vidimo koje su stranice korisne. Bez nje ga ne učitavamo.",
+    "privacyLink": "Politika privatnosti",
+    "accept": "Prihvatam",
+    "decline": "Odbijam",
+    "settings": "Podešavanje kolačića"
+  },
   "notFound": {
     "title": "Stranica nije pronađena",
     "body": "Stranica koju tražite ne postoji ili je premeštena.",
@@ -1432,23 +1440,23 @@
       "sections": [
         {
           "title": "Koje podatke prikupljamo",
-          "body": "Samo podatke koje sami unesete u formular za kontakt, zahtev za demonstraciju ili rani pristup: ime i prezime, poslovnu e-mail adresu, naziv ordinacije, državu, vrstu ustanove i poruku. Formulari ne traže i ne smeju sadržati podatke o zdravlju ili pacijentima."
+          "body": "Podatke koje sami unesete u formular za kontakt, zahtev za demonstraciju ili rani pristup: ime i prezime, poslovnu e-mail adresu, naziv ordinacije, državu, vrstu ustanove i poruku. Formulari ne traže i ne smeju sadržati podatke o zdravlju ili pacijentima. Uz vašu saglasnost prikupljamo i podatke o poseti preko Google Analytics-a: otvorene stranice, izvor posete, približnu lokaciju, vrstu uređaja i pregledača."
         },
         {
           "title": "Zašto ih koristimo",
-          "body": "Da bismo odgovorili na vaš upit, dogovorili demonstraciju ili vas kontaktirali u vezi sa programom ranog pristupa. Podatke ne prodajemo i ne koristimo za reklamiranje trećih lica."
+          "body": "Da bismo odgovorili na vaš upit, dogovorili demonstraciju ili vas kontaktirali u vezi sa programom ranog pristupa. Podatke o poseti koristimo samo da bismo poboljšali sajt. Podatke ne prodajemo i ne koristimo za reklamiranje trećih lica."
         },
         {
           "title": "Pravni osnov",
-          "body": "Obrada se zasniva na vašem pristanku koji dajete pri slanju formulara i na preduzimanju radnji na vaš zahtev pre eventualnog zaključenja ugovora, u skladu sa Zakonom o zaštiti podataka o ličnosti."
+          "body": "Obrada se zasniva na vašem pristanku koji dajete pri slanju formulara, odnosno prihvatanjem kolačića za analitiku, i na preduzimanju radnji na vaš zahtev pre eventualnog zaključenja ugovora, u skladu sa Zakonom o zaštiti podataka o ličnosti."
         },
         {
           "title": "Koliko dugo ih čuvamo",
-          "body": "Dok traje komunikacija sa vama, a najduže 24 meseca od poslednje izmene zahteva; nakon toga se zahtev automatski briše. Ako zaključimo ugovor, podaci o saradnji se čuvaju u skladu sa ugovorom i zakonom. Pristanak možete povući u svakom trenutku."
+          "body": "Dok traje komunikacija sa vama, a najduže 24 meseca od poslednje izmene zahteva; nakon toga se zahtev automatski briše. Ako zaključimo ugovor, podaci o saradnji se čuvaju u skladu sa ugovorom i zakonom. Podaci u Google Analytics-u koji su povezani sa kolačićima brišu se najkasnije 14 meseci od vaše poslednje posete. Pristanak možete povući u svakom trenutku."
         },
         {
           "title": "Ko ima pristup",
-          "body": "Pristup imaju samo članovi Mediva tima zaduženi za komunikaciju sa ordinacijama. Podatke po našem nalogu obrađuju: Vercel Inc. (SAD), koji hostuje sajt i aplikaciju, i Supabase, čija se baza podataka za Mediva nalazi u data centru u Frankfurtu (Nemačka, EU). Pošto je Vercel kompanija iz SAD, podaci iz formulara mogu biti obrađeni i van Srbije i Evropske unije dok se prosleđuju sa sajta do baze."
+          "body": "Pristup imaju samo članovi Mediva tima zaduženi za komunikaciju sa ordinacijama. Podatke po našem nalogu obrađuju: Vercel Inc. (SAD), koji hostuje sajt i aplikaciju, i Supabase, čija se baza podataka za Mediva nalazi u data centru u Frankfurtu (Nemačka, EU). Ako prihvatite kolačiće za analitiku, podatke o poseti obrađuje i Google Ireland Limited (Google Analytics), koji ih može preneti i u SAD. Pošto je Vercel kompanija iz SAD, podaci iz formulara mogu biti obrađeni i van Srbije i Evropske unije dok se prosleđuju sa sajta do baze."
         },
         {
           "title": "Google Kalendar",
@@ -1456,7 +1464,7 @@
         },
         {
           "title": "Kolačići",
-          "body": "Sajt koristi samo funkcionalni kolačić koji pamti izabrani jezik. Ne koristimo kolačiće za analitiku ni oglašavanje. Ako to promenimo, prethodno ćemo zatražiti vašu saglasnost. Za anonimnu statistiku poseta (koje stranice se otvaraju i odakle posetioci dolaze) koristimo Vercel Web Analytics, koji ne koristi kolačiće i ne prati vas na drugim sajtovima."
+          "body": "Sajt koristi funkcionalni kolačić koji pamti izabrani jezik. Samo ako to prihvatite, učitavamo Google Analytics, koji postavlja kolačiće _ga i _ga_* (traju najduže dve godine) da bismo videli koliko ljudi posećuje sajt, koje stranice otvaraju i odakle dolaze. Ako odbijete, Google Analytics se ne učitava. Vaš izbor pamtimo u vašem pregledaču, a možete ga promeniti u svakom trenutku preko linka „Podešavanje kolačića“ na dnu stranice; tada brišemo i kolačiće za analitiku. Kolačiće za oglašavanje ne koristimo. Za anonimnu statistiku poseta (koje stranice se otvaraju i odakle posetioci dolaze) koristimo Vercel Web Analytics, koji ne koristi kolačiće i ne prati vas na drugim sajtovima."
         },
         {
           "title": "Vaša prava",

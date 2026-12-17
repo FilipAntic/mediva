@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
+import { CONTACT_EMAIL, GA_MEASUREMENT_ID } from "@/lib/site";
 import { Logo } from "./logo";
 import { LanguageSwitcher } from "./language-switcher";
 
@@ -49,6 +50,7 @@ export async function Footer() {
           <ul className={col}>
             <li><Link className={link} href="/privacy">{t("privacy")}</Link></li>
             <li><Link className={link} href="/terms">{t("terms")}</Link></li>
+            {GA_MEASUREMENT_ID && <li><CookieSettingsButton className={link} /></li>}
           </ul>
         </nav>
       </div>
