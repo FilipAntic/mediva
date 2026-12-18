@@ -4,12 +4,16 @@ import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { sp } from "@/server/page-helpers";
 import { getLabOverview } from "@/server/services/lab/overview";
+import { getOnboardingChecklist } from "@/server/services/subscription";
+import { ONBOARDING_CHECKLIST_KEY } from "@/server/services/guide";
+import { OnboardingChecklist } from "@/components/plan/onboarding-checklist";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { NoPermission, PageHeader } from "@/components/ui/page";
 import { GroupedBarChart, HorizontalBars, Legend, SERIES_COLORS } from "@/components/lab/charts";
 import { filterChip } from "@/components/lab/filter-styles";
 import { formatMoney, fromPara } from "@/lib/money";
 import { todayIn } from "@/lib/dates";
+import { markGuideItemSeenAction } from "../../guide-actions";
 
 export const metadata: Metadata = { title: "Pregled" };
 
@@ -31,8 +35,9 @@ export default async function LabOverviewPage({ searchParams }: PageProps<"/lab/
   const ctx = await requireTenantContext();
   if (!can(ctx, "lab.read")) return <NoPermission />;
   const currentYear = Number(todayIn(ctx.timezone).slice(0, 4));
-  const year = Number(sp((await searchParams).year) ?? currentYear) || currentYear;
-  const o = await getLabOverview(ctx, year);
+  const params = await searchParams;
+  const year = Number(sp(params.year) ?? currentYear) || currentYear;
+  const [o, checklist] = await Promise.all([getLabOverview(ctx, year), getOnboardingChecklist(ctx)]);
   const monthLabels = o.months.map((m) => m.label);
   const countSeries = o.locations.map((l) => ({ name: l, values: o.months.map((m) => m.countByLocation[l]) }));
   const valueSeries = o.locations.map((l) => ({ name: l, values: o.months.map((m) => Number(m.valueByLocation[l])) }));
@@ -40,6 +45,13 @@ export default async function LabOverviewPage({ searchParams }: PageProps<"/lab/
   return (
     <div className="space-y-5">
       <PageHeader title="Pregled" description={`Analize u ${o.year}. godini, po mesecima, laboratorijama i vrstama. Bez uklonjenih analiza i storniranih protokola.`} />
+      {checklist && (
+        <OnboardingChecklist
+          steps={checklist}
+          welcomeTitle={sp(params.welcome) === "1" ? "Laboratorija je spremna. Sledeći koraci:" : null}
+          hideAction={markGuideItemSeenAction.bind(null, ONBOARDING_CHECKLIST_KEY)}
+        />
+      )}
       <nav aria-label="Godina" className="flex flex-wrap gap-2">
         {Array.from({ length: YEARS_SHOWN }, (_, i) => currentYear - i).map((y) => (
           <Link key={y} href={`/lab/overview?year=${y}`} aria-current={y === o.year ? "page" : undefined} className={`${filterChip(y === o.year)} inline-flex items-center`}>{y}</Link>

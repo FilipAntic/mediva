@@ -55,7 +55,7 @@ export default async function DashboardPage(props: { searchParams: Promise<Recor
         }
       />
       {isWelcomeTourPending && <TourOverlay steps={WELCOME_TOUR.steps} endAction={markGuideItemSeenAction.bind(null, WELCOME_TOUR.key, idleState)} />}
-      {checklist && <OnboardingChecklist steps={checklist} welcome={sp.welcome === "1"} hideAction={markGuideItemSeenAction.bind(null, ONBOARDING_CHECKLIST_KEY)} />}
+      {checklist && <OnboardingChecklist steps={checklist} welcomeTitle={sp.welcome === "1" ? "Ordinacija je spremna. Sledeći koraci:" : null} hideAction={markGuideItemSeenAction.bind(null, ONBOARDING_CHECKLIST_KEY)} />}
 
       {highlight && <NewsCard item={highlight} hideAction={markGuideItemSeenAction.bind(null, highlight.key)} />}
       {tip && (

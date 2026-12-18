@@ -25,7 +25,7 @@ export const MODULES = {
   documents: {
     label: "Dokumenti i snimci",
     verticals: ["dental", "laboratory"],
-    description: "Otpremanje RTG snimaka, nalaza i saglasnosti.",
+    description: "Otpremanje snimaka, nalaza i saglasnosti.",
     permissions: ["documents.read", "documents.write"],
     requires: [],
     defaultAvailable: true,
@@ -52,7 +52,7 @@ export const MODULES = {
   business: {
     label: "Poslovanje",
     verticals: ["dental", "laboratory"],
-    description: "Troškovi ordinacije, poslovni izveštaji (prihodi, potraživanja, rezultat) i izvoz za knjigovođu.",
+    description: "Troškovi, poslovni izveštaji (prihodi, potraživanja, rezultat) i izvoz za knjigovođu.",
     permissions: ["expenses.read", "expenses.write", "reports.read"],
     requires: ["finance"],
     defaultAvailable: true,

@@ -7,8 +7,8 @@ type Step = { key: string; label: string; done: boolean; href: string };
 
 type HideAction = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 
-/** Setup progress for a new clinic. Each member can hide it for themselves; every step can be done in any order. */
-export function OnboardingChecklist({ steps, welcome, hideAction }: { steps: Step[]; welcome: boolean; hideAction: HideAction }) {
+/** Setup progress for a new institution; `welcomeTitle` right after it is created. Each member can hide it for themselves. */
+export function OnboardingChecklist({ steps, welcomeTitle, hideAction }: { steps: Step[]; welcomeTitle: string | null; hideAction: HideAction }) {
   const done = steps.filter((s) => s.done).length;
   return (
     <section aria-label="Početak rada" data-tour="onboarding-checklist" className="mb-6 rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
@@ -16,8 +16,8 @@ export function OnboardingChecklist({ steps, welcome, hideAction }: { steps: Ste
         <SubmitButton variant="ghost" size="sm" pendingText="…" aria-label="Sakrij listu"><X aria-hidden /></SubmitButton>
         <FormMessage />
       </ActionForm>
-      <p className="text-sm font-semibold text-slate-900">{welcome ? "Ordinacija je spremna. Sledeći koraci:" : "Početak rada sa Medivom"}</p>
-      <p className="text-xs text-slate-500">{done} od {steps.length} završeno · redosled nije bitan, sve se može menjati kasnije</p>
+      <p className="text-sm font-semibold text-slate-900">{welcomeTitle ?? "Početak rada sa Medivom"}</p>
+      <p className="text-xs text-slate-500">{done} od {steps.length} završeno · sve se može menjati kasnije</p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden>
         <div className="h-full rounded-full bg-teal-600" style={{ width: `${Math.round((done / steps.length) * 100)}%` }} />
       </div>

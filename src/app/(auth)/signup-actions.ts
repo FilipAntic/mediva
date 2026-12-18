@@ -35,6 +35,6 @@ export async function registerClinicAction(_prev: ActionState, fd: FormData): Pr
   (await cookies()).set(ACTIVE_TENANT_COOKIE, tenantId, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 180,
   });
-  // Working hours and chairs mean nothing in a laboratory; it starts with its analyses and prices.
-  redirect(isLaboratory ? "/lab/catalog" : "/onboarding/setup");
+  // Working hours and chairs mean nothing in a laboratory; it starts with its own list of first steps.
+  redirect(isLaboratory ? "/lab/overview?welcome=1" : "/onboarding/setup");
 }

@@ -59,7 +59,7 @@ export function ClinicForm({ action, defaultVertical, termsUrl, dpaUrl, termsVer
       )}
       <CheckboxField
         name="acceptTerms"
-        label={<>Prihvatam <a href={termsUrl} target="_blank" rel="noreferrer" className="text-teal-700 underline">uslove korišćenja</a> i {dpaUrl ? <a href={dpaUrl} target="_blank" rel="noreferrer" className="text-teal-700 underline">ugovor o obradi podataka</a> : <>ugovor o obradi podataka (tekst u pripremi)</>} (verzija {termsVersion}) u ime ordinacije.</>}
+        label={<>Prihvatam <a href={termsUrl} target="_blank" rel="noreferrer" className="text-teal-700 underline">uslove korišćenja</a> i {dpaUrl ? <a href={dpaUrl} target="_blank" rel="noreferrer" className="text-teal-700 underline">ugovor o obradi podataka</a> : <>ugovor o obradi podataka (tekst u pripremi)</>} (verzija {termsVersion}) u ime ustanove.</>}
       />
       <FormMessage />
       <SubmitButton className="w-full">{copy.submit}</SubmitButton>

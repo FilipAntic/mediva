@@ -14,7 +14,7 @@ export default async function SetupPage() {
   return (
     <Card className="max-w-xl">
       <CardHeader
-        title={<span><span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-teal-700">Korak 3 od 3</span>Kako radi vaša ordinacija?</span>}
+        title={<span><span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-teal-700">Korak 3</span>Kako radi vaša ordinacija?</span>}
         description="Tri brza izbora da kalendar odmah odgovara vašem radu. Usluge, cenovnik i vrste termina već imaju predloge koje možete menjati."
       />
       <CardBody><SetupForm action={saveSetupAction} /></CardBody>

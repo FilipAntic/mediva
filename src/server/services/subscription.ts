@@ -57,18 +57,30 @@ export async function requestUpgrade(ctx: TenantContext, raw: unknown) {
   return r;
 }
 
+export interface OnboardingStep {
+  key: string;
+  label: string;
+  done: boolean;
+  href: string;
+}
+
 /**
- * Dashboard checklist for a new clinic, computed from real data (nothing to tick manually).
+ * Dashboard checklist for a new clinic or laboratory, computed from real data (nothing to tick manually).
  * Shown to people who manage a self-registered clinic during its first 60 days, until every step is done
  * or the member hides it. Not shown to platform support, which has no membership to remember the choice for.
  */
-export async function getOnboardingChecklist(ctx: TenantContext, now = new Date()) {
+export async function getOnboardingChecklist(ctx: TenantContext, now = new Date()): Promise<OnboardingStep[] | null> {
   if (!ctx.permissions.has("clinic.settings.manage") || ctx.tenantOrigin !== "self_signup" || ctx.support) return null;
   const { seenItemKeys } = await getGuideState(ctx);
   if (seenItemKeys.has(ONBOARDING_CHECKLIST_KEY)) return null;
   const tenant = await prisma.tenant.findUnique({ where: { id: ctx.tenantId }, select: { createdAt: true, origin: true } });
   // Platform-onboarded clinics are set up together with the Mediva team; the checklist is for self-registration.
   if (!tenant || tenant.origin !== "self_signup" || now.getTime() - tenant.createdAt.getTime() > 60 * 86_400_000) return null;
+  const steps = ctx.vertical === "laboratory" ? await laboratorySteps(ctx) : await dentalSteps(ctx);
+  return steps.every((s) => s.done) ? null : steps;
+}
+
+async function dentalSteps(ctx: TenantContext): Promise<OnboardingStep[]> {
   const db = tenantDb(ctx.tenantId);
   const [setup, patients, appointments, members] = await Promise.all([
     prisma.productEvent.count({ where: { tenantId: ctx.tenantId, event: "onboarding_completed" } }),
@@ -76,13 +88,29 @@ export async function getOnboardingChecklist(ctx: TenantContext, now = new Date(
     db.appointment.count(),
     db.membership.count(),
   ]);
-  const steps = [
+  return [
     { key: "clinic", label: "Napravite ordinaciju", done: true, href: "/settings/clinic" },
     { key: "hours", label: "Podesite radno vreme", done: setup > 0, href: "/onboarding/setup" },
     { key: "patient", label: "Dodajte prvog pacijenta", done: patients > 0, href: "/patients/new" },
     { key: "appointment", label: "Zakažite prvi termin", done: appointments > 0, href: "/calendar" },
     { key: "team", label: "Pozovite člana tima (opciono)", done: members > 1, href: "/settings/staff" },
   ];
-  if (steps.every((s) => s.done)) return null;
-  return steps;
+}
+
+/** Prices come before the first protocol: a protocol keeps the price from the moment it is created. */
+async function laboratorySteps(ctx: TenantContext): Promise<OnboardingStep[]> {
+  const db = tenantDb(ctx.tenantId);
+  const [pricedTests, patients, protocols, completedProtocols] = await Promise.all([
+    db.labTestType.count({ where: { price: { not: null } } }),
+    db.patient.count(),
+    db.labProtocol.count(),
+    db.labProtocol.count({ where: { status: "completed" } }),
+  ]);
+  return [
+    { key: "laboratory", label: "Napravite laboratoriju", done: true, href: "/settings/clinic" },
+    { key: "prices", label: "Unesite svoje cene", done: pricedTests > 0, href: "/lab/catalog" },
+    { key: "patient", label: "Dodajte prvog pacijenta", done: patients > 0, href: "/patients/new" },
+    { key: "protocol", label: "Napravite prvi protokol", done: protocols > 0, href: "/lab/new" },
+    { key: "result", label: "Završite prvi nalaz", done: completedProtocols > 0, href: "/lab" },
+  ];
 }

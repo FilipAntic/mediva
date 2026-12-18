@@ -15,7 +15,7 @@ export default async function OnboardingPage() {
   if (!(await canRegisterClinic(userId))) redirect("/");
   return (
     <>
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-teal-700">Korak 2 od 3</p>
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-teal-700">Korak 2</p>
       <h1 className="mb-1 text-lg font-semibold">Vaša ustanova</h1>
       <p className="mb-5 text-sm text-slate-500">Osnovni podaci — sve ostalo možete podesiti kasnije. Počinjete na Free paketu, bez plaćanja.</p>
       <ClinicForm
