@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Info } from "lucide-react";
+import { Suspense } from "react";
+import { PageTour } from "@/components/guide/page-tour";
+import { PATIENT_FINANCE_TOUR } from "@/lib/guide/tours";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { getPatientFinance } from "@/server/services/finance";
@@ -62,8 +65,10 @@ export default async function FinancePage({ params }: PageProps<"/patients/[id]/
 
   return (
     <div className="space-y-6">
-      {ctx.lockedModules.has("finance") && <UpgradePrompt trigger="finance" plan={ctx.plan} dismissible={false} />}
-      <section aria-label="Pregled" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {ctx.lockedModules.has("finance")
+        ? <UpgradePrompt trigger="finance" plan={ctx.plan} dismissible={false} />
+        : <Suspense><PageTour ctx={ctx} tour={PATIENT_FINANCE_TOUR} /></Suspense>}
+      <section aria-label="Pregled" data-tour="finance-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
           <Card key={c.label} className="p-4">
             <p className="flex items-center gap-1 text-xs font-medium text-slate-500">
@@ -76,7 +81,7 @@ export default async function FinancePage({ params }: PageProps<"/patients/[id]/
       </section>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <Card className="overflow-hidden xl:col-span-2">
+        <Card data-tour="finance-ledger" className="overflow-hidden xl:col-span-2">
           <CardHeader title="Kartica pacijenta" description="Usluge i uplate, najnovije prvo. Stornirane stavke ostaju vidljive." />
           {rows.length === 0 ? (
             <EmptyState title="Nema finansijskih stavki" />
@@ -109,7 +114,7 @@ export default async function FinancePage({ params }: PageProps<"/patients/[id]/
           <p className="border-t border-slate-100 px-4 py-2 text-xs text-slate-500">Usluge se storniraju u poseti u kojoj su evidentirane.</p>
         </Card>
         {canWrite && (
-          <Card className="h-fit">
+          <Card data-tour="finance-payment" className="h-fit">
             <CardHeader title="Nova uplata" />
             <CardBody>
               <PaymentForm action={recordPaymentAction.bind(null, id)} today={todayIn(tz)} suggested={balance > BigInt(0) ? f.totals.balance.replace(".", ",") : undefined} />

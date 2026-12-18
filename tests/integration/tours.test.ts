@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { WELCOME_TOUR } from "@/lib/guide/tours";
+import { CALENDAR_TOUR, WELCOME_TOUR } from "@/lib/guide/tours";
 import { tenantDb } from "@/server/db/tenant-db";
-import { markGuideItemSeen, updateGuidePreferences } from "@/server/services/guide";
-import { isTourPending } from "@/server/services/tours";
-import { createTestClinic, type TestClinic } from "../helpers";
+import { getGuideState, markGuideItemSeen, updateGuidePreferences } from "@/server/services/guide";
+import { isTourPending, restartTours } from "@/server/services/tours";
+import { createTestClinic, createTestLab, expectAppError, type TestClinic } from "../helpers";
 
 describe("the welcome tour for a member", () => {
   let clinic: TestClinic;
@@ -29,5 +29,30 @@ describe("the welcome tour for a member", () => {
     await updateGuidePreferences(clinic.dentist, { tipsEnabled: "on", newsEnabled: "on" });
     expect(await isTourPending(clinic.dentist, WELCOME_TOUR)).toBe(false);
     expect(await isTourPending({ ...clinic.owner, support: { expiresAt: new Date(), reason: null } }, WELCOME_TOUR)).toBe(false);
+  });
+
+  it("starts every tour again on request, also for a long-time member who had switched tours off", async () => {
+    await setJoined(new Date("2026-01-01T00:00:00.000Z"));
+    await markGuideItemSeen(clinic.dentist, WELCOME_TOUR.key);
+    await markGuideItemSeen(clinic.dentist, "news.example");
+    await updateGuidePreferences(clinic.dentist, { tipsEnabled: "on" });
+    await restartTours(clinic.dentist);
+    expect(await isTourPending(clinic.dentist, WELCOME_TOUR)).toBe(true);
+    expect(await isTourPending(clinic.dentist, CALENDAR_TOUR)).toBe(true);
+    expect(await isTourPending(clinic.receptionist, WELCOME_TOUR)).toBe(false);
+    // Only the tours change: the other switches and seen news stay as they were.
+    expect(await getGuideState(clinic.dentist)).toEqual({
+      preferences: { toursEnabled: true, tipsEnabled: true, newsEnabled: false }, seenItemKeys: new Set(["news.example"]),
+    });
+  });
+
+  it("refuses a restart from a support session", async () => {
+    await expectAppError(restartTours({ ...clinic.owner, support: { expiresAt: new Date(), reason: null } }), "FORBIDDEN");
+  });
+
+  it("does not start in a laboratory, which has no tours yet", async () => {
+    const lab = await createTestLab();
+    await tenantDb(lab.tenantId).membership.updateMany({ data: { createdAt: new Date("2099-01-01T00:00:00.000Z") } });
+    expect(await isTourPending(lab.owner, WELCOME_TOUR)).toBe(false);
   });
 });

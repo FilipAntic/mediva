@@ -95,3 +95,8 @@ html.splash-seen #app-splash,
 body {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* A tour step scrolls its element into view: keep it clear of the sticky header. */
+[data-tour] {
+  scroll-margin-top: 5rem;
+}

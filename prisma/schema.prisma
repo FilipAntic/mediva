@@ -1637,12 +1637,14 @@ model CalendarSyncJob {
 
 /// One member's choice of in-app help. No row = everything on.
 model GuidePreferences {
-  tenantId     String   @db.Uuid
-  membershipId String   @db.Uuid
-  toursEnabled Boolean  @default(true)
-  tipsEnabled  Boolean  @default(true)
-  newsEnabled  Boolean  @default(true)
-  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+  tenantId         String    @db.Uuid
+  membershipId     String    @db.Uuid
+  toursEnabled     Boolean   @default(true)
+  tipsEnabled      Boolean   @default(true)
+  newsEnabled      Boolean   @default(true)
+  /// Set by "Pokreni ponovo": from then on tours also start for members who joined before the tours existed.
+  toursRestartedAt DateTime? @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
 
   tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade)

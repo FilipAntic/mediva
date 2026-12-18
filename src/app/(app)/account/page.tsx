@@ -4,7 +4,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { NoPermission, PageHeader } from "@/components/ui/page";
 import { requireTenantContext } from "@/server/auth/session";
 import { getGuideState } from "@/server/services/guide";
-import { updateGuidePreferencesAction } from "./actions";
+import { restartToursAction, updateGuidePreferencesAction } from "./actions";
 
 export const metadata: Metadata = { title: "Moj nalog" };
 
@@ -25,6 +25,13 @@ export default async function AccountPage() {
             <FormMessage />
             <SubmitButton>Sačuvaj</SubmitButton>
           </ActionForm>
+          {ctx.vertical === "dental" && (
+            <ActionForm action={restartToursAction} className="mt-6 space-y-3 border-t border-slate-100 pt-4">
+              <p className="text-sm text-slate-600">Želite ponovo da prođete kroz uvodni vodič? Krenuće na Početnoj, a zatim u Kalendaru i kartonu pacijenta kada ih otvorite.</p>
+              <SubmitButton variant="secondary" pendingText="Pokretanje…">Pokreni ponovo</SubmitButton>
+              <FormMessage />
+            </ActionForm>
+          )}
         </CardBody>
       </Card>
     </div>

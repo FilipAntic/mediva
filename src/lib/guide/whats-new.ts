@@ -21,6 +21,18 @@ export interface NewsItem {
 /** Newest first. Every new user-facing feature adds an entry in the same change (see CLAUDE.md). */
 export const NEWS_ITEMS: readonly NewsItem[] = [
   {
+    key: "news.guide",
+    publishedOn: "2026-12-18",
+    title: "Vodič kroz Medivu",
+    body: "Kratak vodič pokazuje kako se koriste Početna, Kalendar i karton pacijenta. Pokrenite ga na stranici Moj nalog, gde birate i da li želite savete i novosti.",
+    href: "/account",
+    linkLabel: "Otvori Moj nalog",
+    vertical: "dental",
+    permissions: [],
+    isForProvidersOnly: false,
+    isHighlighted: false,
+  },
+  {
     key: "news.google-calendar",
     publishedOn: "2026-12-16",
     title: "Vaši termini u Google Kalendaru",

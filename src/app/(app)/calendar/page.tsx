@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { PageTour } from "@/components/guide/page-tour";
+import { CALENDAR_TOUR } from "@/lib/guide/tours";
 import { CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
@@ -72,6 +75,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
   return (
     <>
+      <Suspense><PageTour ctx={ctx} tour={CALENDAR_TOUR} /></Suspense>
       <PageHeader
         title="Kalendar"
         description={<><span className="capitalize">{title}</span>{multiLocation && <span> · {opts.location.name}</span>}</>}
@@ -91,7 +95,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             <ChevronRight className="size-4" />
           </Link>
         </div>
-        <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm" role="tablist" aria-label="Prikaz">
+        <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm" data-tour="calendar-view" role="tablist" aria-label="Prikaz">
           {(["day", "week", "month"] as View[]).map((v) => (
             <Link
               key={v}
@@ -104,7 +108,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             </Link>
           ))}
         </div>
-        <form className="flex items-center gap-2" action="/calendar">
+        <form className="flex items-center gap-2" action="/calendar" data-tour="calendar-provider">
           <input type="hidden" name="view" value={view} />
           <input type="hidden" name="date" value={date} />
           <label htmlFor="provider-filter" className="sr-only">Doktor</label>
@@ -146,11 +150,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         />
       )}
       {googleStatus && (
-        <GoogleCalendarCard
-          status={googleStatus}
-          timeZone={tz}
-          actions={{ retryAction: retryGoogleCalendarSyncAction, disconnectAction: disconnectGoogleCalendarAction }}
-        />
+        <div data-tour="calendar-google">
+          <GoogleCalendarCard
+            status={googleStatus}
+            timeZone={tz}
+            actions={{ retryAction: retryGoogleCalendarSyncAction, disconnectAction: disconnectGoogleCalendarAction }}
+          />
+        </div>
       )}
     </>
   );
@@ -254,6 +260,7 @@ function TimeGrid({
               {canWrite && slotLinks.map((m) => (
                 <Link
                   key={m}
+                  data-tour={c === columns[0] && m === start ? "calendar-slot" : undefined}
                   href={`/appointments/new?date=${c.date}&time=${minutesToTime(m)}${c.providerId ? `&providerId=${c.providerId}` : ""}`}
                   className="group absolute inset-x-0 block hover:bg-teal-50/70"
                   style={{ top: (m - start) * PX_PER_MIN, height: SLOT_LINK_MIN * PX_PER_MIN }}

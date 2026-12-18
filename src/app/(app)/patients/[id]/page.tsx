@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { PageTour } from "@/components/guide/page-tour";
+import { PATIENT_RECORD_TOUR } from "@/lib/guide/tours";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { getPatient, getPatientAppointments } from "@/server/services/patients";
@@ -41,6 +44,7 @@ export default async function PatientDetailPage({ params, searchParams }: PagePr
 
   return (
     <>
+      <Suspense><PageTour ctx={ctx} tour={PATIENT_RECORD_TOUR} /></Suspense>
       {flash && <FlashMessage message={flash} />}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -160,7 +164,7 @@ export default async function PatientDetailPage({ params, searchParams }: PagePr
               )}
             </Card>
           )}
-          <Card>
+          <Card data-tour="patient-consents">
             <CardHeader title="Saglasnosti za komunikaciju" description="Istorija promena se čuva." />
             <ul className="divide-y divide-slate-100">
               {CONSENT_TYPES.map((type) => {

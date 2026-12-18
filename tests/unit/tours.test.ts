@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BUBBLE_GAP_PX, bubblePosition } from "@/lib/guide/bubble-position";
-import { shouldStartTour, WELCOME_TOUR, type Tour } from "@/lib/guide/tours";
+import { shouldStartTour, TOURS, type Tour } from "@/lib/guide/tours";
 
 const tour: Tour = { key: "tour.example", introducedOn: "2031-03-10", steps: [] };
-const newMember = { isEnabled: true, hasSeen: false, memberSince: new Date("2031-03-10T00:00:00.000Z") };
+const newMember = { isEnabled: true, hasSeen: false, hasRestarted: false, memberSince: new Date("2031-03-10T00:00:00.000Z") };
 
 describe("starting a tour", () => {
   it("starts for a member who joined on the day it was introduced or later", () => {
@@ -21,14 +21,29 @@ describe("starting a tour", () => {
   });
 });
 
-describe("the welcome tour", () => {
-  it("points only at elements that exist in the app", () => {
+describe("restarting the tours", () => {
+  const longTimeMember = { ...newMember, hasRestarted: true, memberSince: new Date("2030-01-01T00:00:00.000Z") };
+
+  it("starts them for a long-time member, until seen or switched off", () => {
+    expect(shouldStartTour(tour, longTimeMember)).toBe(true);
+    expect(shouldStartTour(tour, { ...longTimeMember, hasSeen: true })).toBe(false);
+    expect(shouldStartTour(tour, { ...longTimeMember, isEnabled: false })).toBe(false);
+  });
+});
+
+describe("the tours", () => {
+  it("have unique, storable keys", () => {
+    expect(new Set(TOURS.map((each) => each.key)).size).toBe(TOURS.length);
+    for (const { key } of TOURS) expect(key).toMatch(/^tour\.[a-z0-9_-]+$/);
+  });
+
+  it("point only at elements that exist in the app", () => {
     const sourceDir = join(__dirname, "../../src");
     const source = readdirSync(sourceDir, { recursive: true, encoding: "utf8" })
       .filter((path) => path.endsWith(".tsx"))
       .map((path) => readFileSync(join(sourceDir, path), "utf8"))
       .join("\n");
-    for (const step of WELCOME_TOUR.steps) expect(source).toContain(`data-tour="${step.target}"`);
+    for (const { target } of TOURS.flatMap((each) => each.steps)) expect(source).toMatch(new RegExp(`data-tour=.*"${target}"`));
   });
 });
 

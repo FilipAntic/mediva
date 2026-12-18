@@ -77,10 +77,10 @@ export default async function PatientLayout({ children, params }: LayoutProps<"/
               <LinkButton href={`${base}/edit`} variant="secondary"><Pencil aria-hidden />Izmeni</LinkButton>
             )}
             {ctx.vertical !== "laboratory" && can(ctx, "appointments.write") && !patient.archivedAt && (
-              <LinkButton href={`/appointments/new?patientId=${id}`} variant="secondary"><CalendarPlus aria-hidden />Zakaži termin</LinkButton>
+              <LinkButton href={`/appointments/new?patientId=${id}`} data-tour="patient-appointment" variant="secondary"><CalendarPlus aria-hidden />Zakaži termin</LinkButton>
             )}
             {can(ctx, "clinical.write") && !patient.archivedAt && (
-              <StartVisitButton action={startVisitAction.bind(null, id)} providers={providers} ownProviderId={ownProviderId} />
+              <div data-tour="patient-visit"><StartVisitButton action={startVisitAction.bind(null, id)} providers={providers} ownProviderId={ownProviderId} /></div>
             )}
           </div>
         }
@@ -91,7 +91,7 @@ export default async function PatientLayout({ children, params }: LayoutProps<"/
           <p><span className="font-semibold">Alergije:</span> {medicalProfile.allergies}</p>
         </div>
       )}
-      {tabs.length > 1 && <SubNav items={tabs} label="Karton pacijenta" />}
+      {tabs.length > 1 && <div data-tour="patient-tabs"><SubNav items={tabs} label="Karton pacijenta" /></div>}
       </div>
       {children}
     </>
