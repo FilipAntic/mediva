@@ -19,6 +19,19 @@ body {
   outline-offset: 2px;
 }
 
+/* ── Form fields on touch screens ──────────────────────────────────────────────
+   iOS Safari zooms the page in when a field with text under 16px gets focus, and does not zoom back out. On touch
+   screens every text field is 16px, so tapping one never zooms. This rule is outside a layer on purpose: it must win
+   over the text-sm / text-xs utilities on the fields. The :not() chain is deliberate: Tailwind's CSS build silently
+   drops this rule when it is written as one :not() with a selector list. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* ── Installed app (PWA) ───────────────────────────────────────────────────────
    The HTML splash continues the iPhone launch image: same navy, same logo size, and the logo raised by half the
    status bar (--splash-shift, measured before the first paint) because the page starts below the status bar

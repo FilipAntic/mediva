@@ -29,6 +29,8 @@ function RoleCheckboxes({ roles, selected }: { roles: RoleOption[]; selected: st
   );
 }
 
+// autoComplete="off": these fields describe another person, so the browser must not offer the signed-in user's own
+// saved name and e-mail (phones otherwise fill them in on focus).
 export function InviteForm({ action, roles }: { action: Action; roles: RoleOption[] }) {
   return (
     <Card>
@@ -36,9 +38,9 @@ export function InviteForm({ action, roles }: { action: Action; roles: RoleOptio
       <CardBody>
         <ActionForm action={action} resetOnSuccess className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <TextField name="fullName" label="Ime i prezime" required />
-            <TextField name="email" label="E-mail" type="email" required />
-            <TextField name="title" label="Titula" placeholder="npr. dr stom." />
+            <TextField name="fullName" label="Ime i prezime" required autoComplete="off" />
+            <TextField name="email" label="E-mail" type="email" required autoComplete="off" />
+            <TextField name="title" label="Titula" placeholder="npr. dr stom." autoComplete="off" />
           </div>
           <RoleCheckboxes roles={roles} selected={[]} />
           <CheckboxField name="isProvider" label="Prima pacijente (prikazuje se kao doktor u kalendaru)" />
@@ -60,8 +62,8 @@ export function EditStaffForm({
   return (
     <ActionForm action={action} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <TextField name="fullName" label="Ime i prezime" required defaultValue={initial.fullName} />
-        <TextField name="title" label="Titula" defaultValue={initial.title ?? ""} />
+        <TextField name="fullName" label="Ime i prezime" required defaultValue={initial.fullName} autoComplete="off" />
+        <TextField name="title" label="Titula" defaultValue={initial.title ?? ""} autoComplete="off" />
       </div>
       <p className="text-sm text-slate-500">E-mail: {initial.email}</p>
       <RoleCheckboxes roles={roles} selected={initial.roleIds} />
