@@ -65,13 +65,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {locations.length > 1 && (
         <LocationSwitcher locations={locations.map((l) => ({ id: l.id, name: l.name }))} current={ctx.locationId} action={switchLocationAction} />
       )}
-      <NavLinks items={items} />
+      <div data-tour="menu"><NavLinks items={items} /></div>
       <div className="mt-auto space-y-1 border-t border-slate-200 pt-4">
         <div className="px-3 pb-2">
           <p className="truncate text-sm font-medium text-slate-900">{ctx.userName}</p>
         </div>
         {!ctx.support && (
-          <Link href="/account" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">
+          <Link href="/account" data-tour="account" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">
             <CircleUser className="size-4" aria-hidden />
             {t.nav.account}
           </Link>
@@ -104,14 +104,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               className="relative lg:hidden"
               summaryLabel="Meni"
               summaryClassName="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-slate-100"
-              summary={<Menu className="size-5" aria-hidden />}
+              summary={<span data-tour="menu"><Menu className="size-5" aria-hidden /></span>}
               panelClassName="absolute left-0 top-11 w-64 rounded-xl border border-slate-200 bg-white shadow-lg"
             >
               {sidebar}
             </DropdownMenu>
           </Suspense>
           {can(ctx, "patients.read") && (
-            <form action="/patients" role="search" className="relative w-full max-w-md">
+            <form action="/patients" role="search" data-tour="search" className="relative w-full max-w-md">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
               <input
                 type="search"

@@ -11,7 +11,7 @@ type HideAction = (prev: ActionState, formData: FormData) => Promise<ActionState
 export function OnboardingChecklist({ steps, welcome, hideAction }: { steps: Step[]; welcome: boolean; hideAction: HideAction }) {
   const done = steps.filter((s) => s.done).length;
   return (
-    <section aria-label="Početak rada" className="mb-6 rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
+    <section aria-label="Početak rada" data-tour="onboarding-checklist" className="mb-6 rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
       <ActionForm action={hideAction} className="float-right -mr-2 -mt-2 ml-2">
         <SubmitButton variant="ghost" size="sm" pendingText="…" aria-label="Sakrij listu"><X aria-hidden /></SubmitButton>
         <FormMessage />

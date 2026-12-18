@@ -10,6 +10,9 @@ import { getMemberNews } from "@/server/services/news";
 import { getDashboardTip } from "@/server/services/tips";
 import { isGoogleCalendarAvailable } from "@/server/google/availability";
 import { idleState } from "@/lib/action-state";
+import { isTourPending } from "@/server/services/tours";
+import { WELCOME_TOUR } from "@/lib/guide/tours";
+import { TourOverlay } from "@/components/guide/tour-overlay";
 import { NewsCard } from "@/components/guide/news-card";
 import { TipCard } from "@/components/guide/tip-card";
 import { OnboardingChecklist } from "@/components/plan/onboarding-checklist";
@@ -28,10 +31,11 @@ export default async function DashboardPage(props: { searchParams: Promise<Recor
   const ctx = await requireTenantContext();
   // A laboratory starts on its own overview (Biohem's dashboard); the dental dashboard (appointments) does not apply.
   if (ctx.vertical === "laboratory") redirect("/lab/overview");
-  const [{ today, metrics, todayAppointments }, checklist, news, sp] = await Promise.all([getDashboard(ctx), getOnboardingChecklist(ctx), getMemberNews(ctx), props.searchParams]);
-  // One thing at a time: the onboarding list first, then important news, then a tip.
-  const highlight = checklist ? null : news.highlight;
-  const tip = checklist || highlight ? null : await getDashboardTip(ctx, { isGoogleCalendarAvailable: isGoogleCalendarAvailable(), now: new Date() });
+  const [{ today, metrics, todayAppointments }, checklist, news, isWelcomeTourPending, sp] = await Promise.all([getDashboard(ctx), getOnboardingChecklist(ctx), getMemberNews(ctx), isTourPending(ctx, WELCOME_TOUR), props.searchParams]);
+  // One thing at a time: the welcome tour (which explains the onboarding list), then important news, then a tip.
+  const isGettingStarted = isWelcomeTourPending || checklist !== null;
+  const highlight = isGettingStarted ? null : news.highlight;
+  const tip = isGettingStarted || highlight ? null : await getDashboardTip(ctx, { isGoogleCalendarAvailable: isGoogleCalendarAvailable(), now: new Date() });
   const firstName = ctx.userName.split(" ")[0];
 
   return (
@@ -45,11 +49,12 @@ export default async function DashboardPage(props: { searchParams: Promise<Recor
               <LinkButton href="/patients/new" variant="secondary"><UserPlus aria-hidden />Novi pacijent</LinkButton>
             )}
             {can(ctx, "appointments.write") && (
-              <LinkButton href="/appointments/new"><CalendarPlus aria-hidden />Novi termin</LinkButton>
+              <LinkButton href="/appointments/new" data-tour="new-appointment"><CalendarPlus aria-hidden />Novi termin</LinkButton>
             )}
           </>
         }
       />
+      {isWelcomeTourPending && <TourOverlay steps={WELCOME_TOUR.steps} endAction={markGuideItemSeenAction.bind(null, WELCOME_TOUR.key, idleState)} />}
       {checklist && <OnboardingChecklist steps={checklist} welcome={sp.welcome === "1"} hideAction={markGuideItemSeenAction.bind(null, ONBOARDING_CHECKLIST_KEY)} />}
 
       {highlight && <NewsCard item={highlight} hideAction={markGuideItemSeenAction.bind(null, highlight.key)} />}
