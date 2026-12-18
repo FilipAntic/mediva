@@ -13,6 +13,11 @@ export const env = {
   get supabaseSecretKey() { return required("SUPABASE_SECRET_KEY"); },
   /** Public self-registration (Free plan). Off unless explicitly "true" — needs terms/DPA texts before launch. */
   get signupEnabled() { return process.env.PUBLIC_SIGNUP_ENABLED === "true"; },
+  /**
+   * Passkeys as the platform admins' second factor. Off unless explicitly "true": hosted Supabase does not support
+   * WebAuthn MFA yet (local Supabase does), so it stays off in production until it does.
+   */
+  get platformPasskeysEnabled() { return process.env.PLATFORM_PASSKEYS_ENABLED === "true"; },
   /** Version of the terms + data processing agreement shown at clinic registration. */
   get termsVersion() { return process.env.TERMS_VERSION ?? "nacrt-2026-11"; },
   /** Clinic sites live at <slug>.<root>, e.g. "mediva.rs" (or "localhost:3200" locally). Unset: path previews only. */

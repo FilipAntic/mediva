@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { env } from "@/server/env";
 import { requirePlatformAdmin } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/auth/supabase-server";
 import { summarizeMfaFactors } from "@/server/auth/mfa-factors";
@@ -13,6 +15,7 @@ const TZ = "Europe/Belgrade";
 
 export default async function PlatformSecurityPage() {
   await requirePlatformAdmin();
+  if (!env.platformPasskeysEnabled) notFound();
   const { data } = await (await createSupabaseServerClient()).auth.mfa.listFactors();
   const { verifiedTotpFactorId, passkeys } = summarizeMfaFactors(data?.all ?? []);
   return (

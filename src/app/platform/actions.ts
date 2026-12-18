@@ -9,6 +9,7 @@ import { toActionError, formToObject } from "@/server/action";
 import { onboardTenant, resendOwnerInvitation, setTenantPlan, setUpgradeRequestStatus, setTenantStatus, type PlatformContext } from "@/server/services/platform";
 import { setLeadStatus } from "@/server/services/leads";
 import { auditSystem } from "@/server/audit";
+import { notFound } from "@/server/errors";
 import { summarizeMfaFactors } from "@/server/auth/mfa-factors";
 import { supabaseMfaGateway } from "@/server/auth/supabase-mfa";
 import { confirmPasskeyEnrollment, preparePasskeyEnrollment, removePasskey, type PasskeyAuditor } from "@/server/services/platform-passkeys";
@@ -114,6 +115,10 @@ export async function verifyMfaAction(_prev: ActionState, fd: FormData): Promise
 
 // ── Passkeys for platform admins (the browser runs the WebAuthn prompt itself) ──
 
+function ensurePasskeysEnabled(): void {
+  if (!env.platformPasskeysEnabled) throw notFound("Passkey nije dostupan.");
+}
+
 function recordPasskeyAudit(p: PlatformContext): PasskeyAuditor {
   return (entry) => auditSystem({ ...entry, entityType: "mfa_factor", actorUserId: p.userId, ip: p.ip, userAgent: p.userAgent });
 }
@@ -122,6 +127,7 @@ function recordPasskeyAudit(p: PlatformContext): PasskeyAuditor {
 export async function startPasskeyEnrollAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
     await getPlatformActionContext();
+    ensurePasskeysEnabled();
     const mfa = supabaseMfaGateway(await createSupabaseServerClient());
     const { name } = await preparePasskeyEnrollment(mfa, formToObject(fd));
     return { status: "success", data: { name } };
@@ -134,6 +140,7 @@ export async function startPasskeyEnrollAction(_prev: ActionState, fd: FormData)
 export async function confirmPasskeyEnrollAction(name: string): Promise<ActionState> {
   try {
     const p = await getPlatformActionContext();
+    ensurePasskeysEnabled();
     await confirmPasskeyEnrollment(supabaseMfaGateway(await createSupabaseServerClient()), name, recordPasskeyAudit(p));
   } catch (e) {
     return toActionError(e);
@@ -145,6 +152,7 @@ export async function confirmPasskeyEnrollAction(name: string): Promise<ActionSt
 export async function removePasskeyAction(factorId: string, _prev: ActionState): Promise<ActionState> {
   try {
     const p = await getPlatformActionContext();
+    ensurePasskeysEnabled();
     await removePasskey(supabaseMfaGateway(await createSupabaseServerClient()), factorId, recordPasskeyAudit(p));
   } catch (e) {
     return toActionError(e);

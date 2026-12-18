@@ -4,6 +4,7 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { requirePlatformAdmin } from "@/server/auth/session";
 import { prisma } from "@/server/db/client";
+import { env } from "@/server/env";
 import { logoutAction } from "../(auth)/actions";
 
 export const metadata: Metadata = { title: { template: "%s · Mediva Platforma", default: "Mediva Platforma" }, robots: { index: false } };
@@ -24,7 +25,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
           </span>
           <div className="ml-auto flex items-center gap-3 text-sm">
             {clinics > 0 && <Link href="/" className="text-slate-300 hover:text-white">Moja ordinacija</Link>}
-            <Link href="/platform/security" className="text-slate-300 hover:text-white">Bezbednost</Link>
+            {env.platformPasskeysEnabled && <Link href="/platform/security" className="text-slate-300 hover:text-white">Bezbednost</Link>}
             <span className="hidden text-slate-300 sm:inline">{p.userName}</span>
             <form action={logoutAction}>
               <button type="submit" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-white">
