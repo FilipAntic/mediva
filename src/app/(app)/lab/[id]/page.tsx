@@ -9,6 +9,7 @@ import { getLabCatalog } from "@/server/services/lab/catalog";
 import { getLabProtocolBilling } from "@/server/services/lab/charges";
 import { getLabProtocolHistory } from "@/server/services/lab/history";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { countWithoutPrice, formatTestPrice } from "@/lib/lab/test-price";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 import { NoPermission } from "@/components/ui/page";
@@ -67,6 +68,12 @@ function ResultView({ analysis }: { analysis: Analysis }) {
   );
 }
 
+function BillingBadge({ duePara, unpricedCount }: { duePara: bigint; unpricedCount: number }) {
+  if (duePara > BigInt(0)) return <Badge tone="amber">Duguje</Badge>;
+  if (unpricedCount > 0) return <Badge tone="amber">Cena nije uneta</Badge>;
+  return <Badge tone="green">Plaćeno</Badge>;
+}
+
 export default async function LabProtocolPage({ params, searchParams }: PageProps<"/lab/[id]">) {
   const ctx = await requireTenantContext();
   if (!can(ctx, "lab.read")) return <NoPermission />;
@@ -81,6 +88,7 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
   const canWrite = can(ctx, "lab.write") && protocol.status !== "cancelled";
   const active = protocol.analyses.filter((a) => !a.cancelledAt);
   const total = sumPara(active.map((a) => a.price));
+  const unpricedCount = protocol.status === "cancelled" ? 0 : countWithoutPrice(active);
   const organisms = catalog.organisms.filter((o) => o.active).map((o) => o.name);
   const groupNames = [...new Set(catalog.antibiotics.filter((a) => a.active).map((a) => a.groupName))];
   const antibioticGroups = groupNames.map((groupName) => ({
@@ -180,7 +188,7 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
                   </span>
                   {/* On phones the price and status go below the name, so a long name never runs into them. */}
                   <span className="flex w-full flex-wrap items-center gap-3 pl-7 sm:w-auto sm:pl-0">
-                    {billing && <span className="text-sm tabular-nums text-slate-500">{formatMoney(analysis.price)}</span>}
+                    {billing && <span className="text-sm tabular-nums text-slate-500">{formatTestPrice(analysis.price)}</span>}
                     {analysis.result && !analysis.cancelledAt && <Badge tone={analysis.result === "positive" ? "red" : "green"}>{RESULT_LABEL[analysis.result]}</Badge>}
                     {analysis.doneAt ? <Badge tone="teal">Gotovo</Badge> : !analysis.cancelledAt && <Badge tone="amber">U radu</Badge>}
                   </span>
@@ -230,8 +238,9 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
         <aside className="space-y-4">
           {billing && (
             <Card>
-              <CardHeader title="Naplata" actions={<Badge tone={billing.duePara > BigInt(0) ? "amber" : "green"}>{billing.duePara > BigInt(0) ? "Duguje" : "Plaćeno"}</Badge>} />
+              <CardHeader title="Naplata" actions={<BillingBadge duePara={billing.duePara} unpricedCount={unpricedCount} />} />
               <CardBody className="space-y-3">
+                {unpricedCount > 0 && <p className="text-xs text-amber-800">Analize bez unete cene: {unpricedCount}. Nisu u iznosu za naplatu.</p>}
                 <dl className="space-y-1 text-sm">
                   <div className="flex justify-between"><dt className="text-slate-500">Za naplatu</dt><dd className="tabular-nums">{formatMoney(fromPara(billing.chargePara))}</dd></div>
                   <div className="flex justify-between"><dt className="text-slate-500">Uplaćeno</dt><dd className="tabular-nums">{formatMoney(fromPara(billing.paidPara))}</dd></div>
@@ -255,7 +264,7 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
               </CardBody>
             </Card>
           )}
-          {!billing && <Card><CardBody className="text-sm text-slate-600">Ukupno: <strong>{formatMoney(fromPara(total))}</strong></CardBody></Card>}
+          {!billing && <Card><CardBody className="text-sm text-slate-600">Ukupno: <strong>{formatMoney(fromPara(total))}</strong>{unpricedCount > 0 && <span className="block text-xs text-amber-800">Analize bez unete cene: {unpricedCount}</span>}</CardBody></Card>}
 
           <Card>
             <CardHeader title="Istorija" />

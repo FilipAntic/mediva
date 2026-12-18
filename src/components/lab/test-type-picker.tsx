@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatMoney } from "@/lib/money";
+import { formatTestPrice } from "@/lib/lab/test-price";
 
 export interface TestTypeOption {
   id: string;
@@ -42,7 +42,7 @@ export function TestTypePicker({ testTypes, selected, onToggle }: {
               <label key={t.id} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50">
                 <input type="checkbox" checked={selected.has(t.id)} onChange={() => onToggle(t.id)} className="size-4 rounded border-slate-300 text-teal-700" />
                 <span className="flex-1">{t.name}</span>
-                <span className="tabular-nums text-slate-500">{formatMoney(t.price)}</span>
+                <span className="tabular-nums text-slate-500">{formatTestPrice(t.price)}</span>
               </label>
             ))}
           </div>

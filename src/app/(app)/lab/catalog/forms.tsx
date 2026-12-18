@@ -12,7 +12,7 @@ export function TestTypeRow({ action, name, groupName, price, active }: { action
     <ActionForm action={action} className="grid grid-cols-1 items-center gap-2 py-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto_auto]">
       <input type="hidden" name="groupName" value={groupName} />
       <input name="name" defaultValue={name} aria-label="Naziv analize" className={inputBase} />
-      <input name="price" defaultValue={price} aria-label={`Cena: ${name}`} inputMode="decimal" className={`${inputBase} text-right tabular-nums`} />
+      <input name="price" defaultValue={price} aria-label={`Cena: ${name}`} placeholder="Unesite cenu" inputMode="decimal" className={`${inputBase} text-right tabular-nums`} />
       <label className="flex items-center gap-1.5 text-xs text-slate-600">
         <input type="checkbox" name="active" defaultChecked={active} className="size-4 rounded border-slate-300" />
         Aktivna

@@ -10,11 +10,14 @@ import {
 } from "@/lib/validation";
 import { BIOHEM_ANTIBIOTIC_GROUPS, BIOHEM_COMMENTS, BIOHEM_ORGANISMS, BIOHEM_TEST_TYPES } from "@/lib/lab/biohem-catalog";
 
-/** Fills the catalogs of a new laboratory with Biohem's (inside the transaction that creates the lab). */
+/**
+ * Fills the catalogs of a new laboratory (inside the transaction that creates the lab). Names come from Biohem's
+ * catalog, but never its prices: every laboratory enters its own.
+ */
 export async function seedLabCatalog(tx: Prisma.TransactionClient, tenantId: string): Promise<void> {
   await tx.labTestType.createMany({
     data: BIOHEM_TEST_TYPES.map((t, index) => ({
-      tenantId, code: t.code, name: t.name, groupName: t.groupName, price: t.price.toFixed(2), active: t.active, sortOrder: index,
+      tenantId, code: t.code, name: t.name, groupName: t.groupName, price: null, active: t.active, sortOrder: index,
     })),
   });
   await tx.labOrganism.createMany({ data: BIOHEM_ORGANISMS.map((name, index) => ({ tenantId, name, sortOrder: index })) });

@@ -14,6 +14,7 @@ import { formatProtocolNumber } from "@/lib/lab/protocol-number";
 import { addDays, formatIsoDate, formatTime, todayIn } from "@/lib/dates";
 import { ProtocolFilters } from "./filters";
 import { formatMoney, fromPara } from "@/lib/money";
+import { countWithoutPrice, PRICE_NOT_SET } from "@/lib/lab/test-price";
 
 export const metadata: Metadata = { title: "Protokoli" };
 
@@ -80,7 +81,9 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
                         <td className="px-4 py-3 tabular-nums">
                           {(billing.get(p.id)?.duePara ?? BigInt(0)) > BigInt(0)
                             ? <span className="font-medium text-amber-800">duguje {formatMoney(fromPara(billing.get(p.id)!.duePara))}</span>
-                            : <span className="text-teal-700">plaćeno</span>}
+                            : p.status !== "cancelled" && countWithoutPrice(p.analyses) > 0
+                              ? <span className="text-amber-800">{PRICE_NOT_SET}</span>
+                              : <span className="text-teal-700">plaćeno</span>}
                         </td>
                       )}
                       {allLocations && <td className="px-4 py-3 text-slate-600">{p.location.name}</td>}

@@ -1,11 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/server/db/client";
-import { tenantDb } from "@/server/db/tenant-db";
 import { createPatient } from "@/server/services/patients";
 import { cancelLabProtocol, createLabProtocol, getLabProtocol } from "@/server/services/lab/protocols";
 import { saveLabResult } from "@/server/services/lab/results";
 import { countLabAnalysesByType, exportProtocolBookCsv, getAnalysesByPatient, getProtocolBook } from "@/server/services/lab/book";
-import { createTestLab, expectAppError, patientInput, type TestLab } from "../helpers";
+import { createTestLab, setTestPrice, expectAppError, patientInput, type TestLab } from "../helpers";
 
 let L: TestLab;
 let urine: string;
@@ -16,9 +15,8 @@ const range = { from: DAY, to: DAY, location: "all" };
 
 beforeAll(async () => {
   L = await createTestLab("Knjiga");
-  const db = tenantDb(L.tenantId);
-  urine = (await db.labTestType.findFirstOrThrow({ where: { code: "URINOKULTURA" } })).id;
-  stool = (await db.labTestType.findFirstOrThrow({ where: { code: "STOLICA:KORP_KULTURA" } })).id;
+  urine = await setTestPrice(L, "URINOKULTURA", "900.00");
+  stool = await setTestPrice(L, "STOLICA:KORP_KULTURA", "1000.00");
   const ana = (await createPatient(L.owner, patientInput({ firstName: "Ana", lastName: "Knjiga" }))).id;
   const p1 = await createLabProtocol(L.receptionist, { patientId: ana, testTypeIds: [urine, stool] }, AT);
   const p2 = await createLabProtocol(L.receptionist, { patientId: ana, testTypeIds: [urine] }, AT);

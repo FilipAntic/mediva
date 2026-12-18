@@ -14,14 +14,21 @@ beforeAll(async () => {
 });
 
 describe("a new laboratory's catalogs", () => {
-  it("start with Biohem's test types, organisms, antibiotics and comments", async () => {
+  it("start with ready-made test types, organisms, antibiotics and comments", async () => {
     const catalog = await getLabCatalog(L.technician);
 
     expect(catalog.testTypes).toHaveLength(BIOHEM_TEST_TYPES.length);
-    expect(catalog.testTypes.find((t) => t.code === "URINOKULTURA")?.price?.toString()).toBe("900");
     expect(catalog.organisms.some((o) => o.name === "Escherichia coli")).toBe(true);
     expect(catalog.antibiotics.find((a) => a.name === "Ampicilin")?.groupName).toBe("Penicilini");
     expect(catalog.comments.some((c) => c.text === "Sterilan.")).toBe(true);
+  });
+
+  it("start without any price: each laboratory enters its own", async () => {
+    const lab = await createTestLab("Bez cena");
+
+    const { testTypes } = await getLabCatalog(lab.owner);
+
+    expect(testTypes.filter((t) => t.price !== null)).toEqual([]);
   });
 
   it("are empty in a dental clinic", async () => {

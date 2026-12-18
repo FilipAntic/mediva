@@ -4,7 +4,8 @@ import { can } from "@/server/auth/context";
 import { getLabCatalog, getLabResultFooter } from "@/server/services/lab/catalog";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { NoPermission, PageHeader } from "@/components/ui/page";
-import { formatMoney } from "@/lib/money";
+import { Alert } from "@/components/ui/alert";
+import { countWithoutPrice, formatTestPrice } from "@/lib/lab/test-price";
 import {
   addLabAntibioticAction, addLabCommentAction, addLabOrganismAction, saveLabResultFooterAction, saveLabTestTypeAction, setLabCatalogItemActiveAction,
 } from "../actions";
@@ -24,6 +25,7 @@ export default async function LabCatalogPage() {
   const canEdit = can(ctx, "lab.catalog");
   const [catalog, footer] = await Promise.all([getLabCatalog(ctx), getLabResultFooter(ctx)]);
   const testTypeName = new Map(catalog.testTypes.map((t) => [t.id, t.name]));
+  const unpricedCount = countWithoutPrice(catalog.testTypes.filter((t) => t.active));
   const antibioticGroups = [...new Set(catalog.antibiotics.map((a) => a.groupName))];
 
   return (
@@ -40,6 +42,7 @@ export default async function LabCatalogPage() {
       <Card>
         <CardHeader title="Analize i cene" description={`${catalog.testTypes.filter((t) => t.active).length} aktivnih`} />
         <CardBody className="space-y-5">
+          {canEdit && unpricedCount > 0 && <Alert tone="warning">Aktivne analize bez cene: {unpricedCount}. Unesite svoje cene pre prvog protokola: protokol čuva cenu iz trenutka prijema.</Alert>}
           {groupBy(catalog.testTypes, (t) => t.groupName).map(([groupName, items]) => (
             <section key={groupName}>
               <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{groupName}</h3>
@@ -47,7 +50,7 @@ export default async function LabCatalogPage() {
                 {items.map((t) => canEdit ? (
                   <TestTypeRow key={t.id} action={saveLabTestTypeAction.bind(null, t.id)} name={t.name} groupName={t.groupName} price={t.price?.toString() ?? ""} active={t.active} />
                 ) : (
-                  <div key={t.id} className={`flex justify-between py-2 text-sm ${t.active ? "" : "text-slate-400 line-through"}`}><span>{t.name}</span><span className="tabular-nums">{formatMoney(t.price)}</span></div>
+                  <div key={t.id} className={`flex justify-between py-2 text-sm ${t.active ? "" : "text-slate-400 line-through"}`}><span>{t.name}</span><span className="tabular-nums">{formatTestPrice(t.price)}</span></div>
                 ))}
               </div>
             </section>

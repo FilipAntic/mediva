@@ -5,7 +5,7 @@ import { createLabProtocol } from "@/server/services/lab/protocols";
 import { getLabProtocolBilling } from "@/server/services/lab/charges";
 import { createPatient } from "@/server/services/patients";
 import { biohemExportSchema, type BiohemExport } from "@/lib/lab/biohem-import";
-import { createTestLab, patientInput, type TestLab } from "../helpers";
+import { createTestLab, setTestPrice, patientInput, type TestLab } from "../helpers";
 
 let L: TestLab;
 
@@ -78,6 +78,18 @@ describe("importing Biohem", () => {
     expect(p1).toMatchObject({ number: 38, year: 2026, locationId: L.locationId, status: "completed", diagnosis: "N39.0" });
     expect(p1.analyses[0].isolates[0].susceptibilities.map((s) => `${s.antibioticName}:${s.value}`).sort()).toEqual(["Ampicilin:R", "Fosfomicin:S"]);
     expect((await getLabProtocolBilling(L.owner, p1.id)).chargePara).toBe(BigInt(190_000));
+  });
+
+  it("fills in Biohem's prices, but keeps a price already entered in Mediva", async () => {
+    const lab = await createTestLab("Uvoz cene");
+    const db = tenantDb(lab.tenantId);
+    await setTestPrice(lab, "URINOKULTURA", "950.00");
+
+    await importBiohem({ tenantId: lab.tenantId, data: sampleExport(), locationsByLab: { PRESEVO: lab.locationId, BUJANOVAC: lab.location2Id }, timezone: "Europe/Belgrade", apply: true });
+
+    const priceOf = async (code: string) => (await db.labTestType.findFirstOrThrow({ where: { code } })).price?.toString();
+    expect(await priceOf("URINOKULTURA")).toBe("950");
+    expect(await priceOf("DMP")).toBe("1800");
   });
 
   it("keeps a protocol whose analyses were all deleted, as cancelled", async () => {

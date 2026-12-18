@@ -6,6 +6,7 @@ import { buildSearchName, phoneToDigits } from "@/lib/text";
 import {
   mapPatient, mapProtocol, type BiohemExport, type ImportedAnalysis, type ImportedPatient, type ImportedProtocol,
 } from "@/lib/lab/biohem-import";
+import { BIOHEM_TEST_TYPES } from "@/lib/lab/biohem-catalog";
 
 /** Counts only: the report is printed in a terminal and must not carry patient data. */
 export interface BiohemImportReport {
@@ -14,6 +15,7 @@ export interface BiohemImportReport {
   protocols: { created: number; alreadyThere: number; withoutNumber: number; withoutLocation: number; numberTaken: number; cancelled: number };
   analyses: { created: number; cancelled: number; covid: number };
   testTypesCreated: number;
+  pricesFilled: number;
   counters: { location: string; year: number; next: number }[];
 }
 
@@ -40,6 +42,7 @@ function emptyReport(apply: boolean): BiohemImportReport {
     protocols: { created: 0, alreadyThere: 0, withoutNumber: 0, withoutLocation: 0, numberTaken: 0, cancelled: 0 },
     analyses: { created: 0, cancelled: 0, covid: 0 },
     testTypesCreated: 0,
+    pricesFilled: 0,
     counters: [],
   };
 }
@@ -58,6 +61,14 @@ async function ensureTestTypes(tx: TenantTx, tenantId: string, protocols: Import
     report.testTypesCreated++;
   }
   return idByCode;
+}
+
+/** Biohem's own prices, only where the catalog has none yet (a price already entered in Mediva stays). */
+async function fillMissingPrices(tx: TenantTx, report: BiohemImportReport) {
+  for (const t of BIOHEM_TEST_TYPES) {
+    const { count } = await tx.labTestType.updateMany({ where: { code: t.code, price: null }, data: { price: t.price.toFixed(2) } });
+    report.pricesFilled += count;
+  }
 }
 
 /** Existing patient with the same evidencioni broj, or a new one. */
@@ -173,6 +184,7 @@ export async function importBiohem(input: BiohemImportInput): Promise<BiohemImpo
         protocols: user.protocols.map((p) => mapProtocol(user, p, input.data.properties, { exportedAt, timezone: input.timezone })),
       }));
       const testTypeIds = await ensureTestTypes(tx, input.tenantId, mapped.flatMap((m) => m.protocols), report);
+      await fillMissingPrices(tx, report);
       const lastByKey = new Map<string, number>();
       let maxPatientNumber = 0;
       for (const { patient, protocols } of mapped) {

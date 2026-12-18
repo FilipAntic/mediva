@@ -2,6 +2,8 @@
  * Starting catalogs for a new laboratory, taken from Biohem (`~/workspace/biohem-2/src/types`), so results
  * look the same as before the move. The lab edits them afterwards (Analize i šifarnici).
  *
+ * Prices belong to Biohem only: the import writes them into Biohem's own catalog, a new laboratory starts without any.
+ *
  * A test type's code is Biohem's `type`, `type:subType` or `type:subType:culture`; the import maps old
  * analyses to test types by this code.
  */

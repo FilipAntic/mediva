@@ -1,12 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { tenantDb } from "@/server/db/tenant-db";
 import { createPatient } from "@/server/services/patients";
 import { getPatientFinance, recordPayment, voidPayment } from "@/server/services/finance";
 import { getBusinessReport } from "@/server/services/business/reports";
 import { cancelLabAnalysis, cancelLabProtocol, createLabProtocol, getLabProtocol } from "@/server/services/lab/protocols";
 import { getLabProtocolBilling } from "@/server/services/lab/charges";
 import { listLabProtocols } from "@/server/services/lab/queries";
-import { createTestLab, expectAppError, patientInput, type TestLab } from "../helpers";
+import { createTestLab, setTestPrice, expectAppError, patientInput, type TestLab } from "../helpers";
 
 let L: TestLab;
 let urine: string;
@@ -20,9 +19,8 @@ const pay = (patientId: string, labProtocolId: string, amount: string) =>
 
 beforeAll(async () => {
   L = await createTestLab("Naplata");
-  const db = tenantDb(L.tenantId);
-  urine = (await db.labTestType.findFirstOrThrow({ where: { code: "URINOKULTURA" } })).id; // 900
-  stool = (await db.labTestType.findFirstOrThrow({ where: { code: "STOLICA:KORP_KULTURA" } })).id; // 1000
+  urine = await setTestPrice(L, "URINOKULTURA", "900.00");
+  stool = await setTestPrice(L, "STOLICA:KORP_KULTURA", "1000.00");
 });
 
 describe("paying for a protocol", () => {

@@ -24,6 +24,8 @@ const STAFF = [
   { email: "lab-tehnicar@demo.medora.local", fullName: "Marija Demo", role: "lab_technician" },
   { email: "lab-recepcija@demo.medora.local", fullName: "Dragana Demo", role: "receptionist" },
 ] as const;
+/** Fictional price for every analysis in the demo; real laboratories enter their own. */
+const DEMO_PRICE_RSD = "1000.00";
 const PATIENTS = [
   ["Ana", "Primer", "1994-03-14", "female"],
   ["Milica", "Test", "1985-05-22", "female"],
@@ -82,6 +84,7 @@ async function ensureLocationsAndStaff(tenantId: string, staff: { userId: string
 async function seedProtocols(ctx: TenantContext) {
   const db = tenantDb(ctx.tenantId);
   if ((await db.labProtocol.count()) > 0) return;
+  await db.labTestType.updateMany({ where: { price: null }, data: { price: DEMO_PRICE_RSD } });
   const patients = [];
   for (const [firstName, lastName, dateOfBirth, sex] of PATIENTS) {
     patients.push(await createPatient(ctx, { firstName, lastName, dateOfBirth, sex }));

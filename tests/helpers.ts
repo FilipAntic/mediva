@@ -123,6 +123,14 @@ export async function createTestLab(name = "Test laboratorija"): Promise<TestLab
   };
 }
 
+/** Enters a price into the lab's catalog (a new laboratory has none) and returns the test type's id. */
+export async function setTestPrice(lab: TestLab, code: string, price: string): Promise<string> {
+  const db = tenantDb(lab.tenantId);
+  const { id } = await db.labTestType.findFirstOrThrow({ where: { code }, select: { id: true } });
+  await db.labTestType.update({ where: { id }, data: { price } });
+  return id;
+}
+
 /** Expect an AppError with a given code. */
 /** A clinic exactly as self-registration creates it: no plan given → Free, owner only. */
 export async function createFreeClinic(name = "Free ordinacija") {
