@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, LogOut, Menu, Search, ShieldAlert } from "lucide-react";
+import { Bell, CircleUser, LogOut, Menu, Search, ShieldAlert } from "lucide-react";
 import { formatTime } from "@/lib/dates";
 import { endSupportAction } from "./support-actions";
 import { requireTenantContext } from "@/server/auth/session";
@@ -68,6 +68,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="px-3 pb-2">
           <p className="truncate text-sm font-medium text-slate-900">{ctx.userName}</p>
         </div>
+        {!ctx.support && (
+          <Link href="/account" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">
+            <CircleUser className="size-4" aria-hidden />
+            {t.nav.account}
+          </Link>
+        )}
         {isPlatformAdmin && (
           <Link href="/platform" className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">Panel platforme</Link>
         )}

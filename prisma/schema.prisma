@@ -100,6 +100,8 @@ model Tenant {
   supportSessions     SupportSession[]
   googleCalendars     GoogleCalendarConnection[]
   calendarSyncJobs    CalendarSyncJob[]
+  guidePreferences    GuidePreferences[]
+  guideSeenItems      GuideSeenItem[]
 }
 
 model TenantSettings {
@@ -183,6 +185,8 @@ model Membership {
   assignedFollowUps FollowUpTask[]
   notifications     Notification[]
   googleCalendar    GoogleCalendarConnection?
+  guidePreferences  GuidePreferences?
+  guideSeenItems    GuideSeenItem[]
 
   @@unique([tenantId, userId])
   @@unique([tenantId, id])
@@ -1627,4 +1631,34 @@ model CalendarSyncJob {
   @@unique([tenantId, id])
   @@unique([tenantId, connectionId, appointmentId])
   @@index([nextAttemptAt])
+}
+
+// ─────────────────────────────────────────────────────────────── In-app guidance
+
+/// One member's choice of in-app help. No row = everything on.
+model GuidePreferences {
+  tenantId     String   @db.Uuid
+  membershipId String   @db.Uuid
+  toursEnabled Boolean  @default(true)
+  tipsEnabled  Boolean  @default(true)
+  newsEnabled  Boolean  @default(true)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([tenantId, membershipId])
+}
+
+/// A tour, tip or news item this member has already seen or closed. Keys are defined in code ("tour.calendar").
+model GuideSeenItem {
+  tenantId     String   @db.Uuid
+  membershipId String   @db.Uuid
+  itemKey      String
+  seenAt       DateTime @db.Timestamptz(3)
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([tenantId, membershipId, itemKey])
 }

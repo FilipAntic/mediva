@@ -48,6 +48,8 @@ export const TENANT_MODELS = new Set<string>([
   "LabSusceptibilityResult",
   "GoogleCalendarConnection",
   "CalendarSyncJob",
+  "GuidePreferences",
+  "GuideSeenItem",
 ]);
 
 const WHERE_OPS = new Set([

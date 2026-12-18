@@ -11,6 +11,7 @@ export const srLatn = {
     followUp: "Praćenje",
     patients: "Pacijenti",
     settings: "Podešavanja",
+    account: "Moj nalog",
     logout: "Odjava",
     search: "Pretraži pacijente (ime, telefon, br. kartona)…",
     switchClinic: "Promeni ordinaciju",
