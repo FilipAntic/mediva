@@ -7,7 +7,11 @@ import { getDashboard } from "@/server/services/dashboard";
 import { getOnboardingChecklist } from "@/server/services/subscription";
 import { ONBOARDING_CHECKLIST_KEY } from "@/server/services/guide";
 import { getMemberNews } from "@/server/services/news";
+import { getDashboardTip } from "@/server/services/tips";
+import { isGoogleCalendarAvailable } from "@/server/google/availability";
+import { idleState } from "@/lib/action-state";
 import { NewsCard } from "@/components/guide/news-card";
+import { TipCard } from "@/components/guide/tip-card";
 import { OnboardingChecklist } from "@/components/plan/onboarding-checklist";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, PageHeader } from "@/components/ui/page";
@@ -16,7 +20,7 @@ import { StatusBadge } from "@/components/scheduling/status-badge";
 import { formatIsoDate, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { redirect } from "next/navigation";
-import { markGuideItemSeenAction } from "./guide-actions";
+import { closeTipAction, followTipAction, markGuideItemSeenAction } from "./guide-actions";
 
 export const metadata: Metadata = { title: "Početna" };
 
@@ -25,6 +29,9 @@ export default async function DashboardPage(props: { searchParams: Promise<Recor
   // A laboratory starts on its own overview (Biohem's dashboard); the dental dashboard (appointments) does not apply.
   if (ctx.vertical === "laboratory") redirect("/lab/overview");
   const [{ today, metrics, todayAppointments }, checklist, news, sp] = await Promise.all([getDashboard(ctx), getOnboardingChecklist(ctx), getMemberNews(ctx), props.searchParams]);
+  // One thing at a time: the onboarding list first, then important news, then a tip.
+  const highlight = checklist ? null : news.highlight;
+  const tip = checklist || highlight ? null : await getDashboardTip(ctx, { isGoogleCalendarAvailable: isGoogleCalendarAvailable(), now: new Date() });
   const firstName = ctx.userName.split(" ")[0];
 
   return (
@@ -45,8 +52,17 @@ export default async function DashboardPage(props: { searchParams: Promise<Recor
       />
       {checklist && <OnboardingChecklist steps={checklist} welcome={sp.welcome === "1"} hideAction={markGuideItemSeenAction.bind(null, ONBOARDING_CHECKLIST_KEY)} />}
 
-      {/* One thing at a time: news waits until the onboarding list is done or hidden. */}
-      {!checklist && news.highlight && <NewsCard item={news.highlight} hideAction={markGuideItemSeenAction.bind(null, news.highlight.key)} />}
+      {highlight && <NewsCard item={highlight} hideAction={markGuideItemSeenAction.bind(null, highlight.key)} />}
+      {tip && (
+        <TipCard
+          key={tip.key}
+          title={tip.title}
+          body={tip.body}
+          markShownAction={tip.isFirstShow ? markGuideItemSeenAction.bind(null, tip.key, idleState) : null}
+          followAction={followTipAction.bind(null, tip.key)}
+          closeAction={closeTipAction.bind(null, tip.key)}
+        />
+      )}
 
       {metrics.length > 0 && (
         <section aria-label="Pokazatelji" className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">

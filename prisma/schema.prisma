@@ -1652,10 +1652,12 @@ model GuidePreferences {
 
 /// A tour, tip or news item this member has already seen or closed. Keys are defined in code ("tour.calendar").
 model GuideSeenItem {
-  tenantId     String   @db.Uuid
-  membershipId String   @db.Uuid
+  tenantId     String    @db.Uuid
+  membershipId String    @db.Uuid
   itemKey      String
-  seenAt       DateTime @db.Timestamptz(3)
+  seenAt       DateTime  @db.Timestamptz(3)
+  /// Tips only: a tip stays on the dashboard from the first time it is shown until it is closed.
+  closedAt     DateTime? @db.Timestamptz(3)
 
   tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade)

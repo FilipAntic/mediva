@@ -104,6 +104,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 - **In-app guidance (in progress, see section 9):**
   - Each member turns tours, tips and news on or off for themselves under Moj nalog (`/account`, link in the menu, no permission needed; all on by default). Not available in a support session.
   - **News:** entries in code (`src/lib/guide/whats-new.ts`), shown only to members who can use the feature and joined before it was published. Gift icon with the unread count in the header, page `/news` (opening it marks everything as seen), and one highlighted item as a card on Početna, after the "Početak rada" list. With news off: no count and no card, the page stays readable. First entries: Google Calendar (doctors), quick add of a patient.
+  - **Tips:** one card on Početna about a feature that is not used yet (`src/lib/guide/tips.ts`, `src/server/services/tips.ts`), after the "Početak rada" list and highlighted news. At least 10 days between two tips, after a closed news item, and before a new member's first tip. A tip stays until closed or followed ("Pokaži mi") and never comes back. Order: treatment plans, Google Calendar, clinic website, follow-up, AI dictation.
   - Tables `GuidePreferences` (one per membership) and `GuideSeenItem` (member + item key); service `src/server/services/guide.ts`.
 - **Freemium:**
   - plans, quotas, upgrade flow, funnel events.
@@ -199,7 +200,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 000. **In-app guidance (approved by the user 2026-12-18).** Short tours per module, tips for features not used yet, and news about new features.
    - **Decisions:** own tour component, no new dependency; each user switches it off only for themselves (no clinic-wide switch); no "available in Pro" news for Free clinics for now; rules in code, no AI; at most one item on screen, never in a patient record or during dictation.
-   - **Steps:** (1) stored state and the Moj nalog page ✔ (migration `20261218120000_guide_state`, local and test databases only; the switches have nothing to switch yet, so do not deploy before step 3) · (2) "Početak rada" list hidden on the server instead of per browser ✔ · (3) news ✔ (code ready to deploy with the migration; tours and tips switches still have no effect) · (4) tips · (5) tours · (6) feature usage overview in `/platform` · (7) website Features card when it ships.
+   - **Steps:** (1) stored state and the Moj nalog page ✔ (migration `20261218120000_guide_state`, local and test databases only; the switches have nothing to switch yet, so do not deploy before step 3) · (2) "Početak rada" list hidden on the server instead of per browser ✔ · (3) news ✔ · (4) tips ✔ (migration `20261218130000_guide_item_closed`, local and test databases only; the tours switch still has no effect) · (5) tours · (6) feature usage overview in `/platform` · (7) website Features card when it ships.
 
 00. **Rebrand to Mediva (in progress, 2026-12-04).** Code and texts renamed. Still to do:
    - **The user:** rename the GitHub repo to `mediva`; point the `mediva.rs` nameservers to Vercel; add domains in Vercel (`mediva.rs` and `www` → website, `app.mediva.rs` → app, `*.mediva.rs` → website for clinic sites); create a Resend account, verify the domain and set `RESEND_API_KEY`; in Supabase set Site URL and redirects to `https://app.mediva.rs`; claim social handles.
@@ -264,6 +265,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-18: **In-app guidance, step 4: tips** (not pushed). One dashboard card at a time about an unused feature, at most one new tip per 10 days (user decision); `GuideSeenItem.closedAt` (migration `20261218130000_guide_item_closed`, not applied in production).
 - 2026-12-18: **In-app guidance, step 3: news** (not pushed). Gift icon with unread count, `/news` page and a dashboard card; `src/lib/guide/whats-new.ts`, `src/server/services/news.ts`. New rule in `CLAUDE.md`: every new user-facing feature gets a news entry in the same change.
 - 2026-12-18: **In-app guidance, step 2: "Početak rada" hidden per member** (not pushed). Hiding the dashboard list is stored in `GuideSeenItem` (`checklist.onboarding`), so it holds on every device; it was kept in the browser before (an earlier hide does not carry over). The list is no longer shown in support sessions.
 - 2026-12-18: **In-app guidance, step 1: personal settings** (not pushed). New page Moj nalog (`/account`) with switches for tours, tips and news; tables `GuidePreferences` and `GuideSeenItem` (migration `20261218120000_guide_state`, not applied in production).
