@@ -9,7 +9,8 @@ beforeAll(async () => {
   C = await createTestClinic();
 });
 
-const uniqueName = () => `Brzi${randomUUID().slice(0, 6).replace(/\d/g, "x")}`;
+/** Letters only, like a real name: each hex digit becomes its own letter, so two names practically never match. */
+const uniqueName = () => `Brzi${randomUUID().slice(0, 8).replace(/\d/g, (digit) => "ghijklmnop"[Number(digit)])}`;
 
 describe("quick add of a patient while booking", () => {
   it("creates a patient with only a name and phone, audited like the full form", async () => {
