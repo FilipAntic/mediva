@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { tenantDb } from "../../db/tenant-db";
-import { assertPermission, can, type TenantContext } from "../../auth/context";
+import { assertPermission, type TenantContext } from "../../auth/context";
 import { audit } from "../../audit";
 import { parseInput } from "../../validate";
 import { labBookQuerySchema } from "@/lib/validation";
@@ -9,6 +9,7 @@ import { findNumberGaps } from "@/lib/lab/protocol-book";
 import { formatProtocolNumber } from "@/lib/lab/protocol-number";
 import { fromPara, sumPara, toPara } from "@/lib/money";
 import { toCsv } from "@/lib/csv";
+import { canSeeLabAmounts } from "./common";
 
 const SEX_SHORT = { male: "M", female: "Ž", unknown: "" } as const;
 const BOOK_LIMIT = 5000;
@@ -55,7 +56,7 @@ export async function getProtocolBook(ctx: TenantContext, raw: unknown) {
     if (p.status === "cancelled") seq.cancelled++;
     sequences.set(key, seq);
   }
-  const showPrices = can(ctx, "finance.read");
+  const showPrices = canSeeLabAmounts(ctx);
   const rows = protocols.map((p) => ({
     id: p.id,
     number: formatProtocolNumber(p.number),
@@ -103,7 +104,7 @@ export async function countLabAnalysesByType(ctx: TenantContext, raw: unknown) {
   });
   const types = await db.labTestType.findMany({ where: { id: { in: groups.map((g) => g.testTypeId) } }, select: { id: true, name: true, groupName: true } });
   const typeById = new Map(types.map((t) => [t.id, t]));
-  const showPrices = can(ctx, "finance.read");
+  const showPrices = canSeeLabAmounts(ctx);
   return groups
     .map((g) => ({
       name: typeById.get(g.testTypeId)?.name ?? "—",

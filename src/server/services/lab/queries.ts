@@ -1,9 +1,10 @@
 import type { LabProtocolStatus, Prisma } from "@prisma/client";
 import { tenantDb } from "../../db/tenant-db";
-import { assertPermission, can, type TenantContext } from "../../auth/context";
+import { assertPermission, type TenantContext } from "../../auth/context";
 import { paidByProtocol } from "./charges";
 import { sumPara } from "@/lib/money";
 import { dayRangeUtc, isIsoDate, todayIn } from "@/lib/dates";
+import { canSeeLabAmounts } from "./common";
 
 const LIST_LIMIT = 200;
 const STATUSES: readonly LabProtocolStatus[] = ["open", "completed", "cancelled"];
@@ -52,7 +53,7 @@ export async function listLabProtocols(ctx: TenantContext, filters: LabProtocolF
     },
   });
   // Payment state only for users who may see finances.
-  const paid = can(ctx, "finance.read") ? await paidByProtocol(tenantDb(ctx.tenantId), items.map((p) => p.id)) : null;
+  const paid = canSeeLabAmounts(ctx) ? await paidByProtocol(tenantDb(ctx.tenantId), items.map((p) => p.id)) : null;
   const billing = paid
     ? new Map(items.map((p) => {
         const chargePara = p.status === "cancelled" ? BigInt(0) : sumPara(p.analyses.map((a) => a.price));

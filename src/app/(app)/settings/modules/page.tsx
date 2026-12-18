@@ -21,6 +21,7 @@ export default async function ModulesPage() {
   const states = await getClinicModules(ctx);
   const ai = states.find((s) => s.module === "ai_dictation")!;
   const rows = states.filter((s) => OWNER_SWITCHABLE.includes(s.module) && isModuleForVertical(s.module, ctx.vertical));
+  const isDental = ctx.vertical === "dental";
   return (
     <Card className="max-w-3xl">
       <CardHeader
@@ -43,21 +44,23 @@ export default async function ModulesPage() {
                 </span>
               </label>
             ))}
-            <div className={`flex items-start gap-3 rounded-lg border p-3 text-sm ${ai.available ? "border-slate-200" : "border-dashed border-slate-200 bg-slate-50"}`}>
-              <span className="flex-1">
-                <span className="flex items-center gap-2 font-medium text-slate-900">
-                  {MODULES.ai_dictation.label}
-                  {!ai.available ? <Badge>Nije u vašem paketu</Badge> : !ai.active ? <Badge tone="amber">Zahteva modul „{MODULES.clinical.label}“</Badge> : null}
+            {isDental && (
+              <div className={`flex items-start gap-3 rounded-lg border p-3 text-sm ${ai.available ? "border-slate-200" : "border-dashed border-slate-200 bg-slate-50"}`}>
+                <span className="flex-1">
+                  <span className="flex items-center gap-2 font-medium text-slate-900">
+                    {MODULES.ai_dictation.label}
+                    {!ai.available ? <Badge>Nije u vašem paketu</Badge> : !ai.active ? <Badge tone="amber">Zahteva modul „{MODULES.clinical.label}“</Badge> : null}
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    {MODULES.ai_dictation.description}{" "}
+                    {ai.active && <>Uključuje se posebno, uz potvrdu ugovora o obradi podataka: <Link href="/settings/clinic" className="text-teal-700 underline">Podešavanja → Ordinacija</Link>.</>}
+                  </span>
                 </span>
-                <span className="block text-xs text-slate-500">
-                  {MODULES.ai_dictation.description}{" "}
-                  {ai.active && <>Uključuje se posebno, uz potvrdu ugovora o obradi podataka: <Link href="/settings/clinic" className="text-teal-700 underline">Podešavanja → Ordinacija</Link>.</>}
-                </span>
-              </span>
-            </div>
+              </div>
+            )}
           </div>
         </ModulesForm>
-        <p className="mt-4 text-xs text-slate-500">Uvek uključeno: pacijenti i anamneza, kalendar, zaposleni i uloge, cenovnik, dnevnik aktivnosti. Za module koji nisu u paketu obratite se Mediva podršci.</p>
+        <p className="mt-4 text-xs text-slate-500">Uvek uključeno: {isDental ? "pacijenti i anamneza, kalendar, zaposleni i uloge, cenovnik, dnevnik aktivnosti" : "pacijenti, zaposleni i uloge, dnevnik aktivnosti"}. Za module koji nisu u paketu obratite se Mediva podršci.</p>
       </CardBody>
     </Card>
   );

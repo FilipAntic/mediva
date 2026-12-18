@@ -9,6 +9,7 @@ import { getLabCatalog } from "@/server/services/lab/catalog";
 import { getLabProtocolBilling } from "@/server/services/lab/charges";
 import { getLabProtocolHistory } from "@/server/services/lab/history";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { canSeeLabAmounts } from "@/server/services/lab/common";
 import { countWithoutPrice, formatTestPrice } from "@/lib/lab/test-price";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
@@ -82,7 +83,7 @@ export default async function LabProtocolPage({ params, searchParams }: PageProp
   const [protocol, catalog, billing, history] = await Promise.all([
     loadOrNotFound(getLabProtocol(ctx, id)),
     getLabCatalog(ctx),
-    can(ctx, "finance.read") ? getLabProtocolBilling(ctx, id) : Promise.resolve(null),
+    canSeeLabAmounts(ctx) ? getLabProtocolBilling(ctx, id) : Promise.resolve(null),
     getLabProtocolHistory(ctx, id),
   ]);
   const canWrite = can(ctx, "lab.write") && protocol.status !== "cancelled";

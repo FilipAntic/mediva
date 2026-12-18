@@ -46,7 +46,7 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 | | Free | Pro (€20/mo or €220/yr, final price, no VAT) | Business, shown as "Klinika" (on request) |
 |---|---|---|---|
-| Modules | clinical, documents | + finance, followup, business, ai_dictation, website | all |
+| Modules | clinical, documents, laboratory | + finance, followup, business, ai_dictation, website | all |
 | Users | 2 | 10 | ∞ |
 | Dentists (active) | 1 | 3 | ∞ |
 | Patients | 100 | ∞ | ∞ |
@@ -56,6 +56,8 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 | Site gallery photos | 0 | 12 | 30 |
 
 - Limits are enforced with `assertWithinLimit(tx, ctx, limit, amount)` under an advisory lock.
+- A plan lists modules for every kind of institution; each gets only those that exist for it (section 4), so `laboratory` in Free and Pro changes nothing for dental clinics. Laboratories pay the same Pro price (user, 2026-12-18) and see only the limits that apply to them (`limitKeysFor`).
+- On Free a laboratory sees no amounts or payment state in protocols and reports (`canSeeLabAmounts`): payments start with Pro.
 - A locked module shows `UpgradePrompt`.
 - Self-registration is **open in production** since 2026-12-04 (`PUBLIC_SIGNUP_ENABLED=true`): honeypot field, at most 5 sign-ups per hour per IP hash, and at most 20 new accounts per hour from all addresses together (then sign-up pauses for everyone until the hour has passed; `SIGNUP_LIMITS` in `src/server/services/signup.ts`).
 - Payments are not built yet.
@@ -251,8 +253,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 0a. **Laboratory module (merged to `main` and deployed 2026-12-11; production migrations `20261211120000_laboratory`, `20261211130000_lab_payments`, `20261211140000_lab_result_footer` applied; started 2026-12-11).** Goal: the Biohem microbiology lab (Preševo and Bujanovac) moves fully from its Firebase app (`~/workspace/biohem-2`) to Mediva. Mockups: https://claude.ai/artifact/BGUCxeQNyzY7ksSUo9tz26 (screens 1–24, private).
    - **Decisions (user, 2026-12-11):** protocol numbers per lab location and year, six digits, restarting at 000001 on 1 January, continuing from Biohem's last number; results finished as in Biohem today (no separate biologist sign-off yet); phase 1 = only what Biohem does (microbiology, protocols, PDF result, e-mail, reports, protocol book, data import); import everything from Firebase (the user runs the export); result PDF by e-mail through Resend on a button; old COVID analyses read-only; protocols are cancelled with a reason, never deleted; local only until the user says otherwise; `pdf-lib` approved for the server-side PDF.
    - **Steps:** 1 module and permissions (done) · 2 schema (done; migration `20261211120000_laboratory`, local and test databases only) · 3 protocol numbers (done) · 4 protocol service (done) · 5 catalogs from Biohem (done; settings screen comes with step 6) · 6 screens (done) · 7 payments (done; migration `20261211130000_lab_payments`) · 8 result PDF and e-mail (done; migration `20261211140000_lab_result_footer`) · 9 reports and protocol book (done) · 10 Firebase import (done; scripts ready, real import not run yet).
-   - **Self-registration for microbiology laboratories (plan 2026-12-18):** 1 no Biohem prices in new catalogs (done, branch `feature/lab-self-signup`) · 2 module in Free (100 patients) and Pro · 3 kind of institution at sign-up · 4 first steps for a laboratory · 5 website page for microbiology laboratories (dental pages stay dental) · 6 Biohem logo on that page (consent given, user 2026-12-18; logo only, no text) · then the Biohem data import in production.
-   - **Open:** price of Pro for laboratories (proposed: the same, €20/month).
+   - **Self-registration for microbiology laboratories (plan 2026-12-18):** 1 no Biohem prices in new catalogs (done, branch `feature/lab-self-signup`) · 2 module in Free (100 patients) and Pro (done, same branch) · 3 kind of institution at sign-up · 4 first steps for a laboratory · 5 website page for microbiology laboratories (dental pages stay dental) · 6 Biohem logo on that page (consent given, user 2026-12-18; logo only, no text) · then the Biohem data import in production.
 0c. **Open question from the user (answer later):** how Mediva can help dental technicians (zubni tehničari / zubotehničke laboratorije).
    - Starting idea: a clinic↔lab link. The dentist sends a lab order from the patient's record; the lab gets a free or cheap account for orders, phases, deadlines and invoicing the clinic.
    - Regional lab software found: alpinLab (€18–31), IS Tehnika, Moj laboratorij; Odontoa has a lab module.
@@ -267,6 +268,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-18: **Laboratories for everyone, step 2: Free and Pro include the laboratory module** (branch `feature/lab-self-signup`, not pushed). Protocols, results, reports and catalogs on Free (100 patients); amounts and payments from Pro (€20, the same as clinics). The plan and module pages show a laboratory only its own modules and limits. No migration.
 - 2026-12-18: **Laboratories for everyone, step 1: no Biohem prices** (branch `feature/lab-self-signup`, not pushed). A new laboratory gets the ready-made analyses, organisms, antibiotics and comments, but every price is empty and it enters its own. Without a price the app says "cena nije uneta" (picker, protocol, protocol list, catalog) instead of 0 RSD or "plaćeno", and warns before the protocol is saved. The Biohem import fills Biohem's prices only into Biohem's catalog, where none is entered yet. No migration.
 - 2026-12-18: **Fix (website): content was invisible for visitors with reduced motion**. The server sends scroll-in content hidden; with `prefers-reduced-motion` the browser rendered a plain element that never showed it. `Reveal`/`Stagger` now leave reduced motion to `MotionConfig` (`website/src/components/motion/reveal.tsx`). Website tests: 82.
 - 2026-12-18: **In-app guidance released.** Production migrations `guide_state`, `guide_item_closed` and `tours_restarted` applied first (additive, RLS on), then `main` pushed. Website (sr, en): Features card "Vodič koji pokazuje gde se šta nalazi", module `guide`, one line in the Free plan. App tests: 692, website tests: 80.

@@ -3,8 +3,8 @@ import { Check, Minus } from "lucide-react";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { getPlanOverview } from "@/server/services/subscription";
-import { LIMIT_KEYS, LIMIT_LABELS, PLANS, type LimitKey, type PlanDef } from "@/server/plans";
-import { MODULES } from "@/server/modules";
+import { LIMIT_LABELS, PLANS, limitKeysFor, type LimitKey, type PlanDef } from "@/server/plans";
+import { MODULES, MODULE_KEYS, isModuleForVertical } from "@/server/modules";
 import { NoPermission } from "@/components/ui/page";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
@@ -31,6 +31,9 @@ export default async function PlanPage(props: { searchParams: Promise<Record<str
   if (!can(ctx, "clinic.settings.manage")) return <NoPermission />;
   const { trigger } = await props.searchParams;
   const o = await getPlanOverview(ctx);
+  const isDental = ctx.vertical === "dental";
+  const limitKeys = limitKeysFor(ctx.vertical);
+  const moduleKeys = MODULE_KEYS.filter((k) => isModuleForVertical(k, ctx.vertical));
   const next = o.plan === "free" ? "pro" : o.plan === "pro" ? "business" : null;
   const triggerStr = typeof trigger === "string" ? trigger.slice(0, 40) : undefined;
 
@@ -39,17 +42,17 @@ export default async function PlanPage(props: { searchParams: Promise<Record<str
       <Card>
         <CardHeader
           title={<span className="flex items-center gap-2">Vaš paket: {o.planDef.name} <Badge tone={o.plan === "free" ? "neutral" : "green"}>{price(o.planDef)}</Badge></span>}
-          description="Paket određuje koliko pacijenata, članova tima i prostora ordinacija može da koristi i koje dodatne mogućnosti su uključene. Podaci se nikada ne brišu zbog paketa."
+          description="Paket određuje koliko pacijenata, članova tima i prostora možete da koristite i koje dodatne mogućnosti su uključene. Podaci se nikada ne brišu zbog paketa."
         />
         <CardBody className="space-y-4">
           {o.subscription?.status === "cancelled" && o.subscription.currentPeriodEnd && (
-            <Alert tone="warning">Pretplata je otkazana. Paket važi do {formatDate(o.subscription.currentPeriodEnd, ctx.timezone)}, zatim ordinacija prelazi na Free. Svi podaci ostaju.</Alert>
+            <Alert tone="warning">Pretplata je otkazana. Paket važi do {formatDate(o.subscription.currentPeriodEnd, ctx.timezone)}, zatim prelazite na Free. Svi podaci ostaju.</Alert>
           )}
           {o.subscription?.status === "past_due" && (
             <Alert tone="warning">Plaćanje kasni.{o.subscription.graceUntil ? ` Paket važi do ${formatDate(o.subscription.graceUntil, ctx.timezone)}.` : ""} Podaci ostaju sačuvani.</Alert>
           )}
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {LIMIT_KEYS.map((k) => {
+            {limitKeys.map((k) => {
               const max = o.limits[k];
               const used = o.usage[k];
               const pct = max ? Math.min(100, Math.round((used / max) * 100)) : 0;
@@ -69,14 +72,14 @@ export default async function PlanPage(props: { searchParams: Promise<Record<str
             })}
           </ul>
           <p className="text-xs text-slate-500">
-            Aktivni pacijenti su oni koji nisu arhivirani. AI diktiranje se računa po kalendarskom mesecu. Kada dostignete ograničenje,
+            Aktivni pacijenti su oni koji nisu arhivirani.{isDental && " AI diktiranje se računa po kalendarskom mesecu."} Kada dostignete ograničenje,
             sve postojeće ostaje dostupno — samo dodavanje novog čeka prelazak na viši paket.
           </p>
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title="Paketi" description="Cene važe za jednu ordinaciju." />
+        <CardHeader title="Paketi" description={isDental ? "Cene važe za jednu ordinaciju." : "Cene važe za jednu laboratoriju."} />
         <CardBody>
           <div className="grid gap-4 lg:grid-cols-3">
             {o.plans.map((p) => (
@@ -87,17 +90,17 @@ export default async function PlanPage(props: { searchParams: Promise<Record<str
                 </div>
                 <p className="mt-1 text-lg font-semibold text-slate-900">{price(p)}</p>
                 <ul className="mt-3 space-y-1.5 text-sm">
-                  {LIMIT_KEYS.map((k) => (
+                  {limitKeys.map((k) => (
                     <li key={k} className="flex justify-between gap-2"><span className="text-slate-600">{LIMIT_LABELS[k]}</span><span className="font-medium text-slate-900">{fmtLimit(k, p.limits[k])}</span></li>
                   ))}
                 </ul>
                 <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-sm">
-                  {Object.entries(MODULES).map(([k, m]) => {
-                    const has = p.modules.includes(k as keyof typeof MODULES);
+                  {moduleKeys.map((k) => {
+                    const has = p.modules.includes(k);
                     return (
                       <li key={k} className={`flex items-center gap-2 ${has ? "text-slate-800" : "text-slate-400"}`}>
                         {has ? <Check className="size-3.5 text-teal-700" aria-hidden /> : <Minus className="size-3.5" aria-hidden />}
-                        {m.label}<span className="sr-only">{has ? " — uključeno" : " — nije uključeno"}</span>
+                        {MODULES[k].label}<span className="sr-only">{has ? " — uključeno" : " — nije uključeno"}</span>
                       </li>
                     );
                   })}
@@ -129,8 +132,8 @@ export default async function PlanPage(props: { searchParams: Promise<Record<str
       <Card>
         <CardHeader title="Prelazak na niži paket" />
         <CardBody className="space-y-2 text-sm text-slate-700">
-          <p>Ako ordinacija pređe na niži paket, nijedan podatak se ne briše: pacijenti, kartoni, dokumenti, uplate i zadaci ostaju dostupni za pregled.</p>
-          <p>Mogućnosti koje niži paket ne uključuje postaju dostupne samo za čitanje, a dodavanje novog iznad ograničenja (npr. novih pacijenata ili članova tima) čeka ponovni prelazak. Potpisivanje kliničkih beleški uvek ostaje dostupno.</p>
+          <p>Ako pređete na niži paket, nijedan podatak se ne briše: pacijenti, kartoni, dokumenti, uplate i zadaci ostaju dostupni za pregled.</p>
+          <p>Mogućnosti koje niži paket ne uključuje postaju dostupne samo za čitanje, a dodavanje novog iznad ograničenja (npr. novih pacijenata ili članova tima) čeka ponovni prelazak.{isDental && " Potpisivanje kliničkih beleški uvek ostaje dostupno."}</p>
         </CardBody>
       </Card>
     </div>

@@ -1,7 +1,8 @@
 import { tenantDb } from "../../db/tenant-db";
-import { assertPermission, can, type TenantContext } from "../../auth/context";
+import { assertPermission, type TenantContext } from "../../auth/context";
 import { dayRangeUtc } from "@/lib/dates";
 import { summarizeYear, type LabOverview } from "@/lib/lab/overview";
+import { canSeeLabAmounts } from "./common";
 
 const FIRST_YEAR = 2000;
 
@@ -23,7 +24,7 @@ export async function getLabOverview(ctx: TenantContext, year: number, now = new
       protocol: { select: { createdAt: true, location: { select: { name: true } } } },
     },
   });
-  const showValues = can(ctx, "finance.read");
+  const showValues = canSeeLabAmounts(ctx);
   const overview = summarizeYear(
     rows.map((r) => ({
       createdAt: r.protocol.createdAt, locationName: r.protocol.location.name, testTypeName: r.testType.name,

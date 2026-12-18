@@ -21,7 +21,7 @@ function copyFor(trigger: UpgradeTrigger, plan: string | undefined): Copy {
     case "patients":
       return {
         title: "Dostigli ste ograničenje broja pacijenata u Free paketu.",
-        body: "Pređite na Pro kako biste nastavili da dodajete pacijente i vodite kompletnu evidenciju ordinacije.",
+        body: "Pređite na Pro kako biste nastavili da dodajete pacijente i vodite kompletnu evidenciju.",
         note: "Postojeći pacijenti i njihovi kartoni ostaju dostupni. Mesto oslobađa i arhiviranje pacijenata koji više ne dolaze.",
         cta: "Pogledajte Pro paket",
       };
@@ -30,7 +30,7 @@ function copyFor(trigger: UpgradeTrigger, plan: string | undefined): Copy {
         ? { title: "Dostigli ste broj članova tima u Pro paketu.", body: "Business paket je namenjen većim timovima. Javite nam se i dogovorićemo uslove.", cta: "Pogledajte pakete" }
         : { title: "Želite da uključite još članova tima?", body: "Pro paket omogućava saradnju više zaposlenih uz kontrolu korisničkih uloga.", cta: "Pređite na Pro" };
     case "locations":
-      return { title: "Više lokacija je deo Business paketa.", body: "Free i Pro uključuju jednu lokaciju. Ako ordinacija radi na više adresa, javite nam se.", cta: "Pogledajte pakete" };
+      return { title: "Više lokacija je deo Business paketa.", body: "Free i Pro uključuju jednu lokaciju. Ako radite na više adresa, javite nam se.", cta: "Pogledajte pakete" };
     case "storageMb":
       return {
         title: "Prostor za dokumente je popunjen.",
@@ -48,7 +48,7 @@ function copyFor(trigger: UpgradeTrigger, plan: string | undefined): Copy {
       };
     case "business":
       return {
-        title: "Upoznajte poslovanje svoje ordinacije kroz detaljnije izveštaje.",
+        title: "Upoznajte svoje poslovanje kroz detaljnije izveštaje.",
         body: "Prihodi, potraživanja, troškovi i izvoz za knjigovođu deo su Pro paketa.",
         note: "Ranije uneti troškovi ostaju vidljivi.",
         cta: "Pogledajte Pro paket",

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requirePlatformAdmin } from "@/server/auth/session";
 import { getTenantForPlatform } from "@/server/services/platform";
 import { MODULES, isModuleKey } from "@/server/modules";
-import { LIMIT_KEYS, LIMIT_LABELS, PLANS, type PlanKey } from "@/server/plans";
+import { LIMIT_KEYS, LIMIT_LABELS, PLANS, limitKeysFor, type PlanKey } from "@/server/plans";
 import { resendOwnerInviteAction, setTenantPlanAction, setTenantStatusAction, startSupportAction } from "../../actions";
 import { SUPPORT_SESSION_MINUTES } from "@/server/services/platform-support";
 import { ResendInviteButton } from "@/components/resend-invite-button";
@@ -68,7 +68,7 @@ export default async function PlatformTenantPage(props: PageProps<"/platform/ten
             />
             <CardBody>
               <ul className="mb-4 grid gap-2 text-sm sm:grid-cols-5">
-                {LIMIT_KEYS.map((k) => (
+                {limitKeysFor(tenant.vertical).map((k) => (
                   <li key={k} className="rounded-lg bg-slate-50 px-3 py-2">
                     <span className="block text-xs text-slate-500">{LIMIT_LABELS[k]}</span>
                     <span className="font-medium text-slate-900">{Math.round(usage[k] * 10) / 10}</span>

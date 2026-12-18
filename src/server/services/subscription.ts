@@ -42,7 +42,7 @@ export async function getPlanOverview(ctx: TenantContext) {
 export async function requestUpgrade(ctx: TenantContext, raw: unknown) {
   assertPermission(ctx, "clinic.settings.manage");
   const input = parseInput(upgradeRequestSchema, raw);
-  if (PLAN_KEYS.indexOf(input.plan) <= PLAN_KEYS.indexOf(ctx.plan)) throw conflict("Vaša ordinacija već koristi ovaj ili viši paket.");
+  if (PLAN_KEYS.indexOf(input.plan) <= PLAN_KEYS.indexOf(ctx.plan)) throw conflict("Već koristite ovaj ili viši paket.");
   const db = tenantDb(ctx.tenantId);
   const open = await db.upgradeRequest.findFirst({ where: { status: "open" }, select: { id: true } });
   if (open) throw conflict("Zahtev je već poslat. Mediva tim će vam se javiti.");

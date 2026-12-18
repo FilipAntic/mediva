@@ -1,3 +1,4 @@
+import type { TenantVertical } from "@prisma/client";
 import type { Permission } from "./auth/permissions";
 import { MODULE_KEYS, isModuleKey, type ModuleKey } from "./modules";
 
@@ -10,6 +11,7 @@ import { MODULE_KEYS, isModuleKey, type ModuleKey } from "./modules";
  *
  * Rules:
  * - Core features (patients, anamnesis, calendar, staff, settings, price list) are in every plan.
+ * - A plan lists modules for every kind of institution; each one gets only those that exist for it (see modules.ts).
  * - Limits only block NEW usage. Existing data always stays readable; nothing is deleted or hidden.
  * - `null` limit = no plan limit (fair use). Cost-generating resources (storage, AI) always have a number.
  */
@@ -19,6 +21,13 @@ export const DEFAULT_PLAN: PlanKey = "free";
 
 export type LimitKey = "users" | "dentists" | "patients" | "locations" | "storageMb" | "aiMinutesPerMonth" | "sitePhotos";
 export const LIMIT_KEYS: LimitKey[] = ["users", "dentists", "patients", "locations", "storageMb", "aiMinutesPerMonth", "sitePhotos"];
+/** Limits that mean something only in a dental clinic; other institutions never see them. */
+const DENTAL_LIMIT_KEYS: ReadonlySet<LimitKey> = new Set(["dentists", "aiMinutesPerMonth", "sitePhotos"]);
+
+export function limitKeysFor(vertical: TenantVertical): LimitKey[] {
+  return vertical === "dental" ? LIMIT_KEYS : LIMIT_KEYS.filter((k) => !DENTAL_LIMIT_KEYS.has(k));
+}
+
 export type Limits = Record<LimitKey, number | null>;
 
 export interface PlanDef {
@@ -35,15 +44,16 @@ export const PLANS: Record<PlanKey, PlanDef> = {
     key: "free",
     name: "Free",
     priceMonthlyEur: 0,
-    // Full basic dental workflow: patients, calendar, visits, odontogram, treatment plans, signed notes, documents.
-    modules: ["clinical", "documents"],
+    // Full basic workflow. Dental: calendar, visits, odontogram, treatment plans, signed notes, documents.
+    // Laboratory: protocols, results, reports and catalogs (amounts and payments start with Pro).
+    modules: ["clinical", "documents", "laboratory"],
     limits: { users: 2, dentists: 1, patients: 100, locations: 1, storageMb: 250, aiMinutesPerMonth: 0, sitePhotos: 0 },
   },
   pro: {
     key: "pro",
     name: "Pro",
     priceMonthlyEur: 20,
-    modules: ["clinical", "documents", "finance", "followup", "business", "ai_dictation", "website"],
+    modules: ["clinical", "documents", "finance", "followup", "business", "ai_dictation", "website", "laboratory"],
     // aiMinutesPerMonth must be checked against the real speech-to-text + extraction cost before launch.
     limits: { users: 10, dentists: 3, patients: null, locations: 1, storageMb: 10_240, aiMinutesPerMonth: 300, sitePhotos: 12 },
   },

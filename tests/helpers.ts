@@ -142,6 +142,16 @@ export async function createFreeClinic(name = "Free ordinacija") {
   return { tenantId: tenant.id, owner: await ctxFor(owner.id, tenant.id) };
 }
 
+/** A laboratory on the Free plan, owner only. */
+export async function createFreeLab(name = "Free laboratorija") {
+  const owner = await createUser("Vlasnik Free Lab");
+  const tenant = await createTenant({
+    name, slug: `fl-${randomUUID().slice(0, 12)}`, vertical: "laboratory",
+    owner: { userId: owner.id, email: owner.email, fullName: owner.fullName },
+  });
+  return { tenantId: tenant.id, ownerId: owner.id, owner: await ctxFor(owner.id, tenant.id) };
+}
+
 export async function expectAppError(p: Promise<unknown>, code: string) {
   try {
     await p;

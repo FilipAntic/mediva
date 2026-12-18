@@ -1,6 +1,15 @@
 import type { TenantTx } from "../../db/tenant-db";
 import { conflict, notFound } from "../../errors";
+import { can, type TenantContext } from "../../auth/context";
 import { protocolStatusFor } from "@/lib/lab/protocol-status";
+
+/**
+ * Amounts and payment state in protocols and reports. On a plan without finance they are not shown: payments cannot
+ * be recorded there, so every protocol would look unpaid. Earlier payments stay readable in the patient's record.
+ */
+export function canSeeLabAmounts(ctx: TenantContext): boolean {
+  return can(ctx, "finance.read") && !ctx.lockedModules.has("finance");
+}
 
 /** A protocol that may still be changed (exists in this lab and is not cancelled). */
 export async function requireOpenProtocol(tx: TenantTx, protocolId: string) {
