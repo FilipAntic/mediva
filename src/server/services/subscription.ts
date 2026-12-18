@@ -7,6 +7,7 @@ import { parseInput } from "../validate";
 import { upgradeRequestSchema } from "@/lib/validation";
 import { PLANS, PLAN_KEYS, type PlanKey } from "../plans";
 import { getUsage } from "./usage";
+import { getGuideState, ONBOARDING_CHECKLIST_KEY } from "./guide";
 import { trackEvent } from "../analytics";
 
 /**
@@ -58,10 +59,13 @@ export async function requestUpgrade(ctx: TenantContext, raw: unknown) {
 
 /**
  * Dashboard checklist for a new clinic, computed from real data (nothing to tick manually).
- * Shown to people who manage a self-registered clinic during its first 60 days, until every step is done.
+ * Shown to people who manage a self-registered clinic during its first 60 days, until every step is done
+ * or the member hides it. Not shown to platform support, which has no membership to remember the choice for.
  */
 export async function getOnboardingChecklist(ctx: TenantContext, now = new Date()) {
-  if (!ctx.permissions.has("clinic.settings.manage") || ctx.tenantOrigin !== "self_signup") return null;
+  if (!ctx.permissions.has("clinic.settings.manage") || ctx.tenantOrigin !== "self_signup" || ctx.support) return null;
+  const { seenItemKeys } = await getGuideState(ctx);
+  if (seenItemKeys.has(ONBOARDING_CHECKLIST_KEY)) return null;
   const tenant = await prisma.tenant.findUnique({ where: { id: ctx.tenantId }, select: { createdAt: true, origin: true } });
   // Platform-onboarded clinics are set up together with the Mediva team; the checklist is for self-registration.
   if (!tenant || tenant.origin !== "self_signup" || now.getTime() - tenant.createdAt.getTime() > 60 * 86_400_000) return null;

@@ -5,6 +5,7 @@ import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
 import { getDashboard } from "@/server/services/dashboard";
 import { getOnboardingChecklist } from "@/server/services/subscription";
+import { ONBOARDING_CHECKLIST_KEY } from "@/server/services/guide";
 import { OnboardingChecklist } from "@/components/plan/onboarding-checklist";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, PageHeader } from "@/components/ui/page";
@@ -13,6 +14,7 @@ import { StatusBadge } from "@/components/scheduling/status-badge";
 import { formatIsoDate, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { redirect } from "next/navigation";
+import { markGuideItemSeenAction } from "./guide-actions";
 
 export const metadata: Metadata = { title: "Početna" };
 
@@ -39,7 +41,7 @@ export default async function DashboardPage(props: { searchParams: Promise<Recor
           </>
         }
       />
-      {checklist && <OnboardingChecklist tenantId={ctx.tenantId} steps={checklist} welcome={sp.welcome === "1"} />}
+      {checklist && <OnboardingChecklist steps={checklist} welcome={sp.welcome === "1"} hideAction={markGuideItemSeenAction.bind(null, ONBOARDING_CHECKLIST_KEY)} />}
 
       {metrics.length > 0 && (
         <section aria-label="Pokazatelji" className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">

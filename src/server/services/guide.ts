@@ -16,6 +16,9 @@ export interface GuideState {
   seenItemKeys: ReadonlySet<string>;
 }
 
+/** The dashboard's "Početak rada" list, once the member has hidden it. */
+export const ONBOARDING_CHECKLIST_KEY = "checklist.onboarding";
+
 const DEFAULT_PREFERENCES: GuidePreferences = { toursEnabled: true, tipsEnabled: true, newsEnabled: true };
 /** Platform support works in someone else's clinic without a membership: no guidance, nothing to remember. */
 const SUPPORT_PREFERENCES: GuidePreferences = { toursEnabled: false, tipsEnabled: false, newsEnabled: false };

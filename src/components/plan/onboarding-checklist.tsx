@@ -1,32 +1,21 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle2, Circle, X } from "lucide-react";
+import { ActionForm, FormMessage, SubmitButton } from "@/components/form";
+import type { ActionState } from "@/lib/action-state";
 
 type Step = { key: string; label: string; done: boolean; href: string };
 
-const subscribe = (cb: () => void) => {
-  window.addEventListener("storage", cb);
-  return () => window.removeEventListener("storage", cb);
-};
+type HideAction = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 
-/** Setup progress for a new clinic. Hideable (remembered in this browser); every step can be done in any order. */
-export function OnboardingChecklist({ tenantId, steps, welcome }: { tenantId: string; steps: Step[]; welcome: boolean }) {
-  const key = `medora:checklist-hidden:${tenantId}`;
-  const hidden = useSyncExternalStore(subscribe, () => localStorage.getItem(key) === "1", () => false);
-  if (hidden) return null;
+/** Setup progress for a new clinic. Each member can hide it for themselves; every step can be done in any order. */
+export function OnboardingChecklist({ steps, welcome, hideAction }: { steps: Step[]; welcome: boolean; hideAction: HideAction }) {
   const done = steps.filter((s) => s.done).length;
   return (
-    <section aria-label="Početak rada" className="relative mb-6 rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
-      <button
-        type="button"
-        onClick={() => { localStorage.setItem(key, "1"); window.dispatchEvent(new StorageEvent("storage")); }}
-        className="absolute right-3 top-3 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-        aria-label="Sakrij listu"
-      >
-        <X className="size-4" aria-hidden />
-      </button>
+    <section aria-label="Početak rada" className="mb-6 rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
+      <ActionForm action={hideAction} className="float-right -mr-2 -mt-2 ml-2">
+        <SubmitButton variant="ghost" size="sm" pendingText="…" aria-label="Sakrij listu"><X aria-hidden /></SubmitButton>
+        <FormMessage />
+      </ActionForm>
       <p className="text-sm font-semibold text-slate-900">{welcome ? "Ordinacija je spremna. Sledeći koraci:" : "Početak rada sa Medivom"}</p>
       <p className="text-xs text-slate-500">{done} od {steps.length} završeno · redosled nije bitan, sve se može menjati kasnije</p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden>
