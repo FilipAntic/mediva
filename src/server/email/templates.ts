@@ -1,3 +1,5 @@
+import type { SignupVertical } from "@/lib/institution";
+
 /**
  * Mediva transactional e-mails (Serbian). Pure: text and links in, { subject, html, text } out.
  * Table layout and inline styles, because e-mail clients ignore most CSS.
@@ -52,7 +54,7 @@ ${paragraphs}
 <p style="margin:0 0 24px;font-size:13px;line-height:1.5;word-break:break-all"><a href="${url}" style="color:${BRAND.color}">${url}</a></p>
 <p style="margin:0;font-size:13px;line-height:1.5;color:${BRAND.muted}">${escapeHtml(input.footnote)}</p>
 </td></tr>
-<tr><td style="padding:18px 32px;background:#f7faf9;font-size:12px;line-height:1.5;color:${BRAND.muted}">${BRAND.name} · program za stomatološke ordinacije · <a href="mailto:${BRAND.contact}" style="color:${BRAND.muted}">${BRAND.contact}</a></td></tr>
+<tr><td style="padding:18px 32px;background:#f7faf9;font-size:12px;line-height:1.5;color:${BRAND.muted}">${BRAND.name} · softver za ordinacije i laboratorije · <a href="mailto:${BRAND.contact}" style="color:${BRAND.muted}">${BRAND.contact}</a></td></tr>
 </table>
 </td></tr></table>
 </body></html>`;
@@ -71,7 +73,7 @@ export function inviteEmail(input: { kind: InviteKind; url: string; fullName?: s
   const subject = isSignup ? "Potvrdite e-mail za Mediva" : "Poziv u Mediva";
   const heading = isSignup ? "Potvrdite e-mail i postavite lozinku" : "Pozvani ste u Mediva";
   const paragraphs = isSignup
-    ? [greeting, "Hvala što ste se registrovali. Potvrdite e-mail adresu i izaberite lozinku, zatim unesite osnovne podatke o ordinaciji."]
+    ? [greeting, "Hvala što ste se registrovali. Potvrdite e-mail adresu i izaberite lozinku, zatim unesite osnovne podatke o svojoj ustanovi."]
     : [greeting, "Pozvani ste da se pridružite ordinaciji u aplikaciji Mediva. Kliknite na dugme i izaberite svoju lozinku. Posle toga se prijavljujete svojom e-mail adresom i tom lozinkom."];
   const footnote = isSignup
     ? "Ako se niste registrovali, zanemarite ovu poruku. Nalog neće biti aktiviran."
@@ -104,14 +106,14 @@ export function siteRequestEmail(input: { clinicName: string; url: string }): Em
 }
 
 /** For Mediva's platform admins: an institution registered itself through the website. No patient data. */
-export function newClinicRegisteredEmail(input: { clinicName: string; ownerName: string; ownerEmail: string; city: string | null; url: string }): EmailContent {
-  const heading = "Nova ordinacija se registrovala";
+export function newClinicRegisteredEmail(input: { vertical: SignupVertical; clinicName: string; ownerName: string; ownerEmail: string; city: string | null; url: string }): EmailContent {
+  const heading = input.vertical === "laboratory" ? "Nova laboratorija se registrovala" : "Nova ordinacija se registrovala";
   const paragraphs = [
     `${input.clinicName}${input.city ? ` (${input.city})` : ""} je napravila nalog preko sajta, na paketu Free.`,
     `Vlasnik: ${input.ownerName}, ${input.ownerEmail}.`,
   ];
   const footnote = "Ovaj mejl dobijaju administratori platforme Mediva.";
-  const button = { label: "Otvorite ordinaciju na platformi", url: input.url };
+  const button = { label: "Otvorite na platformi", url: input.url };
   return {
     subject: `${heading}: ${input.clinicName}`,
     html: layout({ preheader: paragraphs[0], heading, paragraphs, button, footnote }),

@@ -21,6 +21,12 @@ export const DEFAULT_PLAN: PlanKey = "free";
 
 export type LimitKey = "users" | "dentists" | "patients" | "locations" | "storageMb" | "aiMinutesPerMonth" | "sitePhotos";
 export const LIMIT_KEYS: LimitKey[] = ["users", "dentists", "patients", "locations", "storageMb", "aiMinutesPerMonth", "sitePhotos"];
+/**
+ * Result e-mails a laboratory may send in 24 hours; null = no limit. Anyone can open a Free account, so this keeps
+ * Mediva's sender address from being used for spam. Pro is activated by hand, after talking to the laboratory.
+ */
+export const LAB_RESULT_EMAILS_PER_DAY: Record<PlanKey, number | null> = { free: 20, pro: null, business: null };
+
 /** Limits that mean something only in a dental clinic; other institutions never see them. */
 const DENTAL_LIMIT_KEYS: ReadonlySet<LimitKey> = new Set(["dentists", "aiMinutesPerMonth", "sitePhotos"]);
 

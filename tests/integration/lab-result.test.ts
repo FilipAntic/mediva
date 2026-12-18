@@ -10,7 +10,7 @@ import { getLabResultFooter, saveLabResultFooter } from "@/server/services/lab/c
 import type { Mailer } from "@/server/email/mailer";
 import type { EmailContent } from "@/server/email/templates";
 import { BIOHEM_ANTIBIOTIC_GROUPS } from "@/lib/lab/biohem-catalog";
-import { createTestLab, expectAppError, memoryStorage, patientInput, type TestLab } from "../helpers";
+import { createFreeLab, createTestLab, expectAppError, memoryStorage, patientInput, type TestLab } from "../helpers";
 
 let L: TestLab;
 let urine: string;
@@ -92,6 +92,29 @@ describe("sending the result by e-mail", () => {
     expect(mailer.sent[0].content.attachments?.[0].filename).toMatch(/^nalaz-\d{6}-\d{4}\.pdf$/);
     const entry = await prisma.auditLog.findFirstOrThrow({ where: { tenantId: L.tenantId, action: "lab.result_emailed", entityId: p.id } });
     expect(JSON.stringify(entry)).not.toContain("pacijent@test");
+  });
+
+  it("on Free stops after 20 in 24 hours, then works again the next day", async () => {
+    const lab = await createFreeLab("Slanje Free");
+    const patientId = (await createPatient(lab.owner, patientInput({ email: "free@test.medora.local" }))).id;
+    const testTypeId = (await tenantDb(lab.tenantId).labTestType.findFirstOrThrow({ where: { code: "URINOKULTURA" } })).id;
+    const p = await createLabProtocol(lab.owner, { patientId, testTypeIds: [testTypeId] });
+    const [analysis] = (await getLabProtocol(lab.owner, p.id)).analyses;
+    await saveLabResult(lab.owner, analysis.id, { result: "negative", comment: "Sterilan." });
+    await markLabAnalysisDone(lab.owner, analysis.id);
+    const now = new Date("2026-12-18T09:00:00Z");
+    const nextDay = new Date("2026-12-19T09:00:01Z");
+    const mailer = fakeMailer();
+    await prisma.productEvent.createMany({
+      data: Array.from({ length: 19 }, () => ({ tenantId: lab.tenantId, event: "lab_result_email_requested", createdAt: now })),
+    });
+
+    await emailLabResult(lab.owner, p.id, { mailer, storage, now });
+    await expectAppError(emailLabResult(lab.owner, p.id, { mailer, storage, now }), "CONFLICT");
+    expect(mailer.sent).toHaveLength(1);
+
+    await emailLabResult(lab.owner, p.id, { mailer, storage, now: nextDay });
+    expect(mailer.sent).toHaveLength(2);
   });
 
   it("needs the patient's e-mail address", async () => {

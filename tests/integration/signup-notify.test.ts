@@ -36,6 +36,17 @@ describe("a clinic registering through the website", () => {
     expect(mailer.sent.some((m) => m.to === owner.email)).toBe(false);
   });
 
+  it("says when it is a laboratory", async () => {
+    const admin = await createUser("Platform Admin Lab");
+    await prisma.user.update({ where: { id: admin.id }, data: { isPlatformAdmin: true } });
+    const owner = await createUser("Vlasnik Laboratorije");
+    const mailer = fakeMailer();
+
+    await registerClinic(owner.id, { ...form("Lab Mejl"), vertical: "laboratory" }, { enabled: true, termsVersion: "v1", mailer });
+
+    expect(mailer.sent.find((m) => m.to === admin.email)?.content.subject).toBe("Nova laboratorija se registrovala: Lab Mejl");
+  });
+
   it("still registers the clinic when the e-mail cannot be sent", async () => {
     const owner = await createUser("Vlasnik Bez Mejla");
 

@@ -18,6 +18,7 @@ export const PRODUCT_EVENTS = [
   "upgrade_prompt_viewed",
   "upgrade_clicked",
   "upgrade_requested",
+  "lab_result_email_requested",
   "plan_changed",
   "subscription_cancelled",
 ] as const;

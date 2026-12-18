@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { prisma } from "../../db/client";
+import type { ProductEventName } from "../../analytics";
 import { tenantDb } from "../../db/tenant-db";
 import { assertPermission, type TenantContext } from "../../auth/context";
 import { audit } from "../../audit";
@@ -11,8 +13,11 @@ import { getLabProtocol } from "./protocols";
 import { buildResultDocument } from "@/lib/lab/result-document";
 import { formatProtocolNumber } from "@/lib/lab/protocol-number";
 import { renderResultPdf } from "./result-pdf";
+import { LAB_RESULT_EMAILS_PER_DAY } from "../../plans";
 
 const FONT_PATH = path.join(process.cwd(), "src/server/lab-fonts/Geist-Regular.ttf");
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface ResultPdf {
   filename: string;
@@ -64,11 +69,12 @@ export async function getLabResultPdf(ctx: TenantContext, protocolId: string, st
  * Sends the result PDF to the patient's e-mail on a button press (never automatically). The audit log records
  * that it was sent, not the address.
  */
-export async function emailLabResult(ctx: TenantContext, protocolId: string, deps: { mailer: Mailer; storage: FileStorage }) {
+export async function emailLabResult(ctx: TenantContext, protocolId: string, deps: { mailer: Mailer; storage: FileStorage; now?: Date }) {
   assertPermission(ctx, "lab.write");
   if (!deps.mailer.isConfigured()) throw conflict("Slanje e-maila nije podešeno (RESEND_API_KEY).");
   const result = await getLabResultPdf(ctx, protocolId, deps.storage);
   if (!result.patientEmail) throw validationError({ email: "Pacijent nema e-mail adresu. Dodajte je u kartonu." });
+  await reserveResultEmail(ctx, deps.now ?? new Date());
   const tenant = await tenantDb(ctx.tenantId).tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { name: true } });
   await deps.mailer.send(result.patientEmail, {
     subject: `Rezultati analize – ${tenant.name}`,
@@ -77,6 +83,22 @@ export async function emailLabResult(ctx: TenantContext, protocolId: string, dep
     attachments: [{ filename: result.filename, content: result.bytes }],
   });
   await audit(ctx, { action: "lab.result_emailed", entityType: "LabProtocol", entityId: protocolId });
+}
+
+/**
+ * Counts this e-mail against the plan's daily limit before it is sent, under a per-laboratory lock, so parallel
+ * requests cannot get past the limit. An e-mail that then fails still counts.
+ */
+async function reserveResultEmail(ctx: TenantContext, now: Date): Promise<void> {
+  const max = LAB_RESULT_EMAILS_PER_DAY[ctx.plan];
+  if (max === null) return;
+  const event = "lab_result_email_requested" satisfies ProductEventName;
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${ctx.tenantId}:${event}`}, 0))`;
+    const sent = await tx.productEvent.count({ where: { tenantId: ctx.tenantId, event, createdAt: { gt: new Date(now.getTime() - DAY_MS) } } });
+    if (sent >= max) throw conflict(`Na Free paketu možete poslati ${max} nalaza e-mailom u 24 sata. Nalaz i dalje možete preuzeti kao PDF, a Pro paket nema ovo ograničenje.`);
+    await tx.productEvent.create({ data: { tenantId: ctx.tenantId, userId: ctx.userId, event, createdAt: now } });
+  });
 }
 
 function escapeHtml(s: string) {

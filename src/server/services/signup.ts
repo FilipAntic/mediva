@@ -4,6 +4,7 @@ import { auditSystem } from "../audit";
 import { AppError, conflict, forbidden } from "../errors";
 import { parseInput } from "../validate";
 import { signupSchema, clinicRegistrationSchema, onboardingSetupSchema } from "@/lib/validation";
+import type { SignupVertical } from "@/lib/institution";
 import { createTenant } from "./tenants";
 import type { IdentityAdmin } from "./staff";
 import { trackEvent } from "../analytics";
@@ -21,9 +22,9 @@ import { newClinicRegisteredEmail } from "../email/templates";
  * Step 1 (startSignup): name + e-mail. We create the identity through the existing invitation mechanism, so the
  *   person must open the link in their inbox (e-mail verified) and set a password there. Supabase's own public
  *   sign-up endpoint stays disabled. The response never reveals whether an e-mail is already registered.
- * Step 2 (registerClinic): a verified user without any clinic creates their clinic on the Free plan and accepts
+ * Step 2 (registerClinic): a verified user without any clinic creates a dental clinic or a laboratory on Free and accepts
  *   the terms + data processing agreement (version recorded on the clinic).
- * Step 3 (saveOnboardingSetup): working hours and chairs; everything else has sensible defaults.
+ * Step 3 (saveOnboardingSetup, dental clinics only): working hours and chairs; everything else has sensible defaults.
  */
 /**
  * perIpPerHour: attempts from one address. accountsPerHour: accounts created from all addresses together, so a bot
@@ -67,8 +68,15 @@ export async function startSignup(
   });
   await prisma.user.upsert({ where: { id: userId }, create: { id: userId, email: input.email, fullName: input.fullName }, update: {} });
   await auditSystem({ action: "tenant.self_registered", actorUserId: userId, metadata: { step: "account" } });
-  await trackEvent("signup_completed", { userId, at: now });
+  await trackEvent("signup_completed", { userId, at: now, props: { vertical: input.vertical } });
   return { sent: true };
+}
+
+/** The kind of institution chosen when signing up; a default for the next step, which may happen on another device. */
+export async function getSignupVertical(userId: string): Promise<SignupVertical> {
+  const event = await prisma.productEvent.findFirst({ where: { event: "signup_completed", userId }, orderBy: { createdAt: "desc" }, select: { props: true } });
+  const props = event?.props as { vertical?: unknown } | null | undefined;
+  return props?.vertical === "laboratory" ? "laboratory" : "dental";
 }
 
 /** May this user create a clinic through self-registration? (verified, no clinic yet) */
@@ -92,15 +100,17 @@ export async function registerClinic(userId: string, raw: unknown, opts: { enabl
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw forbidden();
   // One self-registered clinic per account; staff of an existing clinic don't create new ones from here.
-  if (!(await canRegisterClinic(userId))) throw conflict("Vaš nalog je već povezan sa ordinacijom.");
+  if (!(await canRegisterClinic(userId))) throw conflict("Vaš nalog je već povezan sa ustanovom.");
 
+  const isDental = input.vertical === "dental";
   const tenant = await createTenant({
+    vertical: input.vertical,
     name: input.clinicName,
     slug: slugify(input.clinicName),
     plan: "free",
     origin: "self_signup",
     termsVersion: opts.termsVersion,
-    owner: { userId, email: user.email, fullName: user.fullName, title: input.title, isProvider: input.isProvider },
+    owner: { userId, email: user.email, fullName: user.fullName, title: isDental ? input.title : null, isProvider: isDental && input.isProvider },
     actorUserId: userId,
   });
   await prisma.tenantSettings.update({
@@ -112,15 +122,15 @@ export async function registerClinic(userId: string, raw: unknown, opts: { enabl
     data: { address: [input.address, input.city].filter(Boolean).join(", ") || null, phone: input.phone },
   });
   await auditSystem({ action: "tenant.self_registered", tenantId: tenant.id, actorUserId: userId, entityType: "Tenant", entityId: tenant.id, metadata: { step: "clinic", termsVersion: opts.termsVersion } });
-  await trackEvent("clinic_created", { tenantId: tenant.id, userId, props: { origin: "self_signup" } });
+  await trackEvent("clinic_created", { tenantId: tenant.id, userId, props: { origin: "self_signup", vertical: input.vertical } });
   await notifyPlatformAdmins(opts.mailer ?? createResendMailer(mailerConfigFromEnv()), {
-    tenantId: tenant.id, clinicName: input.clinicName, ownerName: user.fullName, ownerEmail: user.email, city: input.city ?? null,
+    tenantId: tenant.id, vertical: input.vertical, clinicName: input.clinicName, ownerName: user.fullName, ownerEmail: user.email, city: input.city ?? null,
   });
   return tenant;
 }
 
 /** Best effort: the clinic is already created, so a failed e-mail is logged, never thrown at the new customer. */
-async function notifyPlatformAdmins(mailer: Mailer, input: { tenantId: string; clinicName: string; ownerName: string; ownerEmail: string; city: string | null }) {
+async function notifyPlatformAdmins(mailer: Mailer, input: { tenantId: string; vertical: SignupVertical; clinicName: string; ownerName: string; ownerEmail: string; city: string | null }) {
   if (!mailer.isConfigured()) return;
   const admins = await prisma.user.findMany({ where: { isPlatformAdmin: true }, select: { email: true } });
   if (admins.length === 0) return;

@@ -22,16 +22,19 @@ export async function signupAction(_prev: ActionState, fd: FormData): Promise<Ac
 
 export async function registerClinicAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   let tenantId: string;
+  let isLaboratory: boolean;
   try {
     const userId = await getAuthUserId();
     if (!userId) return { status: "error", message: "Sesija je istekla. Prijavite se ponovo." };
     const t = await registerClinic(userId, formToObject(fd), { enabled: env.signupEnabled, termsVersion: env.termsVersion });
     tenantId = t.id;
+    isLaboratory = t.vertical === "laboratory";
   } catch (e) {
     return toActionError(e);
   }
   (await cookies()).set(ACTIVE_TENANT_COOKIE, tenantId, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 180,
   });
-  redirect("/onboarding/setup");
+  // Working hours and chairs mean nothing in a laboratory; it starts with its analyses and prices.
+  redirect(isLaboratory ? "/lab/catalog" : "/onboarding/setup");
 }

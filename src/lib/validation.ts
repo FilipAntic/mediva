@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { signupVerticalSchema } from "./institution";
 import { isIsoDate, isTime } from "./dates";
 import { isValidJmbg } from "./jmbg";
 
@@ -513,6 +514,8 @@ export const reportRangeSchema = z
 export const signupSchema = z.object({
   fullName: reqText(120),
   email: z.string().trim().toLowerCase().pipe(z.email({ error: MSG.email })),
+  /** Chosen on the website; only preselects the kind of institution in the next step. */
+  vertical: signupVerticalSchema,
   /** Honeypot: hidden field, humans leave it empty. */
   website: z.string().optional().default(""),
 });
@@ -520,6 +523,7 @@ export const signupSchema = z.object({
 const mustAccept = checkbox.refine((v) => v, "Potrebna je vaša saglasnost.");
 
 export const clinicRegistrationSchema = z.object({
+  vertical: signupVerticalSchema,
   clinicName: reqText(120),
   city: reqText(80),
   address: optText(160),

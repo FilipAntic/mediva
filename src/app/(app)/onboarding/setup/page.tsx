@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Podešavanje ordinacije" };
 
 export default async function SetupPage() {
   const ctx = await requireTenantContext();
-  if (!can(ctx, "clinic.settings.manage")) redirect("/");
+  if (ctx.vertical !== "dental" || !can(ctx, "clinic.settings.manage")) redirect("/");
   return (
     <Card className="max-w-xl">
       <CardHeader
