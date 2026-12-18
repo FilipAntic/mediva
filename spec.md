@@ -266,7 +266,8 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
-- 2026-12-18: **In-app guidance released.** Production migrations `guide_state`, `guide_item_closed` and `tours_restarted` applied first (additive, RLS on), then `main` pushed. Website (sr, en): Features card "Vodič koji pokazuje gde se šta nalazi", module `guide`, one line in the Free plan. Known issue, older than this change: with `prefers-reduced-motion` the website's `Stagger`/`Reveal` content stays invisible (`website/src/components/motion/reveal.tsx`). App tests: 692, website tests: 80.
+- 2026-12-18: **Fix (website): content was invisible for visitors with reduced motion**. The server sends scroll-in content hidden; with `prefers-reduced-motion` the browser rendered a plain element that never showed it. `Reveal`/`Stagger` now leave reduced motion to `MotionConfig` (`website/src/components/motion/reveal.tsx`). Website tests: 82.
+- 2026-12-18: **In-app guidance released.** Production migrations `guide_state`, `guide_item_closed` and `tours_restarted` applied first (additive, RLS on), then `main` pushed. Website (sr, en): Features card "Vodič koji pokazuje gde se šta nalazi", module `guide`, one line in the Free plan. App tests: 692, website tests: 80.
 - 2026-12-18: **In-app guidance, step 5b: tours for Kalendar, the patient record and patient finance, and "Pokreni ponovo"**.
 - 2026-12-18: **In-app guidance, step 5a: tour component and the "Dobrodošli" tour**. Starts by itself once, only for new members; finishing or skipping is remembered on every device.
 - 2026-12-18: **In-app guidance, step 4: tips**. One dashboard card at a time about an unused feature, at most one new tip per 10 days (user decision); `GuideSeenItem.closedAt` (migration `20261218130000_guide_item_closed`).
