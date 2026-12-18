@@ -21,7 +21,8 @@ export type ModuleKey =
   | "portal"
   | "receptionist"
   | "googleCalendar"
-  | "websiteBuilder";
+  | "websiteBuilder"
+  | "guide";
 
 export interface ProductModule {
   key: ModuleKey;
@@ -33,7 +34,7 @@ export interface ProductModule {
 
 export type IconName =
   | "building" | "users" | "calendar" | "tooth" | "mic" | "listChecks" | "wallet" | "chart" | "message"
-  | "sparkles" | "package" | "userCircle" | "phone" | "globe";
+  | "sparkles" | "package" | "userCircle" | "phone" | "globe" | "compass";
 
 export const MODULES: ProductModule[] = [
   { key: "clinic", status: "available", feature: "clinicAdministration", icon: "building" },
@@ -46,6 +47,7 @@ export const MODULES: ProductModule[] = [
   { key: "reports", status: "available", feature: "financeReports", icon: "chart" },
   { key: "googleCalendar", status: "available", feature: "scheduling", icon: "calendar" },
   { key: "websiteBuilder", status: "available", icon: "globe" },
+  { key: "guide", status: "available", icon: "compass" },
   { key: "communication", status: "in_development", icon: "message" },
   { key: "insightsAi", status: "planned", icon: "sparkles" },
   { key: "inventory", status: "planned", icon: "package" },

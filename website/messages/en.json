@@ -146,6 +146,11 @@
       "name": "Google Calendar",
       "description": "A doctor's appointments arrive in their Google Calendar automatically.",
       "benefit": "The schedule on your phone without opening Mediva."
+    },
+    "guide": {
+      "name": "In-app guide",
+      "description": "A short guide, tips and news inside the app.",
+      "benefit": "The team finds its way without separate training."
     }
   },
   "home": {
@@ -536,6 +541,12 @@
             "body": "Services, prices, team and opening hours come from Mediva, and patients send appointment requests through the website. On the Pro and Clinic plans.",
             "screen": "clinicSite",
             "module": "websiteBuilder"
+          },
+          {
+            "title": "A guide that shows where things are",
+            "body": "Mediva walks a new team member through the calendar and the patient record step by step. Now and then it suggests a feature they don't use yet, and anyone can switch that off for themselves.",
+            "screen": "guide",
+            "module": "guide"
           }
         ]
       },
@@ -1305,7 +1316,8 @@
           "Patient record and medical history",
           "Odontogram and treatment plans",
           "Visits and signed clinical notes",
-          "Documents and X-rays"
+          "Documents and X-rays",
+          "In-app guide and tips"
         ],
         "limits": [
           "Up to 100 active patients",
@@ -2235,6 +2247,13 @@
     "googleCalendar": {
       "name": "Mediva calendar",
       "event": "Appointment – {patient}"
+    },
+    "guide": {
+      "button": "New appointment",
+      "title": "Book an appointment",
+      "body": "You can add the patient along the way.",
+      "progress": "2 of 4",
+      "next": "Next"
     }
   }
 }

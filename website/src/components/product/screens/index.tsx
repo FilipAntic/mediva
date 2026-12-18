@@ -1,7 +1,7 @@
 import { ScreenFrame } from "./frame";
 import {
   BalanceScreen, CalendarScreen, ClinicSiteScreen, ContactsScreen, DocumentsScreen, ExpensesScreen, FinanceScreen, FollowupScreen,
-  GoogleCalendarScreen, LocationsScreen,
+  GoogleCalendarScreen, GuideScreen, LocationsScreen,
   NoteScreen, OdontogramScreen, PatientScreen, PlanScreen, RolesScreen, SearchScreen, VoiceScreen,
 } from "./screens";
 import { getTranslations } from "next-intl/server";
@@ -9,7 +9,7 @@ import { getTranslations } from "next-intl/server";
 export type ScreenKey =
   | "calendar" | "patient" | "odontogram" | "plan" | "followup" | "finance" | "voice" | "roles" | "locations"
   | "documents" | "contacts" | "balance" | "expenses" | "search" | "note" | "calendarCompact" | "odontogramCompact" | "followupCompact" | "voiceCompact"
-  | "googleCalendar" | "clinicSite";
+  | "googleCalendar" | "clinicSite" | "guide";
 
 const ACTIVE: Partial<Record<ScreenKey, "dashboard" | "calendar" | "patients" | "followup" | "business">> = {
   calendar: "calendar", patient: "patients", odontogram: "patients", plan: "patients", followup: "followup", finance: "business", voice: "patients",
@@ -38,6 +38,7 @@ export function ScreenBody({ k }: { k: ScreenKey }) {
     case "note": return <NoteScreen />;
     case "googleCalendar": return <GoogleCalendarScreen />;
     case "clinicSite": return <ClinicSiteScreen />;
+    case "guide": return <GuideScreen />;
   }
 }
 
@@ -60,7 +61,7 @@ export async function ProductScreen({ k, label, sidebar = true, className }: { k
 const TITLES = {
   calendar: "calendar", patient: "patient", odontogram: "odontogram", plan: "plan", followup: "followup", finance: "finance", voice: "voice",
   roles: "roles", locations: "locations", documents: "documents", contacts: "followup", balance: "balance", expenses: "expenses", search: "patients", note: "note",
-  googleCalendar: "calendar", clinicSite: "clinicSite",
+  googleCalendar: "calendar", clinicSite: "clinicSite", guide: "calendar",
 } as const;
 
 /** Small cropped visual for feature cards (same screens, no window chrome). */

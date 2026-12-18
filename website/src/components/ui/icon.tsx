@@ -1,5 +1,5 @@
 import {
-  BarChart3, Building2, CalendarDays, CircleUserRound, Globe, ListChecks, MessageSquareText, Mic, Package, PhoneCall, Sparkles,
+  BarChart3, Building2, CalendarDays, CircleUserRound, Compass, Globe, ListChecks, MessageSquareText, Mic, Package, PhoneCall, Sparkles,
   Users, Wallet, type LucideProps,
 } from "lucide-react";
 import type { IconName } from "@/content/modules";
@@ -18,7 +18,7 @@ export function ToothIcon(props: LucideProps) {
 const MAP = {
   building: Building2, users: Users, calendar: CalendarDays, mic: Mic, listChecks: ListChecks, wallet: Wallet,
   chart: BarChart3, message: MessageSquareText, sparkles: Sparkles, package: Package, userCircle: CircleUserRound,
-  phone: PhoneCall, globe: Globe,
+  phone: PhoneCall, globe: Globe, compass: Compass,
 } as const;
 
 export function Icon({ name, ...props }: { name: IconName } & LucideProps) {

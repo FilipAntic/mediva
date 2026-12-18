@@ -146,6 +146,11 @@
       "name": "Google Kalendar",
       "description": "Termini doktora automatski stižu u njegov Google Kalendar.",
       "benefit": "Raspored na telefonu i kada Mediva nije otvorena."
+    },
+    "guide": {
+      "name": "Vodič kroz aplikaciju",
+      "description": "Kratak vodič, saveti i novosti u samoj aplikaciji.",
+      "benefit": "Tim se snalazi bez posebne obuke."
     }
   },
   "home": {
@@ -536,6 +541,12 @@
             "body": "Mediva sama popunjava usluge, cene, tim i radno vreme, a pacijenti preko sajta šalju zahtev za termin. U paketima Pro i Klinika.",
             "screen": "clinicSite",
             "module": "websiteBuilder"
+          },
+          {
+            "title": "Vodič koji pokazuje gde se šta nalazi",
+            "body": "Novog člana tima Mediva korak po korak vodi kroz kalendar i karton. Povremeno predloži i mogućnost koju još ne koristi, a svako to može da isključi za sebe.",
+            "screen": "guide",
+            "module": "guide"
           }
         ]
       },
@@ -1305,7 +1316,8 @@
           "Karton pacijenta i anamneza",
           "Odontogram i planovi terapije",
           "Posete i potpisane kliničke beleške",
-          "Dokumenti i RTG snimci"
+          "Dokumenti i RTG snimci",
+          "Vodič kroz aplikaciju i saveti"
         ],
         "limits": [
           "Do 100 aktivnih pacijenata",
@@ -2235,6 +2247,13 @@
     "googleCalendar": {
       "name": "Mediva kalendar",
       "event": "Termin – {patient}"
+    },
+    "guide": {
+      "button": "Novi termin",
+      "title": "Zakažite termin",
+      "body": "Pacijenta možete dodati usput.",
+      "progress": "2 od 4",
+      "next": "Dalje"
     }
   }
 }

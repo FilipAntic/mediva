@@ -6,7 +6,7 @@ import en from "../messages/en.json";
 type FeatureCard = { title: string; feature?: string; module?: string };
 const MESSAGES_BY_LOCALE = { sr, en } as const;
 /** Modules that share a feature page with others, or have none, must be named on their own card. */
-const MODULES_WITH_OWN_CARD = ["googleCalendar", "websiteBuilder"];
+const MODULES_WITH_OWN_CARD = ["googleCalendar", "websiteBuilder", "guide"];
 
 describe("features page", () => {
   for (const locale of ["sr", "en"] as const) {
@@ -21,7 +21,7 @@ describe("features page", () => {
       expect(missing).toEqual([]);
     });
 
-    it(`${locale}: Google Calendar and the clinic website have cards of their own`, () => {
+    it(`${locale}: Google Calendar, the clinic website and the in-app guide have cards of their own`, () => {
       expect(cardModules).toEqual(expect.arrayContaining(MODULES_WITH_OWN_CARD));
     });
 

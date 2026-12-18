@@ -464,3 +464,21 @@ export async function ClinicSiteScreen() {
     </div>
   );
 }
+
+/** The in-app guide: one button highlighted on a dimmed page, explained in a bubble. */
+export async function GuideScreen() {
+  const t = await getTranslations("screens.guide");
+  return (
+    <div className="h-52 bg-slate-500/60 p-3.5">
+      <span className="inline-block rounded-lg bg-navy px-3 py-1.5 text-[11px] font-semibold text-white ring-4 ring-white">{t("button")}</span>
+      <div className="mt-3 w-60 rounded-lg bg-white p-3 shadow-lift">
+        <p className="text-[12px] font-bold text-ink">{t("title")}</p>
+        <p className="mt-1 text-[11px] text-muted">{t("body")}</p>
+        <div className="mt-2 flex items-center justify-between text-[10px]">
+          <span className="text-muted">{t("progress")}</span>
+          <span className="rounded-md bg-teal-ink px-2.5 py-1 font-semibold text-white">{t("next")}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
