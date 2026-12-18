@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Bell, CircleUser, LogOut, Menu, Search, ShieldAlert } from "lucide-react";
+import { Bell, CircleUser, Gift, LogOut, Menu, Search, ShieldAlert } from "lucide-react";
 import { formatTime } from "@/lib/dates";
 import { endSupportAction } from "./support-actions";
 import { requireTenantContext } from "@/server/auth/session";
 import { can } from "@/server/auth/context";
+import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 import { NavLinks, type NavItem } from "@/components/shell/nav-links";
 import { logoutAction } from "../(auth)/actions";
@@ -14,6 +15,7 @@ import { LocationSwitcher } from "@/components/shell/location-switcher";
 import { DropdownMenu } from "@/components/shell/dropdown-menu";
 import { switchLocationAction } from "./location-actions";
 import { LogoMark } from "@/components/brand/logo-mark";
+import { getMemberNews } from "@/server/services/news";
 import { findClinicLogoId } from "@/server/services/site/site-photos";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -30,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (can(ctx, "patients.read")) items.push({ href: "/patients", label: t.nav.patients, icon: "patients" });
   if (can(ctx, "lab.read") && can(ctx, "patients.read")) items.push({ href: "/lab/book", label: "Izveštaji", icon: "book" });
   if (can(ctx, "lab.read")) items.push({ href: "/lab/catalog", label: "Analize i šifarnici", icon: "catalog" });
-  const [taskCounts, unread, clinicLogoId] = await Promise.all([countOpenTasks(ctx), unreadNotificationCount(ctx), findClinicLogoId(ctx)]);
+  const [taskCounts, unread, clinicLogoId, news] = await Promise.all([countOpenTasks(ctx), unreadNotificationCount(ctx), findClinicLogoId(ctx), getMemberNews(ctx)]);
   if (can(ctx, "followup.read")) {
     items.push({
       href: "/follow-up", label: t.nav.followUp, icon: "followUp", badge: taskCounts.open, badgeTone: taskCounts.overdue > 0 ? "red" : "slate",
@@ -120,7 +122,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               />
             </form>
           )}
-          <Link href="/notifications" className="relative ml-auto flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100" aria-label={`Obaveštenja${unread ? `, ${unread} nepročitanih` : ""}`}>
+          {news.items.length > 0 && (
+            <Link href="/news" className="relative ml-auto flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100" aria-label={`Novosti${news.unreadCount ? `, ${news.unreadCount} nepročitanih` : ""}`}>
+              <Gift className="size-5" aria-hidden />
+              {news.unreadCount > 0 && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-teal-700 px-1.5 text-[10px] font-bold text-white">{news.unreadCount}</span>}
+            </Link>
+          )}
+          <Link href="/notifications" className={cn("relative flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100", news.items.length === 0 && "ml-auto")} aria-label={`Obaveštenja${unread ? `, ${unread} nepročitanih` : ""}`}>
             <Bell className="size-5" aria-hidden />
             {unread > 0 && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{unread}</span>}
           </Link>

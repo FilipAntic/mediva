@@ -10,6 +10,13 @@
 - While it is being built, its status is `in_development` or `planned`; set `available` and add the card when it ships.
 - Purely internal changes (fixes, speed, refactoring) are not added. If unsure whether it belongs there, ask.
 
+## In-app news (always)
+
+- Every new user-facing feature of the clinic app also gets an entry in `src/lib/guide/whats-new.ts` **in the same
+  change**, limited to the members who can use it. `publishedOn` is the day it reaches production: check it before
+  the deploy. Set `isHighlighted` only for important features.
+- Never rename a published `key`: members who have seen it would get it again.
+
 ## Spec file (always)
 
 - Read `spec.md` at the start of every task: it is the current product spec and project state.
