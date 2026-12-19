@@ -1,8 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 import { CONTACT_EMAIL, GA_MEASUREMENT_ID } from "@/lib/site";
 import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/structured-data";
+import { FORM_TEMPLATES_PAGE, FORM_TEMPLATES_PATHNAME } from "@/content/form-templates";
 import { Logo } from "./logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { StartFreeLink } from "./start-free-link";
@@ -10,6 +11,7 @@ import { StartFreeLink } from "./start-free-link";
 export async function Footer() {
   const t = await getTranslations("footer");
   const nav = await getTranslations("nav");
+  const locale = await getLocale();
   const year = new Date().getFullYear();
   const col = "space-y-2.5 text-sm";
   const link = "text-on-navy-muted transition-colors hover:text-white";
@@ -37,6 +39,7 @@ export async function Footer() {
             <li><Link className={link} href="/solutions/microbiology-laboratories">{t("laboratories")}</Link></li>
             <li><Link className={link} href="/solutions">{t("otherPractices")}</Link></li>
             <li><Link className={link} href="/resources">{nav("resources")}</Link></li>
+            {locale === "sr" && <li><Link className={link} href={FORM_TEMPLATES_PATHNAME}>{FORM_TEMPLATES_PAGE.name}</Link></li>}
           </ul>
         </nav>
         <nav aria-label={t("company")}>

@@ -7,6 +7,7 @@ import { Languages } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { alternateSlug } from "@/content/alternates";
+import { FORM_TEMPLATES_PATHNAME } from "@/content/form-templates";
 import { cn } from "@/lib/utils";
 
 /** Keeps the visitor on the same page in the other language (localized slugs are translated). */
@@ -25,6 +26,10 @@ export function LanguageSwitcher({ onDark, className }: { onDark?: boolean; clas
         const slug = alternateSlug(pathname, params.slug, locale, next);
         if (slug) router.replace({ pathname, params: { slug } }, { locale: next });
         else router.replace(pathname === "/features/[slug]" ? "/features" : "/resources", { locale: next });
+        return;
+      }
+      if (pathname === FORM_TEMPLATES_PATHNAME) {
+        router.replace("/", { locale: next }); // This page exists only in Serbian.
         return;
       }
       // Static pages: same internal pathname, other locale.

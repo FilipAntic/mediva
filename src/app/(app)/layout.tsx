@@ -43,6 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     const reports = can(ctx, "reports.read") || ctx.lockedModules.has("business");
     items.push({ href: reports ? "/business" : "/business/expenses", label: "Poslovanje", icon: "business", tag: ctx.lockedModules.has("business") ? "Pro" : undefined });
   }
+  if (!isLab) items.push({ href: "/forms", label: t.nav.forms, icon: "forms" });
   if (["clinic.settings.manage", "staff.manage", "schedule.configure", "catalog.configure", "audit.read"].some((p) => can(ctx, p as never))) {
     items.push({ href: "/settings", label: t.nav.settings, icon: "settings" });
   }

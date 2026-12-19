@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { publishedArticles } from "@/content/resources";
+import { FORM_TEMPLATES_PAGE, FORM_TEMPLATES_PATHNAME } from "@/content/form-templates";
 import { Section } from "@/components/ui/section";
 import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { PageHero } from "@/components/marketing/blocks";
@@ -38,6 +39,15 @@ export default async function ResourcesPage({ params }: PageProps<"/[locale]/res
               </StaggerItem>
             ))}
           </Stagger>
+        )}
+        {locale === "sr" && (
+          <Link href={FORM_TEMPLATES_PATHNAME} className="group mt-5 flex items-center justify-between gap-4 rounded-panel border border-line bg-canvas p-7 hover:border-teal/40">
+            <span>
+              <span className="block font-display text-xl font-bold">{FORM_TEMPLATES_PAGE.hero.title}</span>
+              <span className="mt-2 block leading-relaxed text-muted">Upitnik za anamnezu, saglasnosti, plan terapije i postoperativno uputstvo u Word i PDF formatu.</span>
+            </span>
+            <ArrowRight className="size-5 shrink-0 text-teal-ink transition-transform group-hover:translate-x-1" aria-hidden />
+          </Link>
         )}
       </Section>
     </>

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpen, CalendarDays, FlaskConical, NotebookText, LayoutDashboard, ListChecks, Settings, Users } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, FileText, FlaskConical, NotebookText, LayoutDashboard, ListChecks, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, followUp: ListChecks, business: BarChart3, settings: Settings, lab: FlaskConical, catalog: BookOpen, book: NotebookText };
+const ICONS = { dashboard: LayoutDashboard, calendar: CalendarDays, patients: Users, followUp: ListChecks, business: BarChart3, settings: Settings, lab: FlaskConical, catalog: BookOpen, book: NotebookText, forms: FileText };
 
 /** `tag` marks a section the clinic's plan doesn't include (e.g. "Pro"); it stays reachable to show what it offers. */
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; badgeTone?: "red" | "slate"; tag?: string };

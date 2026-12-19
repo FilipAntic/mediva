@@ -94,6 +94,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - treatment plans, signed notes;
   - documents in a private bucket, uploaded with signed URLs and checked by magic bytes.
   - **Quick add while booking:** in Novi termin, "Dodaj novog pacijenta" adds a patient with just name and phone (prefilled from the search) and selects them; same name or same phone shows "Možda je ovo već vaš pacijent" first. Same permission, plan limit and audit as the full form. Patients without a date of birth or phone show "Nepotpun karton" (list and record header, link "Dopuni podatke").
+- **Form templates ("Obrasci", `/forms`):** five blank forms (medical history questionnaire, two consents, treatment plan, post-operative instructions) to print (PDF) or adapt (Word). Every member of a dental clinic, every plan; not in laboratories. Link also on the patient's Dokumenti tab. The files live only on the website (`website/public/obrasci`, address from `WEBSITE_URL`, otherwise www.mediva.rs). Forms are not filled with clinic or patient data.
 - **Finance and business:**
   - patient finance;
   - expenses, reports, accountant export, fiscal receipt numbers.
@@ -123,6 +124,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - main call to action everywhere is "Počnite besplatno" → app sign-up (`NEXT_PUBLIC_SIGNUP_URL`, `START_FREE_HREF`); "Zakažite prezentaciju" stays as the secondary one. The early-access form is retired: `/sr/rani-pristup` and `/en/early-access` redirect permanently to sign-up; earlier `early_access` leads stay in the app;
   - leads go to the app through `/api/public/leads` (Bearer secret);
   - analytics: Vercel Web Analytics (no cookies) for every visit; Google Analytics 4 only after the visitor accepts in the cookie banner (`website/src/components/analytics/`). Never in the app or on clinic sites.
+  - **Free forms page** (Serbian only, `/sr/besplatni-obrasci-za-stomatoloske-ordinacije`): direct downloads without registration, one ZIP, FAQ. Text of the forms is in `website/scripts/forms/content.mjs`; `pnpm forms:build` (in `website/`, needs Chrome and `zip`) makes the Word, PDF and ZIP files. GA events, only with consent: `form_download` (form, format), `demo_click` and `signup_click` (placement).
 - **Clinic website (Pro and Business):**
   - Setup at Podešavanja → Sajt ordinacije: a wizard with Izgled → Sadržaj → Fotografije → Adresa i objava, a live phone preview, draft, publish and hide.
   - Three looks: Svetao, Klasičan, Topao. Five colours.
@@ -270,6 +272,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-19: **Form templates on the website and in the app**. Free forms page, "Obrasci" in the app, Features card, Free plan line and in-app news. Based on documents supplied by the user, who confirmed permission to share them; names and contacts of the original practices removed, reference to the Law on Patients' Rights corrected, advance consent to any change of plan replaced, photo consent separated. Left out: the anaphylaxis protocol (drug doses) and the English implant consent. Open: review by a dentist (and a lawyer for the consents), a check of the Word files in Word. No migration.
 - 2026-12-19: **Website: Instagram link in the footer**, below Facebook, on every page in both languages; opens in a new tab. No migration.
 - 2026-12-19: **Fix: protocol list looked empty**. Choosing a day or laboratory loads the list at once (before, only after "Prikaži"), and an empty day says how many protocols other locations have, with a button to show them. The development warning about `<html>` attributes (start-up script for the splash screen) is marked as expected.
 - 2026-12-19: **Website: Facebook link in the footer** (column "Kompanija"), on every page in both languages; opens in a new tab. No migration.

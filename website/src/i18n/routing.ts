@@ -26,6 +26,8 @@ export const routing = defineRouting({
     "/demo": { sr: "/demo", en: "/demo" },
     "/about": { sr: "/o-nama", en: "/about" },
     "/contact": { sr: "/kontakt", en: "/contact" },
+    // Serbian only (the English path answers 404); see content/form-templates.ts.
+    "/free-dental-forms": { sr: "/besplatni-obrasci-za-stomatoloske-ordinacije", en: "/free-dental-forms" },
     "/resources": { sr: "/resursi", en: "/resources" },
     "/resources/[slug]": { sr: "/resursi/[slug]", en: "/resources/[slug]" },
     "/privacy": { sr: "/privatnost", en: "/privacy" },

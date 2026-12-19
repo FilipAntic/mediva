@@ -148,6 +148,11 @@
       "description": "Termini doktora automatski stižu u njegov Google Kalendar.",
       "benefit": "Raspored na telefonu i kada Mediva nije otvorena."
     },
+    "forms": {
+      "name": "Obrasci za štampu",
+      "description": "Gotovi stomatološki obrasci u Word i PDF formatu.",
+      "benefit": "Ne tražite šablone po računaru."
+    },
     "guide": {
       "name": "Vodič kroz aplikaciju",
       "description": "Kratak vodič, saveti i novosti u samoj aplikaciji.",
@@ -584,6 +589,12 @@
             "body": "RTG snimci, fotografije i saglasnosti u privatnom skladištu, sa evidencijom pristupa.",
             "screen": "documents",
             "feature": "dentalChart"
+          },
+          {
+            "title": "Obrasci spremni za štampu",
+            "body": "Mediva vam daje upitnik za anamnezu, saglasnosti, plan terapije i postoperativno uputstvo. Odštampajte ih odmah ili prilagodite u Wordu.",
+            "screen": "documents",
+            "module": "forms"
           },
           {
             "title": "Beleška izgovorena, ne kucana",
@@ -1503,6 +1514,7 @@
           "Odontogram i planovi terapije",
           "Posete i potpisane kliničke beleške",
           "Dokumenti i RTG snimci",
+          "Obrasci za štampu (anamneza, saglasnosti)",
           "Vodič kroz aplikaciju i saveti"
         ],
         "limits": [

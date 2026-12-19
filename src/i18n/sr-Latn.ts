@@ -10,6 +10,7 @@ export const srLatn = {
     calendar: "Kalendar",
     followUp: "Praćenje",
     patients: "Pacijenti",
+    forms: "Obrasci",
     settings: "Podešavanja",
     account: "Moj nalog",
     logout: "Odjava",

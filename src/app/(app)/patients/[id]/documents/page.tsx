@@ -58,12 +58,19 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
           </ul>
         )}
       </Card>
-      {canWrite && (
-        <Card className="h-fit">
-          <CardHeader title="Otpremi dokument" />
-          <CardBody><UploadForm patientId={id} /></CardBody>
-        </Card>
-      )}
+      <div className="space-y-6">
+        {canWrite && (
+          <Card className="h-fit">
+            <CardHeader title="Otpremi dokument" />
+            <CardBody><UploadForm patientId={id} /></CardBody>
+          </Card>
+        )}
+        {ctx.vertical === "dental" && (
+          <p className="text-sm text-slate-600">
+            Treba vam prazna saglasnost ili upitnik? <Link href="/forms" className="font-medium text-teal-700 hover:underline">Otvorite obrasce za štampu</Link>
+          </p>
+        )}
+      </div>
     </div>
   );
 }

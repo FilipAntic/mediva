@@ -12,7 +12,7 @@ export type Block =
   | { type: "h3"; text: string }
   | TableBlock
   /** Internal links to Mediva pages (paths from the i18n routing table). */
-  | { type: "links"; title: string; items: { label: string; href: "/" | "/pricing" | "/solutions/dental-clinics" | "/demo" | "/contact" | "/features" }[] };
+  | { type: "links"; title: string; items: { label: string; href: "/" | "/pricing" | "/solutions/dental-clinics" | "/demo" | "/contact" | "/features" | "/free-dental-forms" }[] };
 
 /** On phones rows become cards; "scroll" keeps the table shape (for example when the table shows a document layout). */
 export interface TableBlock {
@@ -335,6 +335,7 @@ export const ARTICLES: Article[] = [
       { type: "p", text: "Verziju namenjenu pacijentu možete da odštampate ili sačuvate kao PDF. Dokument sadrži objašnjenje, bez internih beleški iz kartona." },
       { type: "note", text: "Plan terapije dostupan je u besplatnom paketu Medive. Ako želite da se na dokumentu nalazi i logo vaše ordinacije, ta mogućnost je deo Pro paketa." },
       { type: "links", title: "Pogledajte i", items: [
+        { label: "Plan terapije u Word i PDF formatu", href: "/free-dental-forms" },
         { label: "Isprobajte demo", href: "/demo" },
         { label: "Cene paketa", href: "/pricing" },
       ] },

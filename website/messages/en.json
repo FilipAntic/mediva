@@ -148,6 +148,11 @@
       "description": "A doctor's appointments arrive in their Google Calendar automatically.",
       "benefit": "The schedule on your phone without opening Mediva."
     },
+    "forms": {
+      "name": "Printable forms",
+      "description": "Ready-made dental forms in Word and PDF, in Serbian.",
+      "benefit": "No more searching for templates on the computer."
+    },
     "guide": {
       "name": "In-app guide",
       "description": "A short guide, tips and news inside the app.",
@@ -584,6 +589,12 @@
             "body": "X-rays, photos and consents in private storage, with access logging.",
             "screen": "documents",
             "feature": "dentalChart"
+          },
+          {
+            "title": "Forms ready to print",
+            "body": "Medical history questionnaire, consents, treatment plan and post-operative instructions, in Serbian. Print them from Mediva or adapt them in Word.",
+            "screen": "documents",
+            "module": "forms"
           },
           {
             "title": "A note spoken, not typed",
@@ -1503,6 +1514,7 @@
           "Odontogram and treatment plans",
           "Visits and signed clinical notes",
           "Documents and X-rays",
+          "Printable forms (medical history, consents)",
           "In-app guide and tips"
         ],
         "limits": [

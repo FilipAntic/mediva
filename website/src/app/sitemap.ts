@@ -3,6 +3,7 @@ import { routing, type AppPathname, type Locale } from "@/i18n/routing";
 import { absoluteUrl } from "@/lib/seo";
 import { FEATURES } from "@/content/modules";
 import { ARTICLES } from "@/content/resources";
+import { FORM_TEMPLATES_PATHNAME } from "@/content/form-templates";
 
 type Href = Parameters<typeof absoluteUrl>[0];
 const hreflang = (l: Locale) => (l === "sr" ? "sr-Latn" : "en");
@@ -33,6 +34,7 @@ function entry(hrefFor: Partial<Record<Locale, Href>>, priority: number, changeF
 export default function sitemap(): MetadataRoute.Sitemap {
   const out: MetadataRoute.Sitemap = [];
   for (const s of STATIC) out.push(...entry({ sr: s.href, en: s.href }, s.priority, s.changeFrequency));
+  out.push(...entry({ sr: FORM_TEMPLATES_PATHNAME }, 0.7, "monthly"));
   for (const f of FEATURES) {
     out.push(...entry({
       sr: { pathname: "/features/[slug]", params: { slug: f.slug.sr } },

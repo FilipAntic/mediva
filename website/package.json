@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "pnpm typecheck && pnpm lint --max-warnings=0 && pnpm test",
-    "audit:site": "node scripts/audit-site.mjs"
+    "audit:site": "node scripts/audit-site.mjs",
+    "forms:build": "node scripts/forms/build-forms.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

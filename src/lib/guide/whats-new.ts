@@ -21,6 +21,18 @@ export interface NewsItem {
 /** Newest first. Every new user-facing feature adds an entry in the same change (see CLAUDE.md). */
 export const NEWS_ITEMS: readonly NewsItem[] = [
   {
+    key: "news.forms",
+    publishedOn: "2026-12-19",
+    title: "Obrasci spremni za štampu",
+    body: "Upitnik za anamnezu, saglasnosti, plan terapije i postoperativno uputstvo sada su u meniju Obrasci. Odštampajte ih ili preuzmite Word verziju i prilagodite je.",
+    href: "/forms",
+    linkLabel: "Otvori obrasce",
+    vertical: "dental",
+    permissions: [],
+    isForProvidersOnly: false,
+    isHighlighted: false,
+  },
+  {
     key: "news.guide",
     publishedOn: "2026-12-18",
     title: "Vodič kroz Medivu",

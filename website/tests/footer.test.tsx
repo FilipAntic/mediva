@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Footer } from "@/components/layout/footer";
 import { renderWithIntl } from "./render";
 
-vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
+vi.mock("next-intl/server", () => ({ getLocale: async () => "sr", getTranslations: async () => (key: string) => key }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
