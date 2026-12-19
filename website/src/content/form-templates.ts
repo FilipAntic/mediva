@@ -14,47 +14,54 @@ export interface FormTemplate {
   file: string;
   title: string;
   description: string;
-  pages: string;
+  pageCount: number;
   /** How the same thing works in Mediva. Only what the app really does. */
   inMediva: string;
 }
 
 export const formTemplateHref = (file: string, format: FormFormat) => `${FORM_TEMPLATES_DIRECTORY}/${file}.${format}`;
 
+/** Size of the preview images in pixels (A4), as made by scripts/forms/pdf-to-images.swift. */
+export const FORM_PREVIEW_SIZE = { width: 1240, height: 1754 } as const;
+
+/** One image per page, in page order. */
+export const formPreviewImages = ({ file, pageCount }: Pick<FormTemplate, "file" | "pageCount">) =>
+  Array.from({ length: pageCount }, (_, index) => `${FORM_TEMPLATES_DIRECTORY}/pregled/${file}-${index + 1}.png`);
+
 export const FORM_TEMPLATES: FormTemplate[] = [
   {
     file: "upitnik-za-anamnezu",
     title: "Upitnik za anamnezu",
     description: "Alergije, lekovi, hronična oboljenja i navike, uz DA/NE odgovore i potpis pacijenta. Za prvi dolazak i periodičnu proveru.",
-    pages: "2 strane",
+    pageCount: 2,
     inMediva: "U Medivi je anamneza deo kartona pacijenta",
   },
   {
     file: "saglasnost-za-intervenciju",
     title: "Informisana saglasnost pacijenta za intervenciju",
     description: "Rizici po vrsti terapije: ispuni, lečenje i vađenje zuba, krune, proteze, ortodoncija i parodontologija. Označite samo ono što se odnosi na pacijenta.",
-    pages: "2 strane",
+    pageCount: 2,
     inMediva: "U Medivi potpisanu saglasnost čuvate uz karton",
   },
   {
     file: "plan-terapije",
     title: "Plan terapije i finansijski pregled",
     description: "Tabela intervencija sa zubom, prioritetom i cenom, ukupan iznos, evidencija uplata i potpisi.",
-    pages: "1 strana",
+    pageCount: 1,
     inMediva: "U Medivi plan terapije pravite iz kartona i cenovnika",
   },
   {
     file: "saglasnost-za-ugradnju-implantata",
     title: "Saglasnost za ugradnju implantata",
     description: "Objašnjenje zahvata, perioda zarastanja i mogućih komplikacija, sa potpisom pacijenta i stomatologa.",
-    pages: "2 strane",
+    pageCount: 2,
     inMediva: "U Medivi potpisanu saglasnost čuvate uz karton",
   },
   {
     file: "postoperativno-uputstvo",
     title: "Postoperativno uputstvo za pacijente",
     description: "Šta pacijent treba da radi posle oralnohirurške intervencije, šta da izbegava i kada da se javi ordinaciji.",
-    pages: "1 strana",
+    pageCount: 1,
     inMediva: "U Medivi kontrolu zakazujete iz kartona pacijenta",
   },
 ];
@@ -73,9 +80,10 @@ export const FORM_TEMPLATES_PAGE = {
   },
   list: {
     title: "Pojedinačni obrasci",
-    lead: "Word verziju prilagodite svojoj ordinaciji, a PDF odmah odštampajte. Svaki obrazac ima mesto za podatke ordinacije, pečat i potpise.",
+    lead: "Pogledajte obrazac pre preuzimanja. Word verziju prilagodite svojoj ordinaciji, a PDF odmah odštampajte. Svaki obrazac ima mesto za podatke ordinacije, pečat i potpise.",
     demoLink: "Pogledajte demo",
   },
+  preview: { open: "Pogledajte", close: "Zatvorite pregled" },
   bridge: {
     title: "Dosta vam je štampanja, skeniranja i traženja kartona po registratorima?",
     body: "U Medivi su anamneza, odontogram, plan terapije i dokumenti na jednom mestu, u kartonu pacijenta. Plan terapije pravite sa stavkama iz svog cenovnika, a kada upišete urađenu uslugu, plan se sam ažurira. Potpisanu saglasnost dodajete uz karton.",

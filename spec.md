@@ -124,7 +124,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - main call to action everywhere is "Počnite besplatno" → app sign-up (`NEXT_PUBLIC_SIGNUP_URL`, `START_FREE_HREF`); "Zakažite prezentaciju" stays as the secondary one. The early-access form is retired: `/sr/rani-pristup` and `/en/early-access` redirect permanently to sign-up; earlier `early_access` leads stay in the app;
   - leads go to the app through `/api/public/leads` (Bearer secret);
   - analytics: Vercel Web Analytics (no cookies) for every visit; Google Analytics 4 only after the visitor accepts in the cookie banner (`website/src/components/analytics/`). Never in the app or on clinic sites.
-  - **Free forms page** (Serbian only, `/sr/besplatni-obrasci-za-stomatoloske-ordinacije`): direct downloads without registration, one ZIP, FAQ. Text of the forms is in `website/scripts/forms/content.mjs`; `pnpm forms:build` (in `website/`, needs Chrome and `zip`) makes the Word, PDF and ZIP files. GA events, only with consent: `form_download` (form, format), `demo_click` and `signup_click` (placement).
+  - **Free forms page** (Serbian only, `/sr/besplatni-obrasci-za-stomatoloske-ordinacije`): preview of every page in a dialog (page images, loaded when opened), direct downloads without registration, one ZIP, FAQ. Text of the forms is in `website/scripts/forms/content.mjs`; `pnpm forms:build` (in `website/`, macOS, needs Chrome, `zip` and `swift`) makes the Word, PDF, ZIP and preview files. GA events, only with consent: `form_preview` (form), `form_download` (form, format), `demo_click` and `signup_click` (placement).
 - **Clinic website (Pro and Business):**
   - Setup at Podešavanja → Sajt ordinacije: a wizard with Izgled → Sadržaj → Fotografije → Adresa i objava, a live phone preview, draft, publish and hide.
   - Three looks: Svetao, Klasičan, Topao. Five colours.
@@ -272,6 +272,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-19: **Free forms page: preview without a download.** "Pogledajte" on every card opens the pages of the form in a dialog, with the Word and PDF links. Website tests: 115. No migration.
 - 2026-12-19: **Form templates on the website and in the app**. Free forms page, "Obrasci" in the app, Features card, Free plan line and in-app news. Based on documents supplied by the user, who confirmed permission to share them; names and contacts of the original practices removed, reference to the Law on Patients' Rights corrected, advance consent to any change of plan replaced, photo consent separated. Left out: the anaphylaxis protocol (drug doses) and the English implant consent. Open: review by a dentist (and a lawyer for the consents), a check of the Word files in Word. No migration.
 - 2026-12-19: **Website: Instagram link in the footer**, below Facebook, on every page in both languages; opens in a new tab. No migration.
 - 2026-12-19: **Fix: protocol list looked empty**. Choosing a day or laboratory loads the list at once (before, only after "Prikaži"), and an empty day says how many protocols other locations have, with a button to show them. The development warning about `<html>` attributes (start-up script for the splash screen) is marked as expected.

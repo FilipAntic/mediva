@@ -9,10 +9,12 @@ import { START_FREE_HREF } from "@/content/plans";
 import { FORM_TEMPLATES, FORM_TEMPLATES_PAGE as page, FORM_TEMPLATES_PATHNAME, FORM_TEMPLATES_ZIP, formTemplateHref, type FormTemplate } from "@/content/form-templates";
 import { DownloadLink, TrackedDemoLink, TrackedSignupLink } from "@/components/analytics/tracked-links";
 import { JsonLd } from "@/components/seo/json-ld";
+import { FormPreview } from "@/components/marketing/form-preview";
 import { PageHero } from "@/components/marketing/blocks";
 import { Faq } from "@/components/marketing/faq";
 import { buttonVariants } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
+import { cn } from "@/lib/utils";
 
 type Props = PageProps<"/[locale]/free-dental-forms">;
 
@@ -23,16 +25,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ locale, href: FORM_TEMPLATES_PATHNAME, hrefFor: { sr: FORM_TEMPLATES_PATHNAME }, title: page.meta.title, description: page.meta.description, absoluteTitle: true });
 }
 
+function FormDownloads({ form }: { form: FormTemplate }) {
+  const buttonClass = cn(buttonVariants({ variant: "secondary", size: "sm" }), "px-3");
+  return (
+    <>
+      <DownloadLink href={formTemplateHref(form.file, "docx")} form={form.file} format="docx" className={buttonClass}><Download aria-hidden />Word<span className="sr-only">: {form.title}</span></DownloadLink>
+      <DownloadLink href={formTemplateHref(form.file, "pdf")} form={form.file} format="pdf" className={buttonClass}><Download aria-hidden />PDF<span className="sr-only">: {form.title}</span></DownloadLink>
+    </>
+  );
+}
+
 function FormCard({ form }: { form: FormTemplate }) {
-  const buttonClass = buttonVariants({ variant: "secondary", size: "sm" });
   return (
     <li className="flex flex-col rounded-card border border-line bg-white p-6">
-      <p className="text-sm text-muted">{form.pages} · Word i PDF</p>
+      <p className="text-sm text-muted">{form.pageCount === 1 ? "1 strana" : `${form.pageCount} strane`} · Word i PDF</p>
       <h3 className="mt-2 text-xl font-bold">{form.title}</h3>
       <p className="mt-2 flex-1 text-[0.9375rem] leading-relaxed text-muted">{form.description}</p>
       <div className="mt-5 flex flex-wrap gap-2">
-        <DownloadLink href={formTemplateHref(form.file, "docx")} form={form.file} format="docx" className={buttonClass}><Download aria-hidden />Word<span className="sr-only">: {form.title}</span></DownloadLink>
-        <DownloadLink href={formTemplateHref(form.file, "pdf")} form={form.file} format="pdf" className={buttonClass}><Download aria-hidden />PDF<span className="sr-only">: {form.title}</span></DownloadLink>
+        <FormPreview form={form}><FormDownloads form={form} /></FormPreview>
+        <FormDownloads form={form} />
       </div>
       <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
         {form.inMediva} → <TrackedDemoLink placement={`card_${form.file}`} className="font-semibold text-teal-ink underline-offset-4 hover:underline">{page.list.demoLink}</TrackedDemoLink>

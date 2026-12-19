@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { FORM_TEMPLATES, FORM_TEMPLATES_PAGE, FORM_TEMPLATES_PATHNAME, FORM_TEMPLATES_ZIP, formTemplateHref } from "@/content/form-templates";
+import { FORM_TEMPLATES, FORM_TEMPLATES_PAGE, FORM_TEMPLATES_PATHNAME, FORM_TEMPLATES_ZIP, formPreviewImages, formTemplateHref } from "@/content/form-templates";
 import { routing } from "@/i18n/routing";
 import sitemap from "@/app/sitemap";
 import { FORMS, GRID_COLUMNS } from "../scripts/forms/content.mjs";
@@ -15,7 +15,7 @@ describe("free form templates", () => {
   it("every download exists and nothing else is published in the folder", () => {
     const expected = [...DOWNLOADS, FORM_TEMPLATES_ZIP].map((href) => path.basename(href)).sort();
 
-    expect(readdirSync(path.join(PUBLIC_DIR, "obrasci")).sort()).toEqual(expected);
+    expect(readdirSync(path.join(PUBLIC_DIR, "obrasci")).filter((name) => name !== "pregled").sort()).toEqual(expected);
     expect(existsSync(path.join(PUBLIC_DIR, FORM_TEMPLATES_ZIP))).toBe(true);
   });
 
@@ -23,6 +23,12 @@ describe("free form templates", () => {
     const signature = readFileSync(path.join(PUBLIC_DIR, href)).subarray(0, 4).toString("latin1");
 
     expect(signature).toBe(href.endsWith(".pdf") ? "%PDF" : "PK\u0003\u0004");
+  });
+
+  it("every page of every form has a preview image, and there are no others", () => {
+    const expected = FORM_TEMPLATES.flatMap(formPreviewImages).map((src) => path.basename(src)).sort();
+
+    expect(readdirSync(path.join(PUBLIC_DIR, "obrasci/pregled")).sort()).toEqual(expected);
   });
 
   it("the page lists exactly the forms that are built", () => {
