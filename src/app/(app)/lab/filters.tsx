@@ -14,6 +14,9 @@ interface Props {
   days: { label: string; date: string }[];
 }
 
+/** While a date is typed, the field briefly holds years such as 0002; those are not loaded. */
+const EARLIEST_DAY = "2000-01-01";
+
 /** Day, search, status and location for the protocol list (GET form, so the address can be shared). */
 export function ProtocolFilters({ date, q, status, allLocations, showLocation, statuses, days }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -27,7 +30,7 @@ export function ProtocolFilters({ date, q, status, allLocations, showLocation, s
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[12rem_minmax(0,1fr)_14rem_auto] md:items-end">
         <label className="block text-sm font-medium text-slate-700">
           <span className="mb-1.5 flex items-center gap-1.5"><CalendarDays className="size-4 text-slate-400" aria-hidden />Dan</span>
-          <input type="date" name="date" value={day} onChange={(e) => setDay(e.target.value)} className={filterField} />
+          <input type="date" name="date" value={day} onChange={(e) => { setDay(e.target.value); if (e.target.value >= EARLIEST_DAY) submitSoon(); }} className={filterField} />
         </label>
         <label className="block text-sm font-medium text-slate-700">
           <span className="mb-1.5 flex items-center gap-1.5"><Search className="size-4 text-slate-400" aria-hidden />Pretraga</span>
@@ -36,7 +39,7 @@ export function ProtocolFilters({ date, q, status, allLocations, showLocation, s
         {showLocation ? (
           <label className="block text-sm font-medium text-slate-700">
             <span className="mb-1.5 flex items-center gap-1.5"><MapPin className="size-4 text-slate-400" aria-hidden />Laboratorija</span>
-            <select name="location" defaultValue={allLocations ? "all" : ""} className={filterField}>
+            <select name="location" defaultValue={allLocations ? "all" : ""} onChange={submitSoon} className={filterField}>
               <option value="">Moja lokacija</option>
               <option value="all">Sve lokacije</option>
             </select>

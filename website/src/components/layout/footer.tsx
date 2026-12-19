@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 import { CONTACT_EMAIL, GA_MEASUREMENT_ID } from "@/lib/site";
-import { FACEBOOK_URL } from "@/lib/structured-data";
+import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/structured-data";
 import { Logo } from "./logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { StartFreeLink } from "./start-free-link";
@@ -47,6 +47,7 @@ export async function Footer() {
             <li><StartFreeLink className={link}>{nav("getStarted")}</StartFreeLink></li>
             {CONTACT_EMAIL && <li><a className={link} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
             <li><a className={link} href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">Facebook</a></li>
+            <li><a className={link} href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></li>
           </ul>
         </nav>
         <nav aria-label={t("legal")}>

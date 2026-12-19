@@ -45,7 +45,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Reading the request also makes every page render per request, which a nonce requires (see src/proxy.ts).
   const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   return (
-    <html lang="sr-Latn" className={`${geistSans.variable} ${geistMono.variable} h-full`}>
+    // BOOT_SCRIPT adds classes to <html> before React starts, so this element (only this one) may differ from the server's.
+    <html lang="sr-Latn" className={`${geistSans.variable} ${geistMono.variable} h-full`} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>

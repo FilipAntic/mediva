@@ -37,13 +37,13 @@ export async function listLabProtocols(ctx: TenantContext, filters: LabProtocolF
   const date = filters.date && isIsoDate(filters.date) ? filters.date : todayIn(ctx.timezone, now);
   const status = STATUSES.find((s) => s === filters.status);
   const day = dayRangeUtc(date, ctx.timezone);
-  const where: Prisma.LabProtocolWhereInput = {
-    ...(filters.location === "all" ? {} : { locationId: ctx.locationId }),
+  const allLocations = filters.location === "all";
+  const whereAnywhere: Prisma.LabProtocolWhereInput = {
     ...(status ? { status } : {}),
     ...(q ? searchWhere(q) : { createdAt: { gte: day.start, lt: day.end } }),
   };
   const items = await tenantDb(ctx.tenantId).labProtocol.findMany({
-    where,
+    where: allLocations ? whereAnywhere : { ...whereAnywhere, locationId: ctx.locationId },
     orderBy: [{ createdAt: "desc" }],
     take: LIST_LIMIT,
     include: {
@@ -52,6 +52,8 @@ export async function listLabProtocols(ctx: TenantContext, filters: LabProtocolF
       analyses: { where: { cancelledAt: null }, orderBy: { sortOrder: "asc" }, select: { doneAt: true, price: true, testType: { select: { name: true } } } },
     },
   });
+  // An empty list at this location may only mean that the work is recorded at another one.
+  const elsewhereCount = items.length === 0 && !allLocations ? await tenantDb(ctx.tenantId).labProtocol.count({ where: whereAnywhere }) : 0;
   // Payment state only for users who may see finances.
   const paid = canSeeLabAmounts(ctx) ? await paidByProtocol(tenantDb(ctx.tenantId), items.map((p) => p.id)) : null;
   const billing = paid
@@ -60,7 +62,7 @@ export async function listLabProtocols(ctx: TenantContext, filters: LabProtocolF
         return [p.id, { chargePara, duePara: chargePara - (paid.get(p.id) ?? BigInt(0)) }];
       }))
     : null;
-  return { date, q, status: status ?? null, items, billing };
+  return { date, q, status: status ?? null, items, billing, elsewhereCount };
 }
 
 /** A patient's protocols for the patient record, newest first. */

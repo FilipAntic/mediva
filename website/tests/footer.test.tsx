@@ -12,13 +12,16 @@ vi.mock("@/components/layout/start-free-link", () => ({ StartFreeLink: () => nul
 vi.mock("@/components/layout/logo", () => ({ Logo: () => null }));
 
 describe("footer", () => {
-  it("links to the Mediva Facebook page in a new tab", async () => {
+  it.each([
+    ["Facebook", "https://www.facebook.com/profile.php?id=61597051297844"],
+    ["Instagram", "https://www.instagram.com/mediva_rs/"],
+  ])("links to the Mediva %s page in a new tab", async (name, url) => {
     renderWithIntl(await Footer());
 
-    const facebookLink = screen.getByRole("link", { name: "Facebook" });
+    const profileLink = screen.getByRole("link", { name });
 
-    expect(facebookLink).toHaveAttribute("href", "https://www.facebook.com/profile.php?id=61597051297844");
-    expect(facebookLink).toHaveAttribute("target", "_blank");
-    expect(facebookLink).toHaveAttribute("rel", "noopener noreferrer");
+    expect(profileLink).toHaveAttribute("href", url);
+    expect(profileLink).toHaveAttribute("target", "_blank");
+    expect(profileLink).toHaveAttribute("rel", "noopener noreferrer");
   });
 });

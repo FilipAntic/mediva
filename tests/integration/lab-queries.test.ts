@@ -35,6 +35,14 @@ describe("listing protocols", () => {
     expect(items).toHaveLength(2);
   });
 
+  it("says how many protocols other locations have when the user's own has none that day", async () => {
+    const otherLocation = { ...L.technician, locationId: L.location2Id };
+
+    expect(await listLabProtocols(otherLocation, { date: "2026-12-10" })).toMatchObject({ items: [], elsewhereCount: 1 });
+    expect((await listLabProtocols(L.technician, { date: "2026-12-01" })).elsewhereCount).toBe(0);
+    expect((await listLabProtocols(L.technician, { date: "2026-12-11" })).elsewhereCount).toBe(0);
+  });
+
   it("finds a protocol by number across days", async () => {
     const { items } = await listLabProtocols(L.technician, { q: "1", date: "2026-12-11" });
 

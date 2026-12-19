@@ -22,7 +22,7 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
   const ctx = await requireTenantContext();
   if (!can(ctx, "lab.read")) return <NoPermission />;
   const params = await searchParams;
-  const { date, q, status, items, billing } = await listLabProtocols(ctx, {
+  const { date, q, status, items, billing, elsewhereCount } = await listLabProtocols(ctx, {
     date: sp(params.date), q: sp(params.q), status: sp(params.status), location: sp(params.location),
   });
   const allLocations = sp(params.location) === "all";
@@ -35,7 +35,9 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
         description={q ? `Pretraga „${q}”: ${items.length}` : `${formatIsoDate(date, "long")}: ${items.length} protokola`}
         actions={can(ctx, "lab.write") && <LinkButton href="/lab/new"><Plus aria-hidden />Novi protokol</LinkButton>}
       />
+      {/* The key resets the fields when a link (not the form itself) changes the filters. */}
       <ProtocolFilters
+        key={[date, q, status, allLocations].join("|")}
         date={date} q={q} status={status ?? ""} allLocations={allLocations} showLocation={ctx.locationCount > 1}
         statuses={Object.entries(PROTOCOL_STATUS).map(([value, s]) => ({ value, label: s.label }))}
         days={[{ label: "Danas", date: today }, { label: "Juče", date: addDays(today, -1) }]}
@@ -43,7 +45,11 @@ export default async function LabProtocolsPage({ searchParams }: PageProps<"/lab
 
       <Card className="overflow-hidden">
         {items.length === 0 ? (
-          <EmptyState icon={<FlaskConical className="size-6" aria-hidden />} title="Nema protokola" description={q ? "Nijedan protokol ne odgovara pretrazi." : "Za izabrani dan nema protokola."} />
+          <EmptyState
+            icon={<FlaskConical className="size-6" aria-hidden />} title="Nema protokola"
+            description={elsewhereCount > 0 ? `Na ovoj lokaciji nema protokola. Na drugim lokacijama: ${elsewhereCount}.` : q ? "Nijedan protokol ne odgovara pretrazi." : "Za izabrani dan nema protokola."}
+            action={elsewhereCount > 0 && <LinkButton variant="secondary" href={`/lab?${new URLSearchParams({ date, q, status: status ?? "", location: "all" })}`}>Prikaži sve lokacije</LinkButton>}
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
