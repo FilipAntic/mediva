@@ -4,7 +4,8 @@ import { ArrowRight } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
-import { FEATURES, MODULES, type FeatureKey } from "@/content/modules";
+import { FEATURES, MODULES, type FeatureKey, type ModuleKey } from "@/content/modules";
+import { LABORATORY_PATHNAME } from "@/content/plans";
 import { Icon } from "@/components/ui/icon";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Section, SectionHeading } from "@/components/ui/section";
@@ -13,8 +14,8 @@ import { MiniScreen, type ScreenKey } from "@/components/product/screens";
 import { PageHero } from "@/components/marketing/blocks";
 import { CtaSection } from "@/components/marketing/cta-section";
 
-/** A card without a feature page of its own (`feature`) links to the plans that include it. */
-type Card = { title: string; body: string; screen: ScreenKey; feature?: FeatureKey };
+/** A card without a feature page of its own (`feature`) links to the plans that include it; the laboratory card to its own page. */
+type Card = { title: string; body: string; screen: ScreenKey; feature?: FeatureKey; module?: ModuleKey };
 type Category = { key: string; title: string; lead: string; cards: Card[] };
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/features">): Promise<Metadata> {
@@ -32,7 +33,7 @@ async function CategoryBlock({ c, index }: { c: Category; index: number }) {
       <Stagger as="ul" className={`mt-10 grid gap-5 sm:grid-cols-2 ${c.cards.length === 4 ? "" : "lg:grid-cols-3"}`}>
         {c.cards.map((card) => {
           const featurePage = FEATURES.find((x) => x.key === card.feature);
-          const href = featurePage ? { pathname: "/features/[slug]" as const, params: { slug: featurePage.slug[locale] } } : "/pricing";
+          const href = featurePage ? { pathname: "/features/[slug]" as const, params: { slug: featurePage.slug[locale] } } : card.module === "laboratory" ? LABORATORY_PATHNAME : "/pricing";
           return (
             <StaggerItem as="li" key={card.title} className="group relative flex flex-col rounded-card border border-line bg-white p-4 transition-[border-color,box-shadow] hover:border-teal/40 hover:shadow-lift">
               <MiniScreen k={card.screen} label={card.title} />
@@ -43,7 +44,7 @@ async function CategoryBlock({ c, index }: { c: Category; index: number }) {
                 <StatusBadge status="available" className="shrink-0" />
               </div>
               <p className="mt-2 flex-1 px-1 text-[0.9375rem] leading-relaxed text-muted">{card.body}</p>
-              <span className="mt-3 inline-flex items-center gap-1 px-1 text-sm font-semibold text-teal-ink">{t(featurePage ? "details" : "seePlans")} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+              <span className="mt-3 inline-flex items-center gap-1 px-1 text-sm font-semibold text-teal-ink">{t(href !== "/pricing" ? "details" : "seePlans")} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
             </StaggerItem>
           );
         })}

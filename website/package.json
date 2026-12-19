@@ -7,7 +7,7 @@
     "node": ">=22.12 <23 || >=24"
   },
   "scripts": {
-    "dev": "next dev -p 3200",
+    "dev": "NODE_OPTIONS=--max-http-header-size=65536 next dev -p 3200",
     "build": "next build",
     "start": "next start -p 3200",
     "lint": "eslint",

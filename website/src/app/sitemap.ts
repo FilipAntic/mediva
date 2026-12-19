@@ -10,6 +10,7 @@ const hreflang = (l: Locale) => (l === "sr" ? "sr-Latn" : "en");
 const STATIC: { href: Exclude<AppPathname, "/features/[slug]" | "/resources/[slug]">; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
   { href: "/", priority: 1, changeFrequency: "weekly" },
   { href: "/solutions/dental-clinics", priority: 0.9, changeFrequency: "monthly" },
+  { href: "/solutions/microbiology-laboratories", priority: 0.9, changeFrequency: "monthly" },
   { href: "/platform", priority: 0.8, changeFrequency: "monthly" },
   { href: "/features", priority: 0.8, changeFrequency: "monthly" },
   { href: "/demo", priority: 0.8, changeFrequency: "monthly" },

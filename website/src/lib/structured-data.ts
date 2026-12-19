@@ -34,13 +34,18 @@ export function websiteLd(locale: Locale) {
   return { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "Mediva", url: `${SITE_URL}/${locale}`, inLanguage: locale === "sr" ? "sr-Latn" : "en", publisher: { "@id": `${SITE_URL}/#organization` } };
 }
 
-export function softwareLd(locale: Locale, description: string) {
+const SOFTWARE_SUBCATEGORY = {
+  dental: { sr: "Softver za stomatološke ordinacije", en: "Dental practice management software" },
+  laboratory: { sr: "Softver za mikrobiološke laboratorije", en: "Microbiology laboratory software" },
+} as const;
+
+export function softwareLd(locale: Locale, description: string, audience: keyof typeof SOFTWARE_SUBCATEGORY = "dental") {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "Mediva",
     applicationCategory: "BusinessApplication",
-    applicationSubCategory: locale === "sr" ? "Softver za stomatološke ordinacije" : "Dental practice management software",
+    applicationSubCategory: SOFTWARE_SUBCATEGORY[audience][locale],
     operatingSystem: "Web",
     inLanguage: "sr-Latn",
     description,

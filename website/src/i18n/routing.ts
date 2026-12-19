@@ -21,6 +21,7 @@ export const routing = defineRouting({
     "/features/[slug]": { sr: "/funkcije/[slug]", en: "/features/[slug]" },
     "/solutions": { sr: "/resenja", en: "/solutions" },
     "/solutions/dental-clinics": { sr: "/resenja/stomatoloske-ordinacije", en: "/solutions/dental-clinics" },
+    "/solutions/microbiology-laboratories": { sr: "/resenja/mikrobioloske-laboratorije", en: "/solutions/microbiology-laboratories" },
     "/pricing": { sr: "/cene", en: "/pricing" },
     "/demo": { sr: "/demo", en: "/demo" },
     "/about": { sr: "/o-nama", en: "/about" },

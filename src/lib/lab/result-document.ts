@@ -73,10 +73,16 @@ function section(a: ResultDocumentInput["analyses"][number], groups: ResultDocum
   return { title: a.name, result: a.result === "negative" ? "NEGATIVAN" : "U RADU", resultNote: a.comment, isPositive: false, antibiograms: [], comment: null };
 }
 
+/** "Preševo, Glavna 1"; an address that already names the town is not repeated ("Glavna 1, Niš", not "Niš, Glavna 1, Niš"). */
+function locationLine(locationName: string, address: string | null): string {
+  if (!address) return locationName;
+  return address.includes(locationName) ? address : `${locationName}, ${address}`;
+}
+
 export function buildResultDocument(input: ResultDocumentInput): ResultDocument {
   const { lab, protocol, patient, timezone } = input;
   const contactLines = [
-    [lab.locationName, lab.address].filter(Boolean).join(", "),
+    locationLine(lab.locationName, lab.address),
     [lab.phone, lab.email].filter(Boolean).join(" · "),
     lab.taxId ? `PIB ${lab.taxId}` : "",
   ].filter((line) => line.length > 0);

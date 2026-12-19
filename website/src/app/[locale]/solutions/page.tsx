@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FlaskConical } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
@@ -10,6 +10,7 @@ import { ToothIcon } from "@/components/ui/icon";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Stagger, StaggerItem, Reveal } from "@/components/motion/reveal";
 import { PageHero } from "@/components/marketing/blocks";
+import { ScreenBody } from "@/components/product/screens";
 import { MiniOdontogram } from "@/components/product/mini-odontogram";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/solutions">): Promise<Metadata> {
@@ -46,10 +47,26 @@ export default async function SolutionsPage({ params }: PageProps<"/[locale]/sol
             </div>
           </div>
         </Reveal>
+        <Reveal className="group relative mt-6 grid overflow-hidden rounded-panel border border-line bg-white shadow-soft transition-shadow hover:shadow-lift md:grid-cols-[1.2fr_1fr]">
+          <div className="p-8 md:p-10">
+            <div className="flex items-center gap-3">
+              <span className="flex size-12 items-center justify-center rounded-xl bg-navy text-white"><FlaskConical className="size-6" aria-hidden /></span>
+              <StatusBadge status="available" />
+            </div>
+            <h2 className="mt-6 text-3xl font-bold">
+              <Link href="/solutions/microbiology-laboratories" className="after:absolute after:inset-0 after:content-['']">{t("laboratory.title")}</Link>
+            </h2>
+            <p className="mt-3 max-w-lg text-lg leading-relaxed text-muted">{t("laboratory.body")}</p>
+            <span className={buttonVariants({ className: "mt-8" })}>{t("laboratory.cta")} <ArrowRight /></span>
+          </div>
+          <div aria-hidden className="relative hidden items-center justify-center bg-clinical p-10 md:flex">
+            <div className="w-full max-w-sm overflow-hidden rounded-xl border border-line bg-white shadow-lift"><ScreenBody k="labProtocol" /></div>
+          </div>
+        </Reveal>
       </Section>
       <Section tone="canvas">
         <SectionHeading title={t("future.title")} lead={t("future.lead")} />
-        <Stagger as="ul" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger as="ul" className="mt-10 grid gap-4 sm:grid-cols-3">
           {future.map((f) => (
             <StaggerItem as="li" key={f.title} className="rounded-card border border-dashed border-line-strong bg-white/70 p-6">
               <StatusBadge status="planned" />

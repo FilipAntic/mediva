@@ -37,6 +37,14 @@ describe("a laboratory registering on its own", () => {
     expect(tests.every((t) => t.price === null)).toBe(true);
   });
 
+  it("names its location after the town, because the name is printed on results", async () => {
+    const owner = await createUser("Vlasnik Lokacije");
+
+    const tenant = await registerClinic(owner.id, labForm, OPTS);
+
+    expect((await prisma.location.findFirstOrThrow({ where: { tenantId: tenant.id } })).name).toBe("Niš");
+  });
+
   it("gets no dentist, even when the form says so", async () => {
     const owner = await createUser("Vlasnik Bez Stolice");
 

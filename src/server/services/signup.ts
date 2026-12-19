@@ -119,7 +119,8 @@ export async function registerClinic(userId: string, raw: unknown, opts: { enabl
   });
   await prisma.location.updateMany({
     where: { tenantId: tenant.id, isPrimary: true },
-    data: { address: [input.address, input.city].filter(Boolean).join(", ") || null, phone: input.phone },
+    // A laboratory's location name is printed on every result, so it is the town, not "Glavna lokacija".
+    data: { ...(isDental ? {} : { name: input.city }), address: [input.address, input.city].filter(Boolean).join(", ") || null, phone: input.phone },
   });
   await auditSystem({ action: "tenant.self_registered", tenantId: tenant.id, actorUserId: userId, entityType: "Tenant", entityId: tenant.id, metadata: { step: "clinic", termsVersion: opts.termsVersion } });
   await trackEvent("clinic_created", { tenantId: tenant.id, userId, props: { origin: "self_signup", vertical: input.vertical } });

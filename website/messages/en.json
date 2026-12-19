@@ -44,7 +44,7 @@
   },
   "footer": {
     "tagline": "Healthcare, connected intelligently.",
-    "description": "Software for private dental practices in Serbia.",
+    "description": "One program for dental practices, a separate one for microbiology laboratories.",
     "product": "Product",
     "solutions": "Solutions",
     "company": "Company",
@@ -55,7 +55,8 @@
     "dentalClinics": "For dentists",
     "otherPractices": "Other specialties (planned)",
     "copyright": "© {year} Mediva. All rights reserved.",
-    "noPatientData": "This public website does not process patient data."
+    "noPatientData": "This public website does not process patient data.",
+    "laboratories": "For microbiology laboratories"
   },
   "cookieConsent": {
     "title": "Analytics cookies",
@@ -151,6 +152,11 @@
       "name": "In-app guide",
       "description": "A short guide, tips and news inside the app.",
       "benefit": "The team finds its way without separate training."
+    },
+    "laboratory": {
+      "name": "Microbiology laboratory",
+      "description": "Protocols, antibiograms, PDF results and the protocol book, as a separate program for laboratories.",
+      "benefit": "From sample intake to result without copying."
     }
   },
   "home": {
@@ -449,7 +455,7 @@
     "items": [
       {
         "q": "Who is Mediva for?",
-        "a": "Private dental practices in Serbia — independent dentists, practices with several dentists and practices with several locations. Other healthcare specialties will come later."
+        "a": "Private dental practices in Serbia — independent dentists, practices with several dentists and practices with several locations. There is a separate program for microbiology laboratories. Other healthcare specialties will come later."
       },
       {
         "q": "Which features are available today?",
@@ -634,6 +640,19 @@
             "body": "Collections, services, expenses and receivables by dentist and location, with an export for your accountant.",
             "screen": "finance",
             "feature": "financeReports"
+          }
+        ]
+      },
+      {
+        "key": "laboratory",
+        "title": "For microbiology laboratories",
+        "lead": "A separate program for laboratories. A dental practice doesn't have these screens, and a laboratory has no odontogram.",
+        "cards": [
+          {
+            "title": "From sample to PDF result",
+            "body": "A protocol numbered in order, isolates and antibiogram, a result with the laboratory's logo and the protocol book.",
+            "screen": "labProtocol",
+            "module": "laboratory"
           }
         ]
       }
@@ -1131,13 +1150,13 @@
   },
   "solutions": {
     "meta": {
-      "title": "Solutions: dentistry today, other specialties later",
-      "description": "Mediva is built for private dental practices today. General and specialist practices, physiotherapy and laboratories are planned."
+      "title": "Solutions: dentistry and microbiology",
+      "description": "Mediva has one program for dental practices and a separate one for microbiology laboratories. Choose the solution for your field."
     },
     "hero": {
       "eyebrow": "Solutions",
-      "title": "We start with dentistry",
-      "lead": "Mediva is built for private dental practices today. We're designing the platform so it can later serve other private healthcare specialties."
+      "title": "Each field has its own program",
+      "lead": "A dental practice and a microbiology laboratory work differently. In Mediva, each gets its own menu, screens and reports."
     },
     "dental": {
       "title": "Dental practices",
@@ -1159,13 +1178,14 @@
         {
           "title": "Physiotherapy",
           "body": "Treatment series, plans and progress tracking."
-        },
-        {
-          "title": "Laboratories",
-          "body": "Sample intake, results and communication with practices."
         }
       ],
       "cta": "Get in touch"
+    },
+    "laboratory": {
+      "title": "Microbiology laboratories",
+      "body": "Protocols, isolates and antibiograms, PDF results and the protocol book, for laboratories with one or more locations.",
+      "cta": "See the solution"
     }
   },
   "dentalPage": {
@@ -1291,6 +1311,172 @@
       "lead": "No registration, fictional data."
     }
   },
+  "labPage": {
+    "meta": {
+      "title": "Software for microbiology laboratories",
+      "description": "Software for microbiology laboratories: protocols, antibiograms, PDF results and the protocol book in one place. Try it free for up to 100 patients."
+    },
+    "crumb": "Microbiology laboratories",
+    "tryFree": "Try it for free",
+    "hero": {
+      "eyebrow": "For microbiology laboratories",
+      "title": "Software for microbiology laboratories: from sample intake to result.",
+      "lead": "Protocol, isolates, antibiogram and PDF result in one program. Mediva for laboratories has its own menu, screens and reports, built for working with samples."
+    },
+    "flow": {
+      "title": "The path of one sample",
+      "lead": "The same protocol all the way through, with no copying from a notebook into the result.",
+      "steps": [
+        {
+          "label": "Intake",
+          "title": "The protocol gets its number by itself",
+          "body": "Choose the patient, who referred them and the analyses. The number is assigned on saving, in order, per location and year.",
+          "screen": "labProtocol"
+        },
+        {
+          "label": "Findings",
+          "title": "Isolate and antibiogram",
+          "body": "Pick the organism and colony count, then mark R, I or S for each antibiotic. Ready-made comments are one click away.",
+          "screen": "labAntibiogram"
+        },
+        {
+          "label": "Result",
+          "title": "A PDF with your logo",
+          "body": "Once every analysis is done, the result is ready to print. One button e-mails it to the patient.",
+          "screen": "labResult"
+        },
+        {
+          "label": "Records",
+          "title": "The protocol book keeps itself",
+          "body": "Every protocol in order, cancelled ones included with the reason. Print it or export it to Excel.",
+          "screen": "labBook"
+        }
+      ]
+    },
+    "details": {
+      "title": "Built for the laboratory",
+      "lead": "What microbiology does every day.",
+      "items": [
+        {
+          "title": "Your analyses and your prices",
+          "body": "You start with a ready list of swabs, urine cultures and other analyses. Prices are empty: you enter your own and change them when you want."
+        },
+        {
+          "title": "Organisms and antibiotics",
+          "body": "Ready catalogs with antibiotics by class. Add your own and switch off what you don't use."
+        },
+        {
+          "title": "Reports for a period",
+          "body": "Protocol book, analyses per patient and number of analyses by kind, each with its own printout."
+        },
+        {
+          "title": "Roles in the team",
+          "body": "The owner, laboratory technician, front desk and accountant see what they need for their work."
+        },
+        {
+          "title": "Corrections leave a trace",
+          "body": "A protocol is never deleted, it is cancelled with a reason. The history shows who did what and when."
+        },
+        {
+          "title": "Several locations",
+          "body": "Each location has its own sequence of protocol numbers, while patients are shared. In the Clinic plan."
+        }
+      ]
+    },
+    "scope": {
+      "title": "What it covers and what it doesn't",
+      "lead": "So you know right away whether it fits.",
+      "covered": {
+        "title": "Covers",
+        "items": [
+          "Bacteriological and mycological cultures",
+          "Swabs, urine, stool and semen cultures",
+          "Isolates with colony counts and antibiogram (R, I, S)",
+          "PDF result, printing and sending by e-mail",
+          "Protocol book and export to Excel (CSV)"
+        ]
+      },
+      "notCovered": {
+        "title": "Doesn't cover for now",
+        "items": [
+          "Biochemistry and haematology with reference ranges",
+          "Automatic transfer of results from analysers",
+          "Dental technician laboratories",
+          "Barcode labels for samples",
+          "Issuing fiscal receipts"
+        ]
+      }
+    },
+    "plans": {
+      "title": "Plans for laboratories",
+      "lead": "Try it with real protocols, then move to a larger plan when you need it.",
+      "items": [
+        {
+          "name": "Free",
+          "price": "€0, up to 100 patients",
+          "points": [
+            "Protocols, antibiogram and PDF result",
+            "Protocol book and reports",
+            "2 team members, one location",
+            "Up to 20 results by e-mail in 24 hours"
+          ]
+        },
+        {
+          "name": "Pro",
+          "price": "€20 per month",
+          "points": [
+            "Unlimited patients",
+            "Billing and amounts in reports",
+            "Up to 10 team members, one location",
+            "No daily limit on e-mailed results"
+          ]
+        },
+        {
+          "name": "Clinic",
+          "price": "On request",
+          "points": [
+            "Everything in Pro",
+            "Several locations and an unlimited team",
+            "Onboarding with our team"
+          ]
+        }
+      ]
+    },
+    "faq": [
+      {
+        "q": "Is this the same program as for dental practices?",
+        "a": "The account and security are the same, the program is different. A laboratory gets protocols, antibiograms, results and the protocol book. The odontogram, chairs and treatment plans never appear in a laboratory."
+      },
+      {
+        "q": "Does Mediva work for a biochemistry laboratory?",
+        "a": "Not for now. There are no reference ranges and no connection to analysers. It is currently built for microbiology laboratories."
+      },
+      {
+        "q": "Does Mediva interpret the antibiogram?",
+        "a": "No. The laboratory enters R, I or S for each antibiotic. Mediva stores the entry and shows it on the result."
+      },
+      {
+        "q": "Whose prices are in the program?",
+        "a": "Yours. The list of analyses is ready and prices stay empty until you enter them. Other laboratories can't see them."
+      },
+      {
+        "q": "Can we transfer data from our old program?",
+        "a": "It depends on the program and the format it can export. Send us a sample without patient data and we check what is possible before any agreement."
+      },
+      {
+        "q": "What happens after 100 patients?",
+        "a": "Everything you entered stays available. For new patients, move to Pro or archive those you no longer need in the list."
+      },
+      {
+        "q": "Does it work on a phone?",
+        "a": "Yes. Mediva runs in the browser on computers, tablets and phones, with nothing to install. We recommend a computer for entering antibiograms."
+      }
+    ],
+    "cta": {
+      "title": "Create your first protocol today.",
+      "lead": "Sign-up asks only for a name and an e-mail. Up to 100 patients is free."
+    }
+  },
   "pricing": {
     "meta": {
       "title": "Pricing: Free, Pro and Business plans",
@@ -1404,6 +1590,10 @@
       {
         "q": "Can I see Mediva before signing up?",
         "a": "Yes. The interactive demo is available without registration, with fictional data."
+      },
+      {
+        "q": "Do the plans apply to laboratories too?",
+        "a": "Yes. For microbiology laboratories the prices are the same and the contents differ: protocols, antibiograms and results instead of the odontogram. See the page for microbiology laboratories."
       }
     ],
     "cta": {
@@ -2021,7 +2211,11 @@
       "balance": "Patient finances",
       "expenses": "Expenses",
       "note": "Visit note",
-      "clinicSite": "Clinic website"
+      "clinicSite": "Clinic website",
+      "labProtocol": "Protocols",
+      "labAntibiogram": "Entering results",
+      "labResult": "Result (PDF)",
+      "labBook": "Reports"
     },
     "calendar": {
       "today": "Today",
@@ -2254,6 +2448,103 @@
       "body": "You can add the patient along the way.",
       "progress": "2 of 4",
       "next": "Next"
+    },
+    "labProtocol": {
+      "title": "Protocol",
+      "meta": "Niš · Health centre (example) · N39.0",
+      "done": "Done",
+      "pending": "In progress",
+      "analyses": [
+        {
+          "name": "Urine culture",
+          "result": "Escherichia coli >10^5 CFU/ml",
+          "isDone": true
+        },
+        {
+          "name": "Stool culture",
+          "result": "Negative",
+          "isDone": true
+        },
+        {
+          "name": "Throat swab, bacterial culture",
+          "result": "No result yet",
+          "isDone": false
+        }
+      ]
+    },
+    "labAntibiogram": {
+      "isolate": "Isolate 1",
+      "title": "Antibiogram",
+      "legend": "R resistant · I intermediate · S susceptible",
+      "search": "Find an antibiotic, e.g. cipro",
+      "antibiotics": [
+        "Ampicillin",
+        "Ceftriaxone",
+        "Nitrofurantoin",
+        "Ciprofloxacin",
+        "Fosfomycin"
+      ]
+    },
+    "labResult": {
+      "lab": "Example Laboratory",
+      "address": "Street 1, Niš",
+      "number": "PROTOCOL NO.",
+      "title": "MICROBIOLOGY RESULT",
+      "analysis": "Urine culture",
+      "result": "Result",
+      "rows": [
+        {
+          "label": "Name",
+          "value": "Ana Primer"
+        },
+        {
+          "label": "Record number",
+          "value": "4512"
+        },
+        {
+          "label": "Diagnosis",
+          "value": "N39.0"
+        },
+        {
+          "label": "Referred by",
+          "value": "Health centre"
+        }
+      ]
+    },
+    "labBook": {
+      "title": "Protocol book",
+      "export": "Excel (CSV)",
+      "note": "Numbers run in order. A cancelled protocol stays in the book.",
+      "rows": [
+        {
+          "number": "000183",
+          "patient": "Petar Uzorak",
+          "analysis": "Nasal swab",
+          "result": "Negative",
+          "isCancelled": false
+        },
+        {
+          "number": "000184",
+          "patient": "Ana Primer",
+          "analysis": "Urine culture",
+          "result": "E. coli",
+          "isCancelled": false
+        },
+        {
+          "number": "000185",
+          "patient": "Jelena Demo",
+          "analysis": "Urine culture",
+          "result": "Cancelled",
+          "isCancelled": true
+        },
+        {
+          "number": "000186",
+          "patient": "Milica Test",
+          "analysis": "Stool culture",
+          "result": "Negative",
+          "isCancelled": false
+        }
+      ]
     }
   }
 }

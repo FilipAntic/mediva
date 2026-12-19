@@ -4,7 +4,7 @@ import { CookieSettingsButton } from "@/components/analytics/cookie-settings-but
 import { CONTACT_EMAIL, GA_MEASUREMENT_ID } from "@/lib/site";
 import { Logo } from "./logo";
 import { LanguageSwitcher } from "./language-switcher";
-import { START_FREE_HREF } from "@/content/plans";
+import { StartFreeLink } from "./start-free-link";
 
 export async function Footer() {
   const t = await getTranslations("footer");
@@ -33,6 +33,7 @@ export async function Footer() {
           <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-white">{t("solutions")}</h2>
           <ul className={col}>
             <li><Link className={link} href="/solutions/dental-clinics">{t("dentalClinics")}</Link></li>
+            <li><Link className={link} href="/solutions/microbiology-laboratories">{t("laboratories")}</Link></li>
             <li><Link className={link} href="/solutions">{t("otherPractices")}</Link></li>
             <li><Link className={link} href="/resources">{nav("resources")}</Link></li>
           </ul>
@@ -42,7 +43,7 @@ export async function Footer() {
           <ul className={col}>
             <li><Link className={link} href="/about">{nav("about")}</Link></li>
             <li><Link className={link} href="/contact">{t("contact")}</Link></li>
-            <li><Link className={link} href={START_FREE_HREF as never}>{nav("getStarted")}</Link></li>
+            <li><StartFreeLink className={link}>{nav("getStarted")}</StartFreeLink></li>
             {CONTACT_EMAIL && <li><a className={link} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
           </ul>
         </nav>

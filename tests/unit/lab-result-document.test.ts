@@ -24,6 +24,12 @@ describe("result document", () => {
     expect(doc.patientRows).toContainEqual(["Uzorak primljen", "11.12.2026. 09:31"]);
   });
 
+  it("does not repeat a town the address already names", () => {
+    const doc = buildResultDocument({ ...base, lab: { ...base.lab, locationName: "Niš", address: "Ulica 1, Niš" } });
+
+    expect(doc.lab.contactLines[0]).toBe("Ulica 1, Niš");
+  });
+
   it("a negative result shows NEGATIVAN with its comment", () => {
     const doc = buildResultDocument({ ...base, analyses: [{ name: "Urinokultura", result: "negative", comment: "Sterilan.", isolates: [] }] });
 

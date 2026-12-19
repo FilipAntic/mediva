@@ -4,12 +4,14 @@ import {
   GoogleCalendarScreen, GuideScreen, LocationsScreen,
   NoteScreen, OdontogramScreen, PatientScreen, PlanScreen, RolesScreen, SearchScreen, VoiceScreen,
 } from "./screens";
+import { LabAntibiogramScreen, LabBookScreen, LabProtocolScreen, LabResultScreen } from "./lab-screens";
 import { getTranslations } from "next-intl/server";
 
 export type ScreenKey =
   | "calendar" | "patient" | "odontogram" | "plan" | "followup" | "finance" | "voice" | "roles" | "locations"
   | "documents" | "contacts" | "balance" | "expenses" | "search" | "note" | "calendarCompact" | "odontogramCompact" | "followupCompact" | "voiceCompact"
-  | "googleCalendar" | "clinicSite" | "guide";
+  | "googleCalendar" | "clinicSite" | "guide"
+  | "labProtocol" | "labAntibiogram" | "labResult" | "labBook";
 
 const ACTIVE: Partial<Record<ScreenKey, "dashboard" | "calendar" | "patients" | "followup" | "business">> = {
   calendar: "calendar", patient: "patients", odontogram: "patients", plan: "patients", followup: "followup", finance: "business", voice: "patients",
@@ -39,6 +41,10 @@ export function ScreenBody({ k }: { k: ScreenKey }) {
     case "googleCalendar": return <GoogleCalendarScreen />;
     case "clinicSite": return <ClinicSiteScreen />;
     case "guide": return <GuideScreen />;
+    case "labProtocol": return <LabProtocolScreen />;
+    case "labAntibiogram": return <LabAntibiogramScreen />;
+    case "labResult": return <LabResultScreen />;
+    case "labBook": return <LabBookScreen />;
   }
 }
 
@@ -62,6 +68,7 @@ const TITLES = {
   calendar: "calendar", patient: "patient", odontogram: "odontogram", plan: "plan", followup: "followup", finance: "finance", voice: "voice",
   roles: "roles", locations: "locations", documents: "documents", contacts: "followup", balance: "balance", expenses: "expenses", search: "patients", note: "note",
   googleCalendar: "calendar", clinicSite: "clinicSite", guide: "calendar",
+  labProtocol: "labProtocol", labAntibiogram: "labAntibiogram", labResult: "labResult", labBook: "labBook",
 } as const;
 
 /** Small cropped visual for feature cards (same screens, no window chrome). */

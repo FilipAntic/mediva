@@ -27,3 +27,16 @@ export const SIGNUP_URL = process.env.NEXT_PUBLIC_SIGNUP_URL || null;
 
 /** Target of every "start free" button: the app's sign-up page. */
 export const START_FREE_HREF = SIGNUP_URL ?? "/contact";
+
+export type SignupAudience = "dental" | "laboratory";
+
+/** Page for microbiology laboratories; "start free" on it opens the sign-up with a laboratory preselected. */
+export const LABORATORY_PATHNAME = "/solutions/microbiology-laboratories" as const;
+/** Read by the app: ../src/lib/institution.ts (LABORATORY_SIGNUP_PARAM). */
+const LABORATORY_SIGNUP_QUERY = "za=laboratorija";
+
+export function startFreeHrefFor(audience: SignupAudience, signupUrl: string | null = SIGNUP_URL): string {
+  if (!signupUrl) return "/contact";
+  if (audience === "dental") return signupUrl;
+  return `${signupUrl}${signupUrl.includes("?") ? "&" : "?"}${LABORATORY_SIGNUP_QUERY}`;
+}

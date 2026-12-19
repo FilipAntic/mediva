@@ -44,7 +44,7 @@
   },
   "footer": {
     "tagline": "Zdravstvo, pametno povezano.",
-    "description": "Softver za privatne stomatološke ordinacije u Srbiji.",
+    "description": "Poseban program za stomatološke ordinacije i poseban za mikrobiološke laboratorije.",
     "product": "Proizvod",
     "solutions": "Rešenja",
     "company": "Kompanija",
@@ -55,7 +55,8 @@
     "dentalClinics": "Za stomatologe",
     "otherPractices": "Druge oblasti (u planu)",
     "copyright": "© {year} Mediva. Sva prava zadržana.",
-    "noPatientData": "Javni sajt ne obrađuje podatke o pacijentima."
+    "noPatientData": "Javni sajt ne obrađuje podatke o pacijentima.",
+    "laboratories": "Za mikrobiološke laboratorije"
   },
   "cookieConsent": {
     "title": "Kolačići za analitiku",
@@ -151,6 +152,11 @@
       "name": "Vodič kroz aplikaciju",
       "description": "Kratak vodič, saveti i novosti u samoj aplikaciji.",
       "benefit": "Tim se snalazi bez posebne obuke."
+    },
+    "laboratory": {
+      "name": "Mikrobiološka laboratorija",
+      "description": "Protokoli, antibiogram, PDF nalazi i knjiga protokola, kao poseban program za laboratorije.",
+      "benefit": "Od prijema uzorka do nalaza bez prepisivanja."
     }
   },
   "home": {
@@ -449,7 +455,7 @@
     "items": [
       {
         "q": "Kome je Mediva namenjena?",
-        "a": "Privatnim stomatološkim ordinacijama u Srbiji — samostalnim stomatolozima, ordinacijama sa više stomatologa i ordinacijama sa više lokacija. Druge oblasti zdravstva planiramo kasnije."
+        "a": "Privatnim stomatološkim ordinacijama u Srbiji — samostalnim stomatolozima, ordinacijama sa više stomatologa i ordinacijama sa više lokacija. Za mikrobiološke laboratorije postoji poseban program. Druge oblasti zdravstva planiramo kasnije."
       },
       {
         "q": "Koje funkcije su trenutno dostupne?",
@@ -634,6 +640,19 @@
             "body": "Naplata, usluge, troškovi i potraživanja po stomatologu i lokaciji, uz izvoz za knjigovođu.",
             "screen": "finance",
             "feature": "financeReports"
+          }
+        ]
+      },
+      {
+        "key": "laboratory",
+        "title": "Za mikrobiološke laboratorije",
+        "lead": "Poseban program za laboratorije. Stomatološka ordinacija ove ekrane nema, a laboratorija nema odontogram.",
+        "cards": [
+          {
+            "title": "Od uzorka do PDF nalaza",
+            "body": "Protokol sa brojem po redu, izolati i antibiogram, nalaz sa logom laboratorije i knjiga protokola.",
+            "screen": "labProtocol",
+            "module": "laboratory"
           }
         ]
       }
@@ -1131,13 +1150,13 @@
   },
   "solutions": {
     "meta": {
-      "title": "Rešenja: stomatologija danas, druge oblasti kasnije",
-      "description": "Mediva je danas namenjena privatnim stomatološkim ordinacijama. Opšte i specijalističke ordinacije, fizikalna terapija i laboratorije su u planu."
+      "title": "Rešenja: stomatologija i mikrobiologija",
+      "description": "Mediva ima poseban program za stomatološke ordinacije i poseban za mikrobiološke laboratorije. Izaberite rešenje za svoju delatnost."
     },
     "hero": {
       "eyebrow": "Rešenja",
-      "title": "Počinjemo sa stomatologijom",
-      "lead": "Mediva je danas namenjena privatnim stomatološkim ordinacijama. Platformu gradimo tako da kasnije može da služi i drugim privatnim zdravstvenim delatnostima."
+      "title": "Svaka delatnost ima svoj program",
+      "lead": "Stomatološka ordinacija i mikrobiološka laboratorija rade različito. Zato svaka u Mediva‑i dobija svoj meni, svoje ekrane i svoje izveštaje."
     },
     "dental": {
       "title": "Stomatološke ordinacije",
@@ -1159,13 +1178,14 @@
         {
           "title": "Fizikalna terapija",
           "body": "Serije tretmana, planovi i praćenje napretka."
-        },
-        {
-          "title": "Laboratorije",
-          "body": "Prijem uzoraka, rezultati i komunikacija sa ordinacijama."
         }
       ],
       "cta": "Javite nam se"
+    },
+    "laboratory": {
+      "title": "Mikrobiološke laboratorije",
+      "body": "Protokoli, izolati i antibiogram, PDF nalaz i knjiga protokola, za laboratorije sa jednom ili više lokacija.",
+      "cta": "Pogledajte rešenje"
     }
   },
   "dentalPage": {
@@ -1291,6 +1311,172 @@
       "lead": "Bez registracije, sa izmišljenim podacima."
     }
   },
+  "labPage": {
+    "meta": {
+      "title": "Softver za mikrobiološke laboratorije",
+      "description": "Program za mikrobiološke laboratorije: protokoli, antibiogram, PDF nalaz i knjiga protokola na jednom mestu. Isprobajte besplatno do 100 pacijenata."
+    },
+    "crumb": "Mikrobiološke laboratorije",
+    "tryFree": "Isprobajte besplatno",
+    "hero": {
+      "eyebrow": "Za mikrobiološke laboratorije",
+      "title": "Softver za mikrobiološke laboratorije: od prijema uzorka do nalaza.",
+      "lead": "Protokol, izolati, antibiogram i PDF nalaz u jednom programu. Mediva za laboratorije ima svoj meni, svoje ekrane i svoje izveštaje, napravljene za rad sa uzorcima."
+    },
+    "flow": {
+      "title": "Put jednog uzorka",
+      "lead": "Isti protokol kroz ceo posao, bez prepisivanja iz sveske u nalaz.",
+      "steps": [
+        {
+          "label": "Prijem",
+          "title": "Protokol dobija broj sam",
+          "body": "Izaberete pacijenta, ko ga šalje i analize. Broj se dodeljuje pri čuvanju, po redu, za svaku lokaciju i godinu.",
+          "screen": "labProtocol"
+        },
+        {
+          "label": "Rezultat",
+          "title": "Izolat i antibiogram",
+          "body": "Birate bakteriju i broj kolonija, pa za svaki antibiotik označite R, I ili S. Gotovi komentari su na jedan klik.",
+          "screen": "labAntibiogram"
+        },
+        {
+          "label": "Nalaz",
+          "title": "PDF sa vašim logom",
+          "body": "Kada su sve analize gotove, nalaz je spreman za štampu. Pacijentu ga šaljete e-mailom jednim dugmetom.",
+          "screen": "labResult"
+        },
+        {
+          "label": "Evidencija",
+          "title": "Knjiga protokola se vodi sama",
+          "body": "Svi protokoli po redu, i stornirani sa razlogom. Štampate je ili izvozite u Excel.",
+          "screen": "labBook"
+        }
+      ]
+    },
+    "details": {
+      "title": "Napravljeno za laboratoriju",
+      "lead": "Ono što se u mikrobiologiji radi svaki dan.",
+      "items": [
+        {
+          "title": "Vaše analize i vaše cene",
+          "body": "Počinjete sa spremnim spiskom briseva, urinokultura i drugih analiza. Cene su prazne: unosite svoje i menjate ih kada želite."
+        },
+        {
+          "title": "Bakterije i antibiotici",
+          "body": "Spremni šifarnici sa antibioticima po grupama. Dodajete svoje i isključujete ono što ne koristite."
+        },
+        {
+          "title": "Izveštaji za period",
+          "body": "Knjiga protokola, analize po pacijentima i broj analiza po vrsti, svaki sa svojom štampom."
+        },
+        {
+          "title": "Uloge u timu",
+          "body": "Vlasnik, laboratorijski tehničar, recepcija i knjigovođa vide ono što im treba za posao."
+        },
+        {
+          "title": "Ispravke ostavljaju trag",
+          "body": "Protokol se ne briše, već stornira sa razlogom. U istoriji piše ko je šta uradio i kada."
+        },
+        {
+          "title": "Više lokacija",
+          "body": "Svaka lokacija ima svoj niz brojeva protokola, a pacijenti su zajednički. U paketu Klinika."
+        }
+      ]
+    },
+    "scope": {
+      "title": "Šta pokriva, a šta ne",
+      "lead": "Da odmah znate da li je za vas.",
+      "covered": {
+        "title": "Pokriva",
+        "items": [
+          "Bakteriološke i mikološke kulture",
+          "Briseve, urinokulturu, koprokulturu i spermokulturu",
+          "Izolate sa brojem kolonija i antibiogram (R, I, S)",
+          "PDF nalaz, štampu i slanje e-mailom",
+          "Knjigu protokola i izvoz u Excel (CSV)"
+        ]
+      },
+      "notCovered": {
+        "title": "Za sada ne pokriva",
+        "items": [
+          "Biohemiju i hematologiju sa referentnim vrednostima",
+          "Automatski prenos rezultata sa analizatora",
+          "Zubotehničke laboratorije",
+          "Bar-kod nalepnice za uzorke",
+          "Izdavanje fiskalnih računa"
+        ]
+      }
+    },
+    "plans": {
+      "title": "Paketi za laboratorije",
+      "lead": "Isprobajte sa stvarnim protokolima, pa pređite na veći paket kada vam zatreba.",
+      "items": [
+        {
+          "name": "Free",
+          "price": "0 €, do 100 pacijenata",
+          "points": [
+            "Protokoli, antibiogram i PDF nalaz",
+            "Knjiga protokola i izveštaji",
+            "2 člana tima, jedna lokacija",
+            "Do 20 nalaza e-mailom u 24 sata"
+          ]
+        },
+        {
+          "name": "Pro",
+          "price": "20 € mesečno",
+          "points": [
+            "Bez ograničenja broja pacijenata",
+            "Naplata i iznosi u izveštajima",
+            "Do 10 članova tima, jedna lokacija",
+            "Slanje nalaza bez dnevnog ograničenja"
+          ]
+        },
+        {
+          "name": "Klinika",
+          "price": "Po dogovoru",
+          "points": [
+            "Sve iz Pro paketa",
+            "Više lokacija i neograničen tim",
+            "Uvođenje uz naš tim"
+          ]
+        }
+      ]
+    },
+    "faq": [
+      {
+        "q": "Da li je ovo isti program kao za stomatološke ordinacije?",
+        "a": "Nalog i bezbednost su isti, a program je drugačiji. Laboratorija dobija protokole, antibiogram, nalaze i knjigu protokola. Odontogram, stolice i planovi terapije se u laboratoriji ne pojavljuju."
+      },
+      {
+        "q": "Da li Mediva radi za biohemijsku laboratoriju?",
+        "a": "Za sada ne. Nema referentnih vrednosti ni veze sa analizatorima. Trenutno je namenjena mikrobiološkim laboratorijama."
+      },
+      {
+        "q": "Da li Mediva tumači antibiogram?",
+        "a": "Ne. R, I ili S za svaki antibiotik unosi laboratorija. Mediva unos čuva i prikazuje na nalazu."
+      },
+      {
+        "q": "Čije cene su u programu?",
+        "a": "Vaše. Spisak analiza je spreman, a cene su prazne dok ih ne unesete. Druge laboratorije ih ne vide."
+      },
+      {
+        "q": "Možemo li da prenesemo podatke iz starog programa?",
+        "a": "Zavisi od programa i formata u kome se podaci mogu izvesti. Pošaljite nam primer bez podataka o pacijentima, pa proveravamo šta je moguće pre dogovora."
+      },
+      {
+        "q": "Šta se dešava posle 100 pacijenata?",
+        "a": "Sve što ste uneli ostaje dostupno. Za nove pacijente prelazite na Pro ili arhivirate one koji vam više ne trebaju u listi."
+      },
+      {
+        "q": "Može li da se radi na telefonu?",
+        "a": "Da. Mediva radi u pregledaču na računaru, tabletu i telefonu, bez instalacije. Za unos antibiograma preporučujemo računar."
+      }
+    ],
+    "cta": {
+      "title": "Napravite prvi protokol danas.",
+      "lead": "Registracija traži samo ime i e-mail. Do 100 pacijenata je besplatno."
+    }
+  },
   "pricing": {
     "meta": {
       "title": "Cene: Free, Pro i Business paket",
@@ -1404,6 +1590,10 @@
       {
         "q": "Mogu li da vidim Mediva‑u pre registracije?",
         "a": "Da. Interaktivni demo je dostupan bez registracije, sa izmišljenim podacima."
+      },
+      {
+        "q": "Da li paketi važe i za laboratorije?",
+        "a": "Da, za mikrobiološke laboratorije cene su iste, a sadržaj paketa je drugačiji: protokoli, antibiogram i nalazi umesto odontograma. Detalji su na stranici za mikrobiološke laboratorije."
       }
     ],
     "cta": {
@@ -2021,7 +2211,11 @@
       "balance": "Finansije pacijenta",
       "expenses": "Troškovi",
       "note": "Beleška posete",
-      "clinicSite": "Sajt ordinacije"
+      "clinicSite": "Sajt ordinacije",
+      "labProtocol": "Protokoli",
+      "labAntibiogram": "Unos rezultata",
+      "labResult": "Nalaz (PDF)",
+      "labBook": "Izveštaji"
     },
     "calendar": {
       "today": "Danas",
@@ -2254,6 +2448,103 @@
       "body": "Pacijenta možete dodati usput.",
       "progress": "2 od 4",
       "next": "Dalje"
+    },
+    "labProtocol": {
+      "title": "Protokol",
+      "meta": "Niš · Dom zdravlja (primer) · N39.0",
+      "done": "Gotovo",
+      "pending": "U radu",
+      "analyses": [
+        {
+          "name": "Urinokultura",
+          "result": "Escherichia coli >10^5 CFU/ml",
+          "isDone": true
+        },
+        {
+          "name": "Stolica - Koprokultura",
+          "result": "Negativan",
+          "isDone": true
+        },
+        {
+          "name": "Bris grla - Bakteriološka kultura",
+          "result": "Rezultat nije unet",
+          "isDone": false
+        }
+      ]
+    },
+    "labAntibiogram": {
+      "isolate": "Izolat 1",
+      "title": "Antibiogram",
+      "legend": "R rezistentan · I intermedijaran · S osetljiv",
+      "search": "Traži antibiotik, npr. cipro",
+      "antibiotics": [
+        "Ampicilin",
+        "Ceftriakson",
+        "Nitrofurantoin",
+        "Ciprofloksacin",
+        "Fosfomicin"
+      ]
+    },
+    "labResult": {
+      "lab": "Laboratorija Primer",
+      "address": "Ulica 1, Niš",
+      "number": "PROTOKOL BR.",
+      "title": "NALAZ MIKROBIOLOŠKOG ISPITIVANJA",
+      "analysis": "Urinokultura",
+      "result": "Rezultat",
+      "rows": [
+        {
+          "label": "Ime i prezime",
+          "value": "Ana Primer"
+        },
+        {
+          "label": "Evidencioni broj",
+          "value": "4512"
+        },
+        {
+          "label": "Dijagnoza",
+          "value": "N39.0"
+        },
+        {
+          "label": "Uputio",
+          "value": "Dom zdravlja"
+        }
+      ]
+    },
+    "labBook": {
+      "title": "Knjiga protokola",
+      "export": "Excel (CSV)",
+      "note": "Brojevi idu po redu. Storniran protokol ostaje u knjizi.",
+      "rows": [
+        {
+          "number": "000183",
+          "patient": "Petar Uzorak",
+          "analysis": "Bris nosa",
+          "result": "Negativan",
+          "isCancelled": false
+        },
+        {
+          "number": "000184",
+          "patient": "Ana Primer",
+          "analysis": "Urinokultura",
+          "result": "E. coli",
+          "isCancelled": false
+        },
+        {
+          "number": "000185",
+          "patient": "Jelena Demo",
+          "analysis": "Urinokultura",
+          "result": "Storniran",
+          "isCancelled": true
+        },
+        {
+          "number": "000186",
+          "patient": "Milica Test",
+          "analysis": "Koprokultura",
+          "result": "Negativan",
+          "isCancelled": false
+        }
+      ]
     }
   }
 }

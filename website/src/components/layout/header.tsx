@@ -2,12 +2,12 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { APP_URL } from "@/lib/site";
-import { START_FREE_HREF } from "@/content/plans";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
 import { MobileNav } from "./mobile-nav";
 import { LanguageSwitcher } from "./language-switcher";
 import { NAV_ITEMS } from "./nav-items";
+import { StartFreeLink } from "./start-free-link";
 
 export async function Header() {
   const t = await getTranslations("nav");
@@ -28,7 +28,7 @@ export async function Header() {
           <LanguageSwitcher className="hidden lg:inline-flex" />
           {loginUrl && <a href={loginUrl} className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden lg:inline-flex" })}>{t("login")}</a>}
           <Link href="/contact" className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden xl:inline-flex" })}>{t("cta")}</Link>
-          <Link href={START_FREE_HREF as never} className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}>{t("getStarted")}</Link>
+          <StartFreeLink className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}>{t("getStarted")}</StartFreeLink>
           <MobileNav loginUrl={loginUrl} />
         </div>
       </div>
