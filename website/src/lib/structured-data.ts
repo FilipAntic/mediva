@@ -5,11 +5,13 @@ import type { Locale } from "@/i18n/routing";
  * Structured data with verifiable facts only: no ratings, reviews, prices, awards or addresses.
  * Organization/WebSite are site-wide; SoftwareApplication describes the product without an offer.
  */
+export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597051297844";
+
 /** Official Mediva profiles. Listed as `sameAs` so search engines connect them to this site. */
 export const SOCIAL_PROFILES = [
   "https://www.linkedin.com/company/mediva-rs/",
   "https://www.instagram.com/mediva_rs/",
-  "https://www.facebook.com/profile.php?id=61597051297844",
+  FACEBOOK_URL,
 ];
 
 /** The founder, as already named in the privacy policy. */
