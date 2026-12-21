@@ -86,4 +86,19 @@ describe("articles", () => {
       expect(sr.pricing.plans.free.limits).toContain("Do 100 aktivnih pacijenata");
     });
   });
+
+  describe("AI dictation article", () => {
+    const article = articleBySlug("sr", "ai-diktiranje-za-stomatologe");
+    const text = article?.body.map((b) => ("text" in b ? b.text : "items" in b ? b.items.join(" ") : "")).join(" ") ?? "";
+
+    it("gives the same monthly AI minutes as the pricing page", () => {
+      expect(sr.pricing.plans.pro.features).toContain("AI diktiranje — do 300 minuta mesečno");
+      expect(text).toContain("do 300 minuta mesečno");
+    });
+
+    it("says the dentist reviews and signs, and that the recording is not kept", () => {
+      expect(text).toContain("potpisuje");
+      expect(text).toContain("ne čuva audio snimak");
+    });
+  });
 });
