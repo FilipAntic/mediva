@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "check": "pnpm typecheck && pnpm lint --max-warnings=0 && pnpm test",
     "audit:site": "node scripts/audit-site.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "forms:build": "node scripts/forms/build-forms.mjs"
   },
   "dependencies": {
