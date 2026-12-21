@@ -254,6 +254,35 @@ describe("self-registration", () => {
     await expectAppError(startSignup({ fullName: "X", email: `r6-${randomUUID().slice(0, 6)}@test.medora.local` }, deps), "CONFLICT");
   });
 
+  describe("where the sign-up came from", () => {
+    const eventsAt = (now: Date) => prisma.productEvent.findMany({
+      where: { event: { in: ["signup_started", "signup_completed"] }, createdAt: now }, select: { event: true, props: true },
+    });
+
+    it("records the campaign on the started and completed events", async () => {
+      const now = isolatedNow();
+      const email = `src-${randomUUID().slice(0, 8)}@test.medora.local`;
+
+      await startSignup({ fullName: "Iz reklame", email, source: "meta" }, { idp: idp(), appUrl: "", enabled: true, now });
+
+      const events = await eventsAt(now);
+      expect(events.map((e) => [e.event, (e.props as { source?: string }).source]).sort()).toEqual([
+        ["signup_completed", "meta"],
+        ["signup_started", "meta"],
+      ]);
+    });
+
+    it("drops an unknown source instead of storing it or failing the sign-up", async () => {
+      const now = isolatedNow();
+      const email = `src-${randomUUID().slice(0, 8)}@test.medora.local`;
+
+      const result = await startSignup({ fullName: "Neko", email, source: "<script>" }, { idp: idp(), appUrl: "", enabled: true, now });
+
+      expect(result).toEqual({ sent: true });
+      expect((await eventsAt(now)).every((e) => (e.props as { source?: string | null }).source === null)).toBe(true);
+    });
+  });
+
   describe("hourly account cap across all addresses", () => {
     const newEmail = () => `cap-${randomUUID().slice(0, 8)}@test.medora.local`;
 

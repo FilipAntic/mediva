@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { signupVerticalSchema } from "./institution";
+import { signupSourceSchema } from "./signup-source";
 import { isIsoDate, isTime } from "./dates";
 import { isValidJmbg } from "./jmbg";
 
@@ -516,6 +517,8 @@ export const signupSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email({ error: MSG.email })),
   /** Chosen on the website; only preselects the kind of institution in the next step. */
   vertical: signupVerticalSchema,
+  /** Campaign the visitor came from (src/lib/signup-source.ts); recorded with the sign-up events only. */
+  source: signupSourceSchema,
   /** Honeypot: hidden field, humans leave it empty. */
   website: z.string().optional().default(""),
 });

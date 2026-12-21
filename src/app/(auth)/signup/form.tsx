@@ -3,6 +3,7 @@
 import { ActionForm, FormMessage, SubmitButton, TextField, useFormCtx } from "@/components/form";
 import type { ActionState } from "@/lib/action-state";
 import type { SignupVertical } from "@/lib/institution";
+import type { SignupSource } from "@/lib/signup-source";
 
 function Fields() {
   const { state } = useFormCtx();
@@ -22,10 +23,13 @@ function Fields() {
   );
 }
 
-export function SignupForm({ action, vertical }: { action: (p: ActionState, fd: FormData) => Promise<ActionState>; vertical: SignupVertical }) {
+export function SignupForm({ action, vertical, source }: {
+  action: (p: ActionState, fd: FormData) => Promise<ActionState>; vertical: SignupVertical; source: SignupSource | null;
+}) {
   return (
     <ActionForm action={action} className="relative space-y-4">
       <input type="hidden" name="vertical" value={vertical} />
+      {source && <input type="hidden" name="source" value={source} />}
       <Fields />
     </ActionForm>
   );

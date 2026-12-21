@@ -50,7 +50,7 @@ export async function startSignup(
     });
     if (recent >= SIGNUP_LIMITS.perIpPerHour) throw new AppError("CONFLICT", "Previše pokušaja registracije. Pokušajte ponovo za sat vremena.");
   }
-  await trackEvent("signup_started", { props: { ipHash }, at: now });
+  await trackEvent("signup_started", { props: { ipHash, source: input.source ?? null }, at: now });
 
   // Existing account: same answer as a new one (no account enumeration); no e-mail is sent.
   const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
@@ -68,7 +68,7 @@ export async function startSignup(
   });
   await prisma.user.upsert({ where: { id: userId }, create: { id: userId, email: input.email, fullName: input.fullName }, update: {} });
   await auditSystem({ action: "tenant.self_registered", actorUserId: userId, metadata: { step: "account" } });
-  await trackEvent("signup_completed", { userId, at: now, props: { vertical: input.vertical } });
+  await trackEvent("signup_completed", { userId, at: now, props: { vertical: input.vertical, source: input.source ?? null } });
   return { sent: true };
 }
 
