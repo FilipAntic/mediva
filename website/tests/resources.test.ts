@@ -49,4 +49,19 @@ describe("articles", () => {
       expect(tableRows).toContainEqual(["Stomatološki karton", "Trajno"]);
     });
   });
+
+  describe("comparison of dental software", () => {
+    const article = articleBySlug("sr", "programi-za-stomatoloske-ordinacije-srbija-2026");
+    const rows = article?.body.flatMap((b) => (b.type === "table" ? b.rows : [])) ?? [];
+
+    it("compares as many programs as its description says", () => {
+      const stated = Number(article?.metaDescription.match(/(\d+) programa/)?.[1]);
+      expect(rows).toHaveLength(stated);
+      expect(article?.summary).toContain(`${stated} programa`);
+    });
+
+    it("gives Mediva's current Pro price", () => {
+      expect(rows.find((r) => r[0] === "Mediva")?.[1]).toBe("0 € ili 20 € mesečno / 220 € godišnje");
+    });
+  });
 });
