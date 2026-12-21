@@ -171,7 +171,7 @@
     },
     "hero": {
       "title": "Vodite ordinaciju. Ne dozvolite da administracija vodi vas.",
-      "lead": "Pacijenti, termini, dokumentacija, naplata i praćenje terapija — povezani u jednom sistemu. Mediva pomaže vašem timu da smanji ponavljajuću administraciju i ima jasniji pregled svakodnevnog rada ordinacije.",
+      "lead": "Mediva je veb program za privatne stomatološke ordinacije u Srbiji: zakazivanje, karton i odontogram, AI diktiranje na srpskom, praćenje pacijenata i naplata u jednom sistemu. Besplatno do 100 pacijenata, Pro paket 20 € mesečno.",
       "visualLabel": "Mediva aplikacija: dnevni kalendar ordinacije i karton pacijenta sa izmišljenim podacima"
     },
     "showcase": {
@@ -1496,7 +1496,7 @@
     "hero": {
       "eyebrow": "Cene",
       "title": "Počnite besplatno. Rastite uz Mediva‑u.",
-      "lead": "Upoznajte Mediva‑u kroz svakodnevni rad svoje ordinacije. Počnite bez plaćanja i pređite na napredne mogućnosti kada vam zatrebaju."
+      "lead": "Free paket je besplatan zauvek, do 100 pacijenata i bez platne kartice. Pro je 20 € mesečno ili 220 € godišnje po ordinaciji, bez ograničenja broja pacijenata. Za veće klinike cena je po dogovoru. Iste cene važe i za mikrobiološke laboratorije."
     },
     "perMonth": "mesečno po ordinaciji",
     "forever": "zauvek, bez kartice",
@@ -1622,7 +1622,7 @@
     "hero": {
       "eyebrow": "O nama",
       "title": "Gradimo Mediva‑u oko stvarnih potreba privatnih ordinacija.",
-      "lead": "Mediva je nastala sa jednostavnim ciljem: da svakodnevni rad privatne ordinacije bude organizovaniji, povezaniji i lakši za vođenje."
+      "lead": "Mediva je softver za privatne stomatološke ordinacije i mikrobiološke laboratorije u Srbiji, na srpskom jeziku. Nastala je sa jednostavnim ciljem: da svakodnevni rad ordinacije bude organizovaniji, povezaniji i lakši za vođenje."
     },
     "sections": [
       {
@@ -1644,6 +1644,10 @@
       {
         "title": "Gde smo danas",
         "body": "Mediva je u ranoj fazi. Aplikacija pokriva svakodnevni rad stomatološke ordinacije, a registracija je otvorena: svaka ordinacija može odmah da počne besplatno."
+      },
+      {
+        "title": "Mediva ukratko",
+        "body": "Mediva je veb program na srpskom (latinica) za privatne stomatološke ordinacije i mikrobiološke laboratorije u Srbiji. Radi u pregledaču na računaru, tabletu i telefonu, bez instalacije. Free paket je besplatan do 100 pacijenata, Pro je 20 € mesečno ili 220 € godišnje po ordinaciji, a za veće klinike cena je po dogovoru. Mediva ne izdaje fiskalne račune (to radi fiskalna kasa ili ESIR), a automatsko slanje SMS i Viber poruka pacijentima je u razvoju."
       }
     ],
     "cta": {
@@ -2189,7 +2193,7 @@
   },
   "brand": {
     "tagline": "Zdravstvo, pametno povezano.",
-    "description": "Mediva povezuje svakodnevni rad stomatološke ordinacije — od zakazivanja i kartona do AI dokumentacije, praćenja pacijenata i finansija.",
+    "description": "Mediva je veb program za privatne stomatološke ordinacije i mikrobiološke laboratorije u Srbiji: zakazivanje, karton i odontogram, AI diktiranje na srpskom, praćenje pacijenata i naplata na jednom mestu.",
     "promise": "Manje administracije. Više vremena za pacijente.",
     "audience": "Za privatne stomatološke ordinacije u Srbiji.",
     "aiDisclaimer": "AI ne postavlja dijagnozu i ne odlučuje o terapiji. Konačnu kliničku belešku potvrđuje stomatolog.",

@@ -171,7 +171,7 @@
     },
     "hero": {
       "title": "Run your practice. Don't let the paperwork run you.",
-      "lead": "Patients, appointments, records, billing and treatment follow-up — connected in one system. Mediva helps your team cut repetitive administration and see the practice's daily work more clearly.",
+      "lead": "Mediva is web-based software for private dental practices in Serbia: scheduling, patient records and odontogram, AI dictation in Serbian, patient follow-up and billing in one system. Free for up to 100 patients, the Pro plan is €20 a month.",
       "visualLabel": "Mediva application: the practice's daily calendar and a patient record with fictional data"
     },
     "showcase": {
@@ -1496,7 +1496,7 @@
     "hero": {
       "eyebrow": "Pricing",
       "title": "Start free. Grow with Mediva.",
-      "lead": "Get to know Mediva through your practice's daily work. Start without paying and move to advanced features when you need them."
+      "lead": "The Free plan is free forever, for up to 100 patients and without a payment card. Pro is €20 a month or €220 a year per practice, with no limit on patients. Larger clinics get a price on request. Microbiology laboratories pay the same prices."
     },
     "perMonth": "per practice per month",
     "forever": "forever, no card",
@@ -1622,7 +1622,7 @@
     "hero": {
       "eyebrow": "About",
       "title": "We build Mediva around the real needs of private practices.",
-      "lead": "Mediva started with a simple goal: to make the daily work of a private practice more organized, more connected and easier to run."
+      "lead": "Mediva is software for private dental practices and microbiology laboratories in Serbia, in Serbian. It started with a simple goal: to make the daily work of a practice more organized, more connected and easier to run."
     },
     "sections": [
       {
@@ -1644,6 +1644,10 @@
       {
         "title": "Where we are today",
         "body": "Mediva is at an early stage. The application covers the daily work of a dental practice, and registration is open: any practice can start for free right away."
+      },
+      {
+        "title": "Mediva in brief",
+        "body": "Mediva is web-based software in Serbian (Latin script) for private dental practices and microbiology laboratories in Serbia. It runs in the browser on a computer, tablet or phone, with nothing to install. The Free plan is free for up to 100 patients, Pro is €20 a month or €220 a year per practice, and larger clinics get a price on request. Mediva does not issue fiscal receipts (the fiscal register or ESIR does), and automatic SMS and Viber messages to patients are in development."
       }
     ],
     "cta": {
@@ -2189,7 +2193,7 @@
   },
   "brand": {
     "tagline": "Healthcare, connected intelligently.",
-    "description": "Mediva connects the daily work of a dental practice — from scheduling and patient records to AI documentation, patient follow-up and finances.",
+    "description": "Mediva is web-based software for private dental practices and microbiology laboratories in Serbia: scheduling, patient records and odontogram, AI dictation in Serbian, patient follow-up and billing in one place.",
     "promise": "Less administration. More time for patients.",
     "audience": "For private dental practices in Serbia.",
     "aiDisclaimer": "AI does not diagnose or decide on treatment. The dentist confirms the final clinical note.",
