@@ -101,4 +101,19 @@ describe("articles", () => {
       expect(text).toContain("ne čuva audio snimak");
     });
   });
+
+  describe("laboratory software article", () => {
+    const article = articleBySlug("sr", "program-za-mikrobiolosku-laboratoriju");
+    const rows = article?.body.flatMap((b) => (b.type === "table" ? b.rows : [])) ?? [];
+
+    it("lists the same scope as the laboratory page", () => {
+      expect(rows.map((r) => r[0])).toEqual(sr.labPage.scope.covered.items);
+      expect(rows.map((r) => r[1])).toEqual(sr.labPage.scope.notCovered.items);
+    });
+
+    it("links to the laboratory page", () => {
+      const links = article?.body.flatMap((b) => (b.type === "links" ? b.items.map((i) => i.href) : []));
+      expect(links).toContain("/solutions/microbiology-laboratories");
+    });
+  });
 });

@@ -12,7 +12,7 @@ export type Block =
   | { type: "h3"; text: string }
   | TableBlock
   /** Internal links to Mediva pages (paths from the i18n routing table). */
-  | { type: "links"; title: string; items: { label: string; href: "/" | "/pricing" | "/solutions/dental-clinics" | "/demo" | "/contact" | "/features" | "/free-dental-forms" }[] };
+  | { type: "links"; title: string; items: { label: string; href: "/" | "/pricing" | "/solutions/dental-clinics" | "/solutions/microbiology-laboratories" | "/demo" | "/contact" | "/features" | "/free-dental-forms" }[] };
 
 /** On phones rows become cards; "scroll" keeps the table shape (for example when the table shows a document layout). */
 export interface TableBlock {
@@ -27,6 +27,7 @@ import { COMPARISON_ARTICLE_SR } from "./article-comparison-sr";
 import { COMPARISON_ARTICLE_EN } from "./article-comparison-en";
 import { FREE_SOFTWARE_ARTICLE_SR } from "./article-free-software-sr";
 import { AI_DICTATION_ARTICLE_SR } from "./article-ai-dictation-sr";
+import { LAB_SOFTWARE_ARTICLE_SR } from "./article-lab-software-sr";
 import { OPENING_CLINIC_ARTICLE_SR } from "./article-opening-clinic-sr";
 
 export interface Article {
@@ -348,6 +349,7 @@ export const ARTICLES: Article[] = [
   COMPARISON_ARTICLE_EN,
   FREE_SOFTWARE_ARTICLE_SR,
   AI_DICTATION_ARTICLE_SR,
+  LAB_SOFTWARE_ARTICLE_SR,
   OPENING_CLINIC_ARTICLE_SR,
 ];
 
