@@ -10,6 +10,7 @@ import { SITE_URL } from "@/lib/site";
 import { ARTICLES, articleBySlug, type Block } from "@/content/resources";
 import { FEATURES } from "@/content/modules";
 import { JsonLd } from "@/components/seo/json-ld";
+import { articleAuthorLd } from "@/lib/structured-data";
 import { ArticleTable } from "@/components/marketing/article-table";
 import { Breadcrumbs } from "@/components/marketing/blocks";
 import { CtaSection } from "@/components/marketing/cta-section";
@@ -82,7 +83,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/resou
     <>
       <JsonLd data={{
         "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.metaDescription, inLanguage: locale === "sr" ? "sr-Latn" : "en",
-        datePublished: a.published, dateModified: a.updated, mainEntityOfPage: url, author: { "@type": "Organization", name: a.author },
+        datePublished: a.published, dateModified: a.updated, mainEntityOfPage: url, url, author: articleAuthorLd(a.author, absoluteUrl("/about", locale)), isPartOf: { "@id": `${SITE_URL}/#website` },
         publisher: { "@id": `${SITE_URL}/#organization` }, keywords: [a.primaryKeyword, ...a.secondaryKeywords].join(", "),
       }} />
       <article className="container-page pb-20 pt-10 md:pt-14">

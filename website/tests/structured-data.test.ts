@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { organizationLd, planOffersLd, softwareLd } from "@/lib/structured-data";
+import { articleAuthorLd, organizationLd, planOffersLd, softwareLd } from "@/lib/structured-data";
 import { availableDentalModuleKeys } from "@/lib/software-ld";
 import { PUBLIC_PLANS } from "@/content/plans";
 import { SITE_URL } from "@/lib/site";
@@ -72,5 +72,17 @@ describe("software structured data", () => {
     expect(keys).toContain("scheduling");
     expect(keys).not.toContain("laboratory");
     expect(keys).not.toContain("communication");
+  });
+});
+
+describe("article author", () => {
+  it("names the Mediva organization for articles by the Mediva team", () => {
+    for (const byline of ["Mediva tim", "Mediva team"]) {
+      expect(articleAuthorLd(byline, "https://x/sr/o-nama")).toEqual({ "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Mediva", url: "https://x/sr/o-nama" });
+    }
+  });
+
+  it("names a person for any other byline", () => {
+    expect(articleAuthorLd("Dr Ana Petrović", "https://x/sr/o-nama")).toEqual({ "@type": "Person", name: "Dr Ana Petrović" });
   });
 });

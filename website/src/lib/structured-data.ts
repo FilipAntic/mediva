@@ -88,6 +88,12 @@ export function softwareLd(opts: {
   };
 }
 
+/** Articles signed by the Mediva team are by the organization itself; any other byline is a named person. */
+export function articleAuthorLd(author: string, aboutUrl: string) {
+  if (/^Mediva (tim|team)$/i.test(author.trim())) return { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Mediva", url: aboutUrl };
+  return { "@type": "Person", name: author };
+}
+
 export function faqLd(items: { q: string; a: string }[]) {
   return { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })) };
 }
