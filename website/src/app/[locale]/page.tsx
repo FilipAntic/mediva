@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
-import { faqLd, organizationLd, softwareLd, websiteLd } from "@/lib/structured-data";
+import { faqLd, organizationLd, websiteLd } from "@/lib/structured-data";
+import { productLd } from "@/lib/software-ld";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/marketing/hero";
@@ -23,7 +24,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   const faq = (await getTranslations("faq")).raw("items") as { q: string; a: string }[];
   return (
     <>
-      <JsonLd data={[organizationLd({ description: brand("description"), contactEmail: CONTACT_EMAIL }), websiteLd(locale), softwareLd(locale, brand("description")), faqLd(faq)]} />
+      <JsonLd data={[organizationLd({ description: brand("description"), contactEmail: CONTACT_EMAIL }), websiteLd(locale), await productLd({ locale, description: brand("description"), audience: "dental" }), faqLd(faq)]} />
       <Hero />
       <ProblemsSection />
       <ShowcaseSection />

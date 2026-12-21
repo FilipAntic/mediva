@@ -4,7 +4,8 @@ import { Check, Minus } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
-import { faqLd, softwareLd } from "@/lib/structured-data";
+import { faqLd } from "@/lib/structured-data";
+import { productLd } from "@/lib/software-ld";
 import { LABORATORY_PATHNAME, startFreeHrefFor } from "@/content/plans";
 import { buttonVariants } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
@@ -54,7 +55,7 @@ export default async function LaboratoryPage({ params }: Props) {
   const faq = t.raw("faq") as { q: string; a: string }[];
   return (
     <>
-      <JsonLd data={[softwareLd(locale, t("meta.description"), "laboratory"), faqLd(faq)]} />
+      <JsonLd data={[await productLd({ locale, description: t("meta.description"), audience: "laboratory" }), faqLd(faq)]} />
       <PageHero
         eyebrow={t("hero.eyebrow")} title={t("hero.title")} lead={t("hero.lead")}
         crumbs={[{ name: nav("solutions"), href: "/solutions" }, { name: t("crumb"), href: LABORATORY_PATHNAME }]}

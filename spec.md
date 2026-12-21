@@ -4,7 +4,7 @@
 > limit, environment variable or deployment change. Section 10 (changelog) gets one line per change.
 > No secrets in this file: environment variables are listed by name only.
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-21_
 
 ## 1. Product
 
@@ -123,6 +123,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
   - sr/en pages, interactive demo with fictional data, lead forms (presentation, contact), articles, pricing;
   - main call to action everywhere is "Počnite besplatno" → app sign-up (`NEXT_PUBLIC_SIGNUP_URL`, `START_FREE_HREF`); "Zakažite prezentaciju" stays as the secondary one. The early-access form is retired: `/sr/rani-pristup` and `/en/early-access` redirect permanently to sign-up; earlier `early_access` leads stay in the app;
   - leads go to the app through `/api/public/leads` (Bearer secret);
+  - **GEO (visibility in AI search tools such as ChatGPT, Perplexity, Gemini):** the SoftwareApplication markup (home, pricing, laboratory page) carries the public plan prices from `website/src/content/plans.ts` (Free and Pro in EUR, monthly and yearly; "Klinika" is on request and left out), Serbia as the market and, for clinics, the available modules (`website/src/lib/software-ld.ts`);
   - analytics: Vercel Web Analytics (no cookies) for every visit; Google Analytics 4 only after the visitor accepts in the cookie banner (`website/src/components/analytics/`). Never in the app or on clinic sites.
   - **Free forms page** (Serbian only, `/sr/besplatni-obrasci-za-stomatoloske-ordinacije`): preview of every page in a dialog (page images, loaded when opened), direct downloads without registration, one ZIP, FAQ. Text of the forms is in `website/scripts/forms/content.mjs`; `pnpm forms:build` (in `website/`, macOS, needs Chrome, `zip` and `swift`) makes the Word, PDF, ZIP and preview files. GA events, only with consent: `form_preview` (form), `form_download` (form, format), `demo_click` and `signup_click` (placement).
 - **Clinic website (Pro and Business):**
@@ -272,6 +273,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-21: **GEO, step 1: prices and features in the product markup** (website, not pushed). SoftwareApplication on the home, pricing and laboratory pages now lists Free and Pro as offers in EUR (monthly and yearly), Serbia as the market and the available dental modules, so AI search tools can quote them. Prices come from `content/plans.ts`, the same source as the pricing page. No migration.
 - 2026-12-19: **Free forms page: preview without a download.** "Pogledajte" on every card opens the pages of the form in a dialog, with the Word and PDF links. Website tests: 115. No migration.
 - 2026-12-19: **Form templates on the website and in the app**. Free forms page, "Obrasci" in the app, Features card, Free plan line and in-app news. Based on documents supplied by the user, who confirmed permission to share them; names and contacts of the original practices removed, reference to the Law on Patients' Rights corrected, advance consent to any change of plan replaced, photo consent separated. Left out: the anaphylaxis protocol (drug doses) and the English implant consent. Open: review by a dentist (and a lawyer for the consents), a check of the Word files in Word. No migration.
 - 2026-12-19: **Website: Instagram link in the footer**, below Facebook, on every page in both languages; opens in a new tab. No migration.

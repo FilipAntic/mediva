@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { faqLd } from "@/lib/structured-data";
+import { productLd } from "@/lib/software-ld";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
@@ -42,7 +43,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
 
   return (
     <>
-      <JsonLd data={faqLd(faq)} />
+      <JsonLd data={[await productLd({ locale, description: t("meta.description"), audience: "dental" }), faqLd(faq)]} />
       <PageHero eyebrow={t("hero.eyebrow")} title={t("hero.title")} lead={t("hero.lead")} crumbs={[{ name: nav("pricing"), href: "/pricing" }]} />
 
       <Section tone="white" className="pt-4 md:pt-8">

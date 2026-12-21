@@ -31,8 +31,8 @@ describe("page for microbiology laboratories", () => {
   });
 
   it("describes itself to search engines as laboratory software", () => {
-    expect(softwareLd("sr", "Opis", "laboratory").applicationSubCategory).toBe("Softver za mikrobiološke laboratorije");
-    expect(softwareLd("sr", "Opis").applicationSubCategory).toBe("Softver za stomatološke ordinacije");
+    expect(softwareLd({ locale: "sr", description: "Opis", audience: "laboratory" }).applicationSubCategory).toBe("Softver za mikrobiološke laboratorije");
+    expect(softwareLd({ locale: "sr", description: "Opis" }).applicationSubCategory).toBe("Softver za stomatološke ordinacije");
   });
 });
 
