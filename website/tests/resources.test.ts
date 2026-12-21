@@ -60,6 +60,13 @@ describe("articles", () => {
       expect(article?.summary).toContain(`${stated} programa`);
     });
 
+    it("has an English version with the same programs in the same order", () => {
+      const english = articleBySlug("en", "dental-practice-software-serbia-2026-comparison");
+      const englishRows = english?.body.flatMap((b) => (b.type === "table" ? b.rows : [])) ?? [];
+      expect(englishRows.map((r) => r[0])).toEqual(rows.map((r) => r[0]));
+      expect(english?.translationKey).toBe(article?.translationKey);
+    });
+
     it("gives Mediva's current Pro price", () => {
       expect(rows.find((r) => r[0] === "Mediva")?.[1]).toBe("0 € ili 20 € mesečno / 220 € godišnje");
     });

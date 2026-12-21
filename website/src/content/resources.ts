@@ -24,6 +24,7 @@ export interface TableBlock {
 }
 
 import { COMPARISON_ARTICLE_SR } from "./article-comparison-sr";
+import { COMPARISON_ARTICLE_EN } from "./article-comparison-en";
 import { OPENING_CLINIC_ARTICLE_SR } from "./article-opening-clinic-sr";
 
 export interface Article {
@@ -342,6 +343,7 @@ export const ARTICLES: Article[] = [
     ],
   },
   COMPARISON_ARTICLE_SR,
+  COMPARISON_ARTICLE_EN,
   OPENING_CLINIC_ARTICLE_SR,
 ];
 
