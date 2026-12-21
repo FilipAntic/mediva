@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLES, articleBySlug, publishedArticles } from "@/content/resources";
+import sr from "../messages/sr.json";
 
 /** Upper limit for a meta description. Google usually shows about 160 characters, so the key message goes first. */
 const MAX_META_DESCRIPTION_CHARS = 200;
@@ -69,6 +70,20 @@ describe("articles", () => {
 
     it("gives Mediva's current Pro price", () => {
       expect(rows.find((r) => r[0] === "Mediva")?.[1]).toBe("0 € ili 20 € mesečno / 220 € godišnje");
+    });
+  });
+
+  describe("free software article", () => {
+    const article = articleBySlug("sr", "besplatan-program-za-stomatolosku-ordinaciju");
+
+    it("is published in Serbian and links to the comparison", () => {
+      expect(article?.related).toContain("software-comparison");
+    });
+
+    it("lists the same Mediva Free patient limit as the pricing page", () => {
+      const mediva = article?.body.flatMap((b) => (b.type === "table" ? b.rows : [])).find((r) => r[0] === "Mediva Free");
+      expect(mediva?.[1]).toContain("Do 100 aktivnih pacijenata");
+      expect(sr.pricing.plans.free.limits).toContain("Do 100 aktivnih pacijenata");
     });
   });
 });
