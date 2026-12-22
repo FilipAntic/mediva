@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { CLINIC_LANDING as page, CLINIC_LANDING_PATHNAME, campaignSignupHref } from "@/content/clinic-landing";
 import { TrackedDemoLink, TrackedSignupLink } from "@/components/analytics/tracked-links";
 import { ItemGrid, PageHero } from "@/components/marketing/blocks";
+import { MiniScreen } from "@/components/product/screens";
 import { Faq } from "@/components/marketing/faq";
 import { buttonVariants } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
@@ -51,7 +52,18 @@ export default async function ClinicLandingPage({ params }: Props) {
       </PageHero>
 
       <ItemGrid title={page.problems.title} items={[...page.problems.items]} tone="canvas" />
-      <ItemGrid title={page.features.title} items={[...page.features.items]} />
+      <Section tone="white">
+        <SectionHeading title={page.features.title} />
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {page.features.items.map((feature) => (
+            <li key={feature.title} className="flex flex-col rounded-card border border-line bg-white p-5">
+              <MiniScreen k={feature.screen} label={`${feature.title}: primer ekrana u aplikaciji`} />
+              <h3 className="mt-5 text-lg font-bold">{feature.title}</h3>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{feature.body}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
       <ItemGrid title={page.steps.title} items={[...page.steps.items]} tone="canvas" numbered />
 
       <Section tone="white">

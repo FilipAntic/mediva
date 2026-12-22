@@ -3,6 +3,7 @@
  * It is noindex and stays out of the menu and the sitemap, so its visits in analytics are campaign visits.
  * Every claim must match what the app really does (../spec.md) and the plans in content/plans.ts.
  */
+import type { ScreenKey } from "@/components/product/screens";
 import { SIGNUP_URL } from "./plans";
 
 export const CLINIC_LANDING_PATHNAME = "/for-clinics" as const;
@@ -17,6 +18,8 @@ export function campaignSignupHref(signupUrl: string | null = SIGNUP_URL): strin
 }
 
 type Item = { title: string; body: string };
+/** `screen`: the app screen shown on the card (fictional data, components/product/screens). */
+type FeatureItem = Item & { screen: ScreenKey };
 
 export const CLINIC_LANDING = {
   meta: {
@@ -42,13 +45,13 @@ export const CLINIC_LANDING = {
   features: {
     title: "Šta dobijate",
     items: [
-      { title: "Karton pacijenta", body: "Anamneza, istorija poseta, nalazi i snimci — sve na jednom mestu." },
-      { title: "Odontogram i plan terapije", body: "Stanje zuba, plan sa cenama koji pacijent može da ponese i pregled onoga što je urađeno." },
-      { title: "Kalendar", body: "Termini po stomatologu i stolici, uz brzo dodavanje novog pacijenta pri zakazivanju." },
-      { title: "AI diktiranje", body: "Izgovorite šta ste uradili, a Mediva napravi nacrt beleške. Vi je proverite i potpišete. Snimak glasa se ne čuva." },
-      { title: "Praćenje pacijenata", body: "Mediva vas podseti koga treba pozvati na kontrolu." },
-      { title: "Naplata i dugovanja", body: "Uplate, otvorena dugovanja i pregled prihoda ordinacije." },
-    ] satisfies Item[],
+      { title: "Karton pacijenta", body: "Anamneza, istorija poseta, nalazi i snimci — sve na jednom mestu.", screen: "patient" },
+      { title: "Odontogram i plan terapije", body: "Stanje zuba, plan sa cenama koji pacijent može da ponese i pregled onoga što je urađeno.", screen: "odontogramCompact" },
+      { title: "Kalendar", body: "Termini po stomatologu i stolici, uz brzo dodavanje novog pacijenta pri zakazivanju.", screen: "calendarCompact" },
+      { title: "AI diktiranje", body: "Izgovorite šta ste uradili, a Mediva napravi nacrt beleške. Vi je proverite i potpišete. Snimak glasa se ne čuva.", screen: "voiceCompact" },
+      { title: "Praćenje pacijenata", body: "Mediva vas podseti koga treba pozvati na kontrolu.", screen: "followupCompact" },
+      { title: "Naplata i dugovanja", body: "Uplate, otvorena dugovanja i pregled prihoda ordinacije.", screen: "balance" },
+    ] satisfies FeatureItem[],
   },
   steps: {
     title: "Kako da počnete",
