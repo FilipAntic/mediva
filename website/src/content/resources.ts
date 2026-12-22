@@ -29,6 +29,7 @@ import { FREE_SOFTWARE_ARTICLE_SR } from "./article-free-software-sr";
 import { AI_DICTATION_ARTICLE_SR } from "./article-ai-dictation-sr";
 import { LAB_SOFTWARE_ARTICLE_SR } from "./article-lab-software-sr";
 import { OPENING_CLINIC_ARTICLE_SR } from "./article-opening-clinic-sr";
+import { PRACTICE_SOFTWARE_GUIDE_SR } from "./article-practice-software-guide-sr";
 
 export interface Article {
   translationKey: string;
@@ -64,12 +65,12 @@ export const ARTICLES: Article[] = [
     metaDescription: "Lista pitanja za izbor programa za stomatološku ordinaciju: zakazivanje, karton i odontogram, uloge i privatnost, vlasništvo nad podacima, uvođenje i cena.",
     summary: "Šta da proverite pre nego što izaberete program za ordinaciju — od zakazivanja i kartona do vlasništva nad podacima i podrške.",
     primaryKeyword: "softver za stomatološke ordinacije",
-    secondaryKeywords: ["program za stomatologe", "program za vođenje stomatološke ordinacije", "stomatološki karton"],
+    secondaryKeywords: ["program za stomatologe", "stomatološki karton"],
     author: "Mediva tim",
     published: "2026-11-29",
     updated: "2026-11-29",
     readingMinutes: 6,
-    related: ["missed-appointments"],
+    related: ["practice-software-guide", "missed-appointments"],
     feature: "dentalChart",
     body: [
       { type: "p", text: "Program za ordinaciju koristićete svakog dana, verovatno godinama. Zato je izbor važniji od pojedinačne funkcije koja lepo izgleda na prezentaciji. Ova lista pitanja pomaže da uporedite rešenja po onome što vam zaista treba." },
@@ -350,6 +351,7 @@ export const ARTICLES: Article[] = [
   FREE_SOFTWARE_ARTICLE_SR,
   AI_DICTATION_ARTICLE_SR,
   LAB_SOFTWARE_ARTICLE_SR,
+  PRACTICE_SOFTWARE_GUIDE_SR,
   OPENING_CLINIC_ARTICLE_SR,
 ];
 

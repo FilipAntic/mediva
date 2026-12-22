@@ -87,6 +87,36 @@ describe("articles", () => {
     });
   });
 
+  describe("short guide to practice software", () => {
+    const article = articleBySlug("sr", "program-za-vodjenje-stomatoloske-ordinacije");
+
+    it("has its search phrase in the title, page title and first paragraph", () => {
+      const firstBlock = article?.body[0];
+      expect(article?.title).toMatch(/^Program za vođenje stomatološke ordinacije/);
+      expect(article?.seoTitle).toMatch(/^Program za vođenje stomatološke ordinacije/);
+      expect(firstBlock?.type === "p" && firstBlock.text).toContain("program za vođenje stomatološke ordinacije");
+    });
+
+    it("is the only article that targets its search phrase", () => {
+      const phrase = "program za vođenje stomatološke ordinacije";
+      const targeting = publishedArticles("sr").filter((a) => [a.primaryKeyword, ...a.secondaryKeywords].includes(phrase));
+      expect(targeting.map((a) => a.translationKey)).toEqual(["practice-software-guide"]);
+    });
+
+    it("says that a dentist working alone must also keep electronic records", () => {
+      const body = article?.body ?? [];
+      const question = body.findIndex((b) => b.type === "h3" && b.text === "Da li mi treba program ako radim sam?");
+      const answer = body[question + 1];
+      expect(answer?.type === "p" && answer.text).toMatch(/^Da\..*92\/2023.*u elektronskom obliku/);
+    });
+
+    it("gives the same free patient limit as the pricing page", () => {
+      const text = article?.body.map((b) => ("text" in b ? b.text : "")).join(" ");
+      expect(text).toContain("do 100 aktivnih pacijenata");
+      expect(sr.pricing.plans.free.limits).toContain("Do 100 aktivnih pacijenata");
+    });
+  });
+
   describe("AI dictation article", () => {
     const article = articleBySlug("sr", "ai-diktiranje-za-stomatologe");
     const text = article?.body.map((b) => ("text" in b ? b.text : "items" in b ? b.items.join(" ") : "")).join(" ") ?? "";

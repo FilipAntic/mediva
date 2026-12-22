@@ -25,7 +25,7 @@ I = informational, C = commercial investigation, T = transactional/navigational
 | softver za stomatološke ordinacije | C | `/sr/resenja/stomatoloske-ordinacije` | 1 | Pillar page for dental clinics |
 | program za stomatološke ordinacije | C | same | 1 | Synonym used by owners ("program" is common in Serbian) |
 | program za stomatologe / softver za stomatologe | C | same | 1 | |
-| program za vođenje stomatološke ordinacije | C | same | 2 | |
+| program za vođenje stomatološke ordinacije | C | `/sr/resursi/program-za-vodjenje-stomatoloske-ordinacije` | 1 | Short guide: how to choose and use a program |
 | softver za upravljanje ordinacijom | C | `/sr` (home) | 1 | Home targets the platform-level term |
 | informacioni sistem za ordinacije | C | `/sr/platforma` | 2 | Platform/architecture page |
 | softver za privatne klinike / softver za medicinske ordinacije | C | `/sr/resenja` | 3 | Honest: dental now, other practices planned |
