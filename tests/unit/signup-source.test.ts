@@ -4,6 +4,7 @@ import { signupSourceFromParam } from "@/lib/signup-source";
 describe("sign-up source from the link", () => {
   it("accepts a known campaign", () => {
     expect(signupSourceFromParam("meta")).toBe("meta");
+    expect(signupSourceFromParam("google")).toBe("google");
   });
 
   it("ignores a missing value", () => {
@@ -11,7 +12,7 @@ describe("sign-up source from the link", () => {
   });
 
   it("ignores values that are not on the list", () => {
-    expect(signupSourceFromParam("google")).toBeNull();
+    expect(signupSourceFromParam("tiktok")).toBeNull();
     expect(signupSourceFromParam("META")).toBeNull();
   });
 

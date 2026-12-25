@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { CLINIC_LANDING as page, CLINIC_LANDING_PATHNAME, campaignSignupHref } from "@/content/clinic-landing";
+import { CLINIC_LANDING as page, CLINIC_LANDING_PATHNAME, campaignSignupHref, campaignSourceFromUtm } from "@/content/clinic-landing";
 import { TrackedDemoLink, TrackedSignupLink } from "@/components/analytics/tracked-links";
 import { ItemGrid, PageHero } from "@/components/marketing/blocks";
 import { MiniScreen } from "@/components/product/screens";
@@ -16,7 +16,10 @@ import { Section, SectionHeading } from "@/components/ui/section";
 
 type Props = PageProps<"/[locale]/for-clinics">;
 
-/** Campaign landing page: Serbian only, never indexed (see content/clinic-landing.ts). */
+/**
+ * Campaign landing page: Serbian only, never indexed (see content/clinic-landing.ts).
+ * Rendered per request: the sign-up link carries the ad network named by the visit's utm_source.
+ */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await params).locale as Locale;
   if (locale !== "sr") return {};
@@ -31,11 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function ClinicLandingPage({ params }: Props) {
+export default async function ClinicLandingPage({ params, searchParams }: Props) {
   const locale = (await params).locale as Locale;
   if (locale !== "sr") notFound();
   setRequestLocale(locale);
-  const signupHref = campaignSignupHref();
+  const signupHref = campaignSignupHref(campaignSourceFromUtm((await searchParams).utm_source));
 
   return (
     <>

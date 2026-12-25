@@ -3,9 +3,10 @@ import { z } from "zod";
 /**
  * Where a self-registration came from, so the sign-up funnel can tell paid campaigns apart.
  * Only values on this list are stored: a link cannot write free text into the analytics.
- * The website's ad landing page links to /signup?izvor=meta (website/src/content/clinic-landing.ts).
+ * The website's ad landing page links to /signup?izvor=meta or ?izvor=google, from the ad's utm_source
+ * (website/src/content/clinic-landing.ts, CAMPAIGN_SOURCES: keep both lists equal).
  */
-export const SIGNUP_SOURCES = ["meta"] as const;
+export const SIGNUP_SOURCES = ["meta", "google"] as const;
 export type SignupSource = (typeof SIGNUP_SOURCES)[number];
 
 export const SIGNUP_SOURCE_PARAM = "izvor";

@@ -8,13 +8,27 @@ import { SIGNUP_URL } from "./plans";
 
 export const CLINIC_LANDING_PATHNAME = "/for-clinics" as const;
 
-/** Read by the app: ../src/lib/signup-source.ts (SIGNUP_SOURCE_PARAM, SIGNUP_SOURCES). */
-const CAMPAIGN_SIGNUP_QUERY = "izvor=meta";
+/**
+ * The ad networks that link here, by the `utm_source` their ads carry. The app accepts the same values
+ * as `?izvor=`: keep this list equal to SIGNUP_SOURCES in ../src/lib/signup-source.ts.
+ */
+const CAMPAIGN_SOURCES = ["meta", "google"] as const;
+export type CampaignSource = (typeof CAMPAIGN_SOURCES)[number];
 
-/** The app's sign-up with the campaign source, so the app can count sign-ups that came from the ads. */
-export function campaignSignupHref(signupUrl: string | null = SIGNUP_URL): string {
+/** Read by the app: ../src/lib/signup-source.ts (SIGNUP_SOURCE_PARAM). */
+const SIGNUP_SOURCE_PARAM = "izvor";
+
+/** The ad network a visit came from; null for any other visit, so it is not counted as a campaign. */
+export function campaignSourceFromUtm(utmSource: string | string[] | undefined): CampaignSource | null {
+  const value = Array.isArray(utmSource) ? utmSource[0] : utmSource;
+  return CAMPAIGN_SOURCES.find((source) => source === value) ?? null;
+}
+
+/** The app's sign-up with the campaign source, so the app can count sign-ups that came from each ad network. */
+export function campaignSignupHref(source: CampaignSource | null, signupUrl: string | null = SIGNUP_URL): string {
   if (!signupUrl) return "/contact";
-  return `${signupUrl}${signupUrl.includes("?") ? "&" : "?"}${CAMPAIGN_SIGNUP_QUERY}`;
+  if (!source) return signupUrl;
+  return `${signupUrl}${signupUrl.includes("?") ? "&" : "?"}${SIGNUP_SOURCE_PARAM}=${source}`;
 }
 
 type Item = { title: string; body: string };
