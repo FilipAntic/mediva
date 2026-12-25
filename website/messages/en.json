@@ -1,7 +1,7 @@
 {
   "meta": {
     "siteName": "Mediva",
-    "defaultTitle": "Mediva — dental practice management software",
+    "defaultTitle": "Dental practice software in Serbia | Mediva",
     "titleTemplate": "%s | Mediva",
     "defaultDescription": "Mediva connects the daily work of a dental practice — from scheduling and patient records to AI documentation, patient follow-up and finances."
   },
@@ -166,12 +166,13 @@
   },
   "home": {
     "meta": {
-      "title": "Mediva — dental practice management software",
-      "description": "Dental practice software: scheduling, digital patient records and odontogram, AI dictation, patient follow-up and billing — connected in one system."
+      "title": "Dental practice software in Serbia | Mediva",
+      "description": "Keep appointments, patient records, the odontogram and billing in one place. The Free plan covers up to 100 active patients. Try the demo, no registration needed."
     },
     "hero": {
-      "title": "Run your practice. Don't let the paperwork run you.",
-      "lead": "Mediva is web-based software for private dental practices in Serbia: scheduling, patient records and odontogram, AI dictation in Serbian, patient follow-up and billing in one system. Free for up to 100 patients, the Pro plan is €20 a month.",
+      "title": "Dental practice software: appointments, records and billing in one place",
+      "slogan": "Run your practice. Don't let the paperwork run you.",
+      "lead": "Mediva is web-based software for private dental practices in Serbia: scheduling, patient records and odontogram, AI dictation in Serbian, patient follow-up and billing in one system. Free for up to 100 active patients, the Pro plan is €20 a month.",
       "visualLabel": "Mediva application: the practice's daily calendar and a patient record with fictional data"
     },
     "showcase": {
@@ -426,7 +427,7 @@
     },
     "start": {
       "title": "Start for free, today.",
-      "lead": "Signing up takes a minute and needs only your name and e-mail. Use Mediva free of charge for up to 100 patients, no payment card needed. Prefer to see it first? Book a presentation."
+      "lead": "Signing up takes a minute and needs only your name and e-mail. Use Mediva free of charge for up to 100 active patients, no payment card needed. Prefer to see it first? Book a presentation."
     },
     "faq": {
       "title": "Frequently asked questions"
@@ -496,7 +497,7 @@
       },
       {
         "q": "How do I get started?",
-        "a": "Sign up for free: all you need is your name and e-mail, and Mediva is free of charge for up to 100 patients. If you'd like us to show it to you first, book a presentation. We migrate your existing data free of charge."
+        "a": "Sign up for free: all you need is your name and e-mail, and Mediva is free of charge for up to 100 active patients. If you'd like us to show it to you first, book a presentation. Migrating your existing data is free with the Pro plan."
       }
     ]
   },
@@ -1325,7 +1326,7 @@
   "labPage": {
     "meta": {
       "title": "Software for microbiology laboratories",
-      "description": "Software for microbiology laboratories: protocols, antibiograms, PDF results and the protocol book in one place. Try it free for up to 100 patients."
+      "description": "Software for microbiology laboratories: protocols, antibiograms, PDF results and the protocol book in one place. Try it free for up to 100 active patients."
     },
     "crumb": "Microbiology laboratories",
     "tryFree": "Try it for free",
@@ -1424,7 +1425,7 @@
       "items": [
         {
           "name": "Free",
-          "price": "€0, up to 100 patients",
+          "price": "€0, up to 100 active patients",
           "points": [
             "Protocols, antibiogram and PDF result",
             "Protocol book and reports",
@@ -1475,8 +1476,8 @@
         "a": "It depends on the program and the format it can export. Send us a sample without patient data and we check what is possible before any agreement."
       },
       {
-        "q": "What happens after 100 patients?",
-        "a": "Everything you entered stays available. For new patients, move to Pro or archive those you no longer need in the list."
+        "q": "What happens after 100 active patients?",
+        "a": "Active patients are all patients you have not archived; archived ones do not count. Everything you entered stays available. For new patients, move to Pro or archive those you no longer need in the list."
       },
       {
         "q": "Does it work on a phone?",
@@ -1485,18 +1486,18 @@
     ],
     "cta": {
       "title": "Create your first protocol today.",
-      "lead": "Sign-up asks only for a name and an e-mail. Up to 100 patients is free."
+      "lead": "Sign-up asks only for a name and an e-mail. Up to 100 active patients is free."
     }
   },
   "pricing": {
     "meta": {
-      "title": "Pricing: Free, Pro and Business plans",
+      "title": "Dental software pricing: from €0",
       "description": "Start free with the Free plan for dental practices. Pro is €20 per practice per month (€220 per year); larger clinics on request. No card needed to start."
     },
     "hero": {
-      "eyebrow": "Pricing",
-      "title": "Start free. Grow with Mediva.",
-      "lead": "The Free plan is free forever, for up to 100 patients and without a payment card. Pro is €20 a month or €220 a year per practice, with no limit on patients. Larger clinics get a price on request. Microbiology laboratories pay the same prices."
+      "eyebrow": "Start free. Grow with Mediva.",
+      "title": "Dental practice software pricing",
+      "lead": "The Free plan is free forever, for up to 100 active patients and without a payment card. Pro is €20 a month or €220 a year per practice, with no limit on patients. Larger clinics get a price on request. Microbiology laboratories pay the same prices."
     },
     "perMonth": "per practice per month",
     "forever": "forever, no card",
@@ -1588,8 +1589,8 @@
         "a": "Yes — no time limit and no payment card. What's limited is the number of patients, team members, document storage and extra features, not how long you use it."
       },
       {
-        "q": "What happens when I reach 100 patients?",
-        "a": "Existing patients and their records stay fully available. You can add a new patient after archiving patients who no longer come, or by moving to Pro."
+        "q": "What happens when I reach 100 active patients?",
+        "a": "Active patients are all patients you have not archived; archived ones do not count. Existing patients and their records stay fully available. You can add a new patient after archiving patients who no longer come, or by moving to Pro."
       },
       {
         "q": "What if I move from Pro to Free?",
@@ -1647,7 +1648,7 @@
       },
       {
         "title": "Mediva in brief",
-        "body": "Mediva is web-based software in Serbian (Latin script) for private dental practices and microbiology laboratories in Serbia. It runs in the browser on a computer, tablet or phone, with nothing to install. The Free plan is free for up to 100 patients, Pro is €20 a month or €220 a year per practice, and larger clinics get a price on request. Mediva does not issue fiscal receipts (the fiscal register or ESIR does), and automatic SMS and Viber messages to patients are in development."
+        "body": "Mediva is web-based software in Serbian (Latin script) for private dental practices and microbiology laboratories in Serbia. It runs in the browser on a computer, tablet or phone, with nothing to install. The Free plan is free for up to 100 active patients, Pro is €20 a month or €220 a year per practice, and larger clinics get a price on request. Mediva does not issue fiscal receipts (the fiscal register or ESIR does), and automatic SMS and Viber messages to patients are in development."
       }
     ],
     "cta": {
@@ -1768,7 +1769,7 @@
   },
   "demo": {
     "meta": {
-      "title": "Interactive demo",
+      "title": "Dental software demo, no registration",
       "description": "Explore Mediva in an example dental practice: scheduling, the patient record, odontogram, treatment plan and business overview — no registration."
     },
     "hero": {
@@ -2177,7 +2178,7 @@
     },
     "start": {
       "title": "No need to wait for a presentation",
-      "body": "Signing up is free and needs only your name and e-mail. Use Mediva free of charge for up to 100 patients."
+      "body": "Signing up is free and needs only your name and e-mail. Use Mediva free of charge for up to 100 active patients."
     },
     "aside": {
       "title": "What to expect",
@@ -2208,7 +2209,7 @@
       "meet": "Get to know Mediva",
       "startFree": "Start free"
     },
-    "freeBadge": "Free for up to 100 patients, sign up in a minute"
+    "freeBadge": "Free for up to 100 active patients, sign up in a minute"
   },
   "screens": {
     "fictional": "Fictional data",

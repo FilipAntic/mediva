@@ -7,7 +7,7 @@ import { CalendarScreen, PatientScreen } from "@/components/product/screens/scre
 import { START_FREE_HREF } from "@/content/plans";
 
 /**
- * Hero: the benefit-led headline dominates; early access is visible above it; the brand tagline sits below the CTAs.
+ * Hero: the headline says what Mediva is (also for search), the slogan follows it; the brand tagline sits below the CTAs.
  * The application view underneath is proof, kept calm (no floating extras) so it supports the headline.
  */
 export async function Hero() {
@@ -23,8 +23,9 @@ export async function Hero() {
             {b("freeBadge")}
             <ArrowRight className="size-3.5" aria-hidden />
           </Link>
-          <h1 className="mt-6 text-[2.4rem] font-extrabold leading-[1.04] tracking-tight sm:text-[3.4rem] lg:text-[4.1rem]">{t("title")}</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{t("lead")}</p>
+          <h1 className="mt-6 text-[2.4rem] font-extrabold leading-[1.04] tracking-tight sm:text-[3rem] lg:text-[3.5rem]">{t("title")}</h1>
+          <p className="mt-5 font-display text-lg font-semibold text-navy md:text-xl">{t("slogan")}</p>
+          <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{t("lead")}</p>
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Link href="/demo" className={buttonVariants({ size: "lg", className: "px-7" })}>
               <Play className="fill-current" aria-hidden />

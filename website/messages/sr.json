@@ -1,7 +1,7 @@
 {
   "meta": {
     "siteName": "Mediva",
-    "defaultTitle": "Mediva — softver za stomatološke ordinacije",
+    "defaultTitle": "Program za stomatološke ordinacije | Mediva",
     "titleTemplate": "%s | Mediva",
     "defaultDescription": "Mediva povezuje svakodnevni rad stomatološke ordinacije — od zakazivanja i kartona do AI dokumentacije, praćenja pacijenata i finansija."
   },
@@ -166,12 +166,13 @@
   },
   "home": {
     "meta": {
-      "title": "Mediva — softver za stomatološke ordinacije",
-      "description": "Softver za stomatološke ordinacije: zakazivanje, digitalna kartoteka pacijenata i odontogram, AI diktiranje, praćenje pacijenata i naplata — povezano u jednom sistemu."
+      "title": "Program za stomatološke ordinacije | Mediva",
+      "description": "Vodite termine, kartone pacijenata, odontogram i naplatu na jednom mestu. Free paket je besplatan do 100 aktivnih pacijenata. Isprobajte demo bez registracije."
     },
     "hero": {
-      "title": "Vodite ordinaciju. Ne dozvolite da administracija vodi vas.",
-      "lead": "Mediva je veb program za privatne stomatološke ordinacije u Srbiji: zakazivanje, karton i odontogram, AI diktiranje na srpskom, praćenje pacijenata i naplata u jednom sistemu. Besplatno do 100 pacijenata, Pro paket 20 € mesečno.",
+      "title": "Program za stomatološke ordinacije: termini, karton i naplata na jednom mestu",
+      "slogan": "Vodite ordinaciju. Ne dozvolite da administracija vodi vas.",
+      "lead": "Mediva je veb program za privatne stomatološke ordinacije u Srbiji: zakazivanje, karton i odontogram, AI diktiranje na srpskom, praćenje pacijenata i naplata u jednom sistemu. Besplatno do 100 aktivnih pacijenata, Pro paket 20 € mesečno.",
       "visualLabel": "Mediva aplikacija: dnevni kalendar ordinacije i karton pacijenta sa izmišljenim podacima"
     },
     "showcase": {
@@ -426,7 +427,7 @@
     },
     "start": {
       "title": "Počnite besplatno, već danas.",
-      "lead": "Registracija traje minut i traži samo ime i e-mail. Do 100 pacijenata Mediva‑u koristite bez ikakve naknade i bez platne kartice. Više volite da vam je neko pokaže? Zakažite prezentaciju."
+      "lead": "Registracija traje minut i traži samo ime i e-mail. Do 100 aktivnih pacijenata Mediva‑u koristite bez ikakve naknade i bez platne kartice. Više volite da vam je neko pokaže? Zakažite prezentaciju."
     },
     "faq": {
       "title": "Česta pitanja"
@@ -496,7 +497,7 @@
       },
       {
         "q": "Kako mogu da započnem korišćenje?",
-        "a": "Registrujte se besplatno: potrebni su samo ime i e-mail, a do 100 pacijenata Mediva‑u koristite bez ikakve naknade. Ako želite da vam je prvo pokažemo, zakažite prezentaciju. Prenos postojećih podataka radimo besplatno."
+        "a": "Registrujte se besplatno: potrebni su samo ime i e-mail, a do 100 aktivnih pacijenata Mediva‑u koristite bez ikakve naknade. Ako želite da vam je prvo pokažemo, zakažite prezentaciju. Prenos postojećih podataka je besplatan uz Pro paket."
       }
     ]
   },
@@ -1201,7 +1202,7 @@
   },
   "dentalPage": {
     "meta": {
-      "title": "Softver za stomatološke ordinacije",
+      "title": "Softver za vođenje stomatološke ordinacije",
       "description": "Mediva povezuje termine, stomatološki karton, planove lečenja, naplatu i naredne korake — za samostalne stomatologe, ordinacije sa više stomatologa i više lokacija."
     },
     "hero": {
@@ -1325,7 +1326,7 @@
   "labPage": {
     "meta": {
       "title": "Softver za mikrobiološke laboratorije",
-      "description": "Program za mikrobiološke laboratorije: protokoli, antibiogram, PDF nalaz i knjiga protokola na jednom mestu. Isprobajte besplatno do 100 pacijenata."
+      "description": "Program za mikrobiološke laboratorije: protokoli, antibiogram, PDF nalaz i knjiga protokola na jednom mestu. Isprobajte besplatno do 100 aktivnih pacijenata."
     },
     "crumb": "Mikrobiološke laboratorije",
     "tryFree": "Isprobajte besplatno",
@@ -1424,7 +1425,7 @@
       "items": [
         {
           "name": "Free",
-          "price": "0 €, do 100 pacijenata",
+          "price": "0 €, do 100 aktivnih pacijenata",
           "points": [
             "Protokoli, antibiogram i PDF nalaz",
             "Knjiga protokola i izveštaji",
@@ -1475,8 +1476,8 @@
         "a": "Zavisi od programa i formata u kome se podaci mogu izvesti. Pošaljite nam primer bez podataka o pacijentima, pa proveravamo šta je moguće pre dogovora."
       },
       {
-        "q": "Šta se dešava posle 100 pacijenata?",
-        "a": "Sve što ste uneli ostaje dostupno. Za nove pacijente prelazite na Pro ili arhivirate one koji vam više ne trebaju u listi."
+        "q": "Šta se dešava posle 100 aktivnih pacijenata?",
+        "a": "Aktivni su svi pacijenti koje niste arhivirali; arhivirani se ne računaju. Sve što ste uneli ostaje dostupno. Za nove pacijente prelazite na Pro ili arhivirate one koji vam više ne trebaju u listi."
       },
       {
         "q": "Može li da se radi na telefonu?",
@@ -1485,18 +1486,18 @@
     ],
     "cta": {
       "title": "Napravite prvi protokol danas.",
-      "lead": "Registracija traži samo ime i e-mail. Do 100 pacijenata je besplatno."
+      "lead": "Registracija traži samo ime i e-mail. Do 100 aktivnih pacijenata je besplatno."
     }
   },
   "pricing": {
     "meta": {
-      "title": "Cene: Free, Pro i Business paket",
+      "title": "Cena programa za stomatologe: od 0 €",
       "description": "Počnite besplatno sa Free paketom za stomatološke ordinacije. Pro je 20 € mesečno po ordinaciji (220 € godišnje), za veće klinike cena po dogovoru. Bez platne kartice za početak."
     },
     "hero": {
-      "eyebrow": "Cene",
-      "title": "Počnite besplatno. Rastite uz Mediva‑u.",
-      "lead": "Free paket je besplatan zauvek, do 100 pacijenata i bez platne kartice. Pro je 20 € mesečno ili 220 € godišnje po ordinaciji, bez ograničenja broja pacijenata. Za veće klinike cena je po dogovoru. Iste cene važe i za mikrobiološke laboratorije."
+      "eyebrow": "Počnite besplatno. Rastite uz Mediva‑u.",
+      "title": "Cene programa za stomatološke ordinacije",
+      "lead": "Free paket je besplatan zauvek, do 100 aktivnih pacijenata i bez platne kartice. Pro je 20 € mesečno ili 220 € godišnje po ordinaciji, bez ograničenja broja pacijenata. Za veće klinike cena je po dogovoru. Iste cene važe i za mikrobiološke laboratorije."
     },
     "perMonth": "mesečno po ordinaciji",
     "forever": "zauvek, bez kartice",
@@ -1588,8 +1589,8 @@
         "a": "Da — bez roka trajanja i bez platne kartice. Ograničen je broj pacijenata, članova tima, prostor za dokumente i dodatne mogućnosti, a ne vreme korišćenja."
       },
       {
-        "q": "Šta se dešava kada dostignem 100 pacijenata?",
-        "a": "Postojeći pacijenti i njihovi kartoni ostaju potpuno dostupni. Novog pacijenta možete dodati kada arhivirate pacijente koji više ne dolaze ili kada pređete na Pro."
+        "q": "Šta se dešava kada dostignem 100 aktivnih pacijenata?",
+        "a": "Aktivni su svi pacijenti koje niste arhivirali; arhivirani se ne računaju. Postojeći pacijenti i njihovi kartoni ostaju potpuno dostupni. Novog pacijenta možete dodati kada arhivirate pacijente koji više ne dolaze ili kada pređete na Pro."
       },
       {
         "q": "Šta ako pređem sa Pro na Free?",
@@ -1647,7 +1648,7 @@
       },
       {
         "title": "Mediva ukratko",
-        "body": "Mediva je veb program na srpskom (latinica) za privatne stomatološke ordinacije i mikrobiološke laboratorije u Srbiji. Radi u pregledaču na računaru, tabletu i telefonu, bez instalacije. Free paket je besplatan do 100 pacijenata, Pro je 20 € mesečno ili 220 € godišnje po ordinaciji, a za veće klinike cena je po dogovoru. Mediva ne izdaje fiskalne račune (to radi fiskalna kasa ili ESIR), a automatsko slanje SMS i Viber poruka pacijentima je u razvoju."
+        "body": "Mediva je veb program na srpskom (latinica) za privatne stomatološke ordinacije i mikrobiološke laboratorije u Srbiji. Radi u pregledaču na računaru, tabletu i telefonu, bez instalacije. Free paket je besplatan do 100 aktivnih pacijenata, Pro je 20 € mesečno ili 220 € godišnje po ordinaciji, a za veće klinike cena je po dogovoru. Mediva ne izdaje fiskalne račune (to radi fiskalna kasa ili ESIR), a automatsko slanje SMS i Viber poruka pacijentima je u razvoju."
       }
     ],
     "cta": {
@@ -1768,7 +1769,7 @@
   },
   "demo": {
     "meta": {
-      "title": "Interaktivni demo",
+      "title": "Demo programa za stomatologe, bez registracije",
       "description": "Upoznajte Mediva‑u na primeru jedne stomatološke ordinacije: zakazivanje, karton pacijenta, odontogram, plan terapije i pregled poslovanja — bez registracije."
     },
     "hero": {
@@ -2177,7 +2178,7 @@
     },
     "start": {
       "title": "Ne morate da čekate prezentaciju",
-      "body": "Registracija je besplatna i traži samo ime i e-mail. Do 100 pacijenata Mediva‑u koristite bez ikakve naknade."
+      "body": "Registracija je besplatna i traži samo ime i e-mail. Do 100 aktivnih pacijenata Mediva‑u koristite bez ikakve naknade."
     },
     "aside": {
       "title": "Šta možete da očekujete",
@@ -2208,7 +2209,7 @@
       "meet": "Upoznajte Mediva‑u",
       "startFree": "Počnite besplatno"
     },
-    "freeBadge": "Besplatno do 100 pacijenata, registracija za minut"
+    "freeBadge": "Besplatno do 100 aktivnih pacijenata, registracija za minut"
   },
   "screens": {
     "fictional": "Izmišljeni podaci",

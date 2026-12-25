@@ -15,6 +15,8 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProductScreen, type ScreenKey } from "@/components/product/screens";
 import { PageHero } from "@/components/marketing/blocks";
+import { FeatureGuides } from "@/components/marketing/related-links";
+import { relatedFeatures } from "@/content/related-links";
 import { Faq } from "@/components/marketing/faq";
 import { CtaSection, toTarget } from "@/components/marketing/cta-section";
 
@@ -56,7 +58,7 @@ export default async function FeaturePage({ params }: PageProps<"/[locale]/featu
   const faq = tf.raw(`${k}.faq`) as { q: string; a: string }[];
   const screen = tf(`${k}.screen`) as ScreenKey;
   const name = tf(`${k}.name`);
-  const related = FEATURES.filter((x) => x.key !== f.key).slice(0, 3);
+  const related = relatedFeatures(f.key);
   return (
     <>
       <JsonLd data={faqLd(faq)} />
@@ -116,6 +118,7 @@ export default async function FeaturePage({ params }: PageProps<"/[locale]/featu
             </li>
           ))}
         </ul>
+        <FeatureGuides feature={f.key} />
       </Section>
       <CtaSection title={tf(`${k}.cta.title`)} primary={{ label: tf(`${k}.cta.label`), href: toTarget(tf(`${k}.cta.href`)) }} secondary={{ label: b("cta.presentation"), href: "/contact" }} />
     </>

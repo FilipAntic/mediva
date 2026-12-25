@@ -26,7 +26,7 @@ export const FREE_SOFTWARE_ARTICLE_SR: Article = {
     { type: "note", text: "Tekst je pripremio tim Medive, jednog od programa sa liste. Podaci o drugim programima su sa njihovih sajtova, provereni 21. decembra 2026." },
 
     { type: "h2", text: "Kratak odgovor" },
-    { type: "p", text: "U Srbiji tri programa za stomatološke ordinacije imaju besplatnu verziju bez vremenskog ograničenja: Mediva Free (do 100 pacijenata, jedan stomatolog), Dentaholic (do 100 pacijenata) i Prolom 777 Constant (program za računar, do 1.040 kartona). Ostali programi nude probni period, obično 30 dana, posle kog se plaća pretplata." },
+    { type: "p", text: "U Srbiji tri programa za stomatološke ordinacije imaju besplatnu verziju bez vremenskog ograničenja: Mediva Free (do 100 aktivnih pacijenata, jedan stomatolog), Dentaholic (do 100 pacijenata) i Prolom 777 Constant (program za računar, do 1.040 kartona). Ostali programi nude probni period, obično 30 dana, posle kog se plaća pretplata." },
 
     { type: "h2", text: "Besplatni programi bez vremenskog ograničenja" },
     {
@@ -62,7 +62,7 @@ export const FREE_SOFTWARE_ARTICLE_SR: Article = {
       "Da li je program na srpskom i da li razume lokalne podatke (JMBG, dinari)?",
       "Da li se podaci čuvaju na računaru (pa brinete o rezervnim kopijama) ili na serveru proizvođača?",
     ] },
-    { type: "p", text: "Kod Medive, kada dostignete 100 pacijenata, ništa se ne briše: postojeći kartoni ostaju dostupni, a novog pacijenta dodajete kada arhivirate one koji više ne dolaze ili kada pređete na Pro." },
+    { type: "p", text: "Kod Medive, kada dostignete 100 aktivnih pacijenata, ništa se ne briše: postojeći kartoni ostaju dostupni, a novog pacijenta dodajete kada arhivirate one koji više ne dolaze ili kada pređete na Pro." },
 
     { type: "h2", text: "Kada se isplati plaćeni paket" },
     { type: "p", text: "Plaćeni paket ima smisla kada imate više od stotinak pacijenata, više stomatologa ili kada vam je potrebno nešto što besplatna verzija nema: AI diktiranje, sajt ordinacije, SMS podsetnici, naplata i izveštaji. Uporedite ukupnu cenu sa vremenom koje tim troši na administraciju." },

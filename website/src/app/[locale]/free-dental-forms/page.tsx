@@ -11,6 +11,7 @@ import { DownloadLink, TrackedDemoLink, TrackedSignupLink } from "@/components/a
 import { JsonLd } from "@/components/seo/json-ld";
 import { FormPreview } from "@/components/marketing/form-preview";
 import { PageHero } from "@/components/marketing/blocks";
+import { RelatedLinks } from "@/components/marketing/related-links";
 import { Faq } from "@/components/marketing/faq";
 import { buttonVariants } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
@@ -82,6 +83,7 @@ export default async function FreeDentalFormsPage({ params }: Props) {
           <Faq items={page.faq} />
         </div>
       </Section>
+      <RelatedLinks page="forms" tone="canvas" />
     </>
   );
 }

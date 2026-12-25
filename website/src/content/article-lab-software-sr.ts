@@ -25,7 +25,7 @@ export const LAB_SOFTWARE_ARTICLE_SR: Article = {
     { type: "note", text: "Tekst je pripremio tim Medive, koja ima program za mikrobiološke laboratorije. Ovo nije stručni ni klinički savet: tumačenje i unos rezultata ostaju na laboratoriji." },
 
     { type: "h2", text: "Kratak odgovor" },
-    { type: "p", text: "Program za mikrobiološku laboratoriju treba da pokrije prijem uzorka sa automatskim brojem protokola, unos izolata i antibiograma (R, I, S), PDF nalaz koji se štampa ili šalje e-mailom, knjigu protokola i izveštaje, uloge u timu i trag svake izmene. Mediva za laboratorije pokriva sve to, besplatno do 100 pacijenata; Pro paket je 20 € mesečno." },
+    { type: "p", text: "Program za mikrobiološku laboratoriju treba da pokrije prijem uzorka sa automatskim brojem protokola, unos izolata i antibiograma (R, I, S), PDF nalaz koji se štampa ili šalje e-mailom, knjigu protokola i izveštaje, uloge u timu i trag svake izmene. Mediva za laboratorije pokriva sve to, besplatno do 100 aktivnih pacijenata; Pro paket je 20 € mesečno." },
 
     { type: "h2", text: "Šta da proverite" },
     { type: "h3", text: "1. Prijem i broj protokola" },
@@ -60,7 +60,7 @@ export const LAB_SOFTWARE_ARTICLE_SR: Article = {
 
     { type: "h2", text: "Cene" },
     { type: "ul", items: [
-      "Free: 0 €, do 100 pacijenata, 2 člana tima, jedna lokacija, do 20 nalaza e-mailom u 24 sata.",
+      "Free: 0 €, do 100 aktivnih pacijenata, 2 člana tima, jedna lokacija, do 20 nalaza e-mailom u 24 sata.",
       "Pro: 20 € mesečno (220 € godišnje), bez ograničenja broja pacijenata, sa naplatom i iznosima u izveštajima, do 10 članova tima.",
       "Klinika: po dogovoru, više lokacija i neograničen tim.",
     ] },

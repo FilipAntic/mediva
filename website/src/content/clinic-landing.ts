@@ -24,7 +24,7 @@ type FeatureItem = Item & { screen: ScreenKey };
 export const CLINIC_LANDING = {
   meta: {
     title: "Elektronski karton za stomatološku ordinaciju | Mediva",
-    description: "Pacijenti, termini, odontogram i plan terapije na jednom mestu. Besplatno do 100 pacijenata, bez kartice i ugovora.",
+    description: "Pacijenti, termini, odontogram i plan terapije na jednom mestu. Besplatno do 100 aktivnih pacijenata, bez kartice i ugovora.",
   },
   hero: {
     eyebrow: "Za stomatološke ordinacije",
@@ -32,7 +32,7 @@ export const CLINIC_LANDING = {
     lead: "Pacijenti, termini, odontogram i plan terapije na jednom mestu — sa računara, tableta ili telefona. Bez instalacije.",
     startFree: "Počnite besplatno",
     demo: "Pogledajte demo",
-    trust: ["Besplatno do 100 pacijenata", "Bez kartice i ugovora", "Prenos postojećih podataka besplatno"],
+    trust: ["Besplatno do 100 aktivnih pacijenata", "Bez kartice i ugovora", "Besplatan prenos podataka uz Pro"],
   },
   problems: {
     title: "Prepoznajete li ovo?",
@@ -58,13 +58,13 @@ export const CLINIC_LANDING = {
     items: [
       { title: "Registrujte se", body: "Potrebni su samo ime i e-mail. Lozinku postavljate preko linka koji stiže e-mailom." },
       { title: "Podesite ordinaciju", body: "Unesite radno vreme i broj stolica — ostalo ima podrazumevana podešavanja." },
-      { title: "Prenesite podatke", body: "Ako podatke vodite u drugom programu, proverimo format i prenos uradimo besplatno." },
+      { title: "Prenesite podatke", body: "Ako podatke vodite u drugom programu, prvo proverimo format. Uz Pro paket prenos je besplatan." },
     ] satisfies Item[],
   },
   plans: {
     title: "Cena",
     items: [
-      { title: "Besplatno", body: "Karton, odontogram, plan terapije, kalendar i dokumenti — za 2 korisnika i do 100 pacijenata." },
+      { title: "Besplatno", body: "Karton, odontogram, plan terapije, kalendar i dokumenti — za 2 korisnika i do 100 aktivnih pacijenata." },
       { title: "Pro — 20 € mesečno", body: "Neograničen broj pacijenata, do 10 korisnika, AI diktiranje, praćenje pacijenata, naplata i sajt ordinacije." },
     ] satisfies Item[],
     allPlans: "Svi paketi i detalji",
@@ -81,7 +81,7 @@ export const CLINIC_LANDING = {
   ],
   cta: {
     title: "Probajte na svojoj ordinaciji, bez obaveza.",
-    lead: "Registracija traje par minuta, a do 100 pacijenata ne plaćate ništa.",
+    lead: "Registracija traje par minuta, a do 100 aktivnih pacijenata ne plaćate ništa.",
     startFree: "Počnite besplatno",
     presentation: "Zakažite prezentaciju",
   },

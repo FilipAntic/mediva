@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 import { faqLd } from "@/lib/structured-data";
 import { productLd } from "@/lib/software-ld";
 import { JsonLd } from "@/components/seo/json-ld";
+import { RelatedLinks } from "@/components/marketing/related-links";
 import { Hero } from "@/components/marketing/hero";
 import {
   BusinessSection, DentalSection, StartFreeSection, FollowupSection, HomeFaq, ProblemsSection, ShowcaseSection, TrustSection, VoiceSection,
@@ -31,6 +32,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <VoiceSection />
       <BusinessSection />
       <DentalSection />
+      <RelatedLinks page="home" />
       <TrustSection tone="canvas" />
       <div className="pt-20 md:pt-24" />
       <StartFreeSection />

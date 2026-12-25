@@ -28,7 +28,7 @@ export const COMPARISON_ARTICLE_EN: Article = {
 
     { type: "h2", text: "Short answer" },
     { type: "ul", items: [
-      "Free with no time limit: Mediva Free (up to 100 patients, 1 dentist), Dentaholic (up to 100 patients) and Prolom 777 Constant (desktop program, up to 1,040 records).",
+      "Free with no time limit: Mediva Free (up to 100 active patients, 1 dentist), Dentaholic (up to 100 patients) and Prolom 777 Constant (desktop program, up to 1,040 records).",
       "AI dictation in Serbian: Mediva (Pro plan, up to 300 minutes a month), Odonta360 and eStomatolog. Dentio Pro lists AI dictation in every plan without naming the language.",
       "E-fiscalization: of the programs listed, only myDentAssistant states it. Mediva and Odontoa do not issue fiscal receipts.",
       "One price regardless of the number of doctors: Odonta360 (€40 a month excluding VAT), Odontoa (€49 a month, yearly subscription) and Osmehni.me (2,400 RSD a month).",
@@ -41,7 +41,7 @@ export const COMPARISON_ARTICLE_EN: Article = {
       type: "table",
       head: ["Program", "Price", "Free option", "AI dictation", "SMS reminders", "Website / online booking", "E-fiscalization"],
       rows: [
-        ["Mediva", "€0, or €20 a month / €220 a year", "Yes, up to 100 patients", "Yes, in Serbian, Pro plan", "In development", "Practice website with price list and appointment requests", "No"],
+        ["Mediva", "€0, or €20 a month / €220 a year", "Yes, up to 100 active patients", "Yes, in Serbian, Pro plan", "In development", "Practice website with price list and appointment requests", "No"],
         ["Odonta360", "€40 (4,700 RSD) a month excl. VAT, per practice", "30-day trial", "Yes, in Serbian", "Yes, 0 RSD per message (from the practice's number)", "—", "—"],
         ["eStomatolog", "From 6,000 RSD a month, price agreed per practice", "—", "Yes, in Serbian", "Yes", "Online booking via a public link", "—"],
         ["Osmehni.me", "2,400 RSD a month", "30-day trial", "—", "Yes, 3 RSD per message", "—", "—"],
@@ -60,7 +60,7 @@ export const COMPARISON_ARTICLE_EN: Article = {
 
     { type: "h2", text: "The programs one by one" },
     { type: "h3", text: "Mediva" },
-    { type: "p", text: "Mediva has two plans with a published price. Free costs €0 for up to 100 patients and one dentist, without AI dictation or a practice website. Pro costs €20 a month or €220 a year for up to three dentists and unlimited patients, with AI dictation in Serbian (up to 300 minutes a month), a practice website with price list and appointment requests, patient follow-up, billing and reports, 10 GB for documents and free data migration. It runs in the browser and data is stored in the EU. Automatic SMS sending is in development, and Mediva does not issue fiscal receipts." },
+    { type: "p", text: "Mediva has two plans with a published price. Free costs €0 for up to 100 active patients and one dentist, without AI dictation or a practice website. Pro costs €20 a month or €220 a year for up to three dentists and unlimited patients, with AI dictation in Serbian (up to 300 minutes a month), a practice website with price list and appointment requests, patient follow-up, billing and reports, 10 GB for documents and free data migration. It runs in the browser and data is stored in the EU. Automatic SMS sending is in development, and Mediva does not issue fiscal receipts." },
     { type: "h3", text: "Odonta360" },
     { type: "p", text: "€40 (4,700 RSD) a month excluding VAT for the whole practice, regardless of doctors, chairs, users or locations, with no minimum term and a 30-day free trial. Lists AI dictation of findings and treatment plans in Serbian, SMS reminders at no cost per message (sent from the practice's number), WhatsApp reminders, several locations, the national e-health record and e-prescriptions. Browser-based." },
     { type: "h3", text: "eStomatolog" },
@@ -82,7 +82,7 @@ export const COMPARISON_ARTICLE_EN: Article = {
     { type: "h3", text: "How much does dental practice software cost in Serbia?" },
     { type: "p", text: "Published paid plans range from €12.50 a month (Dentio Pro, billed yearly) to 12,999 RSD a month (myDentAssistant's largest plan). Mediva Pro is €20 a month or €220 a year, Odonta360 €40 a month excluding VAT and Odontoa €49 a month. Mediva Free, Dentaholic and Prolom 777 Constant are free. Check extra costs such as SMS messages, VAT and plan upgrades." },
     { type: "h3", text: "Is there free dental software in Serbia?" },
-    { type: "p", text: "Yes. Mediva Free (one dentist, up to 100 patients), Dentaholic (up to 100 patients) and Prolom 777 Constant (desktop, up to 1,040 records), all without a time limit." },
+    { type: "p", text: "Yes. Mediva Free (one dentist, up to 100 active patients), Dentaholic (up to 100 patients) and Prolom 777 Constant (desktop, up to 1,040 records), all without a time limit." },
     { type: "h3", text: "Which programs offer AI dictation in Serbian?" },
     { type: "p", text: "Mediva (Pro plan, up to 300 minutes a month), Odonta360 and eStomatolog state dictation in Serbian. Dentio Pro lists AI dictation in all plans; check the language with the vendor. Odontoa lists an AI assistant, which is not the same as dictation." },
 

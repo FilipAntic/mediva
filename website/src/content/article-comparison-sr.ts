@@ -52,7 +52,7 @@ export const COMPARISON_ARTICLE_SR: Article = {
 
     { type: "h2", text: "Kratak odgovor" },
     { type: "ul", items: [
-      "Besplatno bez vremenskog ograničenja: Mediva Free (do 100 pacijenata, 1 stomatolog), Dentaholic (do 100 pacijenata) i Prolom 777 Constant (program za računar, do 1.040 kartona).",
+      "Besplatno bez vremenskog ograničenja: Mediva Free (do 100 aktivnih pacijenata, 1 stomatolog), Dentaholic (do 100 pacijenata) i Prolom 777 Constant (program za računar, do 1.040 kartona).",
       "AI diktiranje na srpskom navode Mediva (Pro, do 300 minuta mesečno), Odonta360 i eStomatolog; Dentio Pro navodi AI diktiranje u svim paketima, bez navedenog jezika.",
       "E-fiskalizaciju od programa sa ove liste navodi samo myDentAssistant. Mediva i Odontoa ne izdaju fiskalne račune.",
       "Jedna cena bez obzira na broj doktora: Odonta360 (40 € mesečno bez PDV-a), Odontoa (49 € mesečno, godišnja pretplata) i Osmehni.me (2.400 RSD mesečno).",
@@ -65,7 +65,7 @@ export const COMPARISON_ARTICLE_SR: Article = {
       type: "table",
       head: ["Program", "Cena", "Besplatna opcija", "AI diktiranje", "SMS podsetnici", "Sajt / online zakazivanje", "E-fiskalizacija"],
       rows: [
-        ["Mediva", "0 € ili 20 € mesečno / 220 € godišnje", "Da, do 100 pacijenata", "Da, na srpskom, Pro paket", "U razvoju", "Sajt ordinacije sa cenovnikom i zahtevima za termin", "Ne"],
+        ["Mediva", "0 € ili 20 € mesečno / 220 € godišnje", "Da, do 100 aktivnih pacijenata", "Da, na srpskom, Pro paket", "U razvoju", "Sajt ordinacije sa cenovnikom i zahtevima za termin", "Ne"],
         ["Odonta360", "40 € (4.700 RSD) mesečno bez PDV-a, za celu ordinaciju", "30 dana probno", "Da, na srpskom", "Da, 0 RSD po poruci (sa broja ordinacije)", "—", "—"],
         ["eStomatolog", "Od 6.000 RSD mesečno, cena po dogovoru", "—", "Da, na srpskom", "Da", "Online zakazivanje preko javnog linka", "—"],
         ["Osmehni.me", "2.400 RSD mesečno", "30 dana probno", "—", "Da, 3 RSD po poruci", "—", "—"],
@@ -84,7 +84,7 @@ export const COMPARISON_ARTICLE_SR: Article = {
 
     { type: "h2", text: "Pregled pojedinačnih programa" },
     { type: "h3", text: "Mediva" },
-    { type: "p", text: "Mediva ima dva paketa sa objavljenom cenom. Free paket košta 0 € i namenjen je radu sa najviše 100 pacijenata i jednim stomatologom, bez AI diktiranja i sajta ordinacije." },
+    { type: "p", text: "Mediva ima dva paketa sa objavljenom cenom. Free paket košta 0 € i namenjen je radu sa najviše 100 aktivnih pacijenata i jednim stomatologom, bez AI diktiranja i sajta ordinacije." },
     { type: "p", text: "Pro paket košta 20 € mesečno ili 220 € godišnje. Namenjen je ordinacijama sa do tri stomatologa i neograničenim brojem pacijenata. Uključuje AI diktiranje na srpskom jeziku do 300 minuta mesečno, sajt ordinacije sa cenovnikom i zahtevima za termin, praćenje pacijenata (listu pacijenata koje treba pozvati na kontrolu), naplatu i izveštaje, kao i 10 GB prostora za dokumente." },
     { type: "p", text: "Mediva radi u internet pregledaču, a podaci se čuvaju u EU. Prenos podataka iz starog programa je besplatan. Za više od tri stomatologa ili više lokacija cena se dogovara posebno. Automatsko slanje SMS poruka je u razvoju, a Mediva ne izdaje fiskalne račune." },
     { type: "h3", text: "Odonta360" },
@@ -132,7 +132,7 @@ export const COMPARISON_ARTICLE_SR: Article = {
     { type: "h3", text: "Koliko košta program za stomatološke ordinacije u Srbiji?" },
     { type: "p", text: "Objavljene cene plaćenih paketa kreću se od 12,5 € mesečno (Dentio Pro, uz godišnje plaćanje) do 12.999 RSD mesečno (najveći paket myDentAssistant-a). Mediva Pro košta 20 € mesečno ili 220 € godišnje, Odonta360 40 € mesečno bez PDV-a, a Odontoa 49 € mesečno. Postoje i besplatne opcije: Mediva Free, Dentaholic i Prolom 777 Constant. Proverite i dodatne troškove, kao što su SMS poruke, PDV ili proširenje paketa." },
     { type: "h3", text: "Da li postoji besplatan program za stomatologe?" },
-    { type: "p", text: "Da. Mediva Free je besplatan za jednog stomatologa i do 100 pacijenata, Dentaholic je besplatan do 100 pacijenata, a Prolom 777 Constant je besplatan program za računar do 1.040 kartona. Nijedan od njih nema vremensko ograničenje. Proverite ograničenja besplatne verzije i da li sadrži funkcije koje su Vam potrebne." },
+    { type: "p", text: "Da. Mediva Free je besplatan za jednog stomatologa i do 100 aktivnih pacijenata, Dentaholic je besplatan do 100 pacijenata, a Prolom 777 Constant je besplatan program za računar do 1.040 kartona. Nijedan od njih nema vremensko ograničenje. Proverite ograničenja besplatne verzije i da li sadrži funkcije koje su Vam potrebne." },
     { type: "h3", text: "Koji program ima AI diktiranje na srpskom jeziku?" },
     { type: "p", text: "AI diktiranje na srpskom navode Mediva (Pro paket, do 300 minuta mesečno), Odonta360 i eStomatolog. Dentio Pro navodi AI diktiranje u svim paketima; jezik proverite kod proizvođača. Odontoa navodi AI asistenta, što nije isto što i diktiranje." },
     { type: "h3", text: "Da li svi stomatološki programi imaju SMS podsetnike?" },

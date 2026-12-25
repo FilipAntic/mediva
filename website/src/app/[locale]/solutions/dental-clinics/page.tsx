@@ -13,6 +13,7 @@ import { ProductScreen, type ScreenKey } from "@/components/product/screens";
 import { PageHero } from "@/components/marketing/blocks";
 import { Faq } from "@/components/marketing/faq";
 import { CtaSection } from "@/components/marketing/cta-section";
+import { RelatedLinks } from "@/components/marketing/related-links";
 import { cn } from "@/lib/utils";
 import { START_FREE_HREF } from "@/content/plans";
 
@@ -87,7 +88,7 @@ export default async function DentalPage({ params }: PageProps<"/[locale]/soluti
           <Faq items={faq} />
         </div>
       </Section>
-      <div className="pt-20 md:pt-24" />
+      <RelatedLinks page="dentalClinics" />
       <CtaSection title={t("cta.title")} lead={t("cta.lead")} primary={{ label: b("cta.demo"), href: { pathname: "/demo", hash: "patient" } }} secondary={{ label: b("cta.startFree"), href: START_FREE_HREF as never }} />
     </>
   );

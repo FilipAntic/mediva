@@ -15,6 +15,7 @@ import { ProductScreen, type ScreenKey } from "@/components/product/screens";
 import { ItemGrid, PageHero } from "@/components/marketing/blocks";
 import { Faq } from "@/components/marketing/faq";
 import { CtaSection } from "@/components/marketing/cta-section";
+import { RelatedLinks } from "@/components/marketing/related-links";
 import { cn } from "@/lib/utils";
 
 type Props = PageProps<"/[locale]/solutions/microbiology-laboratories">;
@@ -106,7 +107,7 @@ export default async function LaboratoryPage({ params }: Props) {
           <Faq items={faq} />
         </div>
       </Section>
-      <div className="pt-20 md:pt-24" />
+      <RelatedLinks page="laboratories" />
       <CtaSection title={t("cta.title")} lead={t("cta.lead")} primary={{ label: t("tryFree"), href: START_FREE_LABORATORY_HREF as never }} secondary={{ label: b("cta.presentation"), href: "/contact" }} />
     </>
   );

@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/marketing/blocks";
 import { Faq } from "@/components/marketing/faq";
 import { CtaSection } from "@/components/marketing/cta-section";
+import { RelatedLinks } from "@/components/marketing/related-links";
 import { PUBLIC_PLANS, SIGNUP_URL, START_FREE_HREF, type PlanKey } from "@/content/plans";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/pricing">): Promise<Metadata> {
@@ -107,6 +108,8 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
           <Faq items={faq} />
         </div>
       </Section>
+      <RelatedLinks page="pricing" tone="canvas" />
+      <div className="pt-20 md:pt-24" />
       <CtaSection
         title={t("cta.title")}
         lead={t("cta.lead")}
