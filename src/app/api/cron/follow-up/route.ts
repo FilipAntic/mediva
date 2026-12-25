@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/server/db/client";
 import { generateFollowUps } from "@/server/services/followup/engine";
 import { purgeExpiredLeads } from "@/server/services/leads";
+import { isAuthorizedCronRequest } from "@/server/cron-auth";
 import { env } from "@/server/env";
 import { describeGoogleError } from "@/server/google/http";
 import { createLiveCalendarSyncDeps } from "@/server/google/live-deps";
@@ -14,10 +14,7 @@ import { processCalendarSyncJobsWithinBudget, type SyncRunResult } from "@/serve
  * "Authorization: Bearer $CRON_SECRET". Without a configured secret the endpoint refuses to run.
  */
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  const auth = request.headers.get("authorization") ?? "";
-  const expected = `Bearer ${secret}`;
-  if (!secret || auth.length !== expected.length || !timingSafeEqual(Buffer.from(auth), Buffer.from(expected))) {
+  if (!isAuthorizedCronRequest(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const tenants = await prisma.tenant.findMany({ where: { status: "active" }, select: { id: true } });

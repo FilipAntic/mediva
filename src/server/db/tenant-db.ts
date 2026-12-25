@@ -48,6 +48,7 @@ export const TENANT_MODELS = new Set<string>([
   "LabSusceptibilityResult",
   "GoogleCalendarConnection",
   "CalendarSyncJob",
+  "AppointmentReminder",
   "GuidePreferences",
   "GuideSeenItem",
 ]);

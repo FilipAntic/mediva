@@ -82,6 +82,7 @@ model Tenant {
   followUpContacts    FollowUpContact[]
   notifications       Notification[]
   modules             TenantModule[]
+  reminders           AppointmentReminder[]
   locations           Location[]
   expenses            Expense[]
   subscription        Subscription?
@@ -441,16 +442,17 @@ model Appointment {
   createdAt         DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime          @updatedAt @db.Timestamptz(3)
 
-  tenant             Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  patient            Patient           @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
-  provider           Provider          @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
-  resource           Resource?         @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
-  location           Location          @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  tenant             Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  patient            Patient               @relation(fields: [tenantId, patientId], references: [tenantId, id], onDelete: Restrict)
+  provider           Provider              @relation(fields: [tenantId, providerId], references: [tenantId, id], onDelete: Restrict)
+  resource           Resource?             @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
+  location           Location              @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
   /// Consistency only: the chair/room must be at the appointment's location (MATCH SIMPLE — skipped without a chair).
-  resourceAtLocation Resource?         @relation("AppointmentResourceLocation", fields: [tenantId, resourceId, locationId], references: [tenantId, id, locationId], onDelete: Restrict, onUpdate: Restrict, map: "Appointment_resource_location_fkey")
-  appointmentType    AppointmentType?  @relation(fields: [tenantId, appointmentTypeId], references: [tenantId, id], onDelete: Restrict)
+  resourceAtLocation Resource?             @relation("AppointmentResourceLocation", fields: [tenantId, resourceId, locationId], references: [tenantId, id, locationId], onDelete: Restrict, onUpdate: Restrict, map: "Appointment_resource_location_fkey")
+  appointmentType    AppointmentType?      @relation(fields: [tenantId, appointmentTypeId], references: [tenantId, id], onDelete: Restrict)
   visit              Visit?
   calendarSyncJobs   CalendarSyncJob[]
+  reminders          AppointmentReminder[]
 
   @@unique([tenantId, id])
   @@index([tenantId, startsAt])
@@ -1631,6 +1633,47 @@ model CalendarSyncJob {
   @@unique([tenantId, id])
   @@unique([tenantId, connectionId, appointmentId])
   @@index([nextAttemptAt])
+}
+
+// ─────────────────────────────────────────────────────────────── Appointment reminders
+
+enum ReminderChannel {
+  whatsapp
+}
+
+enum ReminderStatus {
+  /// Claimed by a run, the message is being sent (a crash leaves it here; it is never sent twice).
+  sending
+  sent
+  failed
+  /// Not sent on purpose; `skipReason` says why (no consent, no valid phone number).
+  skipped
+}
+
+/// One reminder per appointment, channel and start time: a moved appointment gets a new reminder, a repeated run
+/// never sends a second one (unique key, claimed before sending). Holds no message text, only the outcome.
+model AppointmentReminder {
+  id                  String          @id @default(uuid()) @db.Uuid
+  tenantId            String          @db.Uuid
+  appointmentId       String          @db.Uuid
+  channel             ReminderChannel
+  /// The appointment's start when the reminder was made.
+  appointmentStartsAt DateTime        @db.Timestamptz(3)
+  status              ReminderStatus
+  skipReason          String?
+  /// Meta's message id, for delivery questions.
+  providerMessageId   String?
+  /// Provider error code and message, without the patient's phone number.
+  lastError           String?
+  createdAt           DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime        @updatedAt @db.Timestamptz(3)
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [tenantId, appointmentId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, appointmentId, channel, appointmentStartsAt])
+  @@index([tenantId, createdAt])
 }
 
 // ─────────────────────────────────────────────────────────────── In-app guidance

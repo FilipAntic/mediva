@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkSiteSlugFormat, composePublicSite, groupPriceList, toInternationalDigits, suggestSiteSlug, summarizeWorkingHours, type PublicSiteSource } from "@/server/services/site/public-site";
+import { checkSiteSlugFormat, composePublicSite, groupPriceList, suggestSiteSlug, summarizeWorkingHours, type PublicSiteSource } from "@/server/services/site/public-site";
+import { toInternationalDigits } from "@/lib/phone";
 
 const source = (over: Partial<PublicSiteSource> = {}): PublicSiteSource => ({
   slug: "osmeh", look: "svetao", color: "teal", about: "Porodična ordinacija.",

@@ -1,5 +1,6 @@
 import { SITE_COLORS, SITE_SLUG_RE, type SiteColor } from "@/lib/validation";
 import type { WorkingHours } from "@/lib/validation";
+import { toInternationalDigits } from "@/lib/phone";
 
 /**
  * Pure rules for the clinic's public website: address names, the hours summary and what a published site shows.
@@ -162,21 +163,6 @@ export function groupPriceList(services: PublicSiteSource["services"], hiddenCat
     });
 }
 
-const SERBIA_COUNTRY_CODE = "381";
-
-/**
- * A phone number as international digits for chat links: "064 123 4567" → "381641234567",
- * "+381 64…" / "00381 64…" kept. Null when it is not a plausible number.
- */
-export function toInternationalDigits(phone: string | null): string | null {
-  if (!phone) return null;
-  const trimmed = phone.trim();
-  let digits = trimmed.replace(/\D/g, "");
-  if (trimmed.startsWith("+")) { /* already international */ }
-  else if (digits.startsWith("00")) digits = digits.slice(2);
-  else if (digits.startsWith("0")) digits = SERBIA_COUNTRY_CODE + digits.slice(1);
-  return digits.length >= 8 && digits.length <= 15 ? digits : null;
-}
 
 /** What a visitor sees. Anything the clinic switched off is null, never sent. */
 export function composePublicSite(src: PublicSiteSource): PublicSite {
