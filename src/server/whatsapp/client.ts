@@ -10,6 +10,8 @@ const GRAPH_API_VERSION = "v23.0";
 const GRAPH_API_BASE_URL = "https://graph.facebook.com";
 /** The template's language as approved in WhatsApp Manager. */
 const TEMPLATE_LANGUAGE_CODE = "sr";
+/** Position of the "Dodaj u kalendar" URL button in the approved template. */
+const CALENDAR_BUTTON_INDEX = "0";
 const DIGIT_RUN_PATTERN = /\d{6,}/g;
 
 export interface TemplateMessage {
@@ -17,6 +19,8 @@ export interface TemplateMessage {
   toDigits: string;
   /** Values for {{1}}, {{2}}, … of the template body, in order. */
   parameters: readonly string[];
+  /** The variable end of the template's URL button (the first button): "https://app.mediva.rs/podsetnik/{{1}}". */
+  urlButtonSuffix: string;
 }
 
 export class WhatsAppSendError extends Error {
@@ -53,7 +57,10 @@ function templateRequestBody(templateName: string, message: TemplateMessage) {
     template: {
       name: templateName,
       language: { code: TEMPLATE_LANGUAGE_CODE },
-      components: [{ type: "body", parameters: message.parameters.map((text) => ({ type: "text", text })) }],
+      components: [
+        { type: "body", parameters: message.parameters.map((text) => ({ type: "text", text })) },
+        { type: "button", sub_type: "url", index: CALENDAR_BUTTON_INDEX, parameters: [{ type: "text", text: message.urlButtonSuffix }] },
+      ],
     },
   };
 }

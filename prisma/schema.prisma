@@ -1665,6 +1665,8 @@ model AppointmentReminder {
   providerMessageId   String?
   /// Provider error code and message, without the patient's phone number.
   lastError           String?
+  /// Unguessable code of the reminder's "Dodaj u kalendar" link (/podsetnik/<code>); only on sent reminders.
+  calendarCode        String?         @unique
   createdAt           DateTime        @default(now()) @db.Timestamptz(3)
   updatedAt           DateTime        @updatedAt @db.Timestamptz(3)
 

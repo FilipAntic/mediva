@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthorizedCronRequest } from "@/server/cron-auth";
 import { env } from "@/server/env";
-import { sendDueWhatsAppReminders } from "@/server/services/appointment-reminders";
+import { createRandomCalendarCode, sendDueWhatsAppReminders } from "@/server/services/appointment-reminders";
 import { sendTemplateMessage } from "@/server/whatsapp/client";
 
 /**
@@ -14,6 +14,10 @@ export async function GET(request: NextRequest) {
   }
   const config = env.whatsApp;
   if (!config) return NextResponse.json({ configured: false });
-  const result = await sendDueWhatsAppReminders({ now: new Date(), sendTemplate: (message) => sendTemplateMessage(config, message) });
+  const result = await sendDueWhatsAppReminders({
+    now: new Date(),
+    createCalendarCode: createRandomCalendarCode,
+    sendTemplate: (message) => sendTemplateMessage(config, message),
+  });
   return NextResponse.json({ configured: true, ...result });
 }

@@ -3,7 +3,7 @@ import { sendTemplateMessage, WhatsAppSendError } from "@/server/whatsapp/client
 import type { WhatsAppConfig } from "@/server/whatsapp/config";
 
 const config: WhatsAppConfig = { accessToken: "secret-token", phoneNumberId: "123456789", templateName: "podsetnik_termin" };
-const message = { toDigits: "381641234567", parameters: ["Ordinacija Osmeh", "subota, 26. decembar 2026.", "10:30"] };
+const message = { toDigits: "381641234567", parameters: ["Ordinacija Osmeh", "subota, 26. decembar 2026.", "10:30"], urlButtonSuffix: "abcDEF0123456789_-xyzQ" };
 
 type Call = { url: string; init: RequestInit };
 
@@ -15,7 +15,7 @@ function fakeFetch(status: number, body: unknown, calls: Call[] = []): typeof fe
 }
 
 describe("sending a WhatsApp template message", () => {
-  it("posts the approved template with the parameters in order and returns Meta's message id", async () => {
+  it("posts the approved template with the parameters in order, the calendar link code, and returns Meta's message id", async () => {
     const calls: Call[] = [];
 
     const result = await sendTemplateMessage(config, message, fakeFetch(200, { messages: [{ id: "wamid.ABC" }] }, calls));
@@ -37,6 +37,11 @@ describe("sending a WhatsApp template message", () => {
             { type: "text", text: "subota, 26. decembar 2026." },
             { type: "text", text: "10:30" },
           ],
+        }, {
+          type: "button",
+          sub_type: "url",
+          index: "0",
+          parameters: [{ type: "text", text: "abcDEF0123456789_-xyzQ" }],
         }],
       },
     });

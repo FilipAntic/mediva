@@ -1,10 +1,12 @@
-import type { ReminderStatus } from "@prisma/client";
+import { randomBytes } from "node:crypto";
+import type { AppointmentStatus, ReminderStatus } from "@prisma/client";
 import { assertPermission, type TenantContext } from "../auth/context";
 import { prisma } from "../db/client";
 import { tenantDb } from "../db/tenant-db";
 import { activeModules } from "../modules";
 import { subscriptionEntitlements } from "../plans";
 import { planAppointmentReminder, reminderDay, type ReminderPlan } from "@/lib/reminders/appointment-reminder";
+import { CALENDAR_CODE_BYTES, isCalendarCode } from "@/lib/reminders/calendar-event";
 import type { TemplateMessage } from "../whatsapp/client";
 
 /**
@@ -16,10 +18,19 @@ import type { TemplateMessage } from "../whatsapp/client";
 const CHANNEL = "whatsapp";
 const UNIQUE_VIOLATION = "P2002";
 const MAX_ERROR_LENGTH = 500;
+/** Same default as TenantSettings.timezone. */
+const DEFAULT_TIME_ZONE = "Europe/Belgrade";
 
 export interface ReminderDeps {
   sendTemplate: (message: TemplateMessage) => Promise<{ messageId: string }>;
+  /** Code of the reminder's "Dodaj u kalendar" link; injected so tests are deterministic. */
+  createCalendarCode: () => string;
   now: Date;
+}
+
+/** The production source of calendar link codes. */
+export function createRandomCalendarCode(): string {
+  return randomBytes(CALENDAR_CODE_BYTES).toString("base64url");
 }
 
 export interface ReminderRunResult {
@@ -115,11 +126,16 @@ async function carryOut(
   deps: ReminderDeps,
 ): Promise<Outcome | null> {
   if (plan.kind === "ignore") return null;
-  const claimedId = await claim(tenantId, appointment, plan.kind === "skip" ? "skipped" : "sending", plan.kind === "skip" ? plan.reason : null);
-  if (!claimedId || plan.kind === "skip") return claimedId ? "skipped" : null;
+  if (plan.kind === "skip") {
+    const claimedId = await claim(tenantId, appointment, { status: "skipped", skipReason: plan.reason, calendarCode: null });
+    return claimedId ? "skipped" : null;
+  }
+  const calendarCode = deps.createCalendarCode();
+  const claimedId = await claim(tenantId, appointment, { status: "sending", skipReason: null, calendarCode });
+  if (!claimedId) return null;
   const db = tenantDb(tenantId);
   try {
-    const { messageId } = await deps.sendTemplate({ toDigits: plan.toDigits, parameters: plan.templateParameters });
+    const { messageId } = await deps.sendTemplate({ toDigits: plan.toDigits, parameters: plan.templateParameters, urlButtonSuffix: calendarCode });
     await db.appointmentReminder.update({ where: { id: claimedId }, data: { status: "sent", providerMessageId: messageId } });
     return "sent";
   } catch (error) {
@@ -133,19 +149,24 @@ async function carryOut(
 async function claim(
   tenantId: string,
   appointment: { id: string; startsAt: Date },
-  status: ReminderStatus,
-  skipReason: string | null,
+  claimed: { status: ReminderStatus; skipReason: string | null; calendarCode: string | null },
 ): Promise<string | null> {
   try {
     const row = await tenantDb(tenantId).appointmentReminder.create({
-      data: { tenantId, appointmentId: appointment.id, channel: CHANNEL, appointmentStartsAt: appointment.startsAt, status, skipReason },
+      data: { tenantId, appointmentId: appointment.id, channel: CHANNEL, appointmentStartsAt: appointment.startsAt, ...claimed },
       select: { id: true },
     });
     return row.id;
   } catch (error) {
-    if ((error as { code?: string })?.code === UNIQUE_VIOLATION) return null;
+    if (isAlreadyClaimed(error)) return null;
     throw error;
   }
+}
+
+/** The per-appointment unique key was hit; any other violation (a repeated calendar code) is a real error. */
+function isAlreadyClaimed(error: unknown): boolean {
+  const { code, meta } = (error ?? {}) as { code?: string; meta?: { target?: unknown } };
+  return code === UNIQUE_VIOLATION && !JSON.stringify(meta?.target ?? "").includes("calendarCode");
 }
 
 /** The WhatsApp reminder for the appointment's current start time; null when none was made yet. */
@@ -155,4 +176,43 @@ export async function getAppointmentReminder(ctx: TenantContext, appointment: { 
     where: { appointmentId: appointment.id, channel: CHANNEL, appointmentStartsAt: appointment.startsAt },
     select: { status: true, skipReason: true, updatedAt: true },
   });
+}
+
+export interface ReminderCalendarAppointment {
+  /** Stable per reminder, so a second import updates the calendar event instead of adding one. */
+  uid: string;
+  clinicName: string;
+  startsAt: Date;
+  endsAt: Date;
+  status: AppointmentStatus;
+  address: string | null;
+  timeZone: string;
+}
+
+/**
+ * The appointment behind a "Dodaj u kalendar" link, at its current time (a moved appointment shows its new time).
+ * Public: the unguessable code is the only key. Null for an unknown code or a clinic that is not active. Returns only
+ * the clinic, the time and the address: never the patient.
+ */
+export async function findReminderCalendarAppointment(code: string): Promise<ReminderCalendarAppointment | null> {
+  if (!isCalendarCode(code)) return null;
+  const reminder = await prisma.appointmentReminder.findUnique({
+    where: { calendarCode: code },
+    select: {
+      id: true,
+      tenant: { select: { name: true, status: true, settings: { select: { address: true, timezone: true } } } },
+      appointment: { select: { startsAt: true, endsAt: true, status: true, location: { select: { address: true } } } },
+    },
+  });
+  if (!reminder || reminder.tenant.status !== "active") return null;
+  const { appointment, tenant } = reminder;
+  return {
+    uid: `${reminder.id}@mediva.rs`,
+    clinicName: tenant.name,
+    startsAt: appointment.startsAt,
+    endsAt: appointment.endsAt,
+    status: appointment.status,
+    address: appointment.location.address ?? tenant.settings?.address ?? null,
+    timeZone: tenant.settings?.timezone ?? DEFAULT_TIME_ZONE,
+  };
 }

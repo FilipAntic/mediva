@@ -2,7 +2,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/server/db/client";
 import { tenantDb } from "@/server/db/tenant-db";
 import { createPatient, recordConsent } from "@/server/services/patients";
-import { getAppointmentReminder, hasActiveReminderModule, sendDueWhatsAppReminders, sendWhatsAppRemindersForTenant, type ReminderDeps } from "@/server/services/appointment-reminders";
+import {
+  createRandomCalendarCode,
+  findReminderCalendarAppointment,
+  getAppointmentReminder,
+  hasActiveReminderModule,
+  sendDueWhatsAppReminders,
+  sendWhatsAppRemindersForTenant,
+  type ReminderDeps,
+} from "@/server/services/appointment-reminders";
 import type { TemplateMessage } from "@/server/whatsapp/client";
 import { addDays, todayIn, zonedToUtc } from "@/lib/dates";
 import { createTestClinic, patientInput, type TestClinic } from "../helpers";
@@ -17,6 +25,7 @@ beforeAll(async () => {
 function recordingDeps(sent: TemplateMessage[], fail = false): ReminderDeps {
   return {
     now: new Date(),
+    createCalendarCode: createRandomCalendarCode,
     sendTemplate: async (message) => {
       sent.push(message);
       if (fail) throw new Error("WhatsApp send failed (HTTP 400, code 131026): Message undeliverable");
@@ -127,5 +136,89 @@ describe("which clinics get reminders", () => {
     await sendDueWhatsAppReminders(recordingDeps([]));
 
     expect(await reminderOf(appointment.id)).toEqual([]);
+  });
+});
+
+describe("Dodaj u kalendar link", () => {
+  it("sends the reminder's calendar code as the button's link and stores it", async () => {
+    const appointment = await tomorrowAppointment(await patient("Kalendar", { consent: true }), "18:00");
+    const sent: TemplateMessage[] = [];
+
+    await sendWhatsAppRemindersForTenant(C.tenantId, recordingDeps(sent));
+
+    const [reminder] = await reminderOf(appointment.id);
+    expect(reminder.calendarCode).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    expect(sent.find((m) => m.parameters[2] === "18:00")?.urlButtonSuffix).toBe(reminder.calendarCode);
+  });
+
+  it("gives a skipped reminder no calendar code", async () => {
+    const appointment = await tomorrowAppointment(await patient("Bez koda", { consent: false }), "18:30");
+
+    await sendWhatsAppRemindersForTenant(C.tenantId, recordingDeps([]));
+
+    expect((await reminderOf(appointment.id))[0].calendarCode).toBeNull();
+  });
+
+  it("opens the appointment at its current time, with the clinic and the location's address only", async () => {
+    const appointment = await tomorrowAppointment(await patient("Pomeren kalendar", { consent: true }), "19:00");
+    await sendWhatsAppRemindersForTenant(C.tenantId, recordingDeps([]));
+    const [reminder] = await reminderOf(appointment.id);
+    await tenantDb(C.tenantId).location.update({ where: { id: C.locationId }, data: { address: "Ljermontova 13, Beograd" } });
+    const movedTo = new Date(+appointment.startsAt + 30 * 60_000);
+    await tenantDb(C.tenantId).appointment.update({ where: { id: appointment.id }, data: { startsAt: movedTo, endsAt: new Date(+movedTo + 30 * 60_000) } });
+
+    const found = await findReminderCalendarAppointment(reminder.calendarCode!);
+
+    expect(found).toEqual({
+      uid: `${reminder.id}@mediva.rs`,
+      clinicName: "Ordinacija Podsetnik",
+      startsAt: movedTo,
+      endsAt: new Date(+movedTo + 30 * 60_000),
+      status: "scheduled",
+      address: "Ljermontova 13, Beograd",
+      timeZone: TZ,
+    });
+  });
+
+  it("finds nothing for an unknown or malformed code", async () => {
+    expect(await findReminderCalendarAppointment("nepostojeci0000000000x")).toBeNull();
+    expect(await findReminderCalendarAppointment("../../etc")).toBeNull();
+  });
+
+  it("finds nothing once the clinic is no longer active", async () => {
+    const clinic = await createTestClinic("Ordinacija Ugašena");
+    const { id: patientId } = await createPatient(clinic.owner, patientInput({ firstName: "Ugašen", phone: "064 123 4567" }));
+    await recordConsent(clinic.owner, patientId, { type: "reminders_sms", granted: true });
+    const startsAt = zonedToUtc(addDays(todayIn(TZ), 1), "10:00", TZ);
+    await tenantDb(clinic.tenantId).appointment.create({
+      data: { tenantId: clinic.tenantId, patientId, providerId: clinic.providerId, locationId: clinic.locationId, startsAt, endsAt: new Date(+startsAt + 30 * 60_000) },
+    });
+    await sendWhatsAppRemindersForTenant(clinic.tenantId, recordingDeps([]));
+    const [reminder] = await tenantDb(clinic.tenantId).appointmentReminder.findMany();
+    await prisma.tenant.update({ where: { id: clinic.tenantId }, data: { status: "suspended" } });
+
+    expect(await findReminderCalendarAppointment(reminder.calendarCode!)).toBeNull();
+  });
+});
+
+describe("calendar code collision", () => {
+  it("fails loudly instead of treating a repeated code as an already sent reminder", async () => {
+    const clinic = await createTestClinic("Ordinacija Isti Kod");
+    for (const [firstName, time] of [["Prvi kod", "10:00"], ["Drugi kod", "11:00"]]) {
+      const { id: patientId } = await createPatient(clinic.owner, patientInput({ firstName, phone: "064 123 4567" }));
+      await recordConsent(clinic.owner, patientId, { type: "reminders_sms", granted: true });
+      const startsAt = zonedToUtc(addDays(todayIn(TZ), 1), time, TZ);
+      await tenantDb(clinic.tenantId).appointment.create({
+        data: { tenantId: clinic.tenantId, patientId, providerId: clinic.providerId, locationId: clinic.locationId, startsAt, endsAt: new Date(+startsAt + 30 * 60_000) },
+      });
+    }
+    const code = createRandomCalendarCode();
+    const sent: TemplateMessage[] = [];
+
+    const run = sendWhatsAppRemindersForTenant(clinic.tenantId, { ...recordingDeps(sent), createCalendarCode: () => code });
+
+    await expect(run).rejects.toThrow();
+    expect(sent).toHaveLength(1);
+    expect(await tenantDb(clinic.tenantId).appointmentReminder.count()).toBe(1);
   });
 });
