@@ -78,6 +78,7 @@ export const FREE_SOFTWARE_ARTICLE_SR: Article = {
       type: "links",
       title: "Pogledajte Medivu",
       items: [
+        { label: "Program za stomatološke ordinacije", href: "/" },
         { label: "Cene i paketi", href: "/pricing" },
         { label: "Isprobajte interaktivni demo", href: "/demo" },
         { label: "Besplatni obrasci za ordinacije", href: "/free-dental-forms" },

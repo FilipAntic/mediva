@@ -286,7 +286,7 @@ export const OPENING_CLINIC_ARTICLE_SR: Article = {
     ] },
     { type: "p", text: "Ako želite da dokumentaciju od početka vodite digitalno, pogledajte Medivu na https://mediva.rs/. U interaktivnom demou možete da vidite karton, odontogram i zakazivanje sa izmišljenim podacima, bez registracije." },
     { type: "links", title: "Pogledajte Medivu", items: [
-      { label: "Mediva – početna strana", href: "/" },
+      { label: "Program za novu stomatološku ordinaciju", href: "/" },
       { label: "Isprobajte interaktivni demo", href: "/demo" },
       { label: "Mediva za stomatološke ordinacije", href: "/solutions/dental-clinics" },
       { label: "Cene i paketi", href: "/pricing" },

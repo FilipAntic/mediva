@@ -1,7 +1,7 @@
 {
   "meta": {
     "siteName": "Mediva",
-    "defaultTitle": "Program za stomatološke ordinacije | Mediva",
+    "defaultTitle": "Program i softver za stomatološke ordinacije | Mediva",
     "titleTemplate": "%s | Mediva",
     "defaultDescription": "Mediva povezuje svakodnevni rad stomatološke ordinacije — od zakazivanja i kartona do AI dokumentacije, praćenja pacijenata i finansija."
   },
@@ -166,13 +166,13 @@
   },
   "home": {
     "meta": {
-      "title": "Program za stomatološke ordinacije | Mediva",
-      "description": "Vodite termine, kartone pacijenata, odontogram i naplatu na jednom mestu. Free paket je besplatan do 100 aktivnih pacijenata. Isprobajte demo bez registracije."
+      "title": "Program i softver za stomatološke ordinacije | Mediva",
+      "description": "Softver za stomatološke ordinacije: termini, kartoni pacijenata, odontogram, AI diktiranje i naplata. Besplatno do 100 aktivnih pacijenata. Probajte demo."
     },
     "hero": {
       "title": "Program za stomatološke ordinacije: termini, karton i naplata na jednom mestu",
       "slogan": "Vodite ordinaciju. Ne dozvolite da administracija vodi vas.",
-      "lead": "Mediva je veb program za privatne stomatološke ordinacije u Srbiji: zakazivanje, karton i odontogram, AI diktiranje na srpskom, praćenje pacijenata i naplata u jednom sistemu. Besplatno do 100 aktivnih pacijenata, Pro paket 20 € mesečno.",
+      "lead": "Mediva je softver za stomatološke ordinacije u Srbiji, bez instalacije: zakazivanje, karton i odontogram, AI diktiranje na srpskom, praćenje pacijenata i naplata u jednom sistemu. Besplatno do 100 aktivnih pacijenata, Pro paket 20 € mesečno.",
       "visualLabel": "Mediva aplikacija: dnevni kalendar ordinacije i karton pacijenta sa izmišljenim podacima"
     },
     "showcase": {
@@ -455,6 +455,65 @@
           "solution": "Naplata, dugovanja i troškovi vidljivi su po periodu, stomatologu i lokaciji."
         }
       ]
+    },
+    "plans": {
+      "title": "Koliko košta program za stomatološku ordinaciju?",
+      "lead": "Počnite besplatno, a na Pro pređite kada vam zatreba. Cena je po ordinaciji, ne po korisniku.",
+      "feature": "Šta dobijate",
+      "price": "Cena mesečno",
+      "rows": [
+        {
+          "label": "Aktivni pacijenti",
+          "free": "Do 100",
+          "pro": "Bez ograničenja"
+        },
+        {
+          "label": "Stomatolozi",
+          "free": "1",
+          "pro": "Do 3"
+        },
+        {
+          "label": "Članovi tima",
+          "free": "Do 2",
+          "pro": "Do 10"
+        },
+        {
+          "label": "Zakazivanje, karton i odontogram",
+          "free": "Da",
+          "pro": "Da"
+        },
+        {
+          "label": "Planovi terapije",
+          "free": "Da",
+          "pro": "Da"
+        },
+        {
+          "label": "AI diktiranje",
+          "free": "Ne",
+          "pro": "Do 300 min mesečno"
+        },
+        {
+          "label": "Naplata i izveštaji",
+          "free": "Ne",
+          "pro": "Da"
+        },
+        {
+          "label": "Sajt ordinacije",
+          "free": "Ne",
+          "pro": "Da"
+        },
+        {
+          "label": "Prostor za dokumente",
+          "free": "250 MB",
+          "pro": "10 GB"
+        }
+      ],
+      "allPlans": "Svi paketi i detalji",
+      "migration": {
+        "title": "Već koristite drugi program?",
+        "body": "Prvo proverimo koje podatke vaš program može da izveze, pa zajedno dogovorimo šta se prenosi. Uz Pro paket prenos je besplatan.",
+        "link": "Kako izgleda prenos podataka"
+      }
     }
   },
   "faq": {
@@ -1774,8 +1833,8 @@
     },
     "hero": {
       "eyebrow": "Interaktivni demo",
-      "title": "Upoznajte Mediva‑u kroz primer rada jedne stomatološke ordinacije.",
-      "lead": "Istražite kako izgledaju zakazivanje, pacijentski karton, odontogram, plan terapije i pregled poslovanja — bez registracije.",
+      "title": "Isprobajte program za stomatologe bez registracije",
+      "lead": "Upoznajte Mediva‑u kroz primer rada jedne ordinacije: zakazivanje, pacijentski karton, odontogram, plan terapije i pregled poslovanja.",
       "badge": "Interaktivna demonstracija — izmišljeni podaci",
       "notes": [
         "Svi pacijenti u demou su izmišljeni.",

@@ -148,6 +148,7 @@ export const COMPARISON_ARTICLE_SR: Article = {
       type: "links",
       title: "Pogledajte Medivu",
       items: [
+        { label: "Mediva: program i softver za stomatološke ordinacije", href: "/" },
         { label: "Cene i paketi", href: "/pricing" },
         { label: "Mediva za stomatološke ordinacije", href: "/solutions/dental-clinics" },
         { label: "Isprobajte interaktivni demo", href: "/demo" },

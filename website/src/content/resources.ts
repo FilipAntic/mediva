@@ -90,6 +90,10 @@ export const ARTICLES: Article[] = [
       { type: "h2", text: "7. Isprobajte pre odluke" },
       { type: "p", text: "Demo ili probni period vredi više od bilo kog opisa. Prođite kroz jedan stvaran scenario: zakažite pacijenta, otvorite posetu, upišite nalaz i naplatite uslugu." },
       { type: "note", text: "Mediva je jedno od rešenja koje možete uporediti. Interaktivni demo na ovom sajtu prikazuje glavne delove aplikacije sa izmišljenim podacima, bez registracije." },
+      { type: "links", title: "Pogledajte Medivu", items: [
+        { label: "Mediva: softver za stomatološke ordinacije", href: "/" },
+        { label: "Isprobajte demo", href: "/demo" },
+      ] },
     ],
   },
   {
@@ -160,6 +164,10 @@ export const ARTICLES: Article[] = [
       { type: "h2", text: "5. Pratite brojeve" },
       { type: "p", text: "Koliko je termina propušteno ovog meseca i koliko je tih pacijenata ponovo zakazalo? Kada to vidite, lakše je proceniti šta pomaže." },
       { type: "note", text: "U Mediva‑i se propušteni i otkazani termini, kontrole i nezavršene terapije automatski pretvaraju u zadatke za recepciju. Automatsko slanje poruka je u razvoju — danas Mediva priprema nacrt poruke koji šalje zaposleni." },
+      { type: "links", title: "Pogledajte Medivu", items: [
+        { label: "Mediva, program za stomatologe", href: "/" },
+        { label: "Isprobajte demo", href: "/demo" },
+      ] },
     ],
   },
   {
@@ -228,6 +236,10 @@ export const ARTICLES: Article[] = [
       { type: "h2", text: "6. Izaberite dan prelaska" },
       { type: "p", text: "Prelazak je najlakši u periodu sa manje termina. Dogovorite datum od kog se novi termini unose samo u novi sistem, uradite završni prenos dan ranije i nekoliko nedelja čuvajte pristup starom programu samo za čitanje." },
       { type: "note", text: "Kod Medive prenos podataka procenjujemo pojedinačno, u zavisnosti od toga koje podatke i u kom formatu ordinacija može da izveze. Ne obećavamo automatski prenos iz svakog programa." },
+      { type: "links", title: "Pogledajte Medivu", items: [
+        { label: "Program na koji prelazite: Mediva", href: "/" },
+        { label: "Isprobajte demo", href: "/demo" },
+      ] },
     ],
   },
   {
@@ -262,6 +274,10 @@ export const ARTICLES: Article[] = [
       { type: "h2", text: "6. Šta pripremiti za knjigovođu" },
       { type: "p", text: "Dogovorite sa knjigovođom koji izvoz mu odgovara, najčešće spisak uplata i troškova za period. Operativni pregled u programu ne zamenjuje zvanično knjigovodstvo." },
       { type: "note", text: "Mediva ne izdaje fiskalne račune. Program beleži usluge, uplate, dugovanja i troškove, omogućava upis broja fiskalnog računa i izvoz uplata i troškova za knjigovođu." },
+      { type: "links", title: "Pogledajte Medivu", items: [
+        { label: "Program za rad i naplatu u ordinaciji", href: "/" },
+        { label: "Isprobajte demo", href: "/demo" },
+      ] },
     ],
   },
   {
@@ -340,6 +356,7 @@ export const ARTICLES: Article[] = [
       { type: "p", text: "Verziju namenjenu pacijentu možete da odštampate ili sačuvate kao PDF. Dokument sadrži objašnjenje, bez internih beleški iz kartona." },
       { type: "note", text: "Plan terapije dostupan je u besplatnom paketu Medive. Ako želite da se na dokumentu nalazi i logo vaše ordinacije, ta mogućnost je deo Pro paketa." },
       { type: "links", title: "Pogledajte i", items: [
+        { label: "Stomatološki program sa planovima terapije", href: "/" },
         { label: "Plan terapije u Word i PDF formatu", href: "/free-dental-forms" },
         { label: "Isprobajte demo", href: "/demo" },
         { label: "Cene paketa", href: "/pricing" },

@@ -20,7 +20,7 @@ function searchTitles(messages: typeof sr) {
 describe("search titles of the main pages", () => {
   it("each Serbian page targets its own search phrase", () => {
     const titles = searchTitles(sr);
-    expect(titles.home).toMatch(/^Program za stomatološke ordinacije/);
+    expect(titles.home).toMatch(/^Program i softver za stomatološke ordinacije/);
     expect(titles.dentalPage).toMatch(/^Softver za vođenje stomatološke ordinacije/);
     expect(titles.pricing).toMatch(/^Cena programa za stomatologe/);
     expect(titles.demo).toMatch(/^Demo programa za stomatologe/);
@@ -42,6 +42,13 @@ describe("search titles of the main pages", () => {
       expect(messages.pricing.meta.title).not.toMatch(/business/i);
     });
   }
+
+  it("the home page keeps both phrases: program and softver", () => {
+    expect(sr.home.hero.title).toContain("Program za stomatološke ordinacije");
+    for (const text of [sr.home.meta.title, sr.home.meta.description, sr.home.hero.lead]) {
+      expect(text).toMatch(/softver za stomatološke ordinacije/i);
+    }
+  });
 
   it("the main headings say what the page is about", () => {
     expect(sr.home.hero.title).toMatch(/^Program za stomatološke ordinacije/);

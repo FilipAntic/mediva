@@ -455,6 +455,65 @@
           "solution": "Collections, balances and expenses are visible by period, dentist and location."
         }
       ]
+    },
+    "plans": {
+      "title": "How much does dental practice software cost?",
+      "lead": "Start free and move to Pro when you need it. The price is per practice, not per user.",
+      "feature": "What you get",
+      "price": "Price per month",
+      "rows": [
+        {
+          "label": "Active patients",
+          "free": "Up to 100",
+          "pro": "Unlimited"
+        },
+        {
+          "label": "Dentists",
+          "free": "1",
+          "pro": "Up to 3"
+        },
+        {
+          "label": "Team members",
+          "free": "Up to 2",
+          "pro": "Up to 10"
+        },
+        {
+          "label": "Scheduling, records and odontogram",
+          "free": "Yes",
+          "pro": "Yes"
+        },
+        {
+          "label": "Treatment plans",
+          "free": "Yes",
+          "pro": "Yes"
+        },
+        {
+          "label": "AI dictation",
+          "free": "No",
+          "pro": "Up to 300 min a month"
+        },
+        {
+          "label": "Billing and reports",
+          "free": "No",
+          "pro": "Yes"
+        },
+        {
+          "label": "Practice website",
+          "free": "No",
+          "pro": "Yes"
+        },
+        {
+          "label": "Document storage",
+          "free": "250 MB",
+          "pro": "10 GB"
+        }
+      ],
+      "allPlans": "All plans and details",
+      "migration": {
+        "title": "Already using another program?",
+        "body": "First we check what data your program can export, then we agree together what will be migrated. Migration is free with the Pro plan.",
+        "link": "Ask about data migration"
+      }
     }
   },
   "faq": {
@@ -1774,8 +1833,8 @@
     },
     "hero": {
       "eyebrow": "Interactive demo",
-      "title": "Explore Mediva through one dental practice's day.",
-      "lead": "See what scheduling, the patient record, the odontogram, the treatment plan and the business overview look like — no registration needed.",
+      "title": "Try dental practice software without signing up",
+      "lead": "Explore Mediva through one practice's day: scheduling, the patient record, the odontogram, the treatment plan and the business overview.",
       "badge": "Interactive demonstration — fictional data",
       "notes": [
         "All patients in the demo are fictional.",

@@ -10,7 +10,7 @@ import { LABORATORY_PATHNAME } from "./plans";
 import { ARTICLES } from "./resources";
 
 type LinkTarget =
-  | { page: "/pricing" | "/demo" | "/solutions/dental-clinics" | typeof FORM_TEMPLATES_PATHNAME | typeof LABORATORY_PATHNAME }
+  | { page: "/" | "/pricing" | typeof FORM_TEMPLATES_PATHNAME | typeof LABORATORY_PATHNAME }
   | { feature: FeatureKey }
   /** translationKey of an article. */
   | { article: string };
@@ -110,7 +110,7 @@ export const RELATED_LINKS: Record<RelatedLinksPage, Partial<Record<Locale, Rela
         { label: "Digitalni stomatološki karton", target: { feature: "dentalChart" } },
         { label: "Evidencija pacijenata i anamneza", target: { feature: "patientRecords" } },
         { label: "Kako otvoriti stomatološku ordinaciju", target: { article: "opening-clinic" } },
-        { label: "Program za stomatološke ordinacije", target: { page: "/solutions/dental-clinics" } },
+        { label: "Program za stomatološke ordinacije", target: { page: "/" } },
       ],
     },
   },

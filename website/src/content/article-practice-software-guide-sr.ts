@@ -98,6 +98,7 @@ export const PRACTICE_SOFTWARE_GUIDE_SR: Article = {
       type: "links",
       title: "Pogledajte Medivu",
       items: [
+        { label: "Mediva: softver za stomatološke ordinacije", href: "/" },
         { label: "Isprobajte interaktivni demo", href: "/demo" },
         { label: "Cene i paketi", href: "/pricing" },
       ],

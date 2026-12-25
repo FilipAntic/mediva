@@ -75,6 +75,7 @@ export const AI_DICTATION_ARTICLE_SR: Article = {
       type: "links",
       title: "Pogledajte diktiranje",
       items: [
+        { label: "Program za stomatologe sa AI diktiranjem", href: "/" },
         { label: "Simulacija diktiranja u demou", href: "/demo" },
         { label: "Cene i paketi", href: "/pricing" },
       ],
