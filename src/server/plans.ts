@@ -52,14 +52,15 @@ export const PLANS: Record<PlanKey, PlanDef> = {
     priceMonthlyEur: 0,
     // Full basic workflow. Dental: calendar, visits, odontogram, treatment plans, signed notes, documents.
     // Laboratory: protocols, results, reports and catalogs (amounts and payments start with Pro).
-    modules: ["clinical", "documents", "laboratory"],
+    // WhatsApp reminders are in every plan: the platform decides per clinic (MODULES.whatsapp_reminders).
+    modules: ["clinical", "documents", "laboratory", "whatsapp_reminders"],
     limits: { users: 2, dentists: 1, patients: 100, locations: 1, storageMb: 250, aiMinutesPerMonth: 0, sitePhotos: 0 },
   },
   pro: {
     key: "pro",
     name: "Pro",
     priceMonthlyEur: 20,
-    modules: ["clinical", "documents", "finance", "followup", "business", "ai_dictation", "website", "laboratory"],
+    modules: ["clinical", "documents", "finance", "followup", "business", "ai_dictation", "website", "laboratory", "whatsapp_reminders"],
     // aiMinutesPerMonth must be checked against the real speech-to-text + extraction cost before launch.
     limits: { users: 10, dentists: 3, patients: null, locations: 1, storageMb: 10_240, aiMinutesPerMonth: 300, sitePhotos: 12 },
   },

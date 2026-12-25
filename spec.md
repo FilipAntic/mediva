@@ -68,6 +68,8 @@ Source of truth: `src/server/plans.ts`. Platform admins can override limits per 
 
 Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Outside them it is never available, its permissions are blocked and it is hidden from module settings, the role editor and the platform checkboxes.
 
+`whatsapp_reminders` is the only module that is not available by default (`defaultAvailable: false`, `defaultEnabled: false`): the platform admin approves it per clinic (checkbox on the clinic's platform page), then the owner switches it on. It is in every plan, so the approval alone decides.
+
 | Key | Label | For |
 |---|---|---|
 | `clinical` | Karton i terapije | dental |
@@ -77,6 +79,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 | `business` | Poslovanje | dental, laboratory |
 | `website` | Sajt ordinacije | dental |
 | `ai_dictation` | AI diktiranje | dental |
+| `whatsapp_reminders` | WhatsApp podsetnici | dental |
 | `laboratory` | Laboratorija | laboratory |
 
 ## 5. Features built
@@ -276,6 +279,7 @@ Each module lists the kinds of institution (`Tenant.vertical`) it exists for. Ou
 
 ## 10. Changelog
 
+- 2026-12-25: **WhatsApp reminders, step 1: module** (not pushed yet). New module `whatsapp_reminders` (dental only), off for every clinic until the platform admin approves it, then the owner switches it on; in Free, Pro and Business so only the approval decides. Nothing is sent yet. Plan (approved by the user 2026-12-25): one Mediva WhatsApp number for all clinics, an approved Meta template with clinic name, date and time (no clinical data), sent at 9:00 Belgrade time the day before to patients with the `reminders_sms` consent; steps 2 config, 3 `AppointmentReminder` table, 4 selection rules, 5 Cloud API client, 6 daily cron, 7 screens, 8 website/news. App tests: 732. No migration.
 - 2026-12-25: **Sign-up source per ad network** (app and website, not pushed yet). The ad landing page `/sr/za-ordinacije` now reads the visit's `utm_source`: `meta` or `google` adds `?izvor=meta` or `?izvor=google` to "Počnite besplatno", any other visit opens the sign-up without a source (before, every visit was counted as Meta). The page is now rendered per request. The app accepts `google` as a sign-up source. Google Ads: Search campaign "Program za ordinacije - jan 2027 - pretraga" (Serbia, Google Search only, 11 phrase/exact keywords around "program/softver za stomatologe i ordinacije", 13 negatives, €2.50 a day, max CPC €0.60, ends 2027-01-21), paused until it is switched on by hand on 2027-01-08; its final URL carries `utm_source=google`. App tests: 728, website tests: 181. No migration.
 - 2026-12-25: **SEO, second round** (website, pushed 2026-12-25). The home page keeps both phrases ("program" and "softver za stomatološke ordinacije") in the title, description and first texts; new home section with Free and Pro side by side (`plan-comparison.tsx`, limits checked against the app's `plans.ts` by a test) and switching from another program; every Serbian article for dentists links to the home page with varied text; clearer heading on the demo page. Website tests: 177. No migration.
 - 2026-12-25: **SEO fixes** (website, pushed 2026-12-25). Own search phrase for the home, dentists', pricing and demo pages (the pricing title no longer says "Business"); the home and pricing headings say what the page is, the old headings stay as slogans; "100 aktivnih pacijenata" everywhere, with an explanation; free data migration only with Pro, also on the ad landing page; new link sections and guides on feature pages; sitemap without priority and change frequency. "Prijava" opens `app.mediva.rs` since the same day (`NEXT_PUBLIC_APP_URL` in Vercel). Website tests: 172. No migration.

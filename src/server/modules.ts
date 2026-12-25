@@ -77,6 +77,17 @@ export const MODULES = {
     // The owner turns it on separately (Podešavanja → Ordinacija) after confirming data-processing terms.
     defaultEnabled: true,
   },
+  whatsapp_reminders: {
+    label: "WhatsApp podsetnici",
+    verticals: ["dental"],
+    description: "Dan pre termina pacijent dobija podsetnik na WhatsApp, ako je dao saglasnost za podsetnike.",
+    permissions: [],
+    requires: [],
+    // Every message costs money and goes through Meta: only clinics the platform approves get it, and the owner
+    // then switches it on after confirming that patients agreed to reminders.
+    defaultAvailable: false,
+    defaultEnabled: false,
+  },
   laboratory: {
     label: "Laboratorija",
     verticals: ["laboratory"],
