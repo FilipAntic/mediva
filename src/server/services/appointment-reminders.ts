@@ -1,4 +1,5 @@
 import type { ReminderStatus } from "@prisma/client";
+import { assertPermission, type TenantContext } from "../auth/context";
 import { prisma } from "../db/client";
 import { tenantDb } from "../db/tenant-db";
 import { activeModules } from "../modules";
@@ -145,4 +146,13 @@ async function claim(
     if ((error as { code?: string })?.code === UNIQUE_VIOLATION) return null;
     throw error;
   }
+}
+
+/** The WhatsApp reminder for the appointment's current start time; null when none was made yet. */
+export async function getAppointmentReminder(ctx: TenantContext, appointment: { id: string; startsAt: Date }) {
+  assertPermission(ctx, "appointments.read");
+  return tenantDb(ctx.tenantId).appointmentReminder.findFirst({
+    where: { appointmentId: appointment.id, channel: CHANNEL, appointmentStartsAt: appointment.startsAt },
+    select: { status: true, skipReason: true, updatedAt: true },
+  });
 }

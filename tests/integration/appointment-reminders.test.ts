@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/server/db/client";
 import { tenantDb } from "@/server/db/tenant-db";
 import { createPatient, recordConsent } from "@/server/services/patients";
-import { hasActiveReminderModule, sendDueWhatsAppReminders, sendWhatsAppRemindersForTenant, type ReminderDeps } from "@/server/services/appointment-reminders";
+import { getAppointmentReminder, hasActiveReminderModule, sendDueWhatsAppReminders, sendWhatsAppRemindersForTenant, type ReminderDeps } from "@/server/services/appointment-reminders";
 import type { TemplateMessage } from "@/server/whatsapp/client";
 import { addDays, todayIn, zonedToUtc } from "@/lib/dates";
 import { createTestClinic, patientInput, type TestClinic } from "../helpers";
@@ -92,6 +92,16 @@ describe("WhatsApp reminders for tomorrow", () => {
     await sendWhatsAppRemindersForTenant(C.tenantId, recordingDeps([]));
 
     expect((await reminderOf(appointment.id)).map((r) => r.status)).toEqual(["sent", "sent"]);
+  });
+});
+
+describe("reminder on the appointment page", () => {
+  it("shows the reminder of the current start time only", async () => {
+    const appointment = await tomorrowAppointment(await patient("Na stranici", { consent: true }), "17:00");
+    await sendWhatsAppRemindersForTenant(C.tenantId, recordingDeps([]));
+
+    expect(await getAppointmentReminder(C.receptionist, appointment)).toMatchObject({ status: "sent" });
+    expect(await getAppointmentReminder(C.receptionist, { id: appointment.id, startsAt: new Date(+appointment.startsAt + 3_600_000) })).toBeNull();
   });
 });
 

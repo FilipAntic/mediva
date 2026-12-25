@@ -115,7 +115,7 @@
     },
     "communication": {
       "name": "Automatske poruke pacijentima",
-      "description": "Slanje podsetnika i poruka putem SMS-a, Vibera i e-maila, uz saglasnost pacijenta.",
+      "description": "Slanje podsetnika i poruka putem WhatsAppa, SMS-a, Vibera i e-maila, uz saglasnost pacijenta.",
       "benefit": "Danas Mediva priprema nacrt poruke, a slanje je ručno."
     },
     "insightsAi": {

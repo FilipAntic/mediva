@@ -42,3 +42,27 @@ export function planAppointmentReminder(candidate: ReminderCandidate): ReminderP
   const local = utcToZoned(candidate.startsAt, candidate.timeZone);
   return { kind: "send", toDigits, templateParameters: [candidate.clinicName, formatIsoDate(local.date, "long"), local.time] };
 }
+
+export interface StoredReminder {
+  status: "sending" | "sent" | "failed" | "skipped";
+  skipReason: string | null;
+}
+
+const SKIP_REASON_LABELS: Record<ReminderSkipReason, string> = {
+  no_consent: "pacijent nema saglasnost za podsetnike",
+  invalid_phone: "nema ispravan broj telefona",
+};
+
+/** What the appointment page says about its WhatsApp reminder (null reminder = not handled yet). */
+export function describeReminder(reminder: StoredReminder | null, isUpcoming: boolean): string {
+  if (!reminder) return isUpcoming ? "Šalje se dan pre termina, ujutru" : "Nije poslat";
+  switch (reminder.status) {
+    case "sent": return "Poslat";
+    case "sending": return "Šalje se";
+    case "failed": return "Nije poslat: greška pri slanju";
+    case "skipped": {
+      const reason = SKIP_REASON_LABELS[reminder.skipReason as ReminderSkipReason];
+      return reason ? `Nije poslat: ${reason}` : "Nije poslat";
+    }
+  }
+}

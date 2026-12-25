@@ -16,6 +16,8 @@ import { StartVisitButton } from "../../patients/[id]/start-visit-button";
 import { startVisitAction } from "../../patients/[id]/visits/actions";
 import { tenantDb } from "@/server/db/tenant-db";
 import { LinkButton } from "@/components/ui/button";
+import { getAppointmentReminder } from "@/server/services/appointment-reminders";
+import { describeReminder } from "@/lib/reminders/appointment-reminder";
 
 export const metadata: Metadata = { title: "Termin" };
 
@@ -35,6 +37,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
     ? await tenantDb(ctx.tenantId).visit.findUnique({ where: { tenantId_appointmentId: { tenantId: ctx.tenantId, appointmentId: id } }, select: { id: true } })
     : null;
   const canStartVisit = can(ctx, "clinical.write") && !visit && !["cancelled", "no_show"].includes(a.status);
+  const reminder = ctx.modules.has("whatsapp_reminders") ? { row: await getAppointmentReminder(ctx, a) } : null;
   const futureLocked = isFuture ? transitions.filter((s) => ["arrived", "in_progress", "completed", "no_show"].includes(s)) : [];
 
   return (
@@ -78,6 +81,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
                 { label: "Trajanje", value: `${durationMinutes({ start: a.startsAt, end: a.endsAt })} min` },
                 { label: "Napomena", value: a.notes },
                 ...(a.status === "cancelled" ? [{ label: "Razlog otkazivanja", value: a.cancelReason }] : []),
+                ...(reminder ? [{ label: "WhatsApp podsetnik", value: describeReminder(reminder.row, a.startsAt > new Date()) }] : []),
                 { label: "Zakazano", value: formatDateTime(a.createdAt, tz) },
                 ...(a.statusChangedAt ? [{ label: "Poslednja promena statusa", value: formatDateTime(a.statusChangedAt, tz) }] : []),
               ]}

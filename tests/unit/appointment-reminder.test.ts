@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planAppointmentReminder, reminderDay, type ReminderCandidate } from "@/lib/reminders/appointment-reminder";
+import { describeReminder, planAppointmentReminder, reminderDay, type ReminderCandidate } from "@/lib/reminders/appointment-reminder";
 
 const BELGRADE = "Europe/Belgrade";
 
@@ -69,5 +69,19 @@ describe("planning one appointment's reminder", () => {
     const plan = planAppointmentReminder(candidate({ patientPhone: "+387 61 234 567" }));
 
     expect(plan).toMatchObject({ kind: "send", toDigits: "38761234567" });
+  });
+});
+
+describe("what the appointment page says about the reminder", () => {
+  it("tells reception the reminder is still to come", () => {
+    expect(describeReminder(null, true)).toBe("Šalje se dan pre termina, ujutru");
+    expect(describeReminder(null, false)).toBe("Nije poslat");
+  });
+
+  it("shows the outcome and the reason a reminder was skipped", () => {
+    expect(describeReminder({ status: "sent", skipReason: null }, true)).toBe("Poslat");
+    expect(describeReminder({ status: "failed", skipReason: null }, true)).toBe("Nije poslat: greška pri slanju");
+    expect(describeReminder({ status: "skipped", skipReason: "no_consent" }, true)).toBe("Nije poslat: pacijent nema saglasnost za podsetnike");
+    expect(describeReminder({ status: "skipped", skipReason: "invalid_phone" }, true)).toBe("Nije poslat: nema ispravan broj telefona");
   });
 });

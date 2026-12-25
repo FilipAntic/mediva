@@ -115,7 +115,7 @@
     },
     "communication": {
       "name": "Automated patient messages",
-      "description": "Sending reminders and messages by SMS, Viber and e-mail, with the patient's consent.",
+      "description": "Sending reminders and messages by WhatsApp, SMS, Viber and e-mail, with the patient's consent.",
       "benefit": "Today Mediva drafts the message and staff send it."
     },
     "insightsAi": {
